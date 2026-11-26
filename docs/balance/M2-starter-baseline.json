@@ -1,0 +1,150 @@
+{
+  "seed": 912,
+  "real_hours": 8,
+  "baseline": true,
+  "catalog_id": "4d2bdbdaebfd98545da4d082bf381ccf4e0946716819a1f35e8630df15753c21",
+  "cases": 192,
+  "by_speed": {
+    "1": {
+      "population": {
+        "min": 99,
+        "p50": 99,
+        "max": 100
+      },
+      "morale": {
+        "min": 920,
+        "p50": 920,
+        "max": 1000
+      },
+      "condition": {
+        "min": 976,
+        "p50": 1000,
+        "max": 1000
+      },
+      "coal_milli": {
+        "min": 3860096,
+        "p50": 4244126,
+        "max": 4328000
+      },
+      "food_milli": {
+        "min": 1840000,
+        "p50": 1840600,
+        "max": 1840600
+      }
+    },
+    "5": {
+      "population": {
+        "min": 99,
+        "p50": 100,
+        "max": 100
+      },
+      "morale": {
+        "min": 848,
+        "p50": 920,
+        "max": 920
+      },
+      "condition": {
+        "min": 919,
+        "p50": 978,
+        "max": 1000
+      },
+      "coal_milli": {
+        "min": 3577672,
+        "p50": 3577672,
+        "max": 3577672
+      },
+      "food_milli": {
+        "min": 1431079,
+        "p50": 1431079,
+        "max": 1431079
+      }
+    },
+    "10": {
+      "population": {
+        "min": 94,
+        "p50": 99,
+        "max": 100
+      },
+      "morale": {
+        "min": 602,
+        "p50": 792,
+        "max": 840
+      },
+      "condition": {
+        "min": 818,
+        "p50": 931,
+        "max": 1000
+      },
+      "coal_milli": {
+        "min": 3580200,
+        "p50": 3580200,
+        "max": 3580200
+      },
+      "food_milli": {
+        "min": 1432098,
+        "p50": 1432098,
+        "max": 1432098
+      }
+    }
+  },
+  "minimums": {
+    "population": 94,
+    "morale": 602,
+    "condition": 818,
+    "coal_milli": 3577672,
+    "food_milli": 1431079
+  },
+  "below_starter_targets": 20,
+  "worst_cases": [
+    {
+      "speed": 10,
+      "region": 29,
+      "population": 94,
+      "morale": 602,
+      "condition": 833,
+      "coal_milli": 3580200,
+      "food_milli": 1432098,
+      "segments": 80
+    },
+    {
+      "speed": 10,
+      "region": 24,
+      "population": 95,
+      "morale": 632,
+      "condition": 818,
+      "coal_milli": 3580200,
+      "food_milli": 1432098,
+      "segments": 80
+    },
+    {
+      "speed": 10,
+      "region": 31,
+      "population": 95,
+      "morale": 632,
+      "condition": 833,
+      "coal_milli": 3580200,
+      "food_milli": 1432098,
+      "segments": 80
+    },
+    {
+      "speed": 10,
+      "region": 30,
+      "population": 96,
+      "morale": 652,
+      "condition": 866,
+      "coal_milli": 3580200,
+      "food_milli": 1432098,
+      "segments": 80
+    },
+    {
+      "speed": 10,
+      "region": 28,
+      "population": 96,
+      "morale": 670,
+      "condition": 877,
+      "coal_milli": 3580200,
+      "food_milli": 1432098,
+      "segments": 80
+    }
+  ]
+}

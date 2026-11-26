@@ -17,6 +17,8 @@ class Job(Base):
                              ["plots.world_id", "plots.city_id", "plots.number"]),
         CheckConstraint("status IN ('active','completed','cancelled')", name="job_status"),
         CheckConstraint("target_level BETWEEN 1 AND 20 AND due_us > started_us", name="job_bounds"),
+        CheckConstraint("kind IN ('construction','repair')", name="job_kind"),
+        CheckConstraint("remaining_work_us IS NULL OR remaining_work_us >= 0", name="job_work"),
         Index("ix_jobs_active_plot", "world_id", "city_id", "plot_number", unique=True,
               postgresql_where=text("status = 'active'")),
         Index("ix_jobs_world_id", "world_id", "id", unique=True),
@@ -31,6 +33,9 @@ class Job(Base):
     started_us: Mapped[int] = mapped_column(BigInteger)
     due_us: Mapped[int] = mapped_column(BigInteger)
     cost: Mapped[dict[str, int]] = mapped_column(JSONB)
+    kind: Mapped[str] = mapped_column(String(20), default="construction", server_default="construction")
+    remaining_work_us: Mapped[int | None] = mapped_column(BigInteger)
+    paused_reason: Mapped[str | None] = mapped_column(String(32))
 
 
 class ScheduledEvent(Base):

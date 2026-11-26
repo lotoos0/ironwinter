@@ -86,7 +86,7 @@ def create_world(db: Session, account_id: UUID, body: CreateWorld) -> CommandRes
     require_admin(db, account_id)
     catalog = load_catalog()
     version_id = catalog_id(catalog)
-    db.execute(insert(CatalogVersion).values(id=version_id, data=catalog.model_dump())
+    db.execute(insert(CatalogVersion).values(id=version_id, data=catalog.model_dump(exclude_unset=True))
                .on_conflict_do_nothing(index_elements=[CatalogVersion.id]))
     now = datetime.now(UTC)
     world = World(id=uuid4(), name=body.name.strip(), mode=body.mode, owner_id=None,

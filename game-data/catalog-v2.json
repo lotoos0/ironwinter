@@ -1,0 +1,337 @@
+{
+  "version": "survival-1",
+  "quantity_scale": 1000,
+  "starting_resources": {
+    "coal": 5000,
+    "oil": 500,
+    "ore": 1000,
+    "steel": 3000,
+    "fuel": 1000,
+    "food": 2000,
+    "components": 200,
+    "credits": 500
+  },
+  "factions": [
+    "black_oil",
+    "iron_rail",
+    "eternal_flame",
+    "foundry"
+  ],
+  "buildings": {
+    "generator": {
+      "cost": {
+        "steel": 500,
+        "components": 20
+      },
+      "seconds": 300,
+      "max_level": 20,
+      "workforce": 5,
+      "requires": {},
+      "unique": true,
+      "economy": {
+        "sector": "heating"
+      }
+    },
+    "command_center": {
+      "cost": {
+        "steel": 600,
+        "components": 25
+      },
+      "seconds": 300,
+      "max_level": 20,
+      "workforce": 5,
+      "requires": {},
+      "unique": true,
+      "economy": {
+        "sector": "civic",
+        "power_demand": 2,
+        "recipe": {
+          "outputs_per_hour": {
+            "credits": 5000
+          }
+        }
+      }
+    },
+    "coal_mine": {
+      "cost": {
+        "steel": 150,
+        "components": 5
+      },
+      "seconds": 60,
+      "max_level": 20,
+      "workforce": 10,
+      "requires": {
+        "command_center": 1
+      },
+      "unique": false,
+      "economy": {
+        "sector": "extraction",
+        "power_demand": 5,
+        "cold_floor_permille": 100,
+        "recipe": {
+          "outputs_per_hour": {
+            "coal": 250000
+          }
+        },
+        "power_floor_permille": 250
+      }
+    },
+    "iron_mine": {
+      "cost": {
+        "steel": 200,
+        "components": 5
+      },
+      "seconds": 90,
+      "max_level": 20,
+      "workforce": 10,
+      "requires": {
+        "command_center": 1
+      },
+      "unique": false,
+      "economy": {
+        "sector": "extraction",
+        "power_demand": 5,
+        "cold_floor_permille": 100,
+        "recipe": {
+          "outputs_per_hour": {
+            "ore": 120000
+          }
+        },
+        "power_floor_permille": 250
+      }
+    },
+    "greenhouse": {
+      "cost": {
+        "steel": 150,
+        "components": 5
+      },
+      "seconds": 60,
+      "max_level": 20,
+      "workforce": 10,
+      "requires": {
+        "command_center": 1
+      },
+      "unique": false,
+      "economy": {
+        "sector": "food",
+        "power_demand": 5,
+        "insulation_centi": 1000,
+        "recipe": {
+          "outputs_per_hour": {
+            "food": 100000
+          }
+        }
+      }
+    },
+    "warehouse": {
+      "cost": {
+        "steel": 250,
+        "components": 10
+      },
+      "seconds": 120,
+      "max_level": 20,
+      "workforce": 0,
+      "requires": {
+        "command_center": 1
+      },
+      "unique": false,
+      "economy": {
+        "sector": "civic",
+        "power_demand": 0,
+        "storage_units": 5000
+      }
+    },
+    "oil_derrick": {
+      "cost": {
+        "steel": 200,
+        "components": 8
+      },
+      "seconds": 90,
+      "max_level": 20,
+      "workforce": 10,
+      "requires": {
+        "command_center": 1
+      },
+      "unique": false,
+      "economy": {
+        "sector": "extraction",
+        "power_demand": 5,
+        "cold_floor_permille": 100,
+        "recipe": {
+          "outputs_per_hour": {
+            "oil": 100000
+          }
+        },
+        "power_floor_permille": 100
+      }
+    },
+    "steelworks": {
+      "cost": {
+        "steel": 300,
+        "components": 10
+      },
+      "seconds": 120,
+      "max_level": 20,
+      "workforce": 10,
+      "requires": {
+        "command_center": 2,
+        "iron_mine": 1
+      },
+      "unique": false,
+      "economy": {
+        "sector": "industry",
+        "power_demand": 10,
+        "recipe": {
+          "inputs_per_hour": {
+            "ore": 100000,
+            "coal": 50000
+          },
+          "outputs_per_hour": {
+            "steel": 80000
+          }
+        }
+      }
+    },
+    "refinery": {
+      "cost": {
+        "steel": 250,
+        "components": 10
+      },
+      "seconds": 120,
+      "max_level": 20,
+      "workforce": 10,
+      "requires": {
+        "command_center": 2,
+        "oil_derrick": 1
+      },
+      "unique": false,
+      "economy": {
+        "sector": "industry",
+        "power_demand": 10,
+        "recipe": {
+          "inputs_per_hour": {
+            "oil": 100000
+          },
+          "outputs_per_hour": {
+            "fuel": 80000
+          }
+        }
+      }
+    },
+    "workshop": {
+      "cost": {
+        "steel": 300,
+        "components": 10
+      },
+      "seconds": 120,
+      "max_level": 20,
+      "workforce": 10,
+      "requires": {
+        "command_center": 2,
+        "steelworks": 1
+      },
+      "unique": false,
+      "economy": {
+        "sector": "industry",
+        "power_demand": 15,
+        "recipe": {
+          "inputs_per_hour": {
+            "steel": 40000
+          },
+          "outputs_per_hour": {
+            "components": 10000
+          }
+        }
+      }
+    },
+    "power_plant": {
+      "cost": {
+        "steel": 300,
+        "components": 12
+      },
+      "seconds": 120,
+      "max_level": 20,
+      "workforce": 5,
+      "requires": {
+        "command_center": 2
+      },
+      "unique": false,
+      "economy": {
+        "sector": "heating",
+        "power_supply": 50,
+        "utility_coal_per_hour": 40000
+      }
+    },
+    "heating_station": {
+      "cost": {
+        "steel": 200,
+        "components": 8
+      },
+      "seconds": 90,
+      "max_level": 20,
+      "workforce": 5,
+      "requires": {
+        "command_center": 1
+      },
+      "unique": false,
+      "economy": {
+        "sector": "heating",
+        "power_demand": 10,
+        "heating_bonus_centi": 1500
+      }
+    },
+    "housing": {
+      "cost": {
+        "steel": 150,
+        "components": 5
+      },
+      "seconds": 60,
+      "max_level": 20,
+      "workforce": 0,
+      "requires": {
+        "command_center": 1
+      },
+      "unique": false,
+      "economy": {
+        "sector": "civic",
+        "power_demand": 1,
+        "housing_capacity": 20,
+        "insulation_centi": 100
+      }
+    }
+  },
+  "construction": {
+    "parallel_per_command_level": 2,
+    "workers_per_job": 5,
+    "cancel_refund_percent": 75
+  },
+  "base_capacity": 20000,
+  "survival": {
+    "algorithm": "survival-1",
+    "weather_algorithm": "weather-1",
+    "food_per_person_hour": 200,
+    "tax_population_basis": 100,
+    "workforce_percent": 60,
+    "reserve_real_hours": 24,
+    "generator_coal_base": 60000,
+    "generator_power_supply": 100,
+    "generator_multipliers": [
+      1000,
+      2549,
+      4407,
+      6498,
+      8782
+    ],
+    "heating_per_setting_centi": 2000,
+    "ring_loss_centi": 1500,
+    "maximum_local_heat_bonus_centi": 3000,
+    "emergency_shelter_centi": 7000,
+    "minimum_population": 20,
+    "base_population_capacity": 100,
+    "growth_people_milli_per_hour": 200,
+    "loss_people_milli_per_hour": 200,
+    "minimum_condition": 500,
+    "cold_wear_cap": 1,
+    "thermal_refuge_on_cold": true
+  }
+}

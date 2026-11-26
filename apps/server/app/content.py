@@ -7,6 +7,52 @@ from pathlib import Path
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 RESOURCE_IDS = ("coal", "oil", "ore", "steel", "fuel", "food", "components", "credits")
+SECTORS = ("heating", "food", "extraction", "industry", "civic", "construction")
+
+
+class Recipe(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    inputs_per_hour: dict[str, int] = Field(default_factory=dict)
+    outputs_per_hour: dict[str, int]
+
+
+class BuildingEconomy(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    sector: str
+    recipe: Recipe | None = None
+    power_demand: int = Field(default=0, ge=0, le=100)
+    power_supply: int = Field(default=0, ge=0, le=1000)
+    utility_coal_per_hour: int = Field(default=0, ge=0, le=2_000_000)
+    storage_units: int = Field(default=0, ge=0, le=20000)
+    housing_capacity: int = Field(default=0, ge=0, le=100)
+    insulation_centi: int = Field(default=0, ge=0, le=3000)
+    heating_bonus_centi: int = Field(default=0, ge=0, le=3000)
+    cold_floor_permille: int = Field(default=0, ge=0, le=1000)
+    power_floor_permille: int = Field(default=0, ge=0, le=1000)
+
+
+class SurvivalRules(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    algorithm: str
+    weather_algorithm: str
+    food_per_person_hour: int = Field(ge=1, le=1000)
+    tax_population_basis: int = Field(ge=1)
+    workforce_percent: int = Field(ge=1, le=100)
+    reserve_real_hours: int = Field(ge=1, le=72)
+    generator_coal_base: int = Field(ge=1, le=1_000_000)
+    generator_power_supply: int = Field(ge=1)
+    generator_multipliers: list[int]
+    heating_per_setting_centi: int = Field(ge=1)
+    ring_loss_centi: int = Field(ge=0)
+    maximum_local_heat_bonus_centi: int = Field(ge=0)
+    emergency_shelter_centi: int = Field(ge=0)
+    minimum_population: int = Field(ge=1)
+    base_population_capacity: int = Field(ge=1)
+    growth_people_milli_per_hour: int = Field(ge=0)
+    loss_people_milli_per_hour: int = Field(ge=0)
+    minimum_condition: int = Field(ge=1, le=1000)
+    cold_wear_cap: int = Field(default=5, ge=0, le=10)
+    thermal_refuge_on_cold: bool = False
 
 
 class Definition(BaseModel):
@@ -17,6 +63,7 @@ class Definition(BaseModel):
     workforce: int = Field(ge=0, le=60)
     requires: dict[str, int]
     unique: bool
+    economy: BuildingEconomy | None = None
 
 
 class Construction(BaseModel):
@@ -35,10 +82,12 @@ class Catalog(BaseModel):
     buildings: dict[str, Definition]
     construction: Construction
     base_capacity: int = Field(gt=0)
+    survival: SurvivalRules | None = None
 
     @model_validator(mode="after")
     def validate_references(self) -> "Catalog":
-        if set(self.starting_resources) != set(RESOURCE_IDS) or len(self.factions) != 4:
+        if (set(self.starting_resources) != set(RESOURCE_IDS) or len(self.factions) != 4
+                or len(set(self.factions)) != 4 or not {"generator", "command_center"} <= set(self.buildings)):
             raise ValueError("Invalid resources/factions")
         for name, definition in self.buildings.items():
             if not set(definition.cost) <= set(RESOURCE_IDS):
@@ -51,7 +100,7 @@ class Catalog(BaseModel):
 
             def visit(node: str) -> None:
                 for parent, level in self.buildings[node].requires.items():
-                    if parent not in self.buildings or level < 1:
+                    if parent not in self.buildings or not 1 <= level <= self.buildings[parent].max_level:
                         raise ValueError("Invalid prerequisite")
                     if parent in visited:
                         raise ValueError("Cyclic building prerequisites")
@@ -59,6 +108,40 @@ class Catalog(BaseModel):
                     visit(parent)
                     visited.remove(parent)
             visit(name)
+            if definition.economy:
+                economy = definition.economy
+                if economy.sector not in SECTORS:
+                    raise ValueError("Unknown workforce sector")
+                if economy.recipe:
+                    recipe = economy.recipe
+                    if not recipe.outputs_per_hour or set(recipe.inputs_per_hour) & set(recipe.outputs_per_hour):
+                        raise ValueError("Invalid production recipe")
+                    for resource, amount in {**recipe.inputs_per_hour, **recipe.outputs_per_hour}.items():
+                        if resource not in RESOURCE_IDS or not 1 <= amount <= 2_000_000:
+                            raise ValueError("Invalid production quantity")
+        if self.survival:
+            if self.survival.algorithm != "survival-1" or self.survival.weather_algorithm != "weather-1":
+                raise ValueError("Unsupported survival algorithm")
+            if len(self.survival.generator_multipliers) != 5 or any(
+                multiplier <= 0 for multiplier in self.survival.generator_multipliers
+            ):
+                raise ValueError("Invalid generator power table")
+            if any(definition.economy is None for definition in self.buildings.values()):
+                raise ValueError("Missing building economy")
+            edges: dict[str, set[str]] = {r: set() for r in RESOURCE_IDS}
+            for definition in self.buildings.values():
+                if definition.economy and definition.economy.recipe:
+                    for source in definition.economy.recipe.inputs_per_hour:
+                        edges[source].update(definition.economy.recipe.outputs_per_hour)
+
+            def visit_resource(resource: str, path: set[str]) -> None:
+                if resource in path:
+                    raise ValueError("Cyclic production recipes")
+                for target in edges[resource]:
+                    visit_resource(target, path | {resource})
+
+            for resource in RESOURCE_IDS:
+                visit_resource(resource, set())
         return self
 
 
@@ -66,15 +149,18 @@ def canonical(value: object) -> str:
     return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
 
 
-def load_catalog() -> Catalog:
-    path = Path(os.environ.get("CATALOG_PATH", "game-data/catalog-v1.json"))
+def load_catalog(version: str = "foundation-1") -> Catalog:
+    filename = {"foundation-1": "catalog-v1.json", "survival-1": "catalog-v2.json"}.get(version)
+    if filename is None:
+        raise ValueError("Unsupported catalog version")
+    path = Path(os.environ.get("CATALOG_PATH", "game-data/" + filename))
     if not path.exists():
-        path = Path(__file__).resolve().parents[3] / "game-data/catalog-v1.json"
+        path = Path(__file__).resolve().parents[3] / "game-data" / filename
     return Catalog.model_validate_json(path.read_text(encoding="utf-8"))
 
 
 def catalog_id(catalog: Catalog) -> str:
-    return hashlib.sha256(canonical(catalog.model_dump()).encode()).hexdigest()
+    return hashlib.sha256(canonical(catalog.model_dump(exclude_unset=True)).encode()).hexdigest()
 
 
 def scaled(base: int, level: int, numerator: int, denominator: int = 100) -> int:

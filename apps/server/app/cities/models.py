@@ -17,6 +17,7 @@ class City(Base):
         UniqueConstraint("world_id", "account_id"),
         CheckConstraint("population >= 0 AND workforce >= 0 AND workforce <= population",
                         name="city_population"),
+        CheckConstraint("region BETWEEN 0 AND 63", name="city_region"),
     )
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
     world_id: Mapped[UUID]
@@ -24,6 +25,7 @@ class City(Base):
     name: Mapped[str] = mapped_column(String(64))
     population: Mapped[int] = mapped_column(default=100)
     workforce: Mapped[int] = mapped_column(default=60)
+    region: Mapped[int] = mapped_column(default=0, server_default="0")
 
 
 class Plot(Base):
@@ -34,6 +36,7 @@ class Plot(Base):
         CheckConstraint("level BETWEEN 0 AND 20", name="plot_level"),
         CheckConstraint("(building IS NULL AND level=0) OR building IS NOT NULL",
                         name="plot_occupancy"),
+        CheckConstraint("condition BETWEEN 0 AND 1000", name="plot_condition"),
     )
     world_id: Mapped[UUID] = mapped_column(primary_key=True)
     city_id: Mapped[UUID] = mapped_column(primary_key=True)
@@ -41,6 +44,8 @@ class Plot(Base):
     ring: Mapped[int]
     building: Mapped[str | None] = mapped_column(String(40))
     level: Mapped[int]
+    condition: Mapped[int] = mapped_column(default=1000, server_default="1000")
+    condition_accumulator: Mapped[int] = mapped_column(BigInteger, default=0, server_default="0")
 
 
 class Balance(Base):
@@ -48,6 +53,7 @@ class Balance(Base):
     __table_args__ = (
         ForeignKeyConstraint(["world_id", "city_id"], ["cities.world_id", "cities.id"]),
         CheckConstraint("amount >= 0", name="balance_nonnegative"),
+        CheckConstraint("residual >= 0 AND residual < 3600000000000000000", name="balance_residual"),
         CheckConstraint("resource IN ('coal','oil','ore','steel','fuel','food','components','credits')",
                         name="balance_resource"),
     )
@@ -55,6 +61,7 @@ class Balance(Base):
     city_id: Mapped[UUID] = mapped_column(primary_key=True)
     resource: Mapped[str] = mapped_column(String(16), primary_key=True)
     amount: Mapped[int] = mapped_column(BigInteger)
+    residual: Mapped[int] = mapped_column(BigInteger, default=0, server_default="0")
 
 
 class Ledger(Base):

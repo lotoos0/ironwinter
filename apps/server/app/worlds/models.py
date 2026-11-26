@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Any
 from uuid import UUID, uuid4
 
-from sqlalchemy import BigInteger, CheckConstraint, DateTime, ForeignKey, String
+from sqlalchemy import BigInteger, CheckConstraint, DateTime, ForeignKey, String, UniqueConstraint
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -17,7 +17,8 @@ class CatalogVersion(Base):
 
 class World(Base):
     __tablename__ = "worlds"
-    __table_args__ = (CheckConstraint("mode IN ('public','development')", name="world_mode"),)
+    __table_args__ = (CheckConstraint("mode IN ('public','development')", name="world_mode"),
+                      UniqueConstraint("id", "catalog_id", name="uq_world_catalog"))
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
     name: Mapped[str] = mapped_column(String(64))
     mode: Mapped[str] = mapped_column(String(12))

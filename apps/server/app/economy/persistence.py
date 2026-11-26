@@ -1,0 +1,124 @@
+"""Transactional economy checkpoints. Callers hold the world's mutation lock."""
+import copy
+from uuid import UUID, uuid4
+
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from app.cities.models import Balance, City, Ledger, Plot
+from app.content import Catalog, SECTORS, catalog_id
+from app.economy.engine import (
+    Building, INVENTORY_DENOMINATOR, State, Trace, advance,
+)
+from app.economy.models import EconomyCheckpoint, WorkforcePriority
+from app.economy.snapshot import export_snapshot, restore_snapshot
+from app.simulation.models import Job
+from app.worlds.models import World, WorldClock
+
+
+def balances_for(db: Session, city: City) -> dict[str, Balance]:
+    return {b.resource: b for b in db.scalars(select(Balance).where(
+        Balance.world_id == city.world_id, Balance.city_id == city.id))}
+
+
+def plots_for(db: Session, city: City) -> list[Plot]:
+    return list(db.scalars(select(Plot).where(Plot.world_id == city.world_id, Plot.city_id == city.id)
+                           .order_by(Plot.number)))
+
+
+def building_states(plots: list[Plot]) -> list[Building]:
+    return [Building(p.number, p.building, p.level, p.ring, p.condition, p.condition_accumulator)
+            for p in plots if p.building is not None and p.level > 0]
+
+
+def load_state(db: Session, world: World, city: City, catalog: Catalog) -> State:
+    checkpoint = db.get(EconomyCheckpoint, (world.id, city.id))
+    if checkpoint is None or city.world_id != world.id or checkpoint.catalog_id != world.catalog_id:
+        raise RuntimeError("Missing or mismatched economy checkpoint")
+    # Authoritative tables supply mutable resources/population/buildings. They are
+    # deliberately excluded from the JSON checkpoint to avoid two sources of truth.
+    payload = copy.deepcopy(checkpoint.payload)
+    data = payload["state"]
+    data["stocks"] = {resource: balance.amount * INVENTORY_DENOMINATOR + balance.residual
+                      for resource, balance in balances_for(db, city).items()}
+    data["buildings"] = [vars(building) for building in building_states(plots_for(db, city))]
+    data["population"] = city.population
+    data["region"] = city.region
+    data["priorities"] = list(db.scalars(select(WorkforcePriority.sector).where(
+        WorkforcePriority.world_id == world.id, WorkforcePriority.city_id == city.id,
+    ).order_by(WorkforcePriority.priority)))
+    data["construction_jobs"] = db.scalar(select(func.count()).select_from(Job).where(
+        Job.world_id == world.id, Job.city_id == city.id, Job.status == "active")) or 0
+    state = restore_snapshot(payload, catalog)
+    clock = db.get(WorldClock, world.id)
+    if state.time_us != checkpoint.settled_us or state.seed != world.seed or clock is None or state.speed != clock.speed:
+        raise RuntimeError("Invalid checkpoint clock/seed")
+    return state
+
+
+def save_state(db: Session, world: World, city: City, catalog: Catalog, state: State,
+               trace: Trace, correlation_id: UUID | None = None) -> None:
+    if city.world_id != world.id or catalog_id(catalog) != world.catalog_id or state.seed != world.seed:
+        raise RuntimeError("Cross-world economy write rejected")
+    balances = balances_for(db, city)
+    for resource, quantity in state.stocks.items():
+        balances[resource].amount, balances[resource].residual = divmod(quantity, INVENTORY_DENOMINATOR)
+    by_number = {p.number: p for p in plots_for(db, city)}
+    for building in state.buildings:
+        if (building.number not in by_number or by_number[building.number].building != building.kind
+                or by_number[building.number].level != building.level):
+            raise RuntimeError("Economy building snapshot disagrees with authoritative plots")
+        by_number[building.number].condition = building.condition
+        by_number[building.number].condition_accumulator = building.condition_accumulator
+    city.population, city.region = state.population, state.region
+    assert catalog.survival is not None
+    city.workforce = max(0, state.population * catalog.survival.workforce_percent // 100 - state.mobilized)
+    payload = export_snapshot(state, catalog)
+    for derived in ("stocks", "buildings", "population", "region", "priorities", "construction_jobs"):
+        payload["state"].pop(derived)
+    checkpoint = db.get(EconomyCheckpoint, (world.id, city.id))
+    if checkpoint is None:
+        checkpoint = EconomyCheckpoint(world_id=world.id, city_id=city.id, catalog_id=world.catalog_id,
+                                        settled_us=state.time_us, payload=payload)
+        db.add(checkpoint)
+    else:
+        checkpoint.settled_us = state.time_us
+        # Replace the JSON structure; ORM JSONB does not track nested in-place edits.
+        checkpoint.payload = payload
+    correlation = correlation_id or uuid4()
+    for (reason, resource), delta in trace.ledger.items():
+        if delta:
+            db.add(Ledger(world_id=world.id, city_id=city.id, resource=resource, delta=delta,
+                          reason=reason, correlation_id=correlation, game_us=state.time_us))
+    db.flush()
+
+
+def initialize_state(db: Session, world: World, city: City, catalog: Catalog, game_us: int) -> State:
+    if catalog.survival is None or db.get(EconomyCheckpoint, (world.id, city.id)) is not None:
+        raise RuntimeError("Invalid economy initialization")
+    clock = db.get(WorldClock, world.id)
+    assert clock is not None
+    for priority, sector in enumerate(SECTORS):
+        db.add(WorkforcePriority(world_id=world.id, city_id=city.id, sector=sector, priority=priority))
+    state = State(game_us,
+                  {resource: balance.amount * INVENTORY_DENOMINATOR + balance.residual
+                   for resource, balance in balances_for(db, city).items()},
+                  building_states(plots_for(db, city)), world.seed, city.region, speed=clock.speed,
+                  population=city.population, reserve_hours=catalog.survival.reserve_real_hours)
+    trace = advance(state, catalog, game_us)
+    save_state(db, world, city, catalog, state, trace)
+    return state
+
+
+def settle_city(db: Session, world: World, city: City, catalog: Catalog, target_us: int,
+                *, max_segments: int = 128) -> tuple[State, Trace]:
+    state = load_state(db, world, city, catalog)
+    trace = advance(state, catalog, target_us, max_segments=max_segments)
+    save_state(db, world, city, catalog, state, trace)
+    return state, trace
+
+
+def project_city(db: Session, world: World, city: City, catalog: Catalog, target_us: int,
+                 *, max_segments: int = 128) -> tuple[State, Trace]:
+    state = load_state(db, world, city, catalog)
+    return state, advance(state, catalog, target_us, max_segments=max_segments)

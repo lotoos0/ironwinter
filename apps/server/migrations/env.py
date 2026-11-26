@@ -5,6 +5,8 @@ from app.worlds import models as world_models  # noqa: F401
 from app.cities import models as city_models  # noqa: F401
 from app.simulation import models as simulation_models  # noqa: F401
 from app.admin import models as admin_models  # noqa: F401
+from app.economy import models as economy_models  # noqa: F401
+from app.weather import models as weather_models  # noqa: F401
 
 with engine.connect() as connection:
     context.configure(connection=connection, target_metadata=Base.metadata)

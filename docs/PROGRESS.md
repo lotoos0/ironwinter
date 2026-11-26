@@ -1,7 +1,7 @@
 # Implementation status
 ## Status — 2026-11-26
 
-IRONWINTER 1.0 is not complete. M0 foundation and M1 playable multiplayer city acceptance passed locally. M2 survival is next; M2–M10 are not implemented. The owner's multiplayer-first scope is binding; Solo/full civilization AI is deferred to v1.1+. No public deployment or push performed. Local commits before this M1 completion: c2ac469 (M0), c48b083 (scope amendment and transactional M1 backend).
+IRONWINTER 1.0 is not complete. M0 foundation and M1 playable multiplayer city acceptance passed locally. M2 survival is in progress: deterministic engine/catalog/weather tests exist, but persistence, commands, worker integration and UI are not complete. M3–M10 are not implemented. The owner's multiplayer-first scope is binding; Solo/full civilization AI is deferred to v1.1+. No public deployment or push performed. Local commits: c2ac469 (M0), c48b083 (scope amendment/backend), 9e41fa4 (verified M1).
 
 ## M0 — Foundation (verified locally)
 
@@ -111,3 +111,33 @@ Real browser pass (Playwright CLI, actual API/PostgreSQL; no mock game state):
 Changed files this turn: README.md; apps/server/app/{main.py,cities/service.py,worlds/{schemas,routes,service}.py}; apps/server/tests/{test_auth,test_city}.py; apps/web/{package.json,openapi.json,src/{main.tsx,style.css,locales.json,api/{client.ts,client.test.ts,schema.d.ts},game/{Game,Worlds,City,Admin,common}.tsx,game/{useCommand,quantity,quantity.test}.ts}}; package.json, pnpm-lock.yaml, tools/locales.test.mjs, tools/browser/*, assets/manifest.json, docs/{DECISIONS,PROGRESS,ROADMAP}.md.
 
 Next: M2 production recipes/chains, automatic workforce with priorities, heat/generator power, regional scheduled weather, emergency reserves, deterministic piecewise offline integration at input/storage/job/weather boundaries, authoritative gross/net/depletion UI and offline recovery tests. Preserve immutable catalogs per world through explicit version handling. Full catalog, SMTP/account lifecycle, PvE/warfare/RPG/logistics/social/seasons, full GM panel, complete release E2E/security/load/monitoring/restore gates remain required; none are claimed complete. No blocker requires user input; the full approved 1.0 goal stays active.
+
+## M2 — In progress, engine slice (2026-11-26)
+
+Previous goal turn made progress: verified M1 was committed as 9e41fa4. This turn inspected the clean checkout and current requirements before adding M2 code. M2 is not accepted or production-connected yet.
+
+- Added immutable game-data/catalog-v2.json (`survival-1`) with 13 functional economy/survival definitions, recipes, workforce sectors, utility/power/heat/storage/housing parameters and provisional survival rules. catalog-v1.json is untouched. Catalog parser now understands optional survival fields; legacy fingerprint regression passes. Default world creation remains foundation until integration is complete.
+- Added pure app/economy/engine.py: integer inventory/residuals, coupled recipe throughput, bounded catch-up, priority/essential workforce allocation, protected utility buffers, power/heat/condition modifiers, input/storage boundary solving, canonical hourly physiology and recovery. No client input determines balances, rates or outcomes.
+- Added pure app/weather/engine.py: seeded moving fronts, regional temperatures and uncertainty-bounded forecasts.
+- Added tests/test_economy_engine.py. Local `.venv/Scripts/python.exe -m pytest tests/test_economy_engine.py -q`: 15 passed in 0.60s. Tests cover exact hourly source/upkeep/ledger conservation, recipe ratios/depletion, saturation with no waste of inputs, online/offline state equality at x1/x5/x10, eight-real-hour starter survival, empty-city recovery, bounded catch-up equivalence, unused utility refunds, weather replay/forecasts and invalid configuration/time.
+- `.venv/Scripts/ruff.exe check app tests` passed; `.venv/Scripts/python.exe -m mypy app` passed across 22 source files after correcting an optional-plan type error. These results prove the pure engine slice, not the pending application integration.
+
+Next required M2 work: validate broader recipe graph/property cases; persist typed economy snapshots, fractional balances, conditions and weather; migrate safely; wire settlement around every command/job/weather boundary and into worker; pause/resume construction when workforce is unavailable; expose authenticated controls and gross/net/depletion/reservation/forecast UI; add real PostgreSQL idempotency/restart/offline tests and browser checks. Preserve versioned foundation worlds and provide explicit development-world activation; do not silently back-charge legacy time. No milestone-completion claim yet.
+
+### M2 checkpoint persistence and balance verification (2026-11-26)
+
+- Added migration 0004, economy/weather models, strict versioned checkpoint serialization and real persistence/projection helpers. Balance residuals and plot conditions are normalized; snapshot JSON contains planning buffers and physiology accumulators without duplicate stocks/population/buildings. Database constraints reject cross-world checkpoints and out-of-range residuals. Forecast/front persistence cannot rewind on an older read.
+- Added an internal audited development activation service: administrator only, idle foundation worlds only, immutable catalog snapshot, no retroactive upkeep. No HTTP activation route or player interface is exposed yet. Existing local gameplay remains on the verified M1 runtime/catalog; no user data was reset or production catalog silently changed.
+- Expanded the pure suite to 20 tests, including 75 generated cities with resource conservation and split/whole replay equality, large-integer JSON restoration, and all 192 starter region/speed combinations. A 30-simulation-day single-city engine example takes 1233 segments (previous measured run about 0.108s); this is not a database/500-player load claim.
+- Added five real PostgreSQL integration tests: explicit activation/audit/version preservation/no back-charge, read-only projection versus exact commit, ledger/balance/residual reconciliation and idempotent settlement, transaction rollback plus fresh-process recovery, role/public-world rejection, and database world/residual constraints.
+- Starter probe `tools/survival_sweep.py` (`--baseline` for the initial draft): 20/192 initial cases below provisional thresholds; revised rules 0/192, minimum population 100, morale 840, condition 929. Measured inputs/hash/distributions/worst cases are saved in docs/balance/M2-starter-{baseline,revised}.json. Conservative fuel-dependent refuge and wear changes are recorded in DECISIONS.md; broader progression balance remains pending.
+
+Actual final verification for this slice:
+- `docker compose run --rm test .venv/bin/pytest -q`: **39 passed in 21.76s**, one upstream Starlette/AnyIO deprecation warning, no skipped tests.
+- Verification-image `ruff check app tests migrations`: passed. `mypy app`: passed across 28 source files. `alembic check`: no new upgrade operations.
+- Forward migration 0003→0004 on the populated isolated test database passed. Empty database ironwinter_m2_empty reached 0004 through the complete migration chain; version was rechecked with PostgreSQL. Main local application database was left on its verified M1 schema/runtime until integration is ready.
+- No frontend/API surface changed in this slice, so no new browser behavior is claimed. M1 browser evidence remains above; M2 browser and frontend gates are outstanding.
+
+Changed files: apps/server/app/{content.py,cities/models.py,simulation/models.py,worlds/{models,service}.py,economy/*,weather/*}; apps/server/migrations/{env.py,versions/0004_survival_checkpoints.py}; apps/server/tests/{__init__.py,test_economy_engine.py,test_economy_persistence.py}; game-data/catalog-v2.json; tools/survival_sweep.py; docs/{DECISIONS,PROGRESS}.md and docs/balance/*.
+
+Next: combine economy and construction/repair in one chronological kernel, then worker catch-up and command settlement, version-aware views and real PL/EN controls. Reuse the tested engine/checkpoints; do not activate them in the running application before these paths are connected. M2 and IRONWINTER 1.0 remain incomplete. No blocker requires user input.
