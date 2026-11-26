@@ -14,7 +14,8 @@ export function ScoutDispatch({ city, identity, command, x, y, atHome, stale }: 
     queryFn: () => api.military(city.world.id), refetchInterval: 5000, retry: false });
   const available = military.data?.armies.filter(army => army.kind === 'field' && army.status === 'stationed' && army.units.length > 0) || [];
   const army = available.find(item => item.id === armyId) || available[0];
-  const quote = useQuery({ queryKey: ['mission-quote', identity.email, city.world.id, army?.id, army?.units, x, y],
+  const quote = useQuery({ queryKey: ['mission-quote', identity.email, city.world.id, army?.id, army?.units,
+    Math.floor(city.clock.game_us / 3_600_000_000), x, y],
     queryFn: () => api.missionQuote(city.world.id, army!.id, x, y), enabled: !!army && !atHome && !command.busy,
     retry: false, staleTime: 15000, refetchOnWindowFocus: false });
   const format = (milli: number) => new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 3 }).format(milli / city.quantity_scale);

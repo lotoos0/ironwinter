@@ -7,6 +7,7 @@ from pathlib import Path
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from app.combat.rules import MilitaryCatalog
 from app.exploration.rules import ExplorationRules
+from app.npc.rules import NpcRules
 
 RESOURCE_IDS = ("coal", "oil", "ore", "steel", "fuel", "food", "components", "credits")
 SECTORS = ("heating", "food", "extraction", "industry", "civic", "construction")
@@ -88,6 +89,7 @@ class Catalog(BaseModel):
     survival: SurvivalRules | None = None
     military: MilitaryCatalog | None = None
     exploration: ExplorationRules | None = None
+    npc: NpcRules | None = None
 
     @model_validator(mode="after")
     def validate_references(self) -> "Catalog":
@@ -162,6 +164,13 @@ class Catalog(BaseModel):
                 raise ValueError("Unknown defensive building")
         if self.exploration is not None and self.military is None:
             raise ValueError("Exploration requires military and survival rules")
+        if self.npc is not None:
+            if self.exploration is None or self.military is None or set(self.npc.loot_priority) != set(RESOURCE_IDS):
+                raise ValueError("NPC rules require exploration and every resource priority")
+            for camp in self.npc.camps.values():
+                if (not set(camp.units) <= set(self.military.units) or not set(camp.growth_units) <= set(self.military.units)
+                        or not set(camp.loot) <= set(RESOURCE_IDS)):
+                    raise ValueError("Unknown NPC unit/resource reference")
         return self
 
 
@@ -171,7 +180,7 @@ def canonical(value: object) -> str:
 
 def load_catalog(version: str = "foundation-1") -> Catalog:
     filename = {"foundation-1": "catalog-v1.json", "survival-1": "catalog-v2.json",
-                "military-1": "catalog-v3.json", "exploration-1": "catalog-v4.json"}.get(version)
+                "military-1": "catalog-v3.json", "exploration-1": "catalog-v4.json", "frontier-1": "catalog-v5.json"}.get(version)
     if filename is None:
         raise ValueError("Unsupported catalog version")
     path = Path(os.environ.get("CATALOG_PATH", "game-data/" + filename))

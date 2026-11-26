@@ -10,10 +10,21 @@ class Contact(BaseModel):
     faction: str
 
 
+class CampContact(BaseModel):
+    id: UUID
+    kind: str
+    phase: str
+    stage: int
+    generation: int
+    units: dict[str,int]
+    next_change_us: int | None
+
+
 class TileIntel(BaseModel):
     terrain: str
     resource: str | None
     city: Contact | None
+    camp: CampContact | None = None
 
 
 class TileView(BaseModel):
@@ -35,3 +46,4 @@ class MapView(BaseModel):
     origin: Position
     game_us: int
     tiles: list[TileView]
+    catching_up: bool = False

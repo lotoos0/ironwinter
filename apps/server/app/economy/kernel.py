@@ -47,12 +47,17 @@ def project_timeline(db: Session, world: World, city: City, catalog: Catalog, ta
                      *, max_segments: int = 128) -> tuple[State, list[WorkOrder], TimelineTrace]:
     state = load_state(db, world, city, catalog)
     _, orders = work_orders(db, world, city)
-    boundary = None
-    if catalog.exploration is not None:
+    boundary_us = None
+    if catalog.npc is not None:
+        from app.npc.timeline import next_event
+        event = next_event(db,world)
+        boundary_us = event.due_us if event else None
+    elif catalog.exploration is not None:
         from app.exploration.mission_queue import next_mission
-        boundary = next_mission(db, world.id, city.id)
-    pending = boundary is not None and boundary.due_us <= target_us
-    projected_target = min(target_us, boundary.due_us) if pending and boundary else target_us
+        mission = next_mission(db, world.id, city.id)
+        boundary_us = mission.due_us if mission else None
+    pending = boundary_us is not None and boundary_us <= target_us
+    projected_target = min(target_us, boundary_us) if pending and boundary_us is not None else target_us
     result = advance_timeline(state, catalog, orders, projected_target, max_segments=max_segments)
     result.pending_events = pending
     return state, orders, result
@@ -62,6 +67,12 @@ def settle_timeline(db: Session, world: World, city: City, catalog: Catalog, tar
                     *, max_segments: int = 128) -> tuple[State, TimelineTrace]:
     if max_segments < 1:
         raise ValueError("Invalid city timeline budget")
+    if catalog.npc is not None:
+        from app.npc.timeline import settle_events
+        pending=settle_events(db,world,catalog,target_us,max_segments=max_segments)
+        if pending:
+            return load_state(db,world,city,catalog),TimelineTrace(pending_events=True)
+        return settle_economy_timeline(db,world,city,catalog,target_us,max_segments=max_segments)
     if catalog.exploration is None:
         return settle_economy_timeline(db, world, city, catalog, target_us, max_segments=max_segments)
     from app.exploration.mission_queue import apply_step, next_mission
@@ -148,6 +159,10 @@ def settle_world(db: Session, world: World, catalog: Catalog, target_us: int,
     """
     if city_limit < 1:
         raise ValueError("Invalid city catch-up budget")
+    if catalog.npc is not None:
+        from app.npc.timeline import settle_events
+        if settle_events(db,world,catalog,target_us,max_segments=max_segments):
+            return True
     hour = target_us // HOUR_US * HOUR_US
     due_job = exists().where(Job.world_id == world.id, Job.city_id == EconomyCheckpoint.city_id,
                               Job.status == "active", ScheduledEvent.world_id == Job.world_id,

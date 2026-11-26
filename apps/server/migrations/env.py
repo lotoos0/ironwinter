@@ -11,6 +11,7 @@ from app.military import models as military_models  # noqa: F401
 from app.combat import models as combat_models  # noqa: F401
 from app.exploration import models as exploration_models  # noqa: F401
 from app.exploration import missions as mission_models  # noqa: F401
+from app.npc import models as npc_models  # noqa: F401
 
 with engine.connect() as connection:
     context.configure(connection=connection, target_metadata=Base.metadata)

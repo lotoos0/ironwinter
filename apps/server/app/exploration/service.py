@@ -11,7 +11,8 @@ from app.cities.models import City
 from app.exploration.geography import Point, circle, region, spawn_slots, tile
 from app.exploration.models import CityPosition, Observation
 from app.exploration.rules import ExplorationRules
-from app.exploration.schemas import Contact, MapView, Position, TileIntel, TileView
+from app.exploration.schemas import CampContact, Contact, MapView, Position, TileIntel, TileView
+from app.npc.models import Camp
 from app.simulation.clock import game_time
 from app.worlds.models import Membership, World, WorldClock
 
@@ -40,17 +41,27 @@ def contacts(db: Session, world: World, points: set[Point]) -> dict[Point, Conta
             for p, name, faction in rows if (p.x, p.y) in points}
 
 
-def intelligence(world: World, point: Point, known_contacts: dict[Point, Contact]) -> TileIntel:
+def camp_contacts(db: Session, world: World, points: set[Point]) -> dict[Point,CampContact]:
+    if not points:
+        return {}
+    xs,ys=[p[0] for p in points],[p[1] for p in points]
+    camps=db.scalars(select(Camp).where(Camp.world_id==world.id,Camp.x.between(min(xs),max(xs)),Camp.y.between(min(ys),max(ys))))
+    return {(c.x,c.y):CampContact(id=c.id,kind=c.kind,phase=c.phase,stage=c.stage,generation=c.generation,
+        units={s["unit"]:s["count"] for s in c.units},next_change_us=c.next_us) for c in camps if (c.x,c.y) in points}
+
+
+def intelligence(world: World, point: Point, known_contacts: dict[Point, Contact], known_camps: dict[Point,CampContact]) -> TileIntel:
     terrain = tile(world.seed, point)
-    return TileIntel(terrain=terrain.terrain, resource=terrain.resource, city=known_contacts.get(point))
+    return TileIntel(terrain=terrain.terrain, resource=terrain.resource, city=known_contacts.get(point),camp=known_camps.get(point))
 
 
 def observe(db: Session, world: World, account_id: UUID, points: set[Point], game_us: int) -> None:
     if not points or len(points) > 4096 or game_us < 0 or any(not 0 <= c < 256 for p in points for c in p):
         raise ValueError("Invalid observation extent/time")
     known = contacts(db, world, points)
+    camps = camp_contacts(db,world,points)
     statement = insert(Observation).values([{"world_id":world.id, "account_id":account_id, "x":x, "y":y,
-        "observed_us":game_us, "payload":intelligence(world, (x, y), known).model_dump(mode="json")}
+        "observed_us":game_us, "payload":intelligence(world, (x, y), known,camps).model_dump(mode="json")}
         for x, y in sorted(points)])
     db.execute(statement.on_conflict_do_update(index_elements=[Observation.world_id, Observation.account_id, Observation.x, Observation.y],
         set_={"observed_us": statement.excluded.observed_us, "payload": statement.excluded.payload},
@@ -58,7 +69,7 @@ def observe(db: Session, world: World, account_id: UUID, points: set[Point], gam
 
 
 def map_view(db: Session, world: World, account_id: UUID, rules: ExplorationRules,
-             x: int | None, y: int | None, width: int, height: int) -> MapView:
+             x: int | None, y: int | None, width: int, height: int, *, frontier: bool = False) -> MapView:
     position = db.scalar(select(CityPosition).where(CityPosition.world_id == world.id, CityPosition.account_id == account_id))
     if position is None:
         raise HTTPException(404, "city_not_found")
@@ -72,6 +83,13 @@ def map_view(db: Session, world: World, account_id: UUID, rules: ExplorationRule
     clock = db.get(WorldClock, world.id)
     assert clock is not None
     now = game_time(clock, datetime.now(UTC))
+    catching_up=False
+    if frontier:
+        from app.npc.timeline import next_event
+        event=next_event(db,world)
+        if event is not None and event.due_us<=now:
+            now=max(0,event.due_us-1)
+            catching_up=True
     from app.exploration.missions import Mission
     from app.exploration.mission_queue import decode
     for mission in db.scalars(select(Mission).where(Mission.world_id == world.id, Mission.account_id == account_id,
@@ -79,6 +97,7 @@ def map_view(db: Session, world: World, account_id: UUID, rules: ExplorationRule
         plan = decode(mission)
         visible |= circle(plan.points[mission.step], plan.vision) & extent
     current_contacts = contacts(db, world, visible)
+    current_camps = camp_contacts(db,world,visible)
     history = {(o.x, o.y): o for o in db.scalars(select(Observation).where(
         Observation.world_id == world.id, Observation.account_id == account_id,
         Observation.x.between(left, left + width - 1), Observation.y.between(top, top + height - 1)))}
@@ -87,11 +106,11 @@ def map_view(db: Session, world: World, account_id: UUID, rules: ExplorationRule
         previous = history.get(point)
         if point in visible:
             view = TileView(x=point[0], y=point[1], visibility="visible", observed_us=now,
-                            intel=intelligence(world, point, current_contacts))
+                            intel=intelligence(world, point, current_contacts,current_camps))
         elif previous:
             view = TileView(x=point[0], y=point[1], visibility="explored", observed_us=previous.observed_us,
                             intel=TileIntel.model_validate(previous.payload))
         else:
             view = TileView(x=point[0], y=point[1], visibility="unknown", observed_us=None, intel=None)
         tiles.append(view)
-    return MapView(size=rules.size, region_size=rules.region_size, origin=Position(x=origin[0], y=origin[1]), game_us=now, tiles=tiles)
+    return MapView(size=rules.size, region_size=rules.region_size, origin=Position(x=origin[0], y=origin[1]), game_us=now, tiles=tiles,catching_up=catching_up)

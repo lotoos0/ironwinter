@@ -30,6 +30,7 @@ export function WorldMap({ city, identity, command, stale }: { city: City; ident
   }
   return <section><p className="eyebrow">{city.world.name} · {city.name}</p><h1>{t('mapUI.title')}</h1>
     <p>{t('mapUI.intelligenceExplanation')}</p><ErrorNotice error={query.error} retry={()=>void query.refetch()}/>
+    {data?.catching_up && <p className="notice" role="status">{t('catchingUp')}</p>}
     {query.isPending && <p role="status">{t('waiting')}</p>}
     {data && <><div className="map-controls"><button className="secondary" disabled={query.isFetching} onClick={()=>{setSelected('');setViewport(v=>({...v,x:null,y:null}));}}>{t('mapUI.home')}</button>
       <button className="secondary" disabled={query.isFetching || viewport.size<=8} onClick={()=>zoom(viewport.size/2)}>{t('mapUI.zoomIn')}</button>
@@ -37,15 +38,21 @@ export function WorldMap({ city, identity, command, stale }: { city: City; ident
       {([['west',-1,0],['north',0,-1],['south',0,1],['east',1,0]] as const).map(([direction,dx,dy])=><button key={direction} className="secondary" disabled={query.isFetching} onClick={()=>pan(dx*viewport.size/2,dy*viewport.size/2)}>{t(`mapUI.${direction}`)}</button>)}</div>
       <div className="map-layout"><div><MapCanvas data={data} selected={key} onSelect={setSelected} onPan={pan} label={t('mapUI.canvasLabel')} fallback={t('mapUI.rendererFallback')}/>
         <p className="muted">{t('mapUI.legend')}</p><label>{t('mapUI.selectTile')}<select value={key} onChange={event=>setSelected(event.target.value)}>
-          {data.tiles.map(item=><option key={`${item.x},${item.y}`} value={`${item.x},${item.y}`}>{item.x}, {item.y} · {t(`mapUI.${item.visibility}`)}{item.intel ? ` · ${t(`terrainNames.${item.intel.terrain}`)}` : ''}</option>)}</select></label></div>
+          {data.tiles.map(item=><option key={`${item.x},${item.y}`} value={`${item.x},${item.y}`}>{item.x}, {item.y} · {t(`mapUI.${item.visibility}`)}{item.intel ? ` · ${t(`terrainNames.${item.intel.terrain}`)}` : ''}{item.intel?.camp ? ` · ${t(`npcKinds.${item.intel.camp.kind}`)}` : ''}</option>)}</select></label></div>
         {tile && <aside className="panel map-intelligence" aria-live="polite"><h2>{t('mapUI.coordinate',{x:tile.x,y:tile.y})}</h2><p>{t(`mapUI.${tile.visibility}`)}</p>
           {tile.intel ? <><h3>{t(`terrainNames.${tile.intel.terrain}`)}</h3>
             <p>{t('mapUI.resource')}: {tile.intel.resource ? t(`resourcesNames.${tile.intel.resource}`) : t('mapUI.none')}</p>
             {tile.intel.city && <><h3>{tile.intel.city.name}</h3><p>{t(`factions.${tile.intel.city.faction}`)}</p></>}
+            {tile.intel.camp && <section className="camp-intelligence"><h3>{t(`npcKinds.${tile.intel.camp.kind}`)}</h3>
+              <p>{t(`npcPhases.${tile.intel.camp.phase}`)} · {t('npcUI.stage', { stage: tile.intel.camp.stage })}</p>
+              <p className="muted">{t('npcUI.lastKnown')}</p>
+              <ul>{Object.entries(tile.intel.camp.units).map(([unit,count]) => <li key={unit}>{t(`units.${unit}`)} ×{count}</li>)}</ul>
+              {tile.intel.camp.next_change_us !== null && <p>{t('npcUI.nextChange', { time: gameDate(tile.intel.camp.next_change_us, i18n.language) })}</p>}
+            </section>}
             {tile.observed_us !== null && <p className="muted">{t('mapUI.observed',{time:gameDate(tile.observed_us,i18n.language)})}</p>}
           </> : <p>{t('mapUI.unknownExplanation')}</p>}
           <ScoutDispatch city={city} identity={identity} command={command} x={tile.x} y={tile.y}
-            atHome={tile.x === data.origin.x && tile.y === data.origin.y} stale={stale || query.isError}/>
+            atHome={tile.x === data.origin.x && tile.y === data.origin.y} stale={stale || query.isError || data.catching_up}/>
         </aside>}</div></>}
     <Missions city={city} identity={identity}/>
   </section>;

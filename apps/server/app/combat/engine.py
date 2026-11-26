@@ -1,6 +1,7 @@
 """combat-1 aggregate deterministic battle resolver; no transport/database access."""
 import hashlib
 import json
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 
 from app.combat.rules import CombatProfile, MilitaryCatalog
@@ -90,7 +91,7 @@ def variant(seed: int, phase: str, number: int, side: str, source: str, target: 
     return 1000 + int.from_bytes(hashlib.sha256(material).digest()[:8], "big") % (width * 2 + 1) - width
 
 
-def prepare(side: Side, profiles: dict[str, CombatProfile]) -> Force:
+def prepare(side: Side, profiles: Mapping[str, CombatProfile]) -> Force:
     if (not isinstance(side.stacks, tuple)
             or any(type(value) is not int for value in (side.morale, side.supply_permille, side.commander_attack_permille))
             or any(not isinstance(stack.identifier, str) or not isinstance(stack.unit, str)

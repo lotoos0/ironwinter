@@ -27,8 +27,8 @@ from tests.test_city import admin_command, command, player
 from tests.test_military import recruit, setup
 
 
-def prepared(operator):
-    world_id, city_id = setup(operator,ruleset="exploration-1")
+def prepared(operator, *, ruleset="exploration-1"):
+    world_id, city_id = setup(operator,ruleset=ruleset)
     assert recruit(operator,world_id,count=3).status_code == 200
     assert admin_command(operator,f"/worlds/{world_id}/advance",{"seconds":9000,"reason":"Finish actual scout recruitment"}).status_code == 200
     assert command(operator,f"/{world_id}/city/survival",{"setting":1,"automation":True,"reserve_hours":1,

@@ -14,7 +14,7 @@ class CreateWorld(Command):
     speed: Literal[1, 5, 10] = 1
     mode: Literal["public", "development"] = "public"
     reason: str = Field(min_length=8, max_length=300)
-    ruleset: Literal["foundation-1", "survival-1", "military-1", "exploration-1"] = "military-1"
+    ruleset: Literal["foundation-1", "survival-1", "military-1", "exploration-1", "frontier-1"] = "military-1"
 
 
 class JoinWorld(Command):

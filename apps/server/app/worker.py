@@ -11,6 +11,7 @@ from uuid import UUID
 from redis.exceptions import RedisError
 from sqlalchemy import delete, exists, select
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
 
 from app.database import sessions
 from app.models import LoginSession
@@ -23,6 +24,7 @@ from app.worlds.models import World
 from app.worlds.models import WorldClock
 from app.worlds.service import world_catalog
 from app.simulation.clock import game_time
+from app.npc.models import Camp
 
 stop = Event()
 logging.basicConfig(level=logging.INFO, format='{"level":"%(levelname)s","message":"%(message)s"}')
@@ -30,6 +32,16 @@ logging.basicConfig(level=logging.INFO, format='{"level":"%(levelname)s","messag
 
 def shutdown(signum: int, frame: FrameType | None) -> None:
     stop.set()
+
+
+def world_batch(db: Session, cursor: UUID | None) -> list[UUID]:
+    query = select(World.id).where(exists().where(
+        ScheduledEvent.world_id == World.id, ScheduledEvent.done.is_(False)) | exists().where(
+        EconomyCheckpoint.world_id == World.id) | exists().where(
+        Camp.world_id == World.id,Camp.next_us.is_not(None)))
+    if cursor:
+        query = query.where(World.id > cursor)
+    return list(db.scalars(query.order_by(World.id).limit(64)))
 
 
 def main() -> None:
@@ -40,12 +52,7 @@ def main() -> None:
         try:
             with sessions.begin() as db:
                 db.execute(delete(LoginSession).where(LoginSession.expires_at <= datetime.now(UTC)))
-                query = select(World.id).where(exists().where(
-                    ScheduledEvent.world_id == World.id, ScheduledEvent.done.is_(False)) | exists().where(
-                    EconomyCheckpoint.world_id == World.id))
-                if cursor:
-                    query = query.where(World.id > cursor)
-                world_ids = list(db.scalars(query.order_by(World.id).limit(64)))
+                world_ids = world_batch(db,cursor)
             cursor = world_ids[-1] if world_ids else None
             for world_id in world_ids:
                 if stop.is_set():

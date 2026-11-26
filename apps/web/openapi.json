@@ -2279,6 +2279,60 @@
         ],
         "title": "BuildingEffect"
       },
+      "CampContact": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "phase": {
+            "type": "string",
+            "title": "Phase"
+          },
+          "stage": {
+            "type": "integer",
+            "title": "Stage"
+          },
+          "generation": {
+            "type": "integer",
+            "title": "Generation"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Units"
+          },
+          "next_change_us": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Change Us"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "phase",
+          "stage",
+          "generation",
+          "units",
+          "next_change_us"
+        ],
+        "title": "CampContact"
+      },
       "CityView": {
         "properties": {
           "id": {
@@ -2743,7 +2797,8 @@
               "foundation-1",
               "survival-1",
               "military-1",
-              "exploration-1"
+              "exploration-1",
+              "frontier-1"
             ],
             "title": "Ruleset",
             "default": "military-1"
@@ -3236,6 +3291,11 @@
             },
             "type": "array",
             "title": "Tiles"
+          },
+          "catching_up": {
+            "type": "boolean",
+            "title": "Catching Up",
+            "default": false
           }
         },
         "type": "object",
@@ -4232,6 +4292,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/Contact"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "camp": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CampContact"
               },
               {
                 "type": "null"

@@ -738,6 +738,28 @@ export interface components {
             /** Damage Milli */
             damage_milli: number;
         };
+        /** CampContact */
+        CampContact: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Phase */
+            phase: string;
+            /** Stage */
+            stage: number;
+            /** Generation */
+            generation: number;
+            /** Units */
+            units: {
+                [key: string]: number;
+            };
+            /** Next Change Us */
+            next_change_us: number | null;
+        };
         /** CityView */
         CityView: {
             /**
@@ -916,7 +938,7 @@ export interface components {
              * @default military-1
              * @enum {string}
              */
-            ruleset: "foundation-1" | "survival-1" | "military-1" | "exploration-1";
+            ruleset: "foundation-1" | "survival-1" | "military-1" | "exploration-1" | "frontier-1";
         };
         /** Credentials */
         Credentials: {
@@ -1106,6 +1128,11 @@ export interface components {
             game_us: number;
             /** Tiles */
             tiles: components["schemas"]["TileView"][];
+            /**
+             * Catching Up
+             * @default false
+             */
+            catching_up: boolean;
         };
         /** MilitaryView */
         MilitaryView: {
@@ -1493,6 +1520,7 @@ export interface components {
             /** Resource */
             resource: string | null;
             city: components["schemas"]["Contact"] | null;
+            camp?: components["schemas"]["CampContact"] | null;
         };
         /** TileView */
         TileView: {

@@ -102,5 +102,8 @@ def create_world(db: Session, account_id: UUID, body: CreateWorld) -> CommandRes
     if catalog.survival is not None:
         from app.weather.persistence import save_weather
         save_weather(db, world, 0)
+    if catalog.npc is not None:
+        from app.npc.service import initialize_camps
+        initialize_camps(db,world,catalog)
     return CommandResult(world_id=world.id, clock=clock_view(clock, now),
                           result={"world": world_view(world, False, body.speed).model_dump(mode="json")})

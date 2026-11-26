@@ -130,6 +130,10 @@ def join_world(db: Session, world: World, account_id: UUID, body: JoinWorld) -> 
         raise HTTPException(422, "invalid_faction")
     now = datetime.now(UTC)
     clock = world_clock(db, world)
+    if catalog.npc is not None:
+        from app.npc.timeline import settle_events
+        if settle_events(db,world,catalog,game_time(clock,now)):
+            raise HTTPException(409,"catchup_pending")
     if body.expected_revision is not None and body.expected_revision != clock.revision:
         raise HTTPException(409, "revision_conflict")
     db.add(Membership(world_id=world.id, account_id=account_id,

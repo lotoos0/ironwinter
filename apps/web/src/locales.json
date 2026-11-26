@@ -542,7 +542,7 @@
         "south": "South",
         "canvasLabel": "Terrain and fog map. Use the tile selector and direction buttons for keyboard navigation.",
         "rendererFallback": "The graphics renderer is unavailable. The tile selector below provides the same authorized information.",
-        "legend": "Gold dots mark resources; gold blocks mark observed cities. Drag to pan, or use the direction buttons. Terrain symbols and tile details distinguish biomes.",
+        "legend": "Gold dots mark resources; gold blocks mark observed cities; orange diamonds mark NPC sites. Drag to pan, or use direction buttons. Terrain symbols and tile details distinguish biomes.",
         "selectTile": "Inspect tile",
         "coordinate": "Tile {{x}}, {{y}}",
         "unknown": "Unknown",
@@ -579,6 +579,21 @@
         "outbound": "Outbound",
         "returning": "Returning",
         "completed": "Returned"
+      },
+      "npcKinds": {
+        "raider_camp": "Wasteland Raider Camp",
+        "abandoned_depot": "Abandoned Depot",
+        "automaton_site": "Industrial Automaton Site"
+      },
+      "npcPhases": {
+        "active": "Active",
+        "ruins": "Ruins"
+      },
+      "npcUI": {
+        "stage": "Stage {{stage}}",
+        "lastKnown": "Last observed garrison. Explored intelligence may be out of date.",
+        "nextChange": "Last-known next activity: {{time}}",
+        "previewRules": "NPC frontier preview (M4 in progress)"
       }
     }
   },
@@ -1125,7 +1140,7 @@
         "south": "Południe",
         "canvasLabel": "Mapa terenu i mgły wojny. Wybór pola oraz przyciski kierunkowe umożliwiają obsługę klawiaturą.",
         "rendererFallback": "Renderer graficzny jest niedostępny. Wybór pola poniżej zapewnia te same dozwolone informacje.",
-        "legend": "Złote kropki oznaczają surowce; złote bloki — zaobserwowane miasta. Przeciągnij mapę lub użyj przycisków kierunkowych. Symbole i szczegóły pól rozróżniają biomy.",
+        "legend": "Złote kropki oznaczają surowce, złote bloki — zaobserwowane miasta, a pomarańczowe romby — miejsca NPC. Przeciągnij mapę lub użyj przycisków kierunkowych. Symbole i szczegóły pól rozróżniają biomy.",
         "selectTile": "Sprawdź pole",
         "coordinate": "Pole {{x}}, {{y}}",
         "unknown": "Nieznane",
@@ -1162,6 +1177,21 @@
         "outbound": "W drodze do celu",
         "returning": "W drodze powrotnej",
         "completed": "Powróciła"
+      },
+      "npcKinds": {
+        "raider_camp": "Obóz pustynnych łupieżców",
+        "abandoned_depot": "Opuszczony skład",
+        "automaton_site": "Stanowisko automatu przemysłowego"
+      },
+      "npcPhases": {
+        "active": "Aktywny",
+        "ruins": "Ruiny"
+      },
+      "npcUI": {
+        "stage": "Etap {{stage}}",
+        "lastKnown": "Ostatnia zaobserwowana załoga. Dane z rozpoznanego terenu mogą być nieaktualne.",
+        "nextChange": "Ostatni znany termin aktywności: {{time}}",
+        "previewRules": "Podgląd pogranicza NPC (M4 w toku)"
       }
     }
   }
