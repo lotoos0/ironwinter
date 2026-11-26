@@ -22,7 +22,7 @@ export function ScoutDispatch({ city, identity, command, x, y, atHome, stale, ca
     retry: false, staleTime: 15000, refetchOnWindowFocus: false });
   const format = (milli: number) => new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 3 }).format(milli / city.quantity_scale);
   const blocked = command.busy || stale || military.isError || !!military.data?.catching_up || city.catching_up || !quote.data || quote.isError || quote.isFetching;
-  return <section className="scout-dispatch"><h3>{t('missionUI.scout')}</h3>
+  return <section className="scout-dispatch"><h3>{t(fighting ? 'expeditionUI.attack' : 'missionUI.scout')}</h3>
     <ErrorNotice error={military.error} retry={() => void military.refetch()}/>
     {military.isPending && <p role="status">{t('waiting')}</p>}
     {atHome ? <p>{t('missionUI.chooseDestination')}</p> : !army ? <p>{t(military.data?.armies.some(item => item.kind === 'field' && item.status === 'deployed') ? 'missionUI.away' : 'missionUI.noArmy')}</p> : <>
@@ -48,7 +48,7 @@ export function ScoutDispatch({ city, identity, command, x, y, atHome, stale, ca
   </section>;
 }
 
-export function Missions({ city, identity, onReport }: { city: City; identity: Identity; onReport: (id: string) => void }) {
+export function Missions({ city, identity, onReport, command }: { city: City; identity: Identity; onReport: (id: string) => void; command: GameCommand }) {
   const { t, i18n } = useTranslation();
   const [offset, setOffset] = useState(0);
   const missions = useQuery({ queryKey: ['game', identity.email, 'missions', city.world.id, offset],
@@ -68,6 +68,11 @@ export function Missions({ city, identity, onReport }: { city: City; identity: I
         <p>{t('missionUI.carried', { food: format(mission.supplies_milli.food), fuel: format(mission.supplies_milli.fuel) })}</p>
       </>}
       {mission.catching_up && <p role="status" className="notice">{t('catchingUp')}</p>}
+      {mission.recall_requested_us != null && mission.recalled_us == null && <p role="status" className="notice">{t('missionUI.recallPending')}</p>}
+      {mission.status === 'outbound' && mission.recall_requested_us == null && <button className="secondary"
+        disabled={command.busy || city.catching_up || mission.catching_up} onClick={() => {
+          if (window.confirm(t('missionUI.recallConfirm'))) command.run(`/worlds/${city.world.id}/missions/${mission.id}/recall`, { expected_revision: city.clock.revision });
+        }}>{t('missionUI.recall')}</button>}
       {mission.outcome && mission.outcome !== 'returned' && <p className={mission.outcome === 'destroyed' ? 'shortage' : ''}>{t(`expeditionOutcomes.${mission.outcome}`)}</p>}
       {mission.supply_shortage && mission.status !== 'completed' && <p className="notice">{t('expeditionUI.shortage')}</p>}
       {mission.status === 'completed' && mission.outcome !== 'destroyed' && <p>{t('missionUI.returned', { food: format(mission.returned_milli.food || 0), fuel: format(mission.returned_milli.fuel || 0) })}</p>}

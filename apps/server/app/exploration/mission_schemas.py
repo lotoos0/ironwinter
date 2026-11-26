@@ -54,3 +54,5 @@ class MissionView(BaseModel):
     delivered_loot_milli: dict[str,int] = Field(default_factory=dict)
     abandoned_milli: dict[str,int] = Field(default_factory=dict)
     supply_shortage: bool = False
+    recall_requested_us: int | None = None
+    recalled_us: int | None = None

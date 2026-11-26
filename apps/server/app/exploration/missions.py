@@ -46,3 +46,7 @@ class Mission(Base):
     delivered: Mapped[dict[str,int]] = mapped_column(JSONB,default=dict,server_default=text("'{}'::jsonb"))
     provisions: Mapped[dict[str,Any]] = mapped_column(JSONB,default=dict,server_default=text("'{}'::jsonb"))
     outcome: Mapped[str] = mapped_column(String(24),default="",server_default="")
+    recall_requested_us: Mapped[int | None] = mapped_column(BigInteger)
+    recalled_us: Mapped[int | None] = mapped_column(BigInteger)
+    return_plan: Mapped[dict[str, Any]] = mapped_column(JSONB,default=dict,server_default=text("'{}'::jsonb"))
+    return_plan_hash: Mapped[str | None] = mapped_column(String(64))

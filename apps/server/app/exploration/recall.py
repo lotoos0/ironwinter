@@ -1,0 +1,50 @@
+"""Owner commands request recall; the durable arrival queue performs the turn."""
+from uuid import UUID
+
+from fastapi import HTTPException
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.cities.service import notify, world_clock
+from app.combat.engine import Stack
+from app.combat.snapshot import fingerprint
+from app.content import Catalog
+from app.exploration.missions import Mission
+from app.exploration.travel import TravelPlan, plan_return
+from app.military.models import UnitStack
+from app.military.service import prepare
+from app.simulation.clock import game_time
+from app.worlds.models import World
+from app.worlds.schemas import Command, CommandResult
+from app.worlds.service import clock_view
+
+
+def request_recall(db: Session, world: World, account_id: UUID, mission_id: UUID, body: Command) -> CommandResult:
+    city, _, now = prepare(db, world, account_id, body)
+    mission = db.get(Mission, mission_id)
+    if mission is None or (mission.world_id, mission.city_id, mission.account_id) != (world.id, city.id, account_id):
+        raise HTTPException(404, "mission_not_found")
+    if mission.status != "outbound":
+        raise HTTPException(409, "mission_already_returning")
+    if mission.recall_requested_us is not None:
+        raise HTTPException(409, "mission_recall_requested")
+    clock = world_clock(db, world)
+    mission.recall_requested_us = game_time(clock, now)
+    clock.revision += 1
+    notify(db, city, clock, "mission_recall_requested", mission.id)
+    return CommandResult(world_id=world.id, clock=clock_view(clock, now), result={"mission_id": str(mission.id)})
+
+
+def turn_home(db: Session, world: World, catalog: Catalog, mission: Mission, plan: TravelPlan, due_us: int) -> TravelPlan:
+    from app.exploration.mission_queue import plan_adapter
+    assert catalog.exploration is not None and catalog.military is not None
+    stacks = tuple(Stack(s.unit, s.unit, s.count, s.wound_milli) for s in db.scalars(select(UnitStack).where(
+        UnitStack.world_id == world.id, UnitStack.army_id == mission.army_id, UnitStack.count > 0).order_by(UnitStack.unit)))
+    returning = plan_return(world.seed, catalog.exploration, catalog.military, stacks,
+                            plan.points[mission.step], plan.points[0], due_us)
+    payload = plan_adapter.dump_python(returning, mode="json")
+    mission.return_plan, mission.return_plan_hash = payload, fingerprint(payload)
+    mission.recalled_us = due_us
+    mission.step = 0
+    mission.outcome = "recalled"
+    return returning

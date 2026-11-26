@@ -12,7 +12,7 @@ from app.combat.snapshot import fingerprint
 from app.content import Catalog
 from app.economy.engine import INVENTORY_DENOMINATOR as Q
 from app.economy.kernel import replan_city
-from app.exploration.mission_queue import decode, plan_adapter
+from app.exploration.mission_queue import decode, dispatch_plan, plan_adapter
 from app.exploration.mission_schemas import DispatchExpedition, DispatchScout, MissionQuote, MissionView
 from app.exploration.missions import Mission
 from app.exploration.models import CityPosition, Observation
@@ -130,8 +130,9 @@ def dispatch(db: Session, world: World, account_id: UUID, key: UUID, body: Dispa
 
 def mission_view(mission: Mission, army: Army, now_us: int) -> MissionView:
     plan = decode(mission)
+    original = dispatch_plan(mission) if mission.return_plan else plan
     at = plan.points[mission.step]
-    target = plan.points[plan.turn_index]
+    target = original.points[original.turn_index]
     until = max(mission.settled_us, min(now_us, mission.due_us))
     stock=stock_state(mission,plan)
     supplies = mission.supplies if mission.status == "completed" else consume_carried(stock,mission.supplies,until-mission.settled_us)
@@ -142,8 +143,9 @@ def mission_view(mission: Mission, army: Army, now_us: int) -> MissionView:
         target=Position(x=target[0], y=target[1]), position=Position(x=at[0], y=at[1]), started_us=mission.started_us,
         next_due_us=mission.due_us, return_us=eta, observed_us=until,
         step=mission.step, total_steps=len(plan.durations_us), catching_up=mission.status != "completed" and mission.due_us <= now_us,
-        supplies_milli={r: amount // Q for r, amount in supplies.items()}, reserved_milli=plan.costs,
+        supplies_milli={r: amount // Q for r, amount in supplies.items()}, reserved_milli=original.costs,
         returned_milli={r: amount // Q for r, amount in mission.returned.items()},battle_id=mission.battle_id,outcome=mission.outcome,
         carried_loot_milli=mission.loot,delivered_loot_milli={r:a//Q for r,a in mission.delivered.items()},
         abandoned_milli={r:a//Q for r,a in stock.abandoned.items()},
+        recall_requested_us=mission.recall_requested_us, recalled_us=mission.recalled_us,
         supply_shortage=stock.slow or stock.hungry_us>0 or bool(stock.food_rate and supplies["food"]==0))

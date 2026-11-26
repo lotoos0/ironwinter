@@ -45,6 +45,17 @@ def plan_travel(seed: int, rules: ExplorationRules, military: MilitaryCatalog, s
     speed, frost = min(d.speed for d in definitions), min(d.frost_resistance for d in definitions)
     outward = route(seed, rules, start, target, air=air)
     points = (*outward, *reversed(outward[:-1]))
+    durations = segment_durations(seed, rules, points, speed, frost, air, started_us)
+    recon = max(d.recon for d in definitions)
+    return TravelPlan("travel-1", tuple(points), durations, len(outward) - 1,
+                      sum(s.count * military.units[s.unit].food_per_hour for s in stacks),
+                      sum(s.count * military.units[s.unit].fuel_per_hour for s in stacks),
+                      sum(s.count * military.units[s.unit].cargo * 1000 for s in stacks),
+                      min(4, 2 + recon // 20), speed)
+
+
+def segment_durations(seed: int, rules: ExplorationRules, points: tuple[Point, ...], speed: int,
+                      frost: int, air: bool, started_us: int) -> tuple[int, ...]:
     durations = []
     now = started_us
     for point in points[1:]:
@@ -54,12 +65,16 @@ def plan_travel(seed: int, rules: ExplorationRules, military: MilitaryCatalog, s
         duration = ceil_div(rules.tile_meters * 3_600_000 * terrain * exposure, speed * 1_000_000)
         durations.append(duration)
         now += duration
-    recon = max(d.recon for d in definitions)
-    return TravelPlan("travel-1", tuple(points), tuple(durations), len(outward) - 1,
-                      sum(s.count * military.units[s.unit].food_per_hour for s in stacks),
-                      sum(s.count * military.units[s.unit].fuel_per_hour for s in stacks),
-                      sum(s.count * military.units[s.unit].cargo * 1000 for s in stacks),
-                      min(4, 2 + recon // 20), speed)
+    return tuple(durations)
+
+
+def plan_return(seed: int, rules: ExplorationRules, military: MilitaryCatalog, stacks: tuple[Stack, ...],
+                start: Point, home: Point, started_us: int) -> TravelPlan:
+    """One-way return; the original dispatch quote remains immutable on Mission."""
+    planned = plan_travel(seed, rules, military, stacks, start, home, started_us)
+    return TravelPlan(planned.algorithm, planned.points[:planned.turn_index + 1],
+                      planned.durations_us[:planned.turn_index], 0, planned.food_per_hour,
+                      planned.fuel_per_hour, planned.cargo_milli, planned.vision, planned.speed)
 
 
 def consume(plan: TravelPlan, supplies: dict[str, int], elapsed_us: int) -> dict[str, int]:

@@ -10,7 +10,7 @@ from app.exploration.service import map_view
 from app.models import LoginSession
 from app.security import DB, command_session, current_session, rate_limit
 from app.worlds.service import execute_command, member, visible_world, world_catalog
-from app.worlds.schemas import CommandResult
+from app.worlds.schemas import Command, CommandResult
 from app.worlds.routes import Key
 from app.cities.service import world_clock
 from app.exploration.mission_schemas import DispatchExpedition, DispatchScout, MissionQuote, MissionView
@@ -18,6 +18,7 @@ from app.exploration.mission_service import dispatch, expedition_quote, mission_
 from app.exploration.missions import Mission
 from app.military.models import Army
 from app.simulation.clock import game_time
+from app.exploration.recall import request_recall
 
 router = APIRouter(prefix="/api/v1/worlds", tags=["exploration"])
 Reader = Annotated[LoginSession, Depends(current_session)]
@@ -77,3 +78,9 @@ def missions(world_id: UUID, db: DB, actor: Reader,
         Mission.world_id == world.id, Mission.account_id == actor.account_id)
         .order_by((Mission.status == "completed"), Mission.started_us.desc(), Mission.id).offset(offset).limit(limit))
     return [mission_view(mission, army, now) for mission, army in rows]
+
+
+@router.post("/{world_id}/missions/{mission_id}/recall", response_model=CommandResult)
+def recall(world_id: UUID, mission_id: UUID, body: Command, db: DB, actor: Commander, key: Key) -> CommandResult:
+    return execute_command(db, actor.account_id, key, ["recall", str(world_id), str(mission_id), body.model_dump(mode="json")],
+        lambda: request_recall(db, visible_world(db, world_id, actor.account_id, lock=True), actor.account_id, mission_id, body))

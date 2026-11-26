@@ -248,6 +248,9 @@
         "mission_cargo_capacity": "The army cannot carry enough supplies for this return journey. Add cargo capacity or choose a closer destination.",
         "mission_insufficient_supplies": "Not enough unreserved food or fuel for the journey. Increase production or adjust your civilian reserve target.",
         "npc_not_found": "This NPC site has not been observed by your city.",
+        "mission_not_found": "This mission is unavailable to your city.",
+        "mission_already_returning": "This army is already returning or has completed its mission. Refresh the mission history.",
+        "mission_recall_requested": "A recall order is already pending for this army.",
         "npc_inactive": "This observed site is currently abandoned. Scout it again later.",
         "npc_not_active": "This world does not have NPC encounter rules."
       },
@@ -576,6 +579,9 @@
         "plannedReturn": "Planned return: {{time}}",
         "carried": "Carried food {{food}} · fuel {{fuel}}",
         "returned": "Patrol returned. Remaining food {{food}} · fuel {{fuel}} credited within storage capacity.",
+        "recall": "Recall army",
+        "recallConfirm": "Cancel this mission at the next tile arrival and return home? The current travel segment and supply consumption will continue.",
+        "recallPending": "Recall ordered. The army will turn home at its next tile arrival; its original destination will be abandoned.",
         "away": "Your field armies are on missions. Wait for their return or prepare another populated field army."
       },
       "missionStates": {
@@ -622,6 +628,7 @@
         "defeat": "The army lost the encounter.",
         "draw": "The encounter ended in a draw.",
         "destroyed": "All participating troops were lost. No cargo returned.",
+        "recalled": "The army was recalled and abandoned its original destination.",
         "target_empty": "The target was already abandoned on arrival; the army is returning without a battle."
       }
     }
@@ -875,6 +882,9 @@
         "mission_cargo_capacity": "Armia nie uniesie zapasów na całą podróż powrotną. Dodaj ładowność lub wybierz bliższy cel.",
         "mission_insufficient_supplies": "Za mało niezarezerwowanej żywności lub paliwa na podróż. Zwiększ produkcję lub zmień cel rezerw mieszkańców.",
         "npc_not_found": "To miejsce NPC nie zostało rozpoznane przez Twoje miasto.",
+        "mission_not_found": "Ta misja nie jest dostępna dla Twojego miasta.",
+        "mission_already_returning": "Ta armia już wraca albo zakończyła misję. Odśwież historię misji.",
+        "mission_recall_requested": "Ta armia już oczekuje na wykonanie rozkazu powrotu.",
         "npc_inactive": "To rozpoznane miejsce jest obecnie opuszczone. Wyślij zwiad ponownie później.",
         "npc_not_active": "Ten świat nie ma reguł spotkań NPC."
       },
@@ -1203,6 +1213,9 @@
         "plannedReturn": "Planowany powrót: {{time}}",
         "carried": "Niesiona żywność {{food}} · paliwo {{fuel}}",
         "returned": "Patrol wrócił. Pozostała żywność {{food}} · paliwo {{fuel}} dodane w granicach pojemności magazynu.",
+        "recall": "Odwołaj armię",
+        "recallConfirm": "Przerwać misję przy dotarciu do następnego pola i wrócić do domu? Bieżący odcinek podróży i zużycie zapasów będą kontynuowane.",
+        "recallPending": "Wydano rozkaz powrotu. Armia zawróci przy dotarciu do następnego pola i porzuci pierwotny cel.",
         "away": "Twoje armie polowe wykonują misje. Poczekaj na powrót lub przygotuj kolejną armię polową z jednostkami."
       },
       "missionStates": {
@@ -1249,6 +1262,7 @@
         "defeat": "Armia przegrała starcie.",
         "draw": "Starcie zakończyło się remisem.",
         "destroyed": "Utracono wszystkie uczestniczące jednostki. Ładunek nie wrócił.",
+        "recalled": "Armię odwołano. Pierwotny cel został porzucony.",
         "target_empty": "Cel był już opuszczony w chwili przybycia; armia wraca bez walki."
       }
     }

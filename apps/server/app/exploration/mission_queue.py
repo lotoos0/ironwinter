@@ -23,12 +23,21 @@ from app.worlds.models import World, WorldClock
 plan_adapter: TypeAdapter[TravelPlan] = TypeAdapter(TravelPlan)
 
 
-def decode(mission: Mission) -> TravelPlan:
+def dispatch_plan(mission: Mission) -> TravelPlan:
     if fingerprint(mission.plan) != mission.plan_hash:
         raise RuntimeError("Mission plan integrity failure")
-    plan = plan_adapter.validate_json(canonical(mission.plan), strict=True)
+    return plan_adapter.validate_json(canonical(mission.plan), strict=True)
+
+
+def decode(mission: Mission) -> TravelPlan:
+    dispatch_plan(mission)
+    payload = mission.return_plan or mission.plan
+    expected = mission.return_plan_hash if mission.return_plan else mission.plan_hash
+    if fingerprint(payload) != expected:
+        raise RuntimeError("Mission plan integrity failure")
+    plan = plan_adapter.validate_json(canonical(payload), strict=True)
     if (plan.algorithm != "travel-1" or len(plan.points) != len(plan.durations_us) + 1
-            or not 0 < plan.turn_index < len(plan.points) - 1
+            or not (plan.turn_index == 0 if mission.return_plan else 0 < plan.turn_index < len(plan.points) - 1)
             or not 0 <= mission.step < len(plan.points) or any(d <= 0 for d in plan.durations_us)):
         raise RuntimeError("Invalid mission plan")
     return plan
@@ -59,11 +68,15 @@ def apply_step(db: Session, world: World, city: City, catalog: Catalog, mission:
     survivors=attrition(db,world,city,catalog,mission,stock)
     if city.population!=population_before:
         replan_city(db,world,city,catalog)
-    if survivors and mission.kind=="expedition" and mission.step==plan.turn_index:
+    recalling = survivors and mission.recall_requested_us is not None and mission.recalled_us is None
+    if survivors and not recalling and mission.kind=="expedition" and mission.step==plan.turn_index:
         from app.npc.encounters import encounter
         survivors=encounter(db,world,city,catalog,army,mission,stock)
     if survivors:
         observe(db, world, city.account_id, circle(plan.points[mission.step], plan.vision), due)
+    if recalling:
+        from app.exploration.recall import turn_home
+        plan = turn_home(db, world, catalog, mission, plan, due)
     if not survivors:
         abandon_all(mission,stock)
         mission.outcome="destroyed"

@@ -55,6 +55,6 @@ export function WorldMap({ city, identity, command, stale, onReport }: { city: C
             campId={tile.intel?.camp?.id} campPhase={tile.intel?.camp?.phase}
             atHome={tile.x === data.origin.x && tile.y === data.origin.y} stale={stale || query.isError || data.catching_up}/>
         </aside>}</div></>}
-    <Missions city={city} identity={identity} onReport={onReport}/>
+    <Missions city={city} identity={identity} onReport={onReport} command={command}/>
   </section>;
 }
