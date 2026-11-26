@@ -1,0 +1,80 @@
+name: ironwinter
+x-server: &server
+  build:
+    context: apps/server
+    target: runtime
+  env_file: .env
+  init: true
+  restart: unless-stopped
+  mem_limit: 512m
+  cpus: 1
+  security_opt: [no-new-privileges:true]
+services:
+  db:
+    image: postgres:17.4-alpine
+    environment:
+      POSTGRES_USER: ironwinter
+      POSTGRES_DB: ironwinter
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy .env.example to .env}
+    volumes: [database:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U ironwinter]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+    mem_limit: 1g
+  redis:
+    image: redis:7.4.3-alpine
+    command: [redis-server, --maxmemory, 128mb, --maxmemory-policy, noeviction]
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+    mem_limit: 256m
+  migrate:
+    <<: *server
+    restart: 'no'
+    command: [.venv/bin/alembic, upgrade, head]
+    depends_on:
+      db: {condition: service_healthy}
+  api:
+    <<: *server
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, .venv/bin/python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health/ready')"]
+      interval: 10s
+      retries: 10
+  worker:
+    <<: *server
+    command: [.venv/bin/python, -m, app.worker]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+  test:
+    <<: *server
+    profiles: [test]
+    restart: 'no'
+    build:
+      context: apps/server
+      target: verification
+    environment:
+      DATABASE_URL: postgresql+psycopg://ironwinter:${POSTGRES_PASSWORD}@db:5432/ironwinter_test
+      REDIS_URL: redis://redis:6379/15
+    command: [.venv/bin/pytest, -q]
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    ports: [127.0.0.1:8080:8080]
+    depends_on:
+      api: {condition: service_healthy}
+    restart: unless-stopped
+    mem_limit: 256m
+    security_opt: [no-new-privileges:true]
+volumes:
+  database:

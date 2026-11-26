@@ -1,0 +1,38 @@
+name: Verification
+on: [push, pull_request]
+jobs:
+  foundation:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17.4-alpine
+        env:
+          POSTGRES_USER: ironwinter
+          POSTGRES_PASSWORD: integration-only
+          POSTGRES_DB: ironwinter_test
+        ports: ['5432:5432']
+        options: --health-cmd="pg_isready -U ironwinter" --health-interval=5s --health-retries=20
+      redis:
+        image: redis:7.4.3-alpine
+        ports: ['6379:6379']
+    env:
+      DATABASE_URL: postgresql+psycopg://ironwinter:integration-only@localhost:5432/ironwinter_test
+      REDIS_URL: redis://localhost:6379/0
+      APP_ORIGIN: http://localhost:8080
+      COOKIE_SECURE: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: pnpm/action-setup@v4
+        with: {version: '10.8.1'}
+      - uses: astral-sh/setup-uv@v6
+        with: {version: '0.6.17', python-version: '3.12'}
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck && pnpm test && pnpm build
+      - run: uv sync --frozen
+        working-directory: apps/server
+      - run: uv run ruff check app tests migrations && uv run mypy app
+        working-directory: apps/server
+      - run: uv run alembic upgrade head && uv run pytest -q && uv run alembic check
+        working-directory: apps/server

@@ -13,3 +13,8 @@
 1. Python/FastAPI + React/TypeScript stack. 2. Docker Compose on Proxmox homelab. 3. AI and licensed open assets. 4. Email/password, future OAuth. 5. Full Game Master panel. 6. Autonomous milestones with tests. 7. English code/docs. 8. Markdown package plus master and agent instructions.
 ## Provisional engineering decisions
 120-day default; public season calendar independent of simulation speed; solo season advances in simulation time. Main city cannot be permanently captured. Seasonal power resets; account cosmetics/history persist. Seasonal gear rewards are cosmetic or usable only within the current season. All numbers and content names below require playtesting. Record changes here with rationale and migration impact.
+
+## Implementation decisions — 2026-11-26
+- M0 is a local-only authentication foundation. Registration accepts an address without enumeration; verification/reset and account lifecycle controls are still release requirements. No public-world access is permitted by this foundation. Migration impact: initial accounts/sessions schema only.
+- Browser sessions use hashed opaque tokens stored server-side, seven-day expiry, HttpOnly SameSite=Strict cookies, strict configured Origin for commands, and per-session CSRF for logout. Login replaces the current browser session; session resumption rotates the CSRF secret. Production cookies default to Secure; explicit local configuration permits HTTP on loopback.
+- M0 original furnace artwork is CSS geometry, recorded in assets/manifest.json. Atmospheric raster assets are not needed for foundation acceptance; complete licensed artwork remains M10 work.
