@@ -14,10 +14,12 @@ from app.models import Account, LoginSession
 from app.security import DB, cache, current_session, digest, origin, rate_limit, secure
 from app.worlds.routes import router as worlds_router
 from app.admin.routes import router as admin_router
+from app.military.routes import router as military_router
 
 app = FastAPI(title="IRONWINTER", version="0.1.0")
 app.include_router(worlds_router)
 app.include_router(admin_router)
+app.include_router(military_router)
 hasher = PasswordHasher()
 dummy_hash = hasher.hash(secrets.token_urlsafe(32))
 

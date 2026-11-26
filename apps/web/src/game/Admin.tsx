@@ -19,13 +19,14 @@ export function Admin({ identity, command, city, onCreated }: {
       <form onSubmit={event => {
         event.preventDefault(); const data = new FormData(event.currentTarget);
         const body: components['schemas']['CreateWorld'] = { name: String(data.get('name')).trim(),
-          ruleset: 'survival-1',
+          ruleset: String(data.get('ruleset')) as components['schemas']['CreateWorld']['ruleset'],
           speed: Number(data.get('speed')) as 1 | 5 | 10,
           mode: String(data.get('mode')) as 'public' | 'development', reason: String(data.get('reason')).trim() };
         command.run('/admin/worlds', body, onCreated);
       }}><label>{t('worldName')}<input name="name" minLength={3} maxLength={64} required/></label>
         <label>{t('worldType')}<select name="mode" defaultValue="development"><option value="development">{t('worldMode.development')}</option><option value="public">{t('worldMode.public')}</option></select></label>
         <label>{t('serverSpeed')}<select name="speed" defaultValue="1">{[1, 5, 10].map(speed => <option key={speed} value={speed}>×{speed}</option>)}</select></label>
+        <label>{t('militaryUI.ruleset')}<select name="ruleset" defaultValue="survival-1"><option value="survival-1">{t('militaryUI.survivalRules')}</option><option value="military-1">{t('militaryUI.militaryRules')}</option><option value="foundation-1">{t('militaryUI.foundationRules')}</option></select></label>
         <label>{t('auditReason')}<input name="reason" minLength={8} maxLength={300} required/></label>
         <p>{t('fixedSpeedExplanation')}</p><button disabled={command.busy}>{t('createWorld')}</button>
       </form></section>

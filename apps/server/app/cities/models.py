@@ -14,6 +14,7 @@ class City(Base):
         ForeignKeyConstraint(["world_id", "account_id"],
                              ["world_memberships.world_id", "world_memberships.account_id"]),
         UniqueConstraint("world_id", "id"),
+        UniqueConstraint("world_id", "id", "account_id", name="uq_city_owner"),
         UniqueConstraint("world_id", "account_id"),
         CheckConstraint("population >= 0 AND workforce >= 0 AND workforce <= population",
                         name="city_population"),

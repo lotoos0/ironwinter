@@ -6,13 +6,14 @@ import { useCommand } from './useCommand';
 import { Worlds } from './Worlds';
 import { City } from './City';
 import { Admin } from './Admin';
+import { Military } from './Military';
 import { ErrorNotice } from './common';
 
 export function Game({ identity, logout, loggingOut }: { identity: Identity; logout: () => void; loggingOut: boolean }) {
   const { t } = useTranslation();
   const storageKey = `ironwinter-world:${identity.email}`;
   const [worldId, setWorldId] = useState<string | null>(() => localStorage.getItem(storageKey));
-  const [page, setPage] = useState<'worlds' | 'city' | 'admin'>(worldId ? 'city' : 'worlds');
+  const [page, setPage] = useState<'worlds' | 'city' | 'admin' | 'military'>(worldId ? 'city' : 'worlds');
   const command = useCommand(identity);
   const city = useQuery({ queryKey: ['game', identity.email, 'city', worldId],
     queryFn: () => api.city(worldId!), enabled: !!worldId, refetchInterval: 3000, retry: false });
@@ -25,6 +26,7 @@ export function Game({ identity, logout, loggingOut }: { identity: Identity; log
     <nav className="command-nav" aria-label={t('navigation')}>
       <div><button className="nav-button" aria-current={page === 'worlds' ? 'page' : undefined} onClick={() => setPage('worlds')}>{t('worlds')}</button>
         {worldId && <button className="nav-button" aria-current={page === 'city' ? 'page' : undefined} onClick={() => setPage('city')}>{t('city')}</button>}
+        {city.data?.military_available && <button className="nav-button" aria-current={page === 'military' ? 'page' : undefined} onClick={() => setPage('military')}>{t('militaryUI.title')}</button>}
         {identity.role === 'admin' && <button className="nav-button" aria-current={page === 'admin' ? 'page' : undefined} onClick={() => setPage('admin')}>{t('gameMaster')}</button>}</div>
       <div className="identity"><span>{identity.email}</span><button className="secondary" disabled={loggingOut || command.pending} onClick={logout}>{t('logout')}</button></div>
     </nav>
@@ -37,6 +39,7 @@ export function Game({ identity, logout, loggingOut }: { identity: Identity; log
     {page !== 'worlds' && worldId && <ErrorNotice error={city.error} retry={() => void city.refetch()}/>}
     {page === 'city' && city.isPending && <p role="status">{t('waiting')}</p>}
     {page === 'city' && city.data && <City key={city.data.id} city={city.data} identity={identity} command={command} stale={city.isError}/>}
+    {page === 'military' && city.data?.military_available && <Military key={city.data.id} city={city.data} identity={identity} command={command} stale={city.isError}/>}
     {page === 'admin' && identity.role === 'admin' && <Admin identity={identity} command={command} city={city.data} onCreated={() => setPage('worlds')}/>}
   </div>;
 }

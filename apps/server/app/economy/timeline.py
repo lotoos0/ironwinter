@@ -2,7 +2,7 @@
 from dataclasses import dataclass, field
 
 from app.content import Catalog
-from app.economy.engine import Building, State, Trace, advance, ensure_plan, release_plan
+from app.economy.engine import FACTOR, Building, State, Trace, advance, ceil_div, ensure_plan, release_plan
 
 
 @dataclass
@@ -17,6 +17,9 @@ class WorkOrder:
     kind: str = "construction"
     completed_us: int | None = None
     paused_reason: str | None = None
+    unit: str | None = None
+    count: int = 0
+    work_residual: int = 0
 
 
 @dataclass
@@ -39,11 +42,14 @@ def active_orders(orders: list[WorkOrder]) -> list[WorkOrder]:
                   key=lambda order: (order.started_us, order.identifier))
 
 
-def assign_work(state: State, catalog: Catalog, orders: list[WorkOrder], trace: Trace) -> list[WorkOrder]:
+def assign_work(state: State, catalog: Catalog, orders: list[WorkOrder], trace: Trace) -> list[tuple[WorkOrder, int]]:
     active = active_orders(orders)
-    if state.construction_jobs != len(active):
+    construction_count = sum(order.kind != "recruitment" for order in active)
+    training = {order.identifier: catalog.military.units[order.unit].training_workers for order in active
+                if order.kind == "recruitment" and catalog.military and order.unit}
+    if state.construction_jobs != construction_count or state.training_workers != training:
         release_plan(state, trace)
-        state.construction_jobs = len(active)
+        state.construction_jobs, state.training_workers = construction_count, training
     plan = ensure_plan(state, catalog, trace)
     available = plan.workers["construction"]
     required = catalog.construction.workers_per_job
@@ -51,6 +57,20 @@ def assign_work(state: State, catalog: Catalog, orders: list[WorkOrder], trace: 
               for name in catalog.buildings}
     running = []
     for order in active:
+        if order.kind == "recruitment":
+            assert catalog.military is not None and order.unit is not None
+            unit = catalog.military.units[order.unit]
+            building = next((b for b in state.buildings if b.number == order.plot and b.kind == unit.facility), None)
+            if building is None or any(levels[parent] < level for parent, level in unit.requires.items()):
+                order.paused_reason = "prerequisites"
+            elif plan.workers.get("training:" + order.identifier, 0) < unit.training_workers:
+                order.paused_reason = "workforce"
+            elif plan.operating_factors.get(order.plot, 0) == 0:
+                order.paused_reason = "facility"
+            else:
+                order.paused_reason = None
+                running.append((order, plan.operating_factors[order.plot]))
+            continue
         definition = catalog.buildings[order.building]
         if order.kind == "construction" and any(levels[parent] < level for parent, level in definition.requires.items()):
             order.paused_reason = "prerequisites"
@@ -59,11 +79,16 @@ def assign_work(state: State, catalog: Catalog, orders: list[WorkOrder], trace: 
         else:
             order.paused_reason = None
             available -= required
-            running.append(order)
+            running.append((order, FACTOR))
     return running
 
 
-def finish_order(state: State, order: WorkOrder) -> None:
+def finish_order(state: State, catalog: Catalog, order: WorkOrder) -> None:
+    if order.kind == "recruitment":
+        assert catalog.military is not None and order.unit is not None
+        state.military_fuel_per_hour += catalog.military.units[order.unit].fuel_per_hour * order.count
+        order.completed_us, order.paused_reason, order.work_residual = state.time_us, None, 0
+        return
     building = next((b for b in state.buildings if b.number == order.plot), None)
     if order.kind == "repair":
         if building is None or building.kind != order.building or building.level != order.target_level:
@@ -92,13 +117,18 @@ def advance_timeline(state: State, catalog: Catalog, orders: list[WorkOrder], ta
     """
     if (target_us < state.time_us or max_segments < 1
             or len({order.identifier for order in orders}) != len(orders)
-            or len({order.plot for order in active_orders(orders)}) != len(active_orders(orders))
-            or any(order.building not in catalog.buildings or order.kind not in {"construction", "repair"}
+            or len({(order.plot, order.kind == "recruitment") for order in active_orders(orders)}) != len(active_orders(orders))
+            or any(order.building not in catalog.buildings or order.kind not in {"construction", "repair", "recruitment"}
                    or not 0 <= order.plot < 12 or not 1 <= order.ring <= 3
                    or not 1 <= order.target_level <= catalog.buildings[order.building].max_level
-                   or order.remaining_work_us < 0 or not 0 <= order.started_us <= state.time_us
+                   or order.remaining_work_us < 0 or not 0 <= order.work_residual < FACTOR
+                   or not 0 <= order.started_us <= state.time_us
                    for order in orders)):
         raise ValueError("Invalid work timeline")
+    if any(order.kind == "recruitment" and (catalog.military is None or order.unit not in catalog.military.units
+            or not 1 <= order.count <= 1000 or catalog.military.units[order.unit].facility != order.building)
+           for order in orders):
+        raise ValueError("Invalid recruitment timeline")
     result = TimelineTrace()
     while True:
         running = assign_work(state, catalog, orders, result.economy)
@@ -106,18 +136,20 @@ def advance_timeline(state: State, catalog: Catalog, orders: list[WorkOrder], ta
         if completed:
             release_plan(state, result.economy)
             for order in completed:
-                finish_order(state, order)
+                finish_order(state, catalog, order)
                 result.completed.append((order.identifier, state.time_us))
             continue
         if state.time_us == target_us or result.economy.segments >= max_segments:
             break
         assert state.plan is not None
         boundary = min(target_us, state.plan.end_us,
-                       min((state.time_us + order.remaining_work_us for order in running), default=target_us))
+                       min((state.time_us + ceil_div(order.remaining_work_us * FACTOR - order.work_residual, factor)
+                            for order, factor in running), default=target_us))
         before = state.time_us
         # One engine segment may stop earlier at an inventory boundary. Crew
         # allocation belongs to that exact interval, before any hourly replan.
         merge_trace(result.economy, advance(state, catalog, boundary, max_segments=1))
-        for order in running:
-            order.remaining_work_us -= state.time_us - before
+        for order, factor in running:
+            progress, order.work_residual = divmod((state.time_us - before) * factor + order.work_residual, FACTOR)
+            order.remaining_work_us -= progress
     return result

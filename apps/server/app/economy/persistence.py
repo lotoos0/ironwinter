@@ -48,7 +48,14 @@ def load_state(db: Session, world: World, city: City, catalog: Catalog) -> State
         WorkforcePriority.world_id == world.id, WorkforcePriority.city_id == city.id,
     ).order_by(WorkforcePriority.priority)))
     data["construction_jobs"] = db.scalar(select(func.count()).select_from(Job).where(
-        Job.world_id == world.id, Job.city_id == city.id, Job.status == "active")) or 0
+        Job.world_id == world.id, Job.city_id == city.id, Job.status == "active", Job.kind != "recruitment")) or 0
+    if catalog.military is not None:
+        from app.military.persistence import totals
+        military = totals(db, city, catalog)
+        data["mobilized"] = military.mobilized
+        data["training_workers"] = military.training_workers
+        data["military_food_per_hour"] = military.food_per_hour
+        data["military_fuel_per_hour"] = military.fuel_per_hour
     state = restore_snapshot(payload, catalog)
     clock = db.get(WorldClock, world.id)
     if state.time_us != checkpoint.settled_us or state.seed != world.seed or clock is None or state.speed != clock.speed:
@@ -76,6 +83,9 @@ def save_state(db: Session, world: World, city: City, catalog: Catalog, state: S
     payload = export_snapshot(state, catalog)
     for derived in ("stocks", "buildings", "population", "region", "priorities", "construction_jobs"):
         payload["state"].pop(derived)
+    if catalog.military is not None:
+        for derived in ("mobilized", "training_workers", "military_food_per_hour", "military_fuel_per_hour"):
+            payload["state"].pop(derived)
     checkpoint = db.get(EconomyCheckpoint, (world.id, city.id))
     if checkpoint is None:
         checkpoint = EconomyCheckpoint(world_id=world.id, city_id=city.id, catalog_id=world.catalog_id,

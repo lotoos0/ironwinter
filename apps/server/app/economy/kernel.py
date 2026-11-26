@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.cities.models import City, Plot
 from app.content import Catalog
-from app.economy.engine import State, Trace, advance, release_plan
+from app.economy.engine import FACTOR, State, Trace, advance, ceil_div, release_plan
 from app.economy.models import EconomyCheckpoint
 from app.economy.persistence import load_state, save_state
 from app.economy.timeline import TimelineTrace, WorkOrder, advance_timeline
@@ -12,6 +12,7 @@ from app.simulation.models import Job, Outbox, ScheduledEvent
 from app.weather.engine import HOUR_US
 from app.weather.persistence import save_weather
 from app.worlds.models import World, WorldClock
+from app.military.persistence import complete_recruitment
 
 
 def replan_city(db: Session, world: World, city: City, catalog: Catalog) -> State:
@@ -36,7 +37,8 @@ def work_orders(db: Session, world: World, city: City) -> tuple[list[Job], list[
             raise RuntimeError("Invalid survival work order")
         orders.append(WorkOrder(str(job.id), job.plot_number, job.building, job.target_level,
                                 plot.ring, job.started_us, job.remaining_work_us, job.kind,
-                                paused_reason=job.paused_reason))
+                                paused_reason=job.paused_reason, unit=job.unit, count=job.unit_count,
+                                work_residual=job.work_residual))
     return jobs, orders
 
 
@@ -59,6 +61,7 @@ def settle_timeline(db: Session, world: World, city: City, catalog: Catalog, tar
     for job in jobs:
         order = by_identifier[str(job.id)]
         job.remaining_work_us, job.paused_reason = order.remaining_work_us, order.paused_reason
+        job.work_residual = order.work_residual
         completed = order.completed_us is not None
         events = list(db.scalars(select(ScheduledEvent).where(
             ScheduledEvent.world_id == world.id, ScheduledEvent.job_id == job.id,
@@ -69,16 +72,24 @@ def settle_timeline(db: Session, world: World, city: City, catalog: Catalog, tar
             assert order.completed_us is not None
             plot = db.get(Plot, (world.id, city.id, order.plot))
             assert plot is not None
-            plot.level = order.target_level
+            if job.kind == "recruitment":
+                complete_recruitment(db, city, job, order.completed_us)
+            else:
+                plot.level = order.target_level
             job.status, job.due_us = "completed", order.completed_us
             clock.revision += 1
             db.add(Outbox(world_id=world.id, account_id=city.account_id, revision=clock.revision,
-                          kind="repair_completed" if job.kind == "repair" else "construction_completed",
+                          kind={"repair": "repair_completed", "recruitment": "recruitment_completed"}.get(job.kind, "construction_completed"),
                           payload={"entity_id": str(job.id)}, published=False))
         else:
             # An estimate while staffed; a paused order wakes at the next hourly
             # allocation boundary. Completion is decided by remaining work only.
-            job.due_us = max(job.started_us + 1, state.time_us + order.remaining_work_us)
+            factor = state.plan.operating_factors.get(job.plot_number, FACTOR) if job.kind == "recruitment" else FACTOR
+            estimate = (state.plan.end_us - state.time_us if order.paused_reason or factor == 0 else
+                        ceil_div(order.remaining_work_us * FACTOR - order.work_residual, factor))
+            if job.kind == "recruitment":
+                estimate = min(estimate, state.plan.end_us - state.time_us)
+            job.due_us = max(job.started_us + 1, state.time_us + estimate)
         for event in events:
             event.done = completed
             if not completed:

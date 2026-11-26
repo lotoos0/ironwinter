@@ -808,6 +808,301 @@
         }
       }
     },
+    "/api/v1/worlds/{world_id}/military": {
+      "get": {
+        "tags": [
+          "military"
+        ],
+        "summary": "View",
+        "operationId": "view_api_v1_worlds__world_id__military_get",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MilitaryView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/worlds/{world_id}/military/recruit": {
+      "post": {
+        "tags": [
+          "military"
+        ],
+        "summary": "Recruitment",
+        "operationId": "recruitment_api_v1_worlds__world_id__military_recruit_post",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecruitCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/worlds/{world_id}/armies": {
+      "post": {
+        "tags": [
+          "military"
+        ],
+        "summary": "Army",
+        "operationId": "army_api_v1_worlds__world_id__armies_post",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateArmy"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/worlds/{world_id}/armies/transfer": {
+      "post": {
+        "tags": [
+          "military"
+        ],
+        "summary": "Move",
+        "operationId": "move_api_v1_worlds__world_id__armies_transfer_post",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransferUnits"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/worlds/{world_id}/armies/demobilize": {
+      "post": {
+        "tags": [
+          "military"
+        ],
+        "summary": "Release",
+        "operationId": "release_api_v1_worlds__world_id__armies_demobilize_post",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemobilizeUnits"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/health/live": {
       "get": {
         "summary": "Live",
@@ -1035,6 +1330,43 @@
         ],
         "title": "AdvanceTime"
       },
+      "ArmyView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "units": {
+            "items": {
+              "$ref": "#/components/schemas/StackView"
+            },
+            "type": "array",
+            "title": "Units"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "status",
+          "units"
+        ],
+        "title": "ArmyView"
+      },
       "AuditView": {
         "properties": {
           "id": {
@@ -1173,6 +1505,11 @@
                 "type": "null"
               }
             ]
+          },
+          "military_available": {
+            "type": "boolean",
+            "title": "Military Available",
+            "default": false
           }
         },
         "type": "object",
@@ -1307,6 +1644,35 @@
         ],
         "title": "ConstructionCommand"
       },
+      "CreateArmy": {
+        "properties": {
+          "expected_revision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Revision"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 3,
+            "pattern": "\\S",
+            "title": "Name"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "CreateArmy"
+      },
       "CreateWorld": {
         "properties": {
           "expected_revision": {
@@ -1357,7 +1723,8 @@
             "type": "string",
             "enum": [
               "foundation-1",
-              "survival-1"
+              "survival-1",
+              "military-1"
             ],
             "title": "Ruleset",
             "default": "survival-1"
@@ -1391,6 +1758,47 @@
           "password"
         ],
         "title": "Credentials"
+      },
+      "DemobilizeUnits": {
+        "properties": {
+          "expected_revision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Revision"
+          },
+          "army_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Army Id"
+          },
+          "unit": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Unit"
+          },
+          "count": {
+            "type": "integer",
+            "maximum": 1000000.0,
+            "minimum": 1.0,
+            "title": "Count"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "army_id",
+          "unit",
+          "count"
+        ],
+        "title": "DemobilizeUnits"
       },
       "ForecastView": {
         "properties": {
@@ -1631,6 +2039,101 @@
         ],
         "title": "LedgerView"
       },
+      "MilitaryView": {
+        "properties": {
+          "city_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "City Id"
+          },
+          "clock": {
+            "$ref": "#/components/schemas/ClockView"
+          },
+          "simulated_us": {
+            "type": "integer",
+            "title": "Simulated Us"
+          },
+          "mobilized": {
+            "type": "integer",
+            "title": "Mobilized"
+          },
+          "available_manpower": {
+            "type": "integer",
+            "title": "Available Manpower"
+          },
+          "supply_permille": {
+            "type": "integer",
+            "title": "Supply Permille"
+          },
+          "food_per_hour": {
+            "type": "integer",
+            "title": "Food Per Hour"
+          },
+          "fuel_per_hour": {
+            "type": "integer",
+            "title": "Fuel Per Hour"
+          },
+          "quantity_scale": {
+            "type": "integer",
+            "title": "Quantity Scale"
+          },
+          "balances": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Balances"
+          },
+          "armies": {
+            "items": {
+              "$ref": "#/components/schemas/ArmyView"
+            },
+            "type": "array",
+            "title": "Armies"
+          },
+          "training": {
+            "items": {
+              "$ref": "#/components/schemas/TrainingView"
+            },
+            "type": "array",
+            "title": "Training"
+          },
+          "catalog": {
+            "items": {
+              "$ref": "#/components/schemas/RecruitOption"
+            },
+            "type": "array",
+            "title": "Catalog"
+          },
+          "catching_up": {
+            "type": "boolean",
+            "title": "Catching Up"
+          },
+          "army_limit": {
+            "type": "integer",
+            "title": "Army Limit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "city_id",
+          "clock",
+          "simulated_us",
+          "mobilized",
+          "available_manpower",
+          "supply_permille",
+          "food_per_hour",
+          "fuel_per_hour",
+          "quantity_scale",
+          "balances",
+          "armies",
+          "training",
+          "catalog",
+          "catching_up",
+          "army_limit"
+        ],
+        "title": "MilitaryView"
+      },
       "PlotView": {
         "properties": {
           "number": {
@@ -1741,6 +2244,78 @@
         ],
         "title": "Quote"
       },
+      "RecruitCommand": {
+        "properties": {
+          "expected_revision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Revision"
+          },
+          "plot": {
+            "type": "integer",
+            "maximum": 11.0,
+            "minimum": 0.0,
+            "title": "Plot"
+          },
+          "unit": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Unit"
+          },
+          "count": {
+            "type": "integer",
+            "maximum": 1000.0,
+            "minimum": 1.0,
+            "title": "Count"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "plot",
+          "unit",
+          "count"
+        ],
+        "title": "RecruitCommand"
+      },
+      "RecruitOption": {
+        "properties": {
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "definition": {
+            "$ref": "#/components/schemas/UnitDefinition"
+          },
+          "faction_unlocked": {
+            "type": "boolean",
+            "title": "Faction Unlocked"
+          },
+          "eligible_plots": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Eligible Plots"
+          }
+        },
+        "type": "object",
+        "required": [
+          "unit",
+          "definition",
+          "faction_unlocked",
+          "eligible_plots"
+        ],
+        "title": "RecruitOption"
+      },
       "RepairCommand": {
         "properties": {
           "expected_revision": {
@@ -1820,6 +2395,29 @@
           "depletion_us"
         ],
         "title": "ResourceFlowView"
+      },
+      "StackView": {
+        "properties": {
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "wound_milli": {
+            "type": "integer",
+            "title": "Wound Milli"
+          }
+        },
+        "type": "object",
+        "required": [
+          "unit",
+          "count",
+          "wound_milli"
+        ],
+        "title": "StackView"
       },
       "SurvivalCommand": {
         "properties": {
@@ -1988,6 +2586,351 @@
           "resources"
         ],
         "title": "SurvivalView"
+      },
+      "TrainingView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "plot": {
+            "type": "integer",
+            "title": "Plot"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "started_us": {
+            "type": "integer",
+            "title": "Started Us"
+          },
+          "due_us": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Us"
+          },
+          "remaining_work_us": {
+            "type": "integer",
+            "title": "Remaining Work Us"
+          },
+          "paused_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paused Reason"
+          },
+          "cost": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Cost"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "plot",
+          "unit",
+          "count",
+          "status",
+          "started_us",
+          "due_us",
+          "remaining_work_us",
+          "paused_reason",
+          "cost"
+        ],
+        "title": "TrainingView"
+      },
+      "TransferUnits": {
+        "properties": {
+          "expected_revision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Revision"
+          },
+          "source_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Source Id"
+          },
+          "target_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Target Id"
+          },
+          "unit": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Unit"
+          },
+          "count": {
+            "type": "integer",
+            "maximum": 1000000.0,
+            "minimum": 1.0,
+            "title": "Count"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source_id",
+          "target_id",
+          "unit",
+          "count"
+        ],
+        "title": "TransferUnits"
+      },
+      "UnitDefinition": {
+        "properties": {
+          "unit_class": {
+            "type": "string",
+            "enum": [
+              "soft",
+              "hard",
+              "air",
+              "structure"
+            ],
+            "title": "Unit Class"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "infantry",
+              "vehicle",
+              "artillery",
+              "aircraft",
+              "support",
+              "rail",
+              "fortification"
+            ],
+            "title": "Role"
+          },
+          "hp": {
+            "type": "integer",
+            "maximum": 1000000.0,
+            "minimum": 1.0,
+            "title": "Hp"
+          },
+          "soft_attack": {
+            "type": "integer",
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Soft Attack"
+          },
+          "hard_attack": {
+            "type": "integer",
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Hard Attack"
+          },
+          "air_attack": {
+            "type": "integer",
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Air Attack"
+          },
+          "siege_attack": {
+            "type": "integer",
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Siege Attack"
+          },
+          "armor": {
+            "type": "integer",
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Armor"
+          },
+          "penetration": {
+            "type": "integer",
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Penetration"
+          },
+          "speed": {
+            "type": "integer",
+            "maximum": 500.0,
+            "minimum": 1.0,
+            "title": "Speed"
+          },
+          "range": {
+            "type": "integer",
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "Range"
+          },
+          "recon": {
+            "type": "integer",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Recon"
+          },
+          "frost_resistance": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Frost Resistance"
+          },
+          "cargo": {
+            "type": "integer",
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Cargo"
+          },
+          "counters": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Counters"
+          },
+          "target_weights": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Target Weights"
+          },
+          "cost": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Cost"
+          },
+          "seconds": {
+            "type": "integer",
+            "maximum": 86400.0,
+            "minimum": 1.0,
+            "title": "Seconds"
+          },
+          "manpower": {
+            "type": "integer",
+            "maximum": 50.0,
+            "minimum": 1.0,
+            "title": "Manpower"
+          },
+          "training_workers": {
+            "type": "integer",
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Training Workers"
+          },
+          "food_per_hour": {
+            "type": "integer",
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Food Per Hour"
+          },
+          "fuel_per_hour": {
+            "type": "integer",
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Fuel Per Hour"
+          },
+          "tier": {
+            "type": "integer",
+            "maximum": 3.0,
+            "minimum": 1.0,
+            "title": "Tier"
+          },
+          "facility": {
+            "type": "string",
+            "title": "Facility"
+          },
+          "requires": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Requires"
+          },
+          "faction": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "black_oil",
+                  "iron_rail",
+                  "eternal_flame",
+                  "foundry"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Faction"
+          },
+          "movement": {
+            "type": "string",
+            "enum": [
+              "land",
+              "air",
+              "rail"
+            ],
+            "title": "Movement",
+            "default": "land"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "unit_class",
+          "role",
+          "hp",
+          "soft_attack",
+          "hard_attack",
+          "air_attack",
+          "siege_attack",
+          "armor",
+          "penetration",
+          "speed",
+          "range",
+          "recon",
+          "frost_resistance",
+          "cargo",
+          "cost",
+          "seconds",
+          "manpower",
+          "training_workers",
+          "food_per_hour",
+          "fuel_per_hour",
+          "tier",
+          "facility",
+          "requires"
+        ],
+        "title": "UnitDefinition"
       },
       "ValidationError": {
         "properties": {

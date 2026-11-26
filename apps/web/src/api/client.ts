@@ -5,6 +5,7 @@ export type World = components['schemas']['WorldView'];
 export type Quote = components['schemas']['Quote'];
 export type LedgerEntry = components['schemas']['LedgerView'];
 export type AuditEntry = components['schemas']['AuditView'];
+export type MilitaryState = components['schemas']['MilitaryView'];
 export type CommandResult = components['schemas']['CommandResult'];
 export type Identity = { email: string; csrf: string; role: 'admin' | 'player' };
 export type Envelope = { path: string; body: object; key: string };
@@ -38,6 +39,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 export const api = {
   worlds: (offset = 0) => request<World[]>(`/worlds?offset=${offset}&limit=50`),
   city: (world: string) => request<City>(`/worlds/${world}/city`),
+  military: (world: string) => request<MilitaryState>(`/worlds/${world}/military`),
   ledger: (world: string, offset: number) => request<LedgerEntry[]>(`/worlds/${world}/city/ledger?offset=${offset}&limit=25`),
   audit: (offset: number) => request<AuditEntry[]>(`/admin/audit?offset=${offset}&limit=25`),
   async command(envelope: Envelope, csrf: string): Promise<CommandResult> {

@@ -225,6 +225,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/worlds/{world_id}/military": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** View */
+        get: operations["view_api_v1_worlds__world_id__military_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worlds/{world_id}/military/recruit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Recruitment */
+        post: operations["recruitment_api_v1_worlds__world_id__military_recruit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worlds/{world_id}/armies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Army */
+        post: operations["army_api_v1_worlds__world_id__armies_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worlds/{world_id}/armies/transfer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Move */
+        post: operations["move_api_v1_worlds__world_id__armies_transfer_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worlds/{world_id}/armies/demobilize": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Release */
+        post: operations["release_api_v1_worlds__world_id__armies_demobilize_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health/live": {
         parameters: {
             query?: never;
@@ -347,6 +432,22 @@ export interface components {
             /** Seconds */
             seconds: number;
         };
+        /** ArmyView */
+        ArmyView: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Kind */
+            kind: string;
+            /** Status */
+            status: string;
+            /** Units */
+            units: components["schemas"]["StackView"][];
+        };
         /** AuditView */
         AuditView: {
             /**
@@ -413,6 +514,11 @@ export interface components {
             /** Catching Up */
             catching_up: boolean;
             survival?: components["schemas"]["SurvivalView"] | null;
+            /**
+             * Military Available
+             * @default false
+             */
+            military_available: boolean;
         };
         /** ClockView */
         ClockView: {
@@ -454,6 +560,13 @@ export interface components {
             /** Building */
             building: string;
         };
+        /** CreateArmy */
+        CreateArmy: {
+            /** Expected Revision */
+            expected_revision?: number | null;
+            /** Name */
+            name: string;
+        };
         /** CreateWorld */
         CreateWorld: {
             /** Expected Revision */
@@ -479,7 +592,7 @@ export interface components {
              * @default survival-1
              * @enum {string}
              */
-            ruleset: "foundation-1" | "survival-1";
+            ruleset: "foundation-1" | "survival-1" | "military-1";
         };
         /** Credentials */
         Credentials: {
@@ -490,6 +603,20 @@ export interface components {
             email: string;
             /** Password */
             password: string;
+        };
+        /** DemobilizeUnits */
+        DemobilizeUnits: {
+            /** Expected Revision */
+            expected_revision?: number | null;
+            /**
+             * Army Id
+             * Format: uuid
+             */
+            army_id: string;
+            /** Unit */
+            unit: string;
+            /** Count */
+            count: number;
         };
         /** ForecastView */
         ForecastView: {
@@ -587,6 +714,43 @@ export interface components {
              */
             correlation_id: string;
         };
+        /** MilitaryView */
+        MilitaryView: {
+            /**
+             * City Id
+             * Format: uuid
+             */
+            city_id: string;
+            clock: components["schemas"]["ClockView"];
+            /** Simulated Us */
+            simulated_us: number;
+            /** Mobilized */
+            mobilized: number;
+            /** Available Manpower */
+            available_manpower: number;
+            /** Supply Permille */
+            supply_permille: number;
+            /** Food Per Hour */
+            food_per_hour: number;
+            /** Fuel Per Hour */
+            fuel_per_hour: number;
+            /** Quantity Scale */
+            quantity_scale: number;
+            /** Balances */
+            balances: {
+                [key: string]: number;
+            };
+            /** Armies */
+            armies: components["schemas"]["ArmyView"][];
+            /** Training */
+            training: components["schemas"]["TrainingView"][];
+            /** Catalog */
+            catalog: components["schemas"]["RecruitOption"][];
+            /** Catching Up */
+            catching_up: boolean;
+            /** Army Limit */
+            army_limit: number;
+        };
         /** PlotView */
         PlotView: {
             /** Number */
@@ -628,6 +792,27 @@ export interface components {
             /** Duration Us */
             duration_us: number;
         };
+        /** RecruitCommand */
+        RecruitCommand: {
+            /** Expected Revision */
+            expected_revision?: number | null;
+            /** Plot */
+            plot: number;
+            /** Unit */
+            unit: string;
+            /** Count */
+            count: number;
+        };
+        /** RecruitOption */
+        RecruitOption: {
+            /** Unit */
+            unit: string;
+            definition: components["schemas"]["UnitDefinition"];
+            /** Faction Unlocked */
+            faction_unlocked: boolean;
+            /** Eligible Plots */
+            eligible_plots: number[];
+        };
         /** RepairCommand */
         RepairCommand: {
             /** Expected Revision */
@@ -651,6 +836,15 @@ export interface components {
             total: number;
             /** Depletion Us */
             depletion_us: number | null;
+        };
+        /** StackView */
+        StackView: {
+            /** Unit */
+            unit: string;
+            /** Count */
+            count: number;
+            /** Wound Milli */
+            wound_milli: number;
         };
         /** SurvivalCommand */
         SurvivalCommand: {
@@ -707,6 +901,128 @@ export interface components {
             resources: {
                 [key: string]: components["schemas"]["ResourceFlowView"];
             };
+        };
+        /** TrainingView */
+        TrainingView: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Plot */
+            plot: number;
+            /** Unit */
+            unit: string;
+            /** Count */
+            count: number;
+            /** Status */
+            status: string;
+            /** Started Us */
+            started_us: number;
+            /** Due Us */
+            due_us: number | null;
+            /** Remaining Work Us */
+            remaining_work_us: number;
+            /** Paused Reason */
+            paused_reason: string | null;
+            /** Cost */
+            cost: {
+                [key: string]: number;
+            };
+        };
+        /** TransferUnits */
+        TransferUnits: {
+            /** Expected Revision */
+            expected_revision?: number | null;
+            /**
+             * Source Id
+             * Format: uuid
+             */
+            source_id: string;
+            /**
+             * Target Id
+             * Format: uuid
+             */
+            target_id: string;
+            /** Unit */
+            unit: string;
+            /** Count */
+            count: number;
+        };
+        /** UnitDefinition */
+        UnitDefinition: {
+            /**
+             * Unit Class
+             * @enum {string}
+             */
+            unit_class: "soft" | "hard" | "air" | "structure";
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "infantry" | "vehicle" | "artillery" | "aircraft" | "support" | "rail" | "fortification";
+            /** Hp */
+            hp: number;
+            /** Soft Attack */
+            soft_attack: number;
+            /** Hard Attack */
+            hard_attack: number;
+            /** Air Attack */
+            air_attack: number;
+            /** Siege Attack */
+            siege_attack: number;
+            /** Armor */
+            armor: number;
+            /** Penetration */
+            penetration: number;
+            /** Speed */
+            speed: number;
+            /** Range */
+            range: number;
+            /** Recon */
+            recon: number;
+            /** Frost Resistance */
+            frost_resistance: number;
+            /** Cargo */
+            cargo: number;
+            /** Counters */
+            counters?: {
+                [key: string]: number;
+            };
+            /** Target Weights */
+            target_weights?: {
+                [key: string]: number;
+            };
+            /** Cost */
+            cost: {
+                [key: string]: number;
+            };
+            /** Seconds */
+            seconds: number;
+            /** Manpower */
+            manpower: number;
+            /** Training Workers */
+            training_workers: number;
+            /** Food Per Hour */
+            food_per_hour: number;
+            /** Fuel Per Hour */
+            fuel_per_hour: number;
+            /** Tier */
+            tier: number;
+            /** Facility */
+            facility: string;
+            /** Requires */
+            requires: {
+                [key: string]: number;
+            };
+            /** Faction */
+            faction?: ("black_oil" | "iron_rail" | "eternal_flame" | "foundry") | null;
+            /**
+             * Movement
+             * @default land
+             * @enum {string}
+             */
+            movement: "land" | "air" | "rail";
         };
         /** ValidationError */
         ValidationError: {
@@ -1192,6 +1508,185 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AuditView"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    view_api_v1_worlds__world_id__military_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MilitaryView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    recruitment_api_v1_worlds__world_id__military_recruit_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecruitCommand"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    army_api_v1_worlds__world_id__armies_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateArmy"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    move_api_v1_worlds__world_id__armies_transfer_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransferUnits"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    release_api_v1_worlds__world_id__armies_demobilize_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DemobilizeUnits"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
                 };
             };
             /** @description Validation Error */

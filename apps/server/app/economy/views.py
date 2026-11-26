@@ -22,6 +22,7 @@ def survival_view(state: State, catalog: Catalog) -> SurvivalView:
             depletion_us=ceil_div(state.total(resource), -net) if net < 0 else None)
     sectors = dict.fromkeys(SECTORS, 0)
     sectors["construction"] = plan.workers["construction"]
+    sectors["industry"] = sum(amount for key, amount in plan.workers.items() if key.startswith("training:"))
     for building in state.buildings:
         profile = catalog.buildings[building.kind].economy
         assert profile is not None

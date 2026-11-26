@@ -66,6 +66,8 @@ class Plan:
     coal_floor: int
     food_need: int
     capacities: dict[str, int]
+    operating_factors: dict[int, int] = field(default_factory=dict)
+    military_supply_permille: int = 1000
 
 
 @dataclass
@@ -91,6 +93,9 @@ class State:
     morale_accumulator: int = 0
     stability_accumulator: int = 0
     population_accumulator: int = 0
+    training_workers: dict[str, int] = field(default_factory=dict)
+    military_food_per_hour: int = 0
+    military_fuel_per_hour: int = 0
 
     def total(self, resource: str) -> int:
         reserved = sum(buffer.remaining for buffer in self.plan.buffers.values()
@@ -142,6 +147,9 @@ def allocate_workers(state: State, catalog: Catalog, emergency: bool,
     sectors = {str(b.number): profile(catalog, b).sector for b in buildings}
     requests["construction"] = state.construction_jobs * catalog.construction.workers_per_job
     sectors["construction"] = "construction"
+    for identifier, demand in state.training_workers.items():
+        requests["training:" + identifier] = demand
+        sectors["training:" + identifier] = "industry"
     assigned = dict.fromkeys(requests, 0)
     generator = next(b for b in buildings if b.kind == "generator")
     generator_key = str(generator.number)
@@ -183,7 +191,8 @@ def make_plan(state: State, catalog: Catalog, trace: Trace) -> Plan:
     requested = min(state.setting, generator.level, 5)
     nominal = (rules.generator_coal_base * rules.generator_multipliers[requested - 1]
                * (50 + abs(weather.temperature)) + 25000) // 50000
-    food_need = state.population * rules.food_per_person_hour
+    civilians = state.population - state.mobilized if catalog.military else state.population
+    food_need = civilians * rules.food_per_person_hour
     coal_target = nominal * state.reserve_hours * state.speed * INVENTORY_DENOMINATOR
     food_target = food_need * state.reserve_hours * state.speed * INVENTORY_DENOMINATOR
     coal_shortage = state.automation and state.stocks["coal"] < coal_target
@@ -217,6 +226,20 @@ def make_plan(state: State, catalog: Catalog, trace: Trace) -> Plan:
         food_rate = min(food_need, max(food_need // 4,
             state.stocks["food"] // (INVENTORY_DENOMINATOR * state.reserve_hours * state.speed)))
     reserve("food", "food", food_rate)
+    military_supply = 1000
+    if catalog.military:
+        # Civilians keep their emergency reserve; military readiness reflects
+        # any unfilled army ration/fuel demand rather than creating supplies.
+        surplus = max(0, state.stocks["food"] - max(0, food_target - buffers["food"].remaining))
+        food_rate_military = min(state.military_food_per_hour, surplus // remaining // FACTOR)
+        supplied_food = reserve("military_food", "food", food_rate_military)
+        supplied_fuel = reserve("military_fuel", "fuel", state.military_fuel_per_hour)
+        ratios = [1000]
+        if state.military_food_per_hour:
+            ratios.append(supplied_food * 1000 // (state.military_food_per_hour * FACTOR))
+        if state.military_fuel_per_hour:
+            ratios.append(supplied_fuel * 1000 // (state.military_fuel_per_hour * FACTOR))
+        military_supply = min(ratios)
     power = rules.generator_power_supply * setting * heating_factor
     for building in buildings:
         economy = profile(catalog, building)
@@ -246,6 +269,7 @@ def make_plan(state: State, catalog: Catalog, trace: Trace) -> Plan:
         power_demand += demand
         power_factors[building.number] = allocation * FACTOR // demand if demand else FACTOR
     temperatures = {}
+    operating_factors = {}
     flows = []
     for building in buildings:
         economy = profile(catalog, building)
@@ -260,14 +284,15 @@ def make_plan(state: State, catalog: Catalog, trace: Trace) -> Plan:
                        + min(rules.maximum_local_heat_bonus_centi, bonus)
                        + economy.insulation_centi * building.level)
         temperatures[building.number] = temperature
-        if not economy.recipe:
-            continue
         need = catalog.buildings[building.kind].workforce
         work_factor = workers[str(building.number)] * FACTOR // need if need else FACTOR
         heat_factor = min(FACTOR, max(economy.cold_floor_permille * FACTOR // 1000,
                                       (temperature + 4000) * FACTOR // 4000))
         electric_factor = max(power_factors[building.number], economy.power_floor_permille * FACTOR // 1000)
         factor = work_factor * heat_factor // FACTOR * electric_factor // FACTOR * building.condition // 1000
+        operating_factors[building.number] = factor
+        if not economy.recipe:
+            continue
         inputs = {r: scaled(v, building.level, 125) for r, v in economy.recipe.inputs_per_hour.items()}
         outputs = {r: scaled(v, building.level, 125) for r, v in economy.recipe.outputs_per_hour.items()}
         if building.kind == "command_center":
@@ -286,7 +311,7 @@ def make_plan(state: State, catalog: Catalog, trace: Trace) -> Plan:
     return Plan(end, weather, emergency, coal_shortage, food_shortage, setting, workers, temperatures,
                 core_temperature, buffers, flows, power, power_demand,
                 max(0, coal_target - buffers["generator"].remaining) if state.automation else 0,
-                food_need, dict.fromkeys(RESOURCE_IDS, capacity))
+                food_need, dict.fromkeys(RESOURCE_IDS, capacity), operating_factors, military_supply)
 
 
 def ensure_plan(state: State, catalog: Catalog, trace: Trace) -> Plan:
@@ -417,7 +442,9 @@ def apply_health(state: State, catalog: Catalog, plan: Plan) -> None:
     people = truncate(state.population_accumulator, 1000 * HOUR_US)
     state.population_accumulator -= people * 1000 * HOUR_US
     capacity = rules.base_population_capacity + sum(profile(catalog, b).housing_capacity * b.level for b in state.buildings)
-    state.population = min(capacity, max(min(state.population, rules.minimum_population), state.population + people))
+    minimum = rules.minimum_population + state.mobilized if catalog.military else rules.minimum_population
+    capacity = max(capacity, minimum) if catalog.military else capacity
+    state.population = min(capacity, max(min(state.population, minimum), state.population + people))
     for building in state.buildings:
         damage = truncate(building.condition_accumulator, HOUR_US)
         building.condition_accumulator -= damage * HOUR_US
@@ -428,6 +455,8 @@ def advance(state: State, catalog: Catalog, target_us: int, *, max_segments: int
     if (target_us < state.time_us or state.time_us < 0 or state.speed not in {1, 5, 10}
             or not 1 <= state.setting <= 5 or not 1 <= state.reserve_hours <= 72
             or not 0 <= state.mobilized <= state.population or max_segments < 1
+            or state.military_food_per_hour < 0 or state.military_fuel_per_hour < 0
+            or any(not 1 <= request <= 20 for request in state.training_workers.values())
             or len(state.buildings) > 12 or len({b.number for b in state.buildings}) != len(state.buildings)
             or any(not 0 <= b.number < 12 or not 0 <= b.level <= 20 or not 1 <= b.ring <= 3
                    or not 0 <= b.condition <= 1000 for b in state.buildings)
