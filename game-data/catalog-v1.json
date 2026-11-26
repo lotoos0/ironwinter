@@ -1,0 +1,16 @@
+{
+  "version": "foundation-1",
+  "quantity_scale": 1000,
+  "starting_resources": {"coal":5000,"oil":500,"ore":1000,"steel":3000,"fuel":1000,"food":2000,"components":200,"credits":500},
+  "factions": ["black_oil","iron_rail","eternal_flame","foundry"],
+  "buildings": {
+    "generator": {"cost":{"steel":500,"components":20},"seconds":300,"max_level":20,"workforce":5,"requires":{},"unique":true},
+    "command_center": {"cost":{"steel":600,"components":25},"seconds":300,"max_level":20,"workforce":5,"requires":{},"unique":true},
+    "coal_mine": {"cost":{"steel":150,"components":5},"seconds":60,"max_level":20,"workforce":10,"requires":{"command_center":1},"unique":false},
+    "iron_mine": {"cost":{"steel":200,"components":5},"seconds":90,"max_level":20,"workforce":10,"requires":{"command_center":1},"unique":false},
+    "greenhouse": {"cost":{"steel":150,"components":5},"seconds":60,"max_level":20,"workforce":10,"requires":{"command_center":1},"unique":false},
+    "warehouse": {"cost":{"steel":250,"components":10},"seconds":120,"max_level":20,"workforce":5,"requires":{"command_center":1},"unique":false}
+  },
+  "construction": {"parallel_per_command_level":2,"workers_per_job":5,"cancel_refund_percent":75},
+  "base_capacity":20000
+}

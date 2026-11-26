@@ -1,0 +1,82 @@
+from typing import Annotated
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, Header, Query
+from sqlalchemy import and_, select
+
+from app.cities.models import Ledger
+from app.cities.service import (
+    cancel_construction, city_view, join_world, own_city, start_construction,
+)
+from app.models import Account, LoginSession
+from app.security import DB, command_session, current_session
+from app.worlds.models import Membership, World
+from app.worlds.schemas import (
+    CityView, Command, CommandResult, ConstructionCommand, JoinWorld,
+    LedgerView, WorldView,
+)
+from app.worlds.service import execute_command, visible_world, world_view
+
+router = APIRouter(prefix="/api/v1/worlds", tags=["worlds and cities"])
+Reader = Annotated[LoginSession, Depends(current_session)]
+Commander = Annotated[LoginSession, Depends(command_session)]
+Key = Annotated[UUID, Header(alias="Idempotency-Key")]
+
+
+@router.get("", response_model=list[WorldView])
+def list_worlds(
+    db: DB, actor: Reader, offset: Annotated[int, Query(ge=0, le=10000)] = 0,
+    limit: Annotated[int, Query(ge=1, le=50)] = 50,
+) -> list[WorldView]:
+    account = db.get(Account, actor.account_id)
+    rows = db.execute(select(World, Membership.account_id).outerjoin(
+        Membership, and_(Membership.world_id == World.id, Membership.account_id == actor.account_id),
+    ).where(World.mode.in_(["public", "development"] if account and account.is_admin else ["public"]))
+        .order_by(World.created_at.desc(), World.id).offset(offset).limit(limit))
+    return [world_view(world, account_id is not None) for world, account_id in rows]
+
+
+@router.post("/{world_id}/join", response_model=CommandResult)
+def join(world_id: UUID, body: JoinWorld, db: DB, actor: Commander, key: Key) -> CommandResult:
+    return execute_command(db, actor.account_id, key, ["join", str(world_id), body.model_dump()],
+                            lambda: join_world(db, visible_world(db, world_id, actor.account_id,
+                                                                 lock=True), actor.account_id, body))
+
+
+@router.get("/{world_id}/city", response_model=CityView)
+def overview(world_id: UUID, db: DB, actor: Reader) -> CityView:
+    return city_view(db, visible_world(db, world_id, actor.account_id, lock=True), actor.account_id)
+
+
+@router.post("/{world_id}/city/construction", response_model=CommandResult)
+def construct(
+    world_id: UUID, body: ConstructionCommand, db: DB, actor: Commander, key: Key,
+) -> CommandResult:
+    return execute_command(db, actor.account_id, key, ["build", str(world_id), body.model_dump()],
+                            lambda: start_construction(db, visible_world(
+                                db, world_id, actor.account_id, lock=True), actor.account_id, body))
+
+
+@router.post("/{world_id}/jobs/{job_id}/cancel", response_model=CommandResult)
+def cancel(
+    world_id: UUID, job_id: UUID, body: Command, db: DB, actor: Commander, key: Key,
+) -> CommandResult:
+    return execute_command(db, actor.account_id, key,
+                            ["cancel", str(world_id), str(job_id), body.model_dump()],
+                            lambda: cancel_construction(db, visible_world(
+                                db, world_id, actor.account_id, lock=True), actor.account_id,
+                                job_id, body.expected_revision))
+
+
+@router.get("/{world_id}/city/ledger", response_model=list[LedgerView])
+def ledger(
+    world_id: UUID, db: DB, actor: Reader,
+    offset: Annotated[int, Query(ge=0, le=100000)] = 0,
+    limit: Annotated[int, Query(ge=1, le=100)] = 50,
+) -> list[LedgerView]:
+    visible_world(db, world_id, actor.account_id, lock=False)
+    city = own_city(db, world_id, actor.account_id)
+    entries = db.scalars(select(Ledger).where(Ledger.world_id == world_id, Ledger.city_id == city.id)
+                         .order_by(Ledger.game_us.desc(), Ledger.id).offset(offset).limit(limit))
+    return [LedgerView(id=e.id, resource=e.resource, delta=e.delta, reason=e.reason,
+                        game_us=e.game_us, correlation_id=e.correlation_id) for e in entries]

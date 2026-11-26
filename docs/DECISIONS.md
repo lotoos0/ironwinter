@@ -1,4 +1,17 @@
-# Approved decisions (49)
+# Approved decisions (49 original decisions, amended below)
+
+## Approved scope change — Multiplayer First — 2026-11-26
+
+The project owner explicitly approved multiplayer-only IRONWINTER 1.0. This supersedes the Solo portions of original I.6, III.6 and V.3, plus all earlier 1.0 Solo requirements and acceptance gates. All other approved decisions remain binding.
+
+- Deferred to v1.1+: player-created private Solo worlds; full AI civilizations/opponents and AI diplomacy/economy/trade/expansion; player-controlled pause/dynamic speed changes; Solo interfaces/configuration. These belong in POST_RELEASE.md, outside the 1.0 Definition of Done.
+- Preserved: complete multiplayer, independent world clocks/isolation, server-configured x1/x5/x10, deterministic simulation, dynamic NPC camps/raids/expeditions, PvE/events, all economy/survival/military/RPG/research/logistics/diplomacy/season systems, and full GM panel. One human on a server must be able to play/test through PvE; this does not require Solo or civilization AI.
+- Development/test worlds support administrator-only audited time acceleration, resource generation and scenario setup. These are operator tools, never player controls or a source of production-world power. Ordinary world speed is fixed by server configuration.
+- Architecture: simulation is input-independent; API/worker/GM use reusable authenticated, authorized, validated transactional services. Future AI may call those services; no unused AI frameworks or speculative infrastructure will be implemented now.
+- Roadmap: retain M0; continue M1 with administrator-created multiplayer worlds and early GM test tools. Replace former M8 Solo with multiplayer/PvE hardening and GM scenarios. M9 depends on that gate, not Solo. Release acceptance excludes deferred Solo/AI work.
+- Review: verified M0 has no Solo implementation. Uncommitted M1 drafts contained player-created private worlds/owner visibility; remove those semantics before acceptance. Retain clocks, catalog snapshots, city services, ledger, idempotency, durable jobs and worker. Preserve migration compatibility with the draft M1 migration already executed in the isolated test DB via a follow-up migration, without resetting/deleting data.
+
+## Original decision record (historical; amended above where stated)
 ## I
 1. Seasons 90–180 days. 2. World speed x1/x5/x10. 3. Automatic battles with detailed reports. 4. Central generator and designated building plots. 5. Main city plus specialized outposts. 6. Multiplayer and private solo worlds. 7. Medium survival severity. 8. Modern strategic 2D interface. 9. Public free game.
 ## II

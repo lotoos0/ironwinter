@@ -1,0 +1,60 @@
+from datetime import datetime
+from typing import Annotated, Any
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, Query
+from pydantic import BaseModel
+from sqlalchemy import select
+
+from app.admin.models import AdminAudit
+from app.admin.service import AdvanceTime, GrantResources, advance_time, grant_resources, require_admin
+from app.models import LoginSession
+from app.security import DB, command_session, current_session
+from app.worlds.routes import Key
+from app.worlds.schemas import CommandResult, CreateWorld
+from app.worlds.service import create_world, execute_command
+
+router = APIRouter(prefix="/api/v1/admin", tags=["game master"])
+Commander = Annotated[LoginSession, Depends(command_session)]
+Reader = Annotated[LoginSession, Depends(current_session)]
+
+
+class AuditView(BaseModel):
+    id: UUID
+    actor_id: UUID
+    world_id: UUID | None
+    action: str
+    reason: str
+    details: dict[str, Any]
+    created_at: datetime
+
+
+@router.post("/worlds", response_model=CommandResult, status_code=201)
+def new_world(body: CreateWorld, db: DB, actor: Commander, key: Key) -> CommandResult:
+    require_admin(db, actor.account_id)
+    return execute_command(db, actor.account_id, key, ["create_world", body.model_dump()],
+                            lambda: create_world(db, actor.account_id, body))
+
+
+@router.post("/worlds/{world_id}/advance", response_model=CommandResult)
+def advance(world_id: UUID, body: AdvanceTime, db: DB, actor: Commander, key: Key) -> CommandResult:
+    require_admin(db, actor.account_id)
+    return execute_command(db, actor.account_id, key, ["advance", str(world_id), body.model_dump()],
+                            lambda: advance_time(db, actor.account_id, world_id, body))
+
+
+@router.post("/worlds/{world_id}/resources", response_model=CommandResult)
+def resources(world_id: UUID, body: GrantResources, db: DB, actor: Commander, key: Key) -> CommandResult:
+    require_admin(db, actor.account_id)
+    return execute_command(db, actor.account_id, key, ["grant", str(world_id), body.model_dump(mode="json")],
+                            lambda: grant_resources(db, actor.account_id, world_id, key, body))
+
+
+@router.get("/audit", response_model=list[AuditView])
+def audit_log(db: DB, actor: Reader, offset: Annotated[int, Query(ge=0, le=100000)] = 0,
+              limit: Annotated[int, Query(ge=1, le=100)] = 50) -> list[AuditView]:
+    require_admin(db, actor.account_id)
+    return [AuditView(id=e.id, actor_id=e.actor_id, world_id=e.world_id, action=e.action,
+                       reason=e.reason, details=e.details, created_at=e.created_at)
+            for e in db.scalars(select(AdminAudit).order_by(AdminAudit.created_at.desc(), AdminAudit.id)
+                                 .offset(offset).limit(limit))]

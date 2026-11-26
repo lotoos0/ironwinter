@@ -1,0 +1,47 @@
+"""Explicit local operator CLI; never exposed as a player-accessible HTTP route."""
+import argparse
+
+from sqlalchemy import select
+
+from app.admin.service import audit
+from app.database import sessions
+from app.models import Account
+from app.worlds.schemas import CreateWorld
+from app.worlds.service import create_world
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="command", required=True)
+    grant = sub.add_parser("grant-role")
+    grant.add_argument("email")
+    grant.add_argument("--reason", required=True)
+    world = sub.add_parser("create-world")
+    world.add_argument("--actor", required=True)
+    world.add_argument("--name", required=True)
+    world.add_argument("--mode", choices=["public", "development"], default="development")
+    world.add_argument("--speed", choices=[1, 5, 10], type=int, default=1)
+    world.add_argument("--reason", required=True)
+    args = parser.parse_args()
+    if not 8 <= len(args.reason) <= 300:
+        parser.error("A reason of 8–300 characters is required")
+    with sessions.begin() as db:
+        email = args.email if args.command == "grant-role" else args.actor
+        actor = db.scalar(select(Account).where(Account.email == email.lower())
+                           .with_for_update(key_share=True))
+        if actor is None:
+            parser.error("Register the operator account before bootstrapping")
+        if args.command == "grant-role":
+            if not actor.is_admin:
+                actor.is_admin = True
+                audit(db, actor.id, None, "operator_role_bootstrapped", args.reason,
+                       {"method": "local_operator_cli", "account_id": str(actor.id)})
+            print("Operator role ready; log in again to refresh the interface")
+        else:
+            result = create_world(db, actor.id, CreateWorld(name=args.name, mode=args.mode,
+                                                           speed=args.speed, reason=args.reason))
+            print(result.model_dump_json())
+
+
+if __name__ == "__main__":
+    main()

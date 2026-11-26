@@ -1,0 +1,68 @@
+from typing import Any
+from uuid import UUID, uuid4
+
+from sqlalchemy import (
+    BigInteger, CheckConstraint, ForeignKey, ForeignKeyConstraint, Index, String, text,
+)
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.orm import Mapped, mapped_column
+
+from app.database import Base
+
+
+class Job(Base):
+    __tablename__ = "jobs"
+    __table_args__ = (
+        ForeignKeyConstraint(["world_id", "city_id", "plot_number"],
+                             ["plots.world_id", "plots.city_id", "plots.number"]),
+        CheckConstraint("status IN ('active','completed','cancelled')", name="job_status"),
+        CheckConstraint("target_level BETWEEN 1 AND 20 AND due_us > started_us", name="job_bounds"),
+        Index("ix_jobs_active_plot", "world_id", "city_id", "plot_number", unique=True,
+              postgresql_where=text("status = 'active'")),
+        Index("ix_jobs_world_id", "world_id", "id", unique=True),
+    )
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    world_id: Mapped[UUID]
+    city_id: Mapped[UUID]
+    plot_number: Mapped[int]
+    building: Mapped[str] = mapped_column(String(40))
+    target_level: Mapped[int]
+    status: Mapped[str] = mapped_column(String(16))
+    started_us: Mapped[int] = mapped_column(BigInteger)
+    due_us: Mapped[int] = mapped_column(BigInteger)
+    cost: Mapped[dict[str, int]] = mapped_column(JSONB)
+
+
+class ScheduledEvent(Base):
+    __tablename__ = "events"
+    __table_args__ = (
+        ForeignKeyConstraint(["world_id", "job_id"], ["jobs.world_id", "jobs.id"]),
+        Index("ix_events_due", "world_id", "done", "due_us", "priority", "id"),
+        CheckConstraint("due_us >= 0", name="event_due"),
+    )
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    world_id: Mapped[UUID] = mapped_column(ForeignKey("worlds.id"))
+    job_id: Mapped[UUID]
+    due_us: Mapped[int] = mapped_column(BigInteger)
+    priority: Mapped[int] = mapped_column(default=0)
+    done: Mapped[bool] = mapped_column(default=False)
+
+
+class Receipt(Base):
+    __tablename__ = "command_receipts"
+    account_id: Mapped[UUID] = mapped_column(ForeignKey("accounts.id"), primary_key=True)
+    key: Mapped[UUID] = mapped_column(primary_key=True)
+    world_id: Mapped[UUID] = mapped_column(ForeignKey("worlds.id"), index=True)
+    request_hash: Mapped[str] = mapped_column(String(64))
+    response: Mapped[dict[str, Any]] = mapped_column(JSONB)
+
+
+class Outbox(Base):
+    __tablename__ = "outbox"
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    world_id: Mapped[UUID] = mapped_column(ForeignKey("worlds.id"), index=True)
+    account_id: Mapped[UUID] = mapped_column(ForeignKey("accounts.id"))
+    revision: Mapped[int] = mapped_column(BigInteger)
+    kind: Mapped[str] = mapped_column(String(32))
+    payload: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    published: Mapped[bool] = mapped_column(default=False, index=True)

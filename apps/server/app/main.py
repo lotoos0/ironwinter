@@ -1,34 +1,25 @@
-import hashlib
-import os
 import secrets
 from datetime import UTC, datetime, timedelta
-from typing import Annotated
 
 from argon2 import PasswordHasher
 from argon2.exceptions import VerificationError
-from fastapi import Depends, FastAPI, HTTPException, Request, Response
+from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, EmailStr, Field
-from redis import Redis
 from redis.exceptions import RedisError
 from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
-from sqlalchemy.orm import Session
 
-from app.database import database
 from app.models import Account, LoginSession
+from app.security import DB, cache, current_session, digest, origin, rate_limit, secure
+from app.worlds.routes import router as worlds_router
+from app.admin.routes import router as admin_router
 
 app = FastAPI(title="IRONWINTER", version="0.1.0")
-DB = Annotated[Session, Depends(database)]
+app.include_router(worlds_router)
+app.include_router(admin_router)
 hasher = PasswordHasher()
 dummy_hash = hasher.hash(secrets.token_urlsafe(32))
-cache = Redis.from_url(os.environ["REDIS_URL"], socket_timeout=2, socket_connect_timeout=2)
-origin = os.environ.get("APP_ORIGIN", "http://localhost:8080")
-secure = os.environ.get("COOKIE_SECURE", "true").lower() == "true"
-
-
-def digest(value: str) -> str:
-    return hashlib.sha256(value.encode()).hexdigest()
 
 
 @app.middleware("http")
@@ -45,28 +36,6 @@ async def boundaries(request: Request, call_next):  # type: ignore[no-untyped-de
 class Credentials(BaseModel):
     email: EmailStr
     password: str = Field(min_length=12, max_length=128)
-
-
-def rate_limit(email: str) -> None:
-    key = "auth:" + digest(email)
-    try:
-        # Atomic increment and TTL assignment; no permanent keys after a process crash.
-        count = cache.eval(
-            "local n=redis.call('INCR',KEYS[1]); "
-            "if n==1 then redis.call('EXPIRE',KEYS[1],60) end; return n", 1, key
-        )
-        if int(count) > 10:  # type: ignore[arg-type]
-            raise HTTPException(429, "rate_limited")
-    except RedisError as exc:
-        raise HTTPException(503, "authentication_unavailable") from exc
-
-
-def current_session(request: Request, db: DB) -> LoginSession:
-    token = request.cookies.get("iw_session", "")
-    session = db.get(LoginSession, digest(token)) if token else None
-    if session is None or session.expires_at <= datetime.now(UTC):
-        raise HTTPException(401, "authentication_required")
-    return session
 
 
 @app.get("/api/v1/health/live")
@@ -122,7 +91,7 @@ def login(body: Credentials, request: Request, response: Response, db: DB) -> di
     db.commit()
     response.set_cookie("iw_session", token, httponly=True, secure=secure,
                         samesite="strict", max_age=604800, path="/api")
-    return {"email": account.email, "csrf": csrf}
+    return {"email": account.email, "csrf": csrf, "role": "admin" if account.is_admin else "player"}
 
 
 @app.get("/api/v1/auth/session")
@@ -134,7 +103,7 @@ def session_info(request: Request, db: DB) -> dict[str, str]:
     csrf = secrets.token_urlsafe(32)
     session.csrf_hash = digest(csrf)
     db.commit()
-    return {"email": account.email, "csrf": csrf}
+    return {"email": account.email, "csrf": csrf, "role": "admin" if account.is_admin else "player"}
 
 
 @app.post("/api/v1/auth/logout", status_code=204)

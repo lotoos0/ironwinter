@@ -1,0 +1,254 @@
+from datetime import UTC, datetime
+from uuid import UUID, uuid4
+
+from fastapi import HTTPException
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.cities.models import Balance, City, Ledger, Plot
+from app.content import Catalog, scaled
+from app.simulation.clock import MICROSECOND, game_time
+from app.simulation.models import Job, Outbox, ScheduledEvent
+from app.worlds.models import Membership, World, WorldClock
+from app.worlds.schemas import (
+    CityView, CommandResult, ConstructionCommand, JobView, JoinWorld, PlotView, Quote,
+)
+from app.worlds.service import clock_view, member, world_catalog, world_view
+
+
+def own_city(db: Session, world_id: UUID, account_id: UUID) -> City:
+    city = db.scalar(select(City).where(City.world_id == world_id, City.account_id == account_id))
+    if city is None:
+        raise HTTPException(404, "city_not_found")
+    return city
+
+
+def world_clock(db: Session, world: World) -> WorldClock:
+    clock = db.get(WorldClock, world.id)
+    if clock is None:
+        raise RuntimeError("World clock missing")
+    return clock
+
+
+def notify(db: Session, city: City, clock: WorldClock, kind: str, entity_id: UUID) -> None:
+    db.add(Outbox(world_id=city.world_id, account_id=city.account_id, revision=clock.revision,
+                  kind=kind, payload={"entity_id": str(entity_id)}, published=False))
+
+
+def settle_jobs(db: Session, world: World, now: datetime, *, limit: int = 100) -> bool:
+    """Caller holds world lock. State, event receipt and outbox commit atomically."""
+    clock = world_clock(db, world)
+    due = game_time(clock, now)
+    events = list(db.scalars(select(ScheduledEvent).where(
+        ScheduledEvent.world_id == world.id, ScheduledEvent.done.is_(False),
+        ScheduledEvent.due_us <= due,
+    ).order_by(ScheduledEvent.due_us, ScheduledEvent.priority, ScheduledEvent.id).limit(limit + 1)))
+    for event in events[:limit]:
+        job = db.get(Job, event.job_id)
+        if job is None or job.world_id != world.id:
+            raise RuntimeError("Invalid scheduled job reference")
+        if job.status == "active":
+            plot = db.get(Plot, (world.id, job.city_id, job.plot_number))
+            city = db.get(City, job.city_id)
+            if plot is None or city is None or plot.building != job.building:
+                raise RuntimeError("Invalid construction state")
+            plot.level = job.target_level
+            job.status = "completed"
+            clock.revision += 1
+            notify(db, city, clock, "construction_completed", job.id)
+        event.done = True
+    db.flush()
+    return len(events) > limit
+
+
+def quote(catalog: Catalog, building: str, level: int) -> Quote:
+    definition = catalog.buildings[building]
+    return Quote(building=building, target_level=level,
+                 cost={key: scaled(value * catalog.quantity_scale, level, 155)
+                       for key, value in definition.cost.items()},
+                 duration_us=scaled(definition.seconds, level, 135) * MICROSECOND)
+
+
+def plots_for(db: Session, city: City) -> list[Plot]:
+    return list(db.scalars(select(Plot).where(Plot.world_id == city.world_id, Plot.city_id == city.id)
+                           .order_by(Plot.number)))
+
+
+def construction_capacity(catalog: Catalog, city: City, plots: list[Plot]) -> int:
+    command_level = max((p.level for p in plots if p.building == "command_center"), default=1)
+    operating_workers = sum(catalog.buildings[p.building].workforce for p in plots
+                            if p.building is not None and p.level > 0)
+    return max(0, min(command_level * catalog.construction.parallel_per_command_level,
+                      (city.workforce - operating_workers) // catalog.construction.workers_per_job))
+
+
+def legal_quotes(catalog: Catalog, plots: list[Plot], plot: Plot) -> list[Quote]:
+    levels = {name: max((p.level for p in plots if p.building == name), default=0)
+              for name in catalog.buildings}
+    if plot.number >= min(12, 6 + levels["command_center"] * 2):
+        return []
+    result = []
+    for name, definition in catalog.buildings.items():
+        if plot.building is not None and plot.building != name:
+            continue
+        if plot.level >= definition.max_level:
+            continue
+        if plot.building is None and definition.unique:
+            continue
+        if any(levels[parent] < required for parent, required in definition.requires.items()):
+            continue
+        result.append(quote(catalog, name, plot.level + 1))
+    return result
+
+
+def join_world(db: Session, world: World, account_id: UUID, body: JoinWorld) -> CommandResult:
+    if db.get(Membership, (world.id, account_id)):
+        raise HTTPException(409, "already_joined")
+    catalog = world_catalog(db, world)
+    if body.faction not in catalog.factions:
+        raise HTTPException(422, "invalid_faction")
+    now = datetime.now(UTC)
+    clock = world_clock(db, world)
+    if body.expected_revision is not None and body.expected_revision != clock.revision:
+        raise HTTPException(409, "revision_conflict")
+    db.add(Membership(world_id=world.id, account_id=account_id,
+                      faction=body.faction, joined_at=now))
+    db.flush()
+    city = City(id=uuid4(), world_id=world.id, account_id=account_id, name=body.city_name.strip(),
+                population=100, workforce=60)
+    db.add(city)
+    db.flush()
+    for number in range(12):
+        building = {0: "generator", 1: "command_center"}.get(number)
+        db.add(Plot(world_id=world.id, city_id=city.id, number=number,
+                    ring=1 if number < 4 else (2 if number < 8 else 3),
+                    building=building, level=1 if building else 0))
+    for resource, amount in catalog.starting_resources.items():
+        db.add(Balance(world_id=world.id, city_id=city.id, resource=resource,
+                       amount=amount * catalog.quantity_scale))
+    db.flush()
+    for resource, amount in catalog.starting_resources.items():
+        db.add(Ledger(world_id=world.id, city_id=city.id, resource=resource,
+                      delta=amount * catalog.quantity_scale, reason="starter_grant",
+                      correlation_id=city.id, game_us=game_time(clock, now)))
+    clock.revision += 1
+    notify(db, city, clock, "city_founded", city.id)
+    return CommandResult(world_id=world.id, clock=clock_view(clock, now),
+                          result={"city_id": str(city.id)})
+
+
+def start_construction(
+    db: Session, world: World, account_id: UUID, body: ConstructionCommand,
+) -> CommandResult:
+    member(db, world.id, account_id)
+    now = datetime.now(UTC)
+    if settle_jobs(db, world, now):
+        raise HTTPException(409, "catchup_pending")
+    clock = world_clock(db, world)
+    if body.expected_revision is not None and body.expected_revision != clock.revision:
+        raise HTTPException(409, "revision_conflict")
+    city = own_city(db, world.id, account_id)
+    catalog = world_catalog(db, world)
+    plots = plots_for(db, city)
+    plot = next(p for p in plots if p.number == body.plot)
+    active = list(db.scalars(select(Job).where(Job.world_id == world.id, Job.city_id == city.id,
+                                              Job.status == "active")))
+    if any(job.plot_number == body.plot for job in active):
+        raise HTTPException(409, "plot_busy")
+    if len(active) >= construction_capacity(catalog, city, plots):
+        raise HTTPException(409, "construction_capacity")
+    chosen = next((q for q in legal_quotes(catalog, plots, plot) if q.building == body.building), None)
+    if chosen is None:
+        raise HTTPException(409, "building_prerequisites")
+    balances = {b.resource: b for b in db.scalars(select(Balance).where(
+        Balance.world_id == world.id, Balance.city_id == city.id))}
+    if any(balances[resource].amount < amount for resource, amount in chosen.cost.items()):
+        raise HTTPException(409, "insufficient_resources")
+    job_id = uuid4()
+    started = game_time(clock, now)
+    for resource, amount in chosen.cost.items():
+        balances[resource].amount -= amount
+        db.add(Ledger(world_id=world.id, city_id=city.id, resource=resource, delta=-amount,
+                      reason="construction_reservation", correlation_id=job_id, game_us=started))
+    plot.building = chosen.building
+    job = Job(id=job_id, world_id=world.id, city_id=city.id, plot_number=plot.number,
+               building=chosen.building, target_level=chosen.target_level, status="active",
+               started_us=started, due_us=started + chosen.duration_us, cost=chosen.cost)
+    db.add(job)
+    db.flush()
+    db.add(ScheduledEvent(world_id=world.id, job_id=job_id, due_us=job.due_us, priority=0, done=False))
+    clock.revision += 1
+    notify(db, city, clock, "construction_started", job_id)
+    return CommandResult(world_id=world.id, clock=clock_view(clock, now),
+                          result={"job_id": str(job_id), "due_us": job.due_us})
+
+
+def cancel_construction(
+    db: Session, world: World, account_id: UUID, job_id: UUID, expected_revision: int | None,
+) -> CommandResult:
+    city = own_city(db, world.id, account_id)
+    now = datetime.now(UTC)
+    if settle_jobs(db, world, now):
+        raise HTTPException(409, "catchup_pending")
+    clock = world_clock(db, world)
+    if expected_revision is not None and expected_revision != clock.revision:
+        raise HTTPException(409, "revision_conflict")
+    job = db.get(Job, job_id)
+    if job is None or job.world_id != world.id or job.city_id != city.id:
+        raise HTTPException(404, "job_not_found")
+    if job.status != "active":
+        raise HTTPException(409, "job_not_active")
+    catalog = world_catalog(db, world)
+    refunds = {}
+    for resource, amount in job.cost.items():
+        refund = amount * catalog.construction.cancel_refund_percent // 100
+        balance = db.get(Balance, (world.id, city.id, resource))
+        assert balance is not None
+        balance.amount += refund
+        refunds[resource] = refund
+        db.add(Ledger(world_id=world.id, city_id=city.id, resource=resource, delta=refund,
+                      reason="construction_refund", correlation_id=job_id,
+                      game_us=game_time(clock, now)))
+    plot = db.get(Plot, (world.id, city.id, job.plot_number))
+    assert plot is not None
+    if plot.level == 0:
+        plot.building = None
+    job.status = "cancelled"
+    for event in db.scalars(select(ScheduledEvent).where(ScheduledEvent.world_id == world.id,
+                                                        ScheduledEvent.job_id == job_id)):
+        event.done = True
+    clock.revision += 1
+    notify(db, city, clock, "construction_cancelled", job_id)
+    return CommandResult(world_id=world.id, clock=clock_view(clock, now),
+                          result={"job_id": str(job_id), "refund": refunds})
+
+
+def city_view(db: Session, world: World, account_id: UUID) -> CityView:
+    membership = member(db, world.id, account_id)
+    now = datetime.now(UTC)
+    catching_up = settle_jobs(db, world, now)
+    city = own_city(db, world.id, account_id)
+    catalog = world_catalog(db, world)
+    clock = world_clock(db, world)
+    plots = plots_for(db, city)
+    command_level = max(p.level for p in plots if p.building == "command_center")
+    jobs = list(db.scalars(select(Job).where(Job.world_id == world.id, Job.city_id == city.id)
+                            .order_by(Job.started_us.desc(), Job.id).limit(50)))
+    response = CityView(
+        id=city.id, name=city.name, world=world_view(world, True), clock=clock_view(clock, now),
+        faction=membership.faction, population=city.population, workforce=city.workforce,
+        construction_workers=sum(j.status == "active" for j in jobs)
+        * catalog.construction.workers_per_job,
+        construction_capacity=construction_capacity(catalog, city, plots),
+        quantity_scale=catalog.quantity_scale, capacity=catalog.base_capacity * catalog.quantity_scale,
+        balances={b.resource: b.amount for b in db.scalars(select(Balance).where(
+            Balance.world_id == world.id, Balance.city_id == city.id))},
+        plots=[PlotView(number=p.number, ring=p.ring, building=p.building, level=p.level,
+                         unlocked=p.number < min(12, 6 + command_level * 2),
+                         quotes=legal_quotes(catalog, plots, p)) for p in plots],
+        jobs=[JobView(id=j.id, plot=j.plot_number, building=j.building, target_level=j.target_level,
+                       started_us=j.started_us, due_us=j.due_us, status=j.status, cost=j.cost)
+              for j in jobs], catching_up=catching_up,
+    )
+    db.commit()
+    return response

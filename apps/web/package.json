@@ -3,7 +3,24 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "scripts": {"dev": "vite --host 127.0.0.1", "build": "tsc --noEmit && vite build", "typecheck": "tsc --noEmit"},
-  "dependencies": {"react": "19.1.0", "react-dom": "19.1.0", "i18next": "25.0.1", "react-i18next": "15.4.1"},
-  "devDependencies": {"@types/react": "19.1.2", "@types/react-dom": "19.1.2", "typescript": "5.8.3", "vite": "6.3.4"}
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "api:generate": "openapi-typescript openapi.json -o src/api/schema.d.ts"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "5.71.10",
+    "i18next": "25.0.1",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "react-i18next": "15.4.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.1.2",
+    "@types/react-dom": "19.1.2",
+    "openapi-typescript": "7.6.1",
+    "typescript": "5.8.3",
+    "vite": "6.3.4"
+  }
 }

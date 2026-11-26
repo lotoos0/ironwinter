@@ -32,6 +32,9 @@ jobs:
       - run: pnpm typecheck && pnpm test && pnpm build
       - run: uv sync --frozen
         working-directory: apps/server
+      - run: uv run python -m app.export_openapi ../web/openapi.json
+        working-directory: apps/server
+      - run: pnpm --dir apps/web api:generate && git diff --exit-code -- apps/web/openapi.json apps/web/src/api/schema.d.ts
       - run: uv run ruff check app tests migrations && uv run mypy app
         working-directory: apps/server
       - run: uv run alembic upgrade head && uv run pytest -q && uv run alembic check

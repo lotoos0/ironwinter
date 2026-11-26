@@ -2,6 +2,7 @@
 Heat is life. Fuel is power. Steel is survival.
 
 Implementation is in progress. This is not a 1.0 release. See [progress](docs/PROGRESS.md) for verified scope and remaining work.
+IRONWINTER 1.0 is multiplayer first. Player-created Solo worlds, civilization AI and player pause/speed controls are deferred to [v1.1+](docs/POST_RELEASE.md). All multiplayer, NPC/PvE and GM requirements remain in the [Definition of Done](docs/DEFINITION_OF_DONE.md). One human can play/test through PvE on the multiplayer server.
 
 ## Local startup
 
@@ -40,4 +41,15 @@ docker compose run --rm test .venv/bin/alembic check
 
 The test service uses a separate database and Redis logical database 15. CI runs equivalent backend checks against disposable PostgreSQL/Redis services. Do not point integration tests at an operator database.
 
-The current authentication foundation has registration, Argon2id password hashing, revocable opaque sessions, origin/CSRF checks, and Redis-backed account throttling. Email verification/reset, IP-wide abuse limits, and account lifecycle controls remain required before public launch. The UI reports unfinished world access explicitly.
+The current authentication foundation has registration, Argon2id password hashing, revocable opaque sessions, origin/CSRF checks, and Redis-backed account throttling. Email verification/reset, IP-wide abuse limits, and account lifecycle controls remain required before public launch. M1 multiplayer city/backend work is underway; the M0 UI still reports unfinished world access until the city interface is connected.
+
+## Local operator setup (M1)
+
+Register the intended local operator account first. After rebuilding/migrating the M1 stack, grant its role explicitly from the host (replace the example address):
+
+```sh
+docker compose exec -T api .venv/bin/python -m app.admin.bootstrap grant-role operator@example.com --reason "Local development operator setup"
+docker compose exec -T api .venv/bin/python -m app.admin.bootstrap create-world --actor operator@example.com --name "Development Winter" --mode development --speed 10 --reason "Local deterministic scenario testing"
+```
+
+World creation is administrator-only; public multiplayer worlds use `--mode public` and fixed server-configured speed 1/5/10. Development worlds are visible only to administrators. Authenticated `/api/v1/admin/worlds/{world_id}/advance` and `/resources` commands require a CSRF token, UUID Idempotency-Key and recorded reason, and reject public worlds. Resources are specified as integer milli-units and ledgered. These are local/test operator tools, not Solo controls. Full GM scenario templates/panel and PvE progression remain required later milestones.

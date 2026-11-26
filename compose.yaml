@@ -1,7 +1,8 @@
 name: ironwinter
 x-server: &server
   build:
-    context: apps/server
+    context: .
+    dockerfile: apps/server/Dockerfile
     target: runtime
   env_file: .env
   init: true
@@ -57,12 +58,18 @@ services:
     profiles: [test]
     restart: 'no'
     build:
-      context: apps/server
+      context: .
+      dockerfile: apps/server/Dockerfile
       target: verification
     environment:
       DATABASE_URL: postgresql+psycopg://ironwinter:${POSTGRES_PASSWORD}@db:5432/ironwinter_test
       REDIS_URL: redis://redis:6379/15
     command: [.venv/bin/pytest, -q]
+    volumes:
+      - ./apps/server/app:/srv/app:ro
+      - ./apps/server/tests:/srv/tests:ro
+      - ./apps/server/migrations:/srv/migrations:ro
+      - ./game-data:/srv/game-data:ro
     depends_on:
       db: {condition: service_healthy}
       redis: {condition: service_healthy}
