@@ -1,0 +1,2 @@
+# Implementation status
+Specification package created. No application code, infrastructure, tests or balance simulations have been executed. M0 not started. Next: inspect repository, initialize foundation and record exact commands/results. Maintain milestone status, changed files, test evidence, known defects, assumptions, blockers and next actionable task here. Never report planned work as completed.

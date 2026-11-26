@@ -1,0 +1,15 @@
+# Approved decisions (49)
+## I
+1. Seasons 90–180 days. 2. World speed x1/x5/x10. 3. Automatic battles with detailed reports. 4. Central generator and designated building plots. 5. Main city plus specialized outposts. 6. Multiplayer and private solo worlds. 7. Medium survival severity. 8. Modern strategic 2D interface. 9. Public free game.
+## II
+1. Hybrid seasonal victory. 2. Four asymmetric starting factions. 3. RPG commanders with levels, skills, gear and rarity. 4. Round combat with counters, terrain, weather and commanders. 5. PvP looting, unit losses and building damage. 6. Dynamic NPC camps, expeditions and raids. 7. Offer market and physical delivery. 8. Parallel queues constrained by buildings and workforce. 9. Production chains. 10. PL/EN i18n.
+## III
+1. Automatic workforce allocation with manual sector priorities. 2. Regional moving weather fronts. 3. Basic city resources and richer map deposits. 4. Outpost limit grows with city. 5. Automatic emergency priorities and reserves. 6. Solo AI opponents with full economy.
+## IV
+1. Hundreds/thousands of units. 2. Commanders wounded/captured, never permanently killed. 3. Random candidates plus special commanders. 4. Gear from loot, crafting and seasonal rewards. 5. Continuous army supply consumption and replenishment. 6. Fog of War. 7. Beginner protection, loot limits and recovery protection. 8. Shared research plus faction-specific technologies.
+## V
+1. Cross-faction alliances. 2. Global, regional, alliance and private chat. 3. Solo pause and speed changes. 4. Convoy interception with diplomatic consequences. 5. Tutorial, daily, weekly and seasonal quests. 6. Free game, optional future cosmetics only. 7. Desktop first, responsive mobile. 8. Technical UI with atmospheric illustrations.
+## VI
+1. Python/FastAPI + React/TypeScript stack. 2. Docker Compose on Proxmox homelab. 3. AI and licensed open assets. 4. Email/password, future OAuth. 5. Full Game Master panel. 6. Autonomous milestones with tests. 7. English code/docs. 8. Markdown package plus master and agent instructions.
+## Provisional engineering decisions
+120-day default; public season calendar independent of simulation speed; solo season advances in simulation time. Main city cannot be permanently captured. Seasonal power resets; account cosmetics/history persist. Seasonal gear rewards are cosmetic or usable only within the current season. All numbers and content names below require playtesting. Record changes here with rationale and migration impact.
