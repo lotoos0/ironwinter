@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+from app.combat.rules import MilitaryCatalog
 
 RESOURCE_IDS = ("coal", "oil", "ore", "steel", "fuel", "food", "components", "credits")
 SECTORS = ("heating", "food", "extraction", "industry", "civic", "construction")
@@ -84,6 +85,7 @@ class Catalog(BaseModel):
     construction: Construction
     base_capacity: int = Field(gt=0)
     survival: SurvivalRules | None = None
+    military: MilitaryCatalog | None = None
 
     @model_validator(mode="after")
     def validate_references(self) -> "Catalog":
@@ -143,6 +145,19 @@ class Catalog(BaseModel):
 
             for resource in RESOURCE_IDS:
                 visit_resource(resource, set())
+        if self.military:
+            if self.survival is None:
+                raise ValueError("Military rules require survival rules")
+            for unit in self.military.units.values():
+                if (unit.facility not in self.buildings or not set(unit.cost) <= set(RESOURCE_IDS)
+                        or any(amount < 0 for amount in unit.cost.values())
+                        or not unit.cost or unit.requires.get(unit.facility, 0) < 1):
+                    raise ValueError("Invalid recruitment definition")
+                for building, level in unit.requires.items():
+                    if building not in self.buildings or not 1 <= level <= self.buildings[building].max_level:
+                        raise ValueError("Invalid unit prerequisite")
+            if not set(self.military.defenses) <= set(self.buildings):
+                raise ValueError("Unknown defensive building")
         return self
 
 
@@ -151,7 +166,8 @@ def canonical(value: object) -> str:
 
 
 def load_catalog(version: str = "foundation-1") -> Catalog:
-    filename = {"foundation-1": "catalog-v1.json", "survival-1": "catalog-v2.json"}.get(version)
+    filename = {"foundation-1": "catalog-v1.json", "survival-1": "catalog-v2.json",
+                "military-1": "catalog-v3.json"}.get(version)
     if filename is None:
         raise ValueError("Unsupported catalog version")
     path = Path(os.environ.get("CATALOG_PATH", "game-data/" + filename))

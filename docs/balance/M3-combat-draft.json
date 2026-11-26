@@ -1,0 +1,291 @@
+{
+  "catalog_id": "506f9dd883bd513ed5c9de56ea56c62e22884ea244102ee5e04131f5ef1be56d",
+  "seed": 912,
+  "steel_budget": 3000,
+  "contexts": [
+    [
+      "frozen_plains",
+      -20
+    ],
+    [
+      "black_forest",
+      -45
+    ],
+    [
+      "iron_mountains",
+      -70
+    ]
+  ],
+  "battles": 3654,
+  "reasons": {
+    "mutual_retreat": 183,
+    "retreat": 2836,
+    "round_limit": 409,
+    "no_eligible_targets": 144,
+    "annihilation": 82
+  },
+  "units": {
+    "frost_riflemen": {
+      "count": 150,
+      "manpower": 150,
+      "wins": 189,
+      "losses": 3,
+      "draws": 60,
+      "survivors": 33871,
+      "initial_units": 37800
+    },
+    "heavy_gunners": {
+      "count": 66,
+      "manpower": 132,
+      "wins": 227,
+      "losses": 8,
+      "draws": 17,
+      "survivors": 15123,
+      "initial_units": 16632
+    },
+    "ember_troopers": {
+      "count": 60,
+      "manpower": 60,
+      "wins": 141,
+      "losses": 22,
+      "draws": 89,
+      "survivors": 12583,
+      "initial_units": 15120
+    },
+    "iron_grenadiers": {
+      "count": 46,
+      "manpower": 92,
+      "wins": 171,
+      "losses": 33,
+      "draws": 48,
+      "survivors": 10273,
+      "initial_units": 11592
+    },
+    "whiteguard": {
+      "count": 27,
+      "manpower": 54,
+      "wins": 207,
+      "losses": 31,
+      "draws": 14,
+      "survivors": 6141,
+      "initial_units": 6804
+    },
+    "snowcrawler": {
+      "count": 16,
+      "manpower": 32,
+      "wins": 140,
+      "losses": 83,
+      "draws": 29,
+      "survivors": 3104,
+      "initial_units": 4032
+    },
+    "iron_carrier": {
+      "count": 10,
+      "manpower": 30,
+      "wins": 18,
+      "losses": 159,
+      "draws": 75,
+      "survivors": 1805,
+      "initial_units": 2520
+    },
+    "bulwark": {
+      "count": 3,
+      "manpower": 12,
+      "wins": 84,
+      "losses": 112,
+      "draws": 56,
+      "survivors": 579,
+      "initial_units": 756
+    },
+    "mammoth": {
+      "count": 2,
+      "manpower": 12,
+      "wins": 118,
+      "losses": 75,
+      "draws": 59,
+      "survivors": 484,
+      "initial_units": 504
+    },
+    "field_howitzer": {
+      "count": 13,
+      "manpower": 39,
+      "wins": 108,
+      "losses": 125,
+      "draws": 19,
+      "survivors": 2339,
+      "initial_units": 3276
+    },
+    "siege_mortar": {
+      "count": 6,
+      "manpower": 24,
+      "wins": 84,
+      "losses": 135,
+      "draws": 33,
+      "survivors": 1040,
+      "initial_units": 1512
+    },
+    "thunder_battery": {
+      "count": 4,
+      "manpower": 16,
+      "wins": 83,
+      "losses": 120,
+      "draws": 49,
+      "survivors": 731,
+      "initial_units": 1008
+    },
+    "colossus": {
+      "count": 2,
+      "manpower": 12,
+      "wins": 72,
+      "losses": 141,
+      "draws": 39,
+      "survivors": 436,
+      "initial_units": 504
+    },
+    "scout_balloon": {
+      "count": 33,
+      "manpower": 33,
+      "wins": 0,
+      "losses": 36,
+      "draws": 216,
+      "survivors": 7291,
+      "initial_units": 8316
+    },
+    "frosthawk": {
+      "count": 7,
+      "manpower": 14,
+      "wins": 150,
+      "losses": 63,
+      "draws": 39,
+      "survivors": 1584,
+      "initial_units": 1764
+    },
+    "storm_bomber": {
+      "count": 4,
+      "manpower": 12,
+      "wins": 174,
+      "losses": 45,
+      "draws": 33,
+      "survivors": 897,
+      "initial_units": 1008
+    },
+    "iron_zeppelin": {
+      "count": 2,
+      "manpower": 12,
+      "wins": 144,
+      "losses": 60,
+      "draws": 48,
+      "survivors": 489,
+      "initial_units": 504
+    },
+    "supply_crawler": {
+      "count": 23,
+      "manpower": 46,
+      "wins": 0,
+      "losses": 177,
+      "draws": 75,
+      "survivors": 4011,
+      "initial_units": 5796
+    },
+    "fuel_carrier": {
+      "count": 18,
+      "manpower": 36,
+      "wins": 0,
+      "losses": 192,
+      "draws": 60,
+      "survivors": 3033,
+      "initial_units": 4536
+    },
+    "mobile_workshop": {
+      "count": 9,
+      "manpower": 27,
+      "wins": 0,
+      "losses": 201,
+      "draws": 51,
+      "survivors": 1541,
+      "initial_units": 2268
+    },
+    "thermal_carrier": {
+      "count": 8,
+      "manpower": 24,
+      "wins": 0,
+      "losses": 201,
+      "draws": 51,
+      "survivors": 1343,
+      "initial_units": 2016
+    },
+    "freight_train": {
+      "count": 7,
+      "manpower": 28,
+      "wins": 0,
+      "losses": 186,
+      "draws": 66,
+      "survivors": 1311,
+      "initial_units": 1764
+    },
+    "armored_train": {
+      "count": 3,
+      "manpower": 18,
+      "wins": 156,
+      "losses": 62,
+      "draws": 34,
+      "survivors": 672,
+      "initial_units": 756
+    },
+    "rail_artillery": {
+      "count": 2,
+      "manpower": 12,
+      "wins": 81,
+      "losses": 122,
+      "draws": 49,
+      "survivors": 454,
+      "initial_units": 504
+    },
+    "iron_fortress": {
+      "count": 1,
+      "manpower": 10,
+      "wins": 111,
+      "losses": 94,
+      "draws": 47,
+      "survivors": 252,
+      "initial_units": 252
+    },
+    "leviathan": {
+      "count": 1,
+      "manpower": 6,
+      "wins": 36,
+      "losses": 183,
+      "draws": 33,
+      "survivors": 243,
+      "initial_units": 252
+    },
+    "dreadnought_train": {
+      "count": 1,
+      "manpower": 10,
+      "wins": 171,
+      "losses": 57,
+      "draws": 24,
+      "survivors": 252,
+      "initial_units": 252
+    },
+    "flame_sentinel": {
+      "count": 21,
+      "manpower": 42,
+      "wins": 220,
+      "losses": 12,
+      "draws": 20,
+      "survivors": 4870,
+      "initial_units": 5292
+    },
+    "atlas_automaton": {
+      "count": 1,
+      "manpower": 4,
+      "wins": 33,
+      "losses": 180,
+      "draws": 39,
+      "survivors": 243,
+      "initial_units": 252
+    }
+  },
+  "limits": "Equal steel only; unequal fuel/components/manpower; utility roles evaluated without convoys. Not full balance."
+}
