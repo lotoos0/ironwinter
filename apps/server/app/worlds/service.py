@@ -23,9 +23,9 @@ def clock_view(clock: WorldClock, now: datetime) -> ClockView:
                      speed=clock.speed, paused=clock.paused, revision=clock.revision)
 
 
-def world_view(world: World, joined: bool) -> WorldView:
+def world_view(world: World, joined: bool, speed: int) -> WorldView:
     return WorldView(id=world.id, name=world.name, mode=world.mode,
-                     catalog_id=world.catalog_id, joined=joined)
+                     catalog_id=world.catalog_id, joined=joined, speed=speed)
 
 
 def visible_world(db: Session, world_id: UUID, account_id: UUID, *, lock: bool) -> World:
@@ -100,4 +100,4 @@ def create_world(db: Session, account_id: UUID, body: CreateWorld) -> CommandRes
     db.add(clock)
     db.flush()
     return CommandResult(world_id=world.id, clock=clock_view(clock, now),
-                          result={"world": world_view(world, False).model_dump(mode="json")})
+                          result={"world": world_view(world, False, body.speed).model_dump(mode="json")})

@@ -1,0 +1,43 @@
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import { api, type Identity, type World } from '../api/client';
+import type { components } from '../api/schema';
+import { ErrorNotice, Pagination } from './common';
+import type { GameCommand } from './useCommand';
+
+const factions = ['black_oil', 'iron_rail', 'eternal_flame', 'foundry'] as const;
+export function Worlds({ identity, command, enter }: {
+  identity: Identity; command: GameCommand; enter: (id: string) => void;
+}) {
+  const { t } = useTranslation();
+  const [offset, setOffset] = useState(0);
+  const [joining, setJoining] = useState<World | null>(null);
+  const worlds = useQuery({ queryKey: ['game', identity.email, 'worlds', offset],
+    queryFn: () => api.worlds(offset), refetchInterval: 15000 });
+  return <section className="server-lobby">
+    <div className="section-heading"><div><p className="eyebrow">{t('worldsEyebrow')}</p><h1>{t('worlds')}</h1></div></div>
+    <p>{t('worldsIntro')}</p>
+    <ErrorNotice error={worlds.error} retry={() => void worlds.refetch()}/>
+    {worlds.isPending && <p role="status">{t('waiting')}</p>}
+    {worlds.data?.length === 0 && <p className="notice">{t('noWorlds')}</p>}
+    <div className="world-list">{worlds.data?.map(world => <article key={world.id} className="panel world-card">
+      <div><span className="eyebrow">{t(`worldMode.${world.mode}`)} · ×{world.speed}</span><h2>{world.name}</h2></div>
+      <button disabled={command.busy || worlds.isError} onClick={() => world.joined ? enter(world.id) : setJoining(world)}>
+        {t(world.joined ? 'enterCity' : 'joinWorld')}</button>
+    </article>)}</div>
+    {worlds.data && <Pagination offset={offset} count={worlds.data.length} size={50} onChange={setOffset}/>}
+    {joining && <section className="panel join-panel" aria-labelledby="join-heading"><h2 id="join-heading">{t('foundCity', { world: joining.name })}</h2>
+      <form onSubmit={event => {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        const body: components['schemas']['JoinWorld'] = { city_name: String(data.get('name')).trim(),
+          faction: String(data.get('faction')) as typeof factions[number] };
+        command.run(`/worlds/${joining.id}/join`, body, () => enter(joining.id));
+      }}><label>{t('cityName')}<input name="name" minLength={3} maxLength={64} required autoComplete="off"/></label>
+        <label>{t('faction')}<select name="faction">{factions.map(faction => <option value={faction} key={faction}>{t(`factions.${faction}`)}</option>)}</select></label>
+        <p>{t('factionPermanent')}</p><button disabled={command.busy}>{t('confirmFoundCity')}</button>
+        <button className="secondary" type="button" disabled={command.busy} onClick={() => setJoining(null)}>{t('close')}</button>
+      </form></section>}
+  </section>;
+}

@@ -1,8 +1,28 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-test('Polish and English have identical nonempty translation keys', () => {
-  const resources = JSON.parse(readFileSync(new URL('../apps/web/src/locales.json', import.meta.url)));
-  assert.deepEqual(Object.keys(resources.en.translation).sort(), Object.keys(resources.pl.translation).sort());
-  for (const locale of Object.values(resources)) for (const value of Object.values(locale.translation)) assert.ok(value.trim().length);
+const resources = JSON.parse(readFileSync(new URL('../apps/web/src/locales.json', import.meta.url)));
+function leaves(value, prefix = '') {
+  return Object.entries(value).flatMap(([key, child]) => typeof child === 'object'
+    ? leaves(child, prefix + key + '.') : [[prefix + key, child]]);
+}
+test('Polish and English have identical nonempty translation keys and placeholders', () => {
+  const english = Object.fromEntries(leaves(resources.en.translation));
+  const polish = Object.fromEntries(leaves(resources.pl.translation));
+  assert.deepEqual(Object.keys(english).sort(), Object.keys(polish).sort());
+  for (const [key, value] of Object.entries(english)) {
+    assert.ok(value.trim().length && polish[key].trim().length, key);
+    assert.deepEqual((value.match(/\{\{\w+\}\}/g) || []).sort(), (polish[key].match(/\{\{\w+\}\}/g) || []).sort(), key);
+  }
+});
+test('every starter catalog building, faction and resource is translated', () => {
+  const catalog = JSON.parse(readFileSync(new URL('../game-data/catalog-v1.json', import.meta.url)));
+  for (const locale of Object.values(resources)) {
+    for (const id of Object.keys(catalog.buildings)) {
+      assert.ok(locale.translation.buildings[id], id);
+      assert.ok(locale.translation.buildingDescriptions[id], id);
+    }
+    for (const id of catalog.factions) assert.ok(locale.translation.factions[id], id);
+    for (const id of Object.keys(catalog.starting_resources)) assert.ok(locale.translation.resourcesNames[id], id);
+  }
 });

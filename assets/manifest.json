@@ -1,4 +1,7 @@
 {
   "version": 1,
-  "assets": [{"id": "foundation-furnace", "path": "apps/web/src/style.css", "provenance": "Original geometric CSS illustration authored for IRONWINTER", "license": "Project-owned original artwork", "attribution": null}]
+  "assets": [
+    {"id": "foundation-furnace", "path": "apps/web/src/style.css", "provenance": "Original geometric CSS illustration authored for IRONWINTER", "license": "Project-owned original artwork", "attribution": null},
+    {"id": "city-building-marks", "path": "apps/web/src/style.css", "provenance": "Original CSS geometry for generator, command center, mines, greenhouse, warehouse and designated plots", "license": "Project-owned original artwork", "attribution": null}
+  ]
 }

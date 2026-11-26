@@ -201,9 +201,10 @@ def cancel_construction(
     catalog = world_catalog(db, world)
     refunds = {}
     for resource, amount in job.cost.items():
-        refund = amount * catalog.construction.cancel_refund_percent // 100
         balance = db.get(Balance, (world.id, city.id, resource))
         assert balance is not None
+        refund = min(amount * catalog.construction.cancel_refund_percent // 100,
+                     max(0, catalog.base_capacity * catalog.quantity_scale - balance.amount))
         balance.amount += refund
         refunds[resource] = refund
         db.add(Ledger(world_id=world.id, city_id=city.id, resource=resource, delta=refund,
@@ -233,14 +234,16 @@ def city_view(db: Session, world: World, account_id: UUID) -> CityView:
     plots = plots_for(db, city)
     command_level = max(p.level for p in plots if p.building == "command_center")
     jobs = list(db.scalars(select(Job).where(Job.world_id == world.id, Job.city_id == city.id)
-                            .order_by(Job.started_us.desc(), Job.id).limit(50)))
+                            .order_by((Job.status == "active").desc(), Job.started_us.desc(), Job.id)
+                            .limit(50)))
     response = CityView(
-        id=city.id, name=city.name, world=world_view(world, True), clock=clock_view(clock, now),
+        id=city.id, name=city.name, world=world_view(world, True, clock.speed), clock=clock_view(clock, now),
         faction=membership.faction, population=city.population, workforce=city.workforce,
         construction_workers=sum(j.status == "active" for j in jobs)
         * catalog.construction.workers_per_job,
         construction_capacity=construction_capacity(catalog, city, plots),
         quantity_scale=catalog.quantity_scale, capacity=catalog.base_capacity * catalog.quantity_scale,
+        cancel_refund_percent=catalog.construction.cancel_refund_percent,
         balances={b.resource: b.amount for b in db.scalars(select(Balance).where(
             Balance.world_id == world.id, Balance.city_id == city.id))},
         plots=[PlotView(number=p.number, ring=p.ring, building=p.building, level=p.level,

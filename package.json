@@ -2,5 +2,5 @@
   "name": "ironwinter",
   "private": true,
   "packageManager": "pnpm@10.8.1",
-  "scripts": {"build": "pnpm --dir apps/web build", "typecheck": "pnpm --dir apps/web typecheck", "test": "node --test tools/*.test.mjs"}
+  "scripts": {"build": "pnpm --dir apps/web build", "typecheck": "pnpm --dir apps/web typecheck", "test": "node --test tools/*.test.mjs && pnpm --dir apps/web test"}
 }

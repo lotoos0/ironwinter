@@ -1,0 +1,57 @@
+import type { components } from './schema';
+
+export type City = components['schemas']['CityView'];
+export type World = components['schemas']['WorldView'];
+export type Quote = components['schemas']['Quote'];
+export type LedgerEntry = components['schemas']['LedgerView'];
+export type AuditEntry = components['schemas']['AuditView'];
+export type CommandResult = components['schemas']['CommandResult'];
+export type Identity = { email: string; csrf: string; role: 'admin' | 'player' };
+export type Envelope = { path: string; body: object; key: string };
+
+export class ApiError extends Error {
+  constructor(public code: string, public uncertain = false) { super(code); }
+}
+
+export function identityFrom(value: unknown): Identity {
+  if (!value || typeof value !== 'object' || !('email' in value) || !('csrf' in value)
+    || !('role' in value) || typeof value.email !== 'string' || typeof value.csrf !== 'string'
+    || (value.role !== 'admin' && value.role !== 'player')) throw new ApiError('failed');
+  return { email: value.email, csrf: value.csrf, role: value.role };
+}
+
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  let response: Response;
+  try { response = await fetch('/api/v1' + path, { ...init, signal: AbortSignal.timeout(15000) }); }
+  catch { throw new ApiError('unavailable', init.method === 'POST'); }
+  if (!response.ok) {
+    const body: unknown = await response.json().catch(() => null);
+    const code = body && typeof body === 'object' && 'detail' in body && typeof body.detail === 'string'
+      ? body.detail : 'failed';
+    if (response.status === 401) window.dispatchEvent(new Event('ironwinter-session-expired'));
+    throw new ApiError(code, response.status >= 500 && init.method === 'POST');
+  }
+  try { return await response.json() as T; }
+  catch { throw new ApiError('unavailable', init.method === 'POST'); }
+}
+
+export const api = {
+  worlds: (offset = 0) => request<World[]>(`/worlds?offset=${offset}&limit=50`),
+  city: (world: string) => request<City>(`/worlds/${world}/city`),
+  ledger: (world: string, offset: number) => request<LedgerEntry[]>(`/worlds/${world}/city/ledger?offset=${offset}&limit=25`),
+  audit: (offset: number) => request<AuditEntry[]>(`/admin/audit?offset=${offset}&limit=25`),
+  async command(envelope: Envelope, csrf: string): Promise<CommandResult> {
+    // All automatic and explicit retries reuse the original UUID and exact payload.
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await request<CommandResult>(envelope.path, { method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf, 'Idempotency-Key': envelope.key },
+          body: JSON.stringify(envelope.body) });
+      } catch (error) {
+        if (attempt === 0 && error instanceof ApiError && error.uncertain) continue;
+        if (attempt > 0 && error instanceof ApiError) error.uncertain = true;
+        throw error;
+      }
+    }
+  },
+};

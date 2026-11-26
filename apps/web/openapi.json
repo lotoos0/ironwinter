@@ -925,6 +925,10 @@
             "type": "integer",
             "title": "Capacity"
           },
+          "cancel_refund_percent": {
+            "type": "integer",
+            "title": "Cancel Refund Percent"
+          },
           "plots": {
             "items": {
               "$ref": "#/components/schemas/PlotView"
@@ -958,6 +962,7 @@
           "quantity_scale",
           "balances",
           "capacity",
+          "cancel_refund_percent",
           "plots",
           "jobs",
           "catching_up"
@@ -1474,6 +1479,10 @@
           "catalog_id": {
             "type": "string",
             "title": "Catalog Id"
+          },
+          "speed": {
+            "type": "integer",
+            "title": "Speed"
           }
         },
         "type": "object",
@@ -1482,7 +1491,8 @@
           "name",
           "mode",
           "joined",
-          "catalog_id"
+          "catalog_id",
+          "speed"
         ],
         "title": "WorldView"
       }

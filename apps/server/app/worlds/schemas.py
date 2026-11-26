@@ -5,7 +5,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class Command(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     expected_revision: int | None = Field(default=None, ge=0)
 
 
@@ -40,6 +40,7 @@ class WorldView(BaseModel):
     mode: str
     joined: bool
     catalog_id: str
+    speed: int
 
 
 class CommandResult(BaseModel):
@@ -88,6 +89,7 @@ class CityView(BaseModel):
     quantity_scale: int
     balances: dict[str, int]
     capacity: int
+    cancel_refund_percent: int
     plots: list[PlotView]
     jobs: list[JobView]
     catching_up: bool

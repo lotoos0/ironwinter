@@ -1,6 +1,7 @@
 """Run against an explicitly configured, migrated PostgreSQL database and Redis."""
 from datetime import UTC, datetime, timedelta
 from uuid import uuid4
+from concurrent.futures import ThreadPoolExecutor
 
 from fastapi.testclient import TestClient
 from sqlalchemy import select
@@ -41,8 +42,8 @@ def test_account_session_rotation_csrf_and_revocation() -> None:
             assert db.get(LoginSession, first_token) is None
         assert client.post("/api/v1/auth/logout").status_code == 403
         assert client.get("/api/v1/auth/session").json()["email"] == email
-        # Session resumption invalidates the earlier CSRF secret.
-        assert client.post("/api/v1/auth/logout", headers={"x-csrf-token": csrf}).status_code == 403
+        # Concurrent tabs/resumption preserve the current session CSRF secret.
+        assert client.get("/api/v1/auth/session").json()["csrf"] == csrf
         assert client.post("/api/v1/auth/login", json=body).status_code == 200
         with sessions() as db:
             assert db.get(LoginSession, digest(first_token)) is None
@@ -63,3 +64,22 @@ def test_expired_session_and_input_validation() -> None:
             assert session
             session.expires_at = datetime.now(UTC) - timedelta(seconds=1)
         assert client.get("/api/v1/auth/session").status_code == 401
+
+
+def test_concurrent_session_resumption_keeps_csrf_valid() -> None:
+    body = {"email": f"tabs-{uuid4().hex}@example.com", "password": "multi-tab-integration-password"}
+    with TestClient(app, base_url=origin, headers={"origin": origin}) as client:
+        assert client.post("/api/v1/auth/register", json=body).status_code == 202
+        response = client.post("/api/v1/auth/login", json=body)
+        assert response.status_code == 200
+        csrf, cookies = response.json()["csrf"], dict(client.cookies)
+
+        def resume(_: int) -> str:
+            with TestClient(app, base_url=origin, cookies=cookies) as tab:
+                response = tab.get("/api/v1/auth/session")
+                assert response.status_code == 200
+                return str(response.json()["csrf"])
+
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            assert list(pool.map(resume, range(4))) == [csrf] * 4
+        assert client.post("/api/v1/auth/logout", headers={"x-csrf-token": csrf}).status_code == 204

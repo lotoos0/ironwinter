@@ -79,6 +79,7 @@ def test_starter_city_idempotency_and_world_isolation() -> None:
         assert stranger.get(f"/api/v1/worlds/{world}/city").status_code == 404
         assert command(stranger, f"/{world}/join", {"faction": "foundry", "city_name": "Intruder"}).status_code == 404
         join = {"faction": "iron_rail", "city_name": "Furnace Junction"}
+        assert command(client, f"/{world}/join", {**join, "city_name": "  x  "}).status_code == 422
         join_key = uuid4()
         first_join = command(client, f"/{world}/join", join, join_key)
         assert first_join.status_code == 200, first_join.text
@@ -287,3 +288,43 @@ def test_multiplayer_first_admin_authorization_audit_and_development_isolation()
                 AdminAudit.world_id == UUID(world), AdminAudit.action == "development_resources_generated")) == 1
             assert db.scalar(select(func.count()).select_from(AdminAudit).where(
                 AdminAudit.world_id == UUID(world), AdminAudit.action == "development_time_advanced")) == 1
+
+
+def test_active_jobs_remain_visible_after_many_newer_cancelled_orders() -> None:
+    with player() as client:
+        world, _ = city_setup(client)
+        first = command(client, f"/{world}/city/construction", {"plot": 2, "building": "coal_mine"})
+        assert first.status_code == 200
+        first_id = first.json()["result"]["job_id"]
+        for _ in range(51):
+            job = command(client, f"/{world}/city/construction", {"plot": 3, "building": "coal_mine"})
+            assert job.status_code == 200, job.text
+            cancelled = command(client, f"/{world}/jobs/{job.json()['result']['job_id']}/cancel", {})
+            assert cancelled.status_code == 200, cancelled.text
+        current = client.get(f"/api/v1/worlds/{world}/city").json()
+        assert len(current["jobs"]) == 50
+        assert current["jobs"][0]["id"] == first_id
+        assert current["construction_workers"] == 5
+
+
+def test_refund_is_limited_by_storage_after_development_grant() -> None:
+    with player(admin=True) as operator:
+        result = admin_command(operator, "/worlds", {"name": "Storage Scenario", "mode": "development",
+                                                   "reason": "Storage refund boundary regression"})
+        assert result.status_code == 201
+        world = result.json()["world_id"]
+        assert command(operator, f"/{world}/join", {"faction": "foundry", "city_name": "Storage Furnace"}).status_code == 200
+        city = operator.get(f"/api/v1/worlds/{world}/city").json()
+        job = command(operator, f"/{world}/city/construction", {"plot": 2, "building": "coal_mine"})
+        assert job.status_code == 200
+        granted = admin_command(operator, f"/worlds/{world}/resources", {
+            "city_id": city["id"], "amounts": {"steel": city["capacity"] - 2_850_000},
+            "reason": "Fill storage while construction remains active"})
+        assert granted.status_code == 200, granted.text
+        cancelled = command(operator, f"/{world}/jobs/{job.json()['result']['job_id']}/cancel", {})
+        assert cancelled.status_code == 200
+        assert cancelled.json()["result"]["refund"]["steel"] == 0
+        current = operator.get(f"/api/v1/worlds/{world}/city").json()
+        assert current["balances"]["steel"] == city["capacity"]
+        ledger_total = sum(e["delta"] for e in operator.get(f"/api/v1/worlds/{world}/city/ledger").json() if e["resource"] == "steel")
+        assert ledger_total == city["capacity"]

@@ -1,0 +1,64 @@
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import { api, type City, type Identity } from '../api/client';
+import type { components } from '../api/schema';
+import type { GameCommand } from './useCommand';
+import { ErrorNotice, Pagination } from './common';
+import { parseQuantity } from './quantity';
+
+export function Admin({ identity, command, city, onCreated }: {
+  identity: Identity; command: GameCommand; city: City | undefined; onCreated: () => void;
+}) {
+  const { t, i18n } = useTranslation();
+  const [offset, setOffset] = useState(0);
+  const audit = useQuery({ queryKey: ['game', identity.email, 'audit', offset],
+    queryFn: () => api.audit(offset), refetchInterval: 10000 });
+  return <section><p className="eyebrow">{t('operatorAccess')}</p><h1>{t('gameMaster')}</h1>
+    <div className="admin-grid"><section className="panel"><h2>{t('createWorld')}</h2>
+      <form onSubmit={event => {
+        event.preventDefault(); const data = new FormData(event.currentTarget);
+        const body: components['schemas']['CreateWorld'] = { name: String(data.get('name')).trim(),
+          speed: Number(data.get('speed')) as 1 | 5 | 10,
+          mode: String(data.get('mode')) as 'public' | 'development', reason: String(data.get('reason')).trim() };
+        command.run('/admin/worlds', body, onCreated);
+      }}><label>{t('worldName')}<input name="name" minLength={3} maxLength={64} required/></label>
+        <label>{t('worldType')}<select name="mode" defaultValue="development"><option value="development">{t('worldMode.development')}</option><option value="public">{t('worldMode.public')}</option></select></label>
+        <label>{t('serverSpeed')}<select name="speed" defaultValue="1">{[1, 5, 10].map(speed => <option key={speed} value={speed}>×{speed}</option>)}</select></label>
+        <label>{t('auditReason')}<input name="reason" minLength={8} maxLength={300} required/></label>
+        <p>{t('fixedSpeedExplanation')}</p><button disabled={command.busy}>{t('createWorld')}</button>
+      </form></section>
+      <section className="panel"><h2>{t('developmentTools')}</h2>
+        {city?.world.mode !== 'development' ? <p>{t('selectDevelopmentCity')}</p> : <><p>{t('developmentTarget', { city: city.name, world: city.world.name })}</p>
+          <form onSubmit={event => {
+            event.preventDefault(); const data = new FormData(event.currentTarget);
+            const body: components['schemas']['AdvanceTime'] = { seconds: Number(data.get('seconds')),
+              reason: String(data.get('reason')).trim(), expected_revision: city.clock.revision };
+            command.run(`/admin/worlds/${city.world.id}/advance`, body);
+          }}><h3>{t('advanceTime')}</h3><label>{t('simulationSeconds')}<input name="seconds" type="number" min={1} max={15552000} step={1} required/></label>
+            <label>{t('auditReason')}<input name="reason" minLength={8} maxLength={300} required/></label><button disabled={command.busy}>{t('advanceTime')}</button>
+          </form><form onSubmit={event => {
+            event.preventDefault(); const data = new FormData(event.currentTarget);
+            const amount = parseQuantity(String(data.get('amount')));
+            if (amount === null) {
+              const input = event.currentTarget.elements.namedItem('amount') as HTMLInputElement;
+              input.setCustomValidity(t('errors.invalid_resource_grant')); input.reportValidity(); return;
+            }
+            const body: components['schemas']['GrantResources'] = { city_id: city.id,
+              amounts: { [String(data.get('resource'))]: amount }, reason: String(data.get('reason')).trim(), expected_revision: city.clock.revision };
+            command.run(`/admin/worlds/${city.world.id}/resources`, body);
+          }}><h3>{t('generateResources')}</h3><label>{t('resource')}<select name="resource">{Object.keys(city.balances).map(resource => <option key={resource} value={resource}>{t(`resourcesNames.${resource}`)}</option>)}</select></label>
+            <label>{t('resourceAmount')}<input name="amount" inputMode="decimal" pattern="[0-9]+([.,][0-9]{1,3})?" required onChange={event => event.currentTarget.setCustomValidity('')}/></label>
+            <label>{t('auditReason')}<input name="reason" minLength={8} maxLength={300} required/></label><button disabled={command.busy}>{t('generateResources')}</button>
+          </form><p>{t('developmentIsolation')}</p></>}
+      </section></div>
+    <section className="panel"><h2>{t('auditLog')}</h2><ErrorNotice error={audit.error} retry={() => void audit.refetch()}/>
+      {audit.isPending && <p role="status">{t('waiting')}</p>}{audit.data?.length === 0 && <p>{t('emptyAudit')}</p>}
+      <div className="audit-list">{audit.data?.map(entry => <article key={entry.id}><div className="section-heading"><strong>{t(`auditActions.${entry.action}`, { defaultValue: t('other') })}</strong>
+        <time>{new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'medium' }).format(new Date(entry.created_at))}</time></div>
+        <p>{entry.reason}</p><details><summary>{t('auditDetails')}</summary><dl><dt>{t('actor')}</dt><dd>{entry.actor_id}</dd>
+          <dt>{t('worldIdentifier')}</dt><dd>{entry.world_id || t('accountScope')}</dd></dl><pre>{JSON.stringify(entry.details, null, 2)}</pre></details>
+      </article>)}</div>{audit.data && <Pagination offset={offset} count={audit.data.length} size={25} onChange={setOffset}/>}
+    </section>
+  </section>;
+}

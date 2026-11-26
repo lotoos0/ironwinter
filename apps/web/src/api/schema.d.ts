@@ -346,6 +346,8 @@ export interface components {
             };
             /** Capacity */
             capacity: number;
+            /** Cancel Refund Percent */
+            cancel_refund_percent: number;
             /** Plots */
             plots: components["schemas"]["PlotView"][];
             /** Jobs */
@@ -554,6 +556,8 @@ export interface components {
             joined: boolean;
             /** Catalog Id */
             catalog_id: string;
+            /** Speed */
+            speed: number;
         };
     };
     responses: never;

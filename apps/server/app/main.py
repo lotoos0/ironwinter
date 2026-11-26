@@ -85,7 +85,8 @@ def login(body: Credentials, request: Request, response: Response, db: DB) -> di
         old = db.get(LoginSession, digest(previous))
         if old:
             db.delete(old)
-    token, csrf = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
+    token = secrets.token_urlsafe(32)
+    csrf = digest("csrf:" + token)
     db.add(LoginSession(token_hash=digest(token), csrf_hash=digest(csrf),
                         account_id=account.id, expires_at=datetime.now(UTC) + timedelta(days=7)))
     db.commit()
@@ -99,10 +100,13 @@ def session_info(request: Request, db: DB) -> dict[str, str]:
     session = current_session(request, db)
     account = db.get(Account, session.account_id)
     assert account is not None
-    # Rotate CSRF on resumption so the secret never needs a readable cookie.
-    csrf = secrets.token_urlsafe(32)
-    session.csrf_hash = digest(csrf)
-    db.commit()
+    # Stable for the lifetime of this opaque session: concurrent tabs/resumption
+    # must not invalidate each other's commands. Login rotates both secrets.
+    csrf = digest("csrf:" + request.cookies["iw_session"])
+    if session.csrf_hash != digest(csrf):
+        # Upgrade pre-M1 sessions once without revoking an existing login.
+        session.csrf_hash = digest(csrf)
+        db.commit()
     return {"email": account.email, "csrf": csrf, "role": "admin" if account.is_admin else "player"}
 
 

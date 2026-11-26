@@ -1,0 +1,42 @@
+import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import { api, type Identity } from '../api/client';
+import { useCommand } from './useCommand';
+import { Worlds } from './Worlds';
+import { City } from './City';
+import { Admin } from './Admin';
+import { ErrorNotice } from './common';
+
+export function Game({ identity, logout, loggingOut }: { identity: Identity; logout: () => void; loggingOut: boolean }) {
+  const { t } = useTranslation();
+  const storageKey = `ironwinter-world:${identity.email}`;
+  const [worldId, setWorldId] = useState<string | null>(() => localStorage.getItem(storageKey));
+  const [page, setPage] = useState<'worlds' | 'city' | 'admin'>(worldId ? 'city' : 'worlds');
+  const command = useCommand(identity);
+  const city = useQuery({ queryKey: ['game', identity.email, 'city', worldId],
+    queryFn: () => api.city(worldId!), enabled: !!worldId, refetchInterval: 3000, retry: false });
+  useEffect(() => {
+    const heading = document.querySelector<HTMLElement>('.game-shell h1');
+    if (heading) { heading.tabIndex = -1; heading.focus(); }
+  }, [page, worldId, city.data?.id]);
+  function enter(id: string) { localStorage.setItem(storageKey, id); setWorldId(id); setPage('city'); }
+  return <div className="game-shell">
+    <nav className="command-nav" aria-label={t('navigation')}>
+      <div><button className="nav-button" aria-current={page === 'worlds' ? 'page' : undefined} onClick={() => setPage('worlds')}>{t('worlds')}</button>
+        {worldId && <button className="nav-button" aria-current={page === 'city' ? 'page' : undefined} onClick={() => setPage('city')}>{t('city')}</button>}
+        {identity.role === 'admin' && <button className="nav-button" aria-current={page === 'admin' ? 'page' : undefined} onClick={() => setPage('admin')}>{t('gameMaster')}</button>}</div>
+      <div className="identity"><span>{identity.email}</span><button className="secondary" disabled={loggingOut || command.pending} onClick={logout}>{t('logout')}</button></div>
+    </nav>
+    <div className="command-feedback" role="status" aria-live="polite">
+      {command.pending ? t('commandPending') : command.uncertain ? <div className="notice"><p>{t('commandUncertain')}</p><button onClick={command.retry}>{t('retryCommand')}</button></div>
+        : command.error ? <p className="shortage">{t(`errors.${command.error}`, { defaultValue: t('failed') })}</p>
+          : command.succeeded ? <span>{t('commandConfirmed')}</span> : null}
+    </div>
+    {page === 'worlds' && <Worlds identity={identity} command={command} enter={enter}/>}
+    {page !== 'worlds' && worldId && <ErrorNotice error={city.error} retry={() => void city.refetch()}/>}
+    {page === 'city' && city.isPending && <p role="status">{t('waiting')}</p>}
+    {page === 'city' && city.data && <City key={city.data.id} city={city.data} identity={identity} command={command} stale={city.isError}/>}
+    {page === 'admin' && identity.role === 'admin' && <Admin identity={identity} command={command} city={city.data} onCreated={() => setPage('worlds')}/>}
+  </div>;
+}

@@ -1,6 +1,6 @@
 # Milestones — multiplayer-first 1.0
 
-Every milestone delivers real UI + domain + persistence + tests; update PROGRESS.md with actual evidence. Dependencies accumulate in order. Add cross-cutting security/admin functionality when first needed. Preserve verified M0 and continue M1 without restarting.
+Every milestone delivers real UI + domain + persistence + tests; update PROGRESS.md with actual evidence. Dependencies accumulate in order. Add cross-cutting security/admin functionality when first needed. M0 and M1 are verified locally; continue M2 without restarting. See PROGRESS.md for exact results and remaining release gates.
 
 - M0 Foundation: repository, Compose, migrations, CI, auth skeleton, design/i18n, health. Gate: clean startup and equivalent local CI checks. Verified locally.
 - M1 Playable multiplayer city: registration, administrator-created multiplayer/development worlds, player join, starter city, ledger, plots/upgrades, independent fixed-speed clocks and durable jobs; minimal audited GM test setup. Gates: restart, concurrent spend/idempotency, two-account isolation, non-admin rejection of world creation/time/resource controls. Depends M0.

@@ -10,7 +10,7 @@ from app.cities.service import (
 )
 from app.models import Account, LoginSession
 from app.security import DB, command_session, current_session
-from app.worlds.models import Membership, World
+from app.worlds.models import Membership, World, WorldClock
 from app.worlds.schemas import (
     CityView, Command, CommandResult, ConstructionCommand, JoinWorld,
     LedgerView, WorldView,
@@ -29,11 +29,12 @@ def list_worlds(
     limit: Annotated[int, Query(ge=1, le=50)] = 50,
 ) -> list[WorldView]:
     account = db.get(Account, actor.account_id)
-    rows = db.execute(select(World, Membership.account_id).outerjoin(
+    rows = db.execute(select(World, Membership.account_id, WorldClock.speed).join(
+        WorldClock, WorldClock.world_id == World.id).outerjoin(
         Membership, and_(Membership.world_id == World.id, Membership.account_id == actor.account_id),
     ).where(World.mode.in_(["public", "development"] if account and account.is_admin else ["public"]))
         .order_by(World.created_at.desc(), World.id).offset(offset).limit(limit))
-    return [world_view(world, account_id is not None) for world, account_id in rows]
+    return [world_view(world, account_id is not None, speed) for world, account_id, speed in rows]
 
 
 @router.post("/{world_id}/join", response_model=CommandResult)
