@@ -15,8 +15,9 @@ from app.combat.engine import BattleResult, Environment, HP_SCALE, Side, Stack, 
 from app.combat.models import Battle, BattleRound
 from app.combat.rules import MilitaryCatalog
 from app.combat.schemas import BattleDetail, BattleEffects, BattleSummary, ReplayView, SkirmishCommand
+from app.combat.recording import record_battle
 from app.combat.snapshot import (
-    Snapshot, fingerprint, restore_result, restore_snapshot, result_adapter, round_adapter, snapshot_adapter,
+    Snapshot, fingerprint, restore_result, restore_snapshot, result_adapter,
 )
 from app.content import canonical
 from app.economy.engine import FACTOR, State, ceil_div
@@ -151,20 +152,9 @@ def skirmish(db: Session, actor_id: UUID, world_id: UUID, key: UUID, body: Skirm
     environment = Environment(body.terrain, weather_at(world.seed, city.region, state.time_us).temperature)
     snapshot = Snapshot(1, world.catalog_id, military, seed, environment, attacker, defender,
                          body.source_side, army.name, city.name, army_kind=army.kind)
-    snapshot_payload = snapshot_adapter.dump_python(snapshot, mode="json")
     result = simulate(military, attacker, defender, environment, seed)
     effects = apply_effects(db, world, city, army.id, battle_id, snapshot, result, state.time_us, plots)
-    full_result = result_adapter.dump_python(result, mode="json")
-    stored_result = {key: value for key, value in full_result.items() if key != "rounds"}
-    record = Battle(id=battle_id, world_id=world.id, army_id=army.id, city_id=city.id, account_id=actor_id,
-                     catalog_id=world.catalog_id, kind="development", game_us=state.time_us, request_hash=request_hash,
-                     snapshot=snapshot_payload, snapshot_hash=fingerprint(snapshot_payload), result=stored_result,
-                     result_hash=fingerprint({"result": full_result, "effects": effects}), effects=effects)
-    db.add(record)
-    db.flush()
-    for sequence, round in enumerate(result.rounds):
-        db.add(BattleRound(world_id=world.id, battle_id=battle_id, sequence=sequence,
-                            payload=round_adapter.dump_python(round, mode="json")))
+    record_battle(db,world,city,army.id,battle_id,"development",state.time_us,request_hash,snapshot,result,effects)
     replan_city(db, world, city, catalog)
     clock.revision += 1
     notify(db, city, clock, "battle_completed", battle_id)

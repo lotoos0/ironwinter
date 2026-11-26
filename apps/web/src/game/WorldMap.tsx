@@ -7,7 +7,7 @@ import { MapCanvas } from './MapCanvas';
 import { Missions, ScoutDispatch } from './Scout';
 import type { GameCommand } from './useCommand';
 
-export function WorldMap({ city, identity, command, stale }: { city: City; identity: Identity; command: GameCommand; stale: boolean }) {
+export function WorldMap({ city, identity, command, stale, onReport }: { city: City; identity: Identity; command: GameCommand; stale: boolean; onReport: (id: string) => void }) {
   const { t, i18n } = useTranslation();
   const [viewport, setViewport] = useState<{x: number | null; y: number | null; size: number}>({x:null,y:null,size:16});
   const [selected, setSelected] = useState('');
@@ -52,8 +52,9 @@ export function WorldMap({ city, identity, command, stale }: { city: City; ident
             {tile.observed_us !== null && <p className="muted">{t('mapUI.observed',{time:gameDate(tile.observed_us,i18n.language)})}</p>}
           </> : <p>{t('mapUI.unknownExplanation')}</p>}
           <ScoutDispatch city={city} identity={identity} command={command} x={tile.x} y={tile.y}
+            campId={tile.intel?.camp?.id} campPhase={tile.intel?.camp?.phase}
             atHome={tile.x === data.origin.x && tile.y === data.origin.y} stale={stale || query.isError || data.catching_up}/>
         </aside>}</div></>}
-    <Missions city={city} identity={identity}/>
+    <Missions city={city} identity={identity} onReport={onReport}/>
   </section>;
 }

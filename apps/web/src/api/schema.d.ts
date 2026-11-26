@@ -429,6 +429,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/worlds/{world_id}/missions/expedition-quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Preview Expedition */
+        get: operations["preview_expedition_api_v1_worlds__world_id__missions_expedition_quote_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worlds/{world_id}/missions/expedition": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Expedition */
+        post: operations["expedition_api_v1_worlds__world_id__missions_expedition_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/worlds/{world_id}/missions": {
         parameters: {
             query?: never;
@@ -685,6 +719,14 @@ export interface components {
             };
             /** Buildings */
             buildings: components["schemas"]["BuildingEffect"][];
+            /** Loot Collected Milli */
+            loot_collected_milli?: {
+                [key: string]: number;
+            };
+            /** Npc Kind */
+            npc_kind?: string | null;
+            /** Npc Stage */
+            npc_stage?: number | null;
         };
         /** BattleSummary */
         BattleSummary: {
@@ -964,6 +1006,26 @@ export interface components {
             /** Count */
             count: number;
         };
+        /** DispatchExpedition */
+        DispatchExpedition: {
+            /** Expected Revision */
+            expected_revision?: number | null;
+            /**
+             * Army Id
+             * Format: uuid
+             */
+            army_id: string;
+            /**
+             * Camp Id
+             * Format: uuid
+             */
+            camp_id: string;
+            /**
+             * Confirm Losses
+             * @constant
+             */
+            confirm_losses: true;
+        };
         /** DispatchScout */
         DispatchScout: {
             /** Expected Revision */
@@ -1210,9 +1272,9 @@ export interface components {
             army_name: string;
             /**
              * Kind
-             * @constant
+             * @enum {string}
              */
-            kind: "scout";
+            kind: "scout" | "expedition";
             /**
              * Status
              * @enum {string}
@@ -1246,6 +1308,30 @@ export interface components {
             returned_milli: {
                 [key: string]: number;
             };
+            /** Battle Id */
+            battle_id?: string | null;
+            /**
+             * Outcome
+             * @default
+             */
+            outcome: string;
+            /** Carried Loot Milli */
+            carried_loot_milli?: {
+                [key: string]: number;
+            };
+            /** Delivered Loot Milli */
+            delivered_loot_milli?: {
+                [key: string]: number;
+            };
+            /** Abandoned Milli */
+            abandoned_milli?: {
+                [key: string]: number;
+            };
+            /**
+             * Supply Shortage
+             * @default false
+             */
+            supply_shortage: boolean;
         };
         /** PlotView */
         PlotView: {
@@ -2555,6 +2641,77 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["DispatchScout"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_expedition_api_v1_worlds__world_id__missions_expedition_quote_get: {
+        parameters: {
+            query: {
+                army_id: string;
+                camp_id: string;
+            };
+            header?: never;
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MissionQuote"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    expedition_api_v1_worlds__world_id__missions_expedition_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DispatchExpedition"];
             };
         };
         responses: {

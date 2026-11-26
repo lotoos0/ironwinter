@@ -246,7 +246,10 @@
         "mission_same_tile": "Select a destination outside your city.",
         "rail_requires_tracks": "Rail units require usable connected tracks before dispatch.",
         "mission_cargo_capacity": "The army cannot carry enough supplies for this return journey. Add cargo capacity or choose a closer destination.",
-        "mission_insufficient_supplies": "Not enough unreserved food or fuel for the journey. Increase production or adjust your civilian reserve target."
+        "mission_insufficient_supplies": "Not enough unreserved food or fuel for the journey. Increase production or adjust your civilian reserve target.",
+        "npc_not_found": "This NPC site has not been observed by your city.",
+        "npc_inactive": "This observed site is currently abandoned. Scout it again later.",
+        "npc_not_active": "This world does not have NPC encounter rules."
       },
       "survivalUI": {
         "title": "Survival and production",
@@ -594,6 +597,32 @@
         "lastKnown": "Last observed garrison. Explored intelligence may be out of date.",
         "nextChange": "Last-known next activity: {{time}}",
         "previewRules": "NPC frontier preview (M4 in progress)"
+      },
+      "expeditionUI": {
+        "operation": "Mission operation",
+        "opponent": "NPC garrison",
+        "attack": "Attack observed NPC site",
+        "warning": "This expedition applies real unit and population losses. Intelligence may be stale. Loot is limited by surviving cargo and reaches your city only after return.",
+        "confirm": "Dispatch this army into a real NPC battle and accept its possible casualties?",
+        "dispatch": "Dispatch combat expedition",
+        "shortage": "Carried supplies are depleted. Fuel shortage slows travel; prolonged hunger causes troop losses.",
+        "carriedLoot": "Loot carried by the army",
+        "deliveredLoot": "Loot delivered to city storage",
+        "abandoned": "Supplies or cargo abandoned",
+        "report": "Open battle report",
+        "battleContext": "NPC encounter: {{site}} · stage {{stage}}.",
+        "lootExplanation": "This loot was loaded after the battle. Check mission history for actual delivery after return."
+      },
+      "missionKinds": {
+        "scout": "Scouting patrol",
+        "expedition": "Combat expedition"
+      },
+      "expeditionOutcomes": {
+        "victory": "The army won the encounter.",
+        "defeat": "The army lost the encounter.",
+        "draw": "The encounter ended in a draw.",
+        "destroyed": "All participating troops were lost. No cargo returned.",
+        "target_empty": "The target was already abandoned on arrival; the army is returning without a battle."
       }
     }
   },
@@ -844,7 +873,10 @@
         "mission_same_tile": "Wybierz cel poza swoim miastem.",
         "rail_requires_tracks": "Jednostki kolejowe wymagają połączonych, sprawnych torów przed wyruszeniem.",
         "mission_cargo_capacity": "Armia nie uniesie zapasów na całą podróż powrotną. Dodaj ładowność lub wybierz bliższy cel.",
-        "mission_insufficient_supplies": "Za mało niezarezerwowanej żywności lub paliwa na podróż. Zwiększ produkcję lub zmień cel rezerw mieszkańców."
+        "mission_insufficient_supplies": "Za mało niezarezerwowanej żywności lub paliwa na podróż. Zwiększ produkcję lub zmień cel rezerw mieszkańców.",
+        "npc_not_found": "To miejsce NPC nie zostało rozpoznane przez Twoje miasto.",
+        "npc_inactive": "To rozpoznane miejsce jest obecnie opuszczone. Wyślij zwiad ponownie później.",
+        "npc_not_active": "Ten świat nie ma reguł spotkań NPC."
       },
       "survivalUI": {
         "title": "Przetrwanie i produkcja",
@@ -1192,6 +1224,32 @@
         "lastKnown": "Ostatnia zaobserwowana załoga. Dane z rozpoznanego terenu mogą być nieaktualne.",
         "nextChange": "Ostatni znany termin aktywności: {{time}}",
         "previewRules": "Podgląd pogranicza NPC (M4 w toku)"
+      },
+      "expeditionUI": {
+        "operation": "Rodzaj misji",
+        "opponent": "Garnizon NPC",
+        "attack": "Atakuj rozpoznane miejsce NPC",
+        "warning": "Ekspedycja powoduje rzeczywiste straty jednostek i ludności. Dane zwiadowcze mogą być nieaktualne. Łup ogranicza ocalała ładowność i trafia do miasta dopiero po powrocie.",
+        "confirm": "Wysłać tę armię do rzeczywistej walki z NPC i zaakceptować możliwe straty?",
+        "dispatch": "Wyślij ekspedycję bojową",
+        "shortage": "Niesione zapasy zostały wyczerpane. Brak paliwa spowalnia marsz, a długotrwały głód powoduje straty.",
+        "carriedLoot": "Łup przewożony przez armię",
+        "deliveredLoot": "Łup dostarczony do magazynów miasta",
+        "abandoned": "Porzucone zapasy lub ładunek",
+        "report": "Otwórz raport bitwy",
+        "battleContext": "Starcie NPC: {{site}} · etap {{stage}}.",
+        "lootExplanation": "Ten łup załadowano po bitwie. Faktyczne dostarczenie po powrocie sprawdzisz w historii misji."
+      },
+      "missionKinds": {
+        "scout": "Patrol zwiadowczy",
+        "expedition": "Ekspedycja bojowa"
+      },
+      "expeditionOutcomes": {
+        "victory": "Armia wygrała starcie.",
+        "defeat": "Armia przegrała starcie.",
+        "draw": "Starcie zakończyło się remisem.",
+        "destroyed": "Utracono wszystkie uczestniczące jednostki. Ładunek nie wrócił.",
+        "target_empty": "Cel był już opuszczony w chwili przybycia; armia wraca bez walki."
       }
     }
   }

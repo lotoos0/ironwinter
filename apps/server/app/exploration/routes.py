@@ -13,8 +13,8 @@ from app.worlds.service import execute_command, member, visible_world, world_cat
 from app.worlds.schemas import CommandResult
 from app.worlds.routes import Key
 from app.cities.service import world_clock
-from app.exploration.mission_schemas import DispatchScout, MissionQuote, MissionView
-from app.exploration.mission_service import dispatch, mission_view, quote
+from app.exploration.mission_schemas import DispatchExpedition, DispatchScout, MissionQuote, MissionView
+from app.exploration.mission_service import dispatch, expedition_quote, mission_view, quote
 from app.exploration.missions import Mission
 from app.military.models import Army
 from app.simulation.clock import game_time
@@ -52,6 +52,18 @@ def preview(world_id: UUID, army_id: UUID, x: Annotated[int, Query(ge=0, le=255)
 def scout(world_id: UUID, body: DispatchScout, db: DB, actor: Commander, key: Key) -> CommandResult:
     return execute_command(db, actor.account_id, key, ["scout", str(world_id), body.model_dump(mode="json")],
         lambda: dispatch(db, visible_world(db, world_id, actor.account_id, lock=True), actor.account_id, key, body))
+
+
+@router.get("/{world_id}/missions/expedition-quote",response_model=MissionQuote)
+def preview_expedition(world_id: UUID,army_id: UUID,camp_id: UUID,db: DB,actor: Reader) -> MissionQuote:
+    rate_limit(str(actor.account_id),limit=30,namespace="mission-quote")
+    return expedition_quote(db,visible_world(db,world_id,actor.account_id,lock=False),actor.account_id,army_id,camp_id)
+
+
+@router.post("/{world_id}/missions/expedition",response_model=CommandResult)
+def expedition(world_id: UUID,body: DispatchExpedition,db: DB,actor: Commander,key: Key) -> CommandResult:
+    return execute_command(db,actor.account_id,key,["expedition",str(world_id),body.model_dump(mode="json")],
+        lambda:dispatch(db,visible_world(db,world_id,actor.account_id,lock=True),actor.account_id,key,body))
 
 
 @router.get("/{world_id}/missions", response_model=list[MissionView])

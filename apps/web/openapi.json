@@ -1584,6 +1584,132 @@
         }
       }
     },
+    "/api/v1/worlds/{world_id}/missions/expedition-quote": {
+      "get": {
+        "tags": [
+          "exploration"
+        ],
+        "summary": "Preview Expedition",
+        "operationId": "preview_expedition_api_v1_worlds__world_id__missions_expedition_quote_get",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "army_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Army Id"
+            }
+          },
+          {
+            "name": "camp_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Camp Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MissionQuote"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/worlds/{world_id}/missions/expedition": {
+      "post": {
+        "tags": [
+          "exploration"
+        ],
+        "summary": "Expedition",
+        "operationId": "expedition_api_v1_worlds__world_id__missions_expedition_post",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DispatchExpedition"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/worlds/{world_id}/missions": {
       "get": {
         "tags": [
@@ -2149,6 +2275,35 @@
             },
             "type": "array",
             "title": "Buildings"
+          },
+          "loot_collected_milli": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Loot Collected Milli"
+          },
+          "npc_kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Npc Kind"
+          },
+          "npc_stage": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Npc Stage"
           }
         },
         "type": "object",
@@ -2874,6 +3029,45 @@
         ],
         "title": "DemobilizeUnits"
       },
+      "DispatchExpedition": {
+        "properties": {
+          "expected_revision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Revision"
+          },
+          "army_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Army Id"
+          },
+          "camp_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Camp Id"
+          },
+          "confirm_losses": {
+            "type": "boolean",
+            "const": true,
+            "title": "Confirm Losses"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "army_id",
+          "camp_id",
+          "confirm_losses"
+        ],
+        "title": "DispatchExpedition"
+      },
       "DispatchScout": {
         "properties": {
           "expected_revision": {
@@ -3472,7 +3666,10 @@
           },
           "kind": {
             "type": "string",
-            "const": "scout",
+            "enum": [
+              "scout",
+              "expedition"
+            ],
             "title": "Kind"
           },
           "status": {
@@ -3538,6 +3735,49 @@
             },
             "type": "object",
             "title": "Returned Milli"
+          },
+          "battle_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Battle Id"
+          },
+          "outcome": {
+            "type": "string",
+            "title": "Outcome",
+            "default": ""
+          },
+          "carried_loot_milli": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Carried Loot Milli"
+          },
+          "delivered_loot_milli": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Delivered Loot Milli"
+          },
+          "abandoned_milli": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Abandoned Milli"
+          },
+          "supply_shortage": {
+            "type": "boolean",
+            "title": "Supply Shortage",
+            "default": false
           }
         },
         "type": "object",

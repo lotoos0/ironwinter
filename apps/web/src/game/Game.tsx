@@ -44,7 +44,7 @@ export function Game({ identity, logout, loggingOut }: { identity: Identity; log
     {page !== 'worlds' && worldId && <ErrorNotice error={city.error} retry={() => void city.refetch()}/>}
     {page === 'city' && city.isPending && <p role="status">{t('waiting')}</p>}
     {page === 'city' && city.data && <City key={city.data.id} city={city.data} identity={identity} command={command} stale={city.isError}/>}
-    {page === 'map' && city.data?.exploration_available && <WorldMap key={city.data.id} city={city.data} identity={identity} command={command} stale={city.isError}/>}
+    {page === 'map' && city.data?.exploration_available && <WorldMap key={city.data.id} city={city.data} identity={identity} command={command} stale={city.isError} onReport={id => {setReportId(id);setPage('reports');}}/>}
     {page === 'military' && city.data?.military_available && <Military key={city.data.id} city={city.data} identity={identity} command={command} stale={city.isError}/>}
     {page === 'reports' && city.data?.military_available && worldId && <Reports key={worldId} worldId={worldId} identity={identity} initialId={reportId}/>}
     {page === 'admin' && identity.role === 'admin' && <Admin identity={identity} command={command} city={city.data} onCreated={() => setPage('worlds')} onReport={id => { setReportId(id); setPage('reports'); }}/>}

@@ -5,18 +5,20 @@ import { api, type City, type Identity } from '../api/client';
 import { duration, ErrorNotice, gameDate, Pagination } from './common';
 import type { GameCommand } from './useCommand';
 
-export function ScoutDispatch({ city, identity, command, x, y, atHome, stale }: {
-  city: City; identity: Identity; command: GameCommand; x: number; y: number; atHome: boolean; stale: boolean;
+export function ScoutDispatch({ city, identity, command, x, y, atHome, stale, campId, campPhase }: {
+  city: City; identity: Identity; command: GameCommand; x: number; y: number; atHome: boolean; stale: boolean; campId?: string; campPhase?: string;
 }) {
   const { t, i18n } = useTranslation();
   const [armyId, setArmy] = useState('');
+  const [mode, setMode] = useState('scout');
+  const fighting = mode === 'expedition' && !!campId && campPhase === 'active';
   const military = useQuery({ queryKey: ['game', identity.email, 'military', city.world.id],
     queryFn: () => api.military(city.world.id), refetchInterval: 5000, retry: false });
   const available = military.data?.armies.filter(army => army.kind === 'field' && army.status === 'stationed' && army.units.length > 0) || [];
   const army = available.find(item => item.id === armyId) || available[0];
   const quote = useQuery({ queryKey: ['mission-quote', identity.email, city.world.id, army?.id, army?.units,
-    Math.floor(city.clock.game_us / 3_600_000_000), x, y],
-    queryFn: () => api.missionQuote(city.world.id, army!.id, x, y), enabled: !!army && !atHome && !command.busy,
+    Math.floor(city.clock.game_us / 3_600_000_000), x, y, fighting, campId],
+    queryFn: () => fighting ? api.expeditionQuote(city.world.id, army!.id, campId!) : api.missionQuote(city.world.id, army!.id, x, y), enabled: !!army && !atHome && !command.busy,
     retry: false, staleTime: 15000, refetchOnWindowFocus: false });
   const format = (milli: number) => new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 3 }).format(milli / city.quantity_scale);
   const blocked = command.busy || stale || military.isError || !!military.data?.catching_up || city.catching_up || !quote.data || quote.isError || quote.isFetching;
@@ -24,6 +26,8 @@ export function ScoutDispatch({ city, identity, command, x, y, atHome, stale }: 
     <ErrorNotice error={military.error} retry={() => void military.refetch()}/>
     {military.isPending && <p role="status">{t('waiting')}</p>}
     {atHome ? <p>{t('missionUI.chooseDestination')}</p> : !army ? <p>{t(military.data?.armies.some(item => item.kind === 'field' && item.status === 'deployed') ? 'missionUI.away' : 'missionUI.noArmy')}</p> : <>
+      {campId && campPhase === 'active' && <label>{t('expeditionUI.operation')}<select value={fighting ? 'expedition' : 'scout'} disabled={command.busy} onChange={event => setMode(event.target.value)}>
+        <option value="scout">{t('missionUI.scout')}</option><option value="expedition">{t('expeditionUI.attack')}</option></select></label>}
       <label>{t('missionUI.army')}<select value={army.id} disabled={command.busy} onChange={event => setArmy(event.target.value)}>{available.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
       <ErrorNotice error={quote.error} retry={() => void quote.refetch()}/>
       {quote.isPending && <p role="status">{t('waiting')}</p>}
@@ -31,15 +35,20 @@ export function ScoutDispatch({ city, identity, command, x, y, atHome, stale }: 
         <p>{t('missionUI.vision', { radius: quote.data.vision, speed: quote.data.speed })}</p>
         <dl className="costs">{Object.entries(quote.data.cost).map(([resource, cost]) => <div key={resource}><dt>{t(`resourcesNames.${resource}`)}</dt><dd>{format(cost)}</dd></div>)}</dl>
         <p className="muted">{t('missionUI.supplyExplanation')}</p>
-        <button disabled={blocked} onClick={() => command.run(`/worlds/${city.world.id}/missions/scout`, {
-          army_id: army.id, x, y, expected_revision: city.clock.revision,
-        })}>{t('missionUI.dispatch')}</button>
+        {fighting && <p className="notice">{t('expeditionUI.warning')}</p>}
+        <button disabled={blocked} onClick={() => {
+          if (fighting) {
+            if (window.confirm(t('expeditionUI.confirm'))) command.run(`/worlds/${city.world.id}/missions/expedition`, {
+              army_id: army.id, camp_id: campId, confirm_losses: true, expected_revision: city.clock.revision,
+            });
+          } else command.run(`/worlds/${city.world.id}/missions/scout`, { army_id: army.id, x, y, expected_revision: city.clock.revision });
+        }}>{t(fighting ? 'expeditionUI.dispatch' : 'missionUI.dispatch')}</button>
       </>}
     </>}
   </section>;
 }
 
-export function Missions({ city, identity }: { city: City; identity: Identity }) {
+export function Missions({ city, identity, onReport }: { city: City; identity: Identity; onReport: (id: string) => void }) {
   const { t, i18n } = useTranslation();
   const [offset, setOffset] = useState(0);
   const missions = useQuery({ queryKey: ['game', identity.email, 'missions', city.world.id, offset],
@@ -50,6 +59,7 @@ export function Missions({ city, identity }: { city: City; identity: Identity })
     {missions.isPending && <p role="status">{t('waiting')}</p>}
     {missions.data?.length === 0 && <p className="notice">{t('missionUI.empty')}</p>}
     <div className="mission-list">{missions.data?.map(mission => <article className="panel" key={mission.id}>
+      <p className="eyebrow">{t(`missionKinds.${mission.kind}`)}</p>
       <div className="section-heading"><h3>{mission.army_name}</h3><strong>{t(`missionStates.${mission.status}`)}</strong></div>
       <p>{t('missionUI.destination', { x: mission.target.x, y: mission.target.y })} · {t('missionUI.progress', { done: mission.step, total: mission.total_steps })}</p>
       {mission.status !== 'completed' && <><p>{t('missionUI.position', { x: mission.position.x, y: mission.position.y })}</p>
@@ -58,7 +68,13 @@ export function Missions({ city, identity }: { city: City; identity: Identity })
         <p>{t('missionUI.carried', { food: format(mission.supplies_milli.food), fuel: format(mission.supplies_milli.fuel) })}</p>
       </>}
       {mission.catching_up && <p role="status" className="notice">{t('catchingUp')}</p>}
-      {mission.status === 'completed' && <p>{t('missionUI.returned', { food: format(mission.returned_milli.food || 0), fuel: format(mission.returned_milli.fuel || 0) })}</p>}
+      {mission.outcome && mission.outcome !== 'returned' && <p className={mission.outcome === 'destroyed' ? 'shortage' : ''}>{t(`expeditionOutcomes.${mission.outcome}`)}</p>}
+      {mission.supply_shortage && mission.status !== 'completed' && <p className="notice">{t('expeditionUI.shortage')}</p>}
+      {mission.status === 'completed' && mission.outcome !== 'destroyed' && <p>{t('missionUI.returned', { food: format(mission.returned_milli.food || 0), fuel: format(mission.returned_milli.fuel || 0) })}</p>}
+      {Object.keys(mission.carried_loot_milli || {}).length > 0 && <><h4>{t('expeditionUI.carriedLoot')}</h4><ul>{Object.entries(mission.carried_loot_milli || {}).map(([r,a]) => <li key={r}>{t(`resourcesNames.${r}`)}: {format(a)}</li>)}</ul></>}
+      {Object.keys(mission.delivered_loot_milli || {}).length > 0 && <><h4>{t('expeditionUI.deliveredLoot')}</h4><ul>{Object.entries(mission.delivered_loot_milli || {}).map(([r,a]) => <li key={r}>{t(`resourcesNames.${r}`)}: {format(a)}</li>)}</ul></>}
+      {Object.values(mission.abandoned_milli || {}).some(amount => amount > 0) && <><h4>{t('expeditionUI.abandoned')}</h4><ul>{Object.entries(mission.abandoned_milli || {}).filter(([,a]) => a > 0).map(([r,a]) => <li key={r}>{t(`resourcesNames.${r}`)}: {format(a)}</li>)}</ul></>}
+      {mission.battle_id && <button className="secondary" onClick={() => onReport(mission.battle_id!)}>{t('expeditionUI.report')}</button>}
     </article>)}</div>
     {missions.data && <Pagination offset={offset} count={missions.data.length} size={25} onChange={setOffset}/>}
   </section>;

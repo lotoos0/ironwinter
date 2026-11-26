@@ -13,6 +13,12 @@ class DispatchScout(Command):
     y: int = Field(strict=True, ge=0, le=255)
 
 
+class DispatchExpedition(Command):
+    army_id: UUID
+    camp_id: UUID
+    confirm_losses: Literal[True]
+
+
 class MissionQuote(BaseModel):
     army_id: UUID
     target: Position
@@ -28,7 +34,7 @@ class MissionView(BaseModel):
     id: UUID
     army_id: UUID
     army_name: str
-    kind: Literal["scout"]
+    kind: Literal["scout","expedition"]
     status: Literal["outbound", "returning", "completed"]
     target: Position
     position: Position
@@ -42,3 +48,9 @@ class MissionView(BaseModel):
     supplies_milli: dict[str, int]
     reserved_milli: dict[str, int]
     returned_milli: dict[str, int]
+    battle_id: UUID | None = None
+    outcome: str = ""
+    carried_loot_milli: dict[str,int] = Field(default_factory=dict)
+    delivered_loot_milli: dict[str,int] = Field(default_factory=dict)
+    abandoned_milli: dict[str,int] = Field(default_factory=dict)
+    supply_shortage: bool = False

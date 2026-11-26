@@ -8,12 +8,14 @@ from sqlalchemy.orm import Session
 from app.cities.models import City
 from app.combat.snapshot import fingerprint
 from app.content import Catalog, canonical
-from app.economy.engine import Trace, change_stock
+from app.economy.engine import Trace, change_stock, INVENTORY_DENOMINATOR as Q
 from app.economy.persistence import load_state, save_state
 from app.exploration.geography import circle
 from app.exploration.missions import Mission
 from app.exploration.service import observe
-from app.exploration.travel import TravelPlan, consume
+from app.exploration.travel import TravelPlan
+from app.exploration.provisions import consume_carried
+from app.exploration.mission_stock import abandon_all, attrition, save_stock, stock_state
 from app.military.models import Army
 from app.simulation.models import Outbox
 from app.worlds.models import World, WorldClock
@@ -49,11 +51,28 @@ def apply_step(db: Session, world: World, city: City, catalog: Catalog, mission:
     if state.time_us != mission.due_us or mission.status == "completed":
         raise RuntimeError("Mission not at its exact timeline boundary")
     due = mission.due_us
-    mission.supplies = consume(plan, mission.supplies, due - mission.settled_us)
+    stock=stock_state(mission,plan)
+    mission.supplies = consume_carried(stock,mission.supplies,due-mission.settled_us)
     mission.settled_us = due
     mission.step += 1
-    observe(db, world, city.account_id, circle(plan.points[mission.step], plan.vision), due)
-    if mission.step == len(plan.points) - 1:
+    population_before=city.population
+    survivors=attrition(db,world,city,catalog,mission,stock)
+    if city.population!=population_before:
+        replan_city(db,world,city,catalog)
+    if survivors and mission.kind=="expedition" and mission.step==plan.turn_index:
+        from app.npc.encounters import encounter
+        survivors=encounter(db,world,city,catalog,army,mission,stock)
+    if survivors:
+        observe(db, world, city.account_id, circle(plan.points[mission.step], plan.vision), due)
+    if not survivors:
+        abandon_all(mission,stock)
+        mission.outcome="destroyed"
+        mission.status,army.status="completed","stationed"
+        db.flush()
+        replan_city(db,world,city,catalog)
+        kind="mission_completed"
+    elif mission.step == len(plan.points) - 1:
+        state=load_state(db,world,city,catalog)
         assert state.plan is not None
         trace, returned = Trace(), {}
         for resource, amount in mission.supplies.items():
@@ -61,8 +80,22 @@ def apply_step(db: Session, world: World, city: City, catalog: Catalog, mission:
             credited = min(amount, room)
             change_stock(state, resource, credited, "mission_supply_return", trace)
             returned[resource] = credited
-        save_state(db, world, city, catalog, state, trace, mission.id)
+            if amount>credited:
+                stock.abandoned[resource]=stock.abandoned.get(resource,0)+amount-credited
         mission.returned = returned
+        delivered={}
+        for resource,amount in mission.loot.items():
+            # Supply refunds above changed the same in-memory state.
+            credited=min(amount*Q,max(0,state.plan.capacities[resource]-state.total(resource)))
+            change_stock(state,resource,credited,"expedition_loot",trace)
+            delivered[resource]=credited
+            if amount*Q>credited:
+                stock.abandoned[resource]=stock.abandoned.get(resource,0)+amount*Q-credited
+        save_state(db,world,city,catalog,state,trace,mission.id)
+        mission.delivered=delivered
+        mission.loot={}
+        if not mission.outcome:
+            mission.outcome="returned"
         mission.status, army.status = "completed", "stationed"
         mission.supplies = {"food": 0, "fuel": 0}
         db.flush()
@@ -70,8 +103,9 @@ def apply_step(db: Session, world: World, city: City, catalog: Catalog, mission:
         kind = "mission_completed"
     else:
         mission.status = "returning" if mission.step >= plan.turn_index else "outbound"
-        mission.due_us = due + plan.durations_us[mission.step]
+        mission.due_us = due + plan.durations_us[mission.step]*(2 if stock.slow else 1)
         kind = "scout_arrived" if mission.step == plan.turn_index else "scout_observed"
+    save_stock(mission,stock)
     clock = db.get(WorldClock, world.id)
     assert clock is not None
     clock.revision += 1

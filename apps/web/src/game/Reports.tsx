@@ -43,11 +43,12 @@ function ReportDetail({ worldId, battleId, identity }: { worldId: string; battle
     <p>{data.city_name} · {t(`terrainNames.${data.environment.terrain}`)} · {data.environment.temperature} °C</p>
     <p className="notice">{t(`battleReasons.${data.reason}`)}</p>
     {data.kind === 'development' && <p>{t('battleUI.developmentReport')}</p>}
+    {data.kind === 'pve' && <p>{t('expeditionUI.battleContext', { site: t(`npcKinds.${data.effects.npc_kind}`), stage: data.effects.npc_stage })}</p>}
     <div className="battle-forces">{(['attacker', 'defender'] as const).map(side => {
       const initial = side === 'attacker' ? data.attacker_initial : data.defender_initial;
       const survivors = side === 'attacker' ? data.attacker_survivors : data.defender_survivors;
       const recon = side === 'attacker' ? data.attacker_recon : data.defender_recon;
-      return <section key={side}><h3>{t(`battleSides.${side}`)} {side === data.source_side ? `· ${t('battleUI.yourArmy')}` : `· ${t('battleUI.opponent')}`}</h3>
+      return <section key={side}><h3>{t(`battleSides.${side}`)} · {t(side === data.source_side ? 'battleUI.yourArmy' : data.kind === 'pve' ? 'expeditionUI.opponent' : 'battleUI.opponent')}</h3>
         <p className="muted">{t('battleUI.initialModifiers', { morale: format(initial.morale / 10), supply: format(initial.supply_permille / 10), recon: format(recon) })}</p>
         <div className="table-scroll"><table><thead><tr><th>{t('militaryUI.unit')}</th><th>{t('battleUI.initial')}</th><th>{t('battleUI.surviving')}</th><th>{t('battleUI.carriedDamage')}</th></tr></thead>
           <tbody>{initial.stacks.map(stack => { const remaining = survivors.find(item => item.identifier === stack.identifier)!;
@@ -56,6 +57,8 @@ function ReportDetail({ worldId, battleId, identity }: { worldId: string; battle
     })}</div>
     {Object.values(data.profiles).some(profile => profile.unit_class === 'structure') && <p className="muted">{t('battleUI.defenseEquivalent')}</p>}
     <h3>{t('battleUI.effects')}</h3><p>{t('battleUI.populationEffect', { before: data.effects.population_before, after: data.effects.population_after, lost: data.effects.population_lost })}</p>
+    {Object.keys(data.effects.loot_collected_milli || {}).length > 0 && <><h3>{t('expeditionUI.carriedLoot')}</h3><p className="muted">{t('expeditionUI.lootExplanation')}</p>
+      <ul>{Object.entries(data.effects.loot_collected_milli || {}).map(([resource,amount]) => <li key={resource}>{t(`resourcesNames.${resource}`)}: {format(amount / 1000)}</li>)}</ul></>}
     {data.effects.buildings.length > 0 && <ul>{data.effects.buildings.map(change => <li key={change.plot}>{t('selectedPlot', { number: change.plot + 1 })} · {t(`buildings.${change.building}`)}: {change.before / 10}% → {change.after / 10}%</li>)}</ul>}
     <h3>{t('battleUI.rounds')}</h3><p className="muted">{t('battleUI.simultaneousExplanation')}</p>
     {data.round_details.length === 0 && <p>{t('battleUI.noRounds')}</p>}

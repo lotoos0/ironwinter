@@ -13,11 +13,14 @@ from app.content import Catalog
 from app.economy.engine import INVENTORY_DENOMINATOR as Q
 from app.economy.kernel import replan_city
 from app.exploration.mission_queue import decode, plan_adapter
-from app.exploration.mission_schemas import DispatchScout, MissionQuote, MissionView
+from app.exploration.mission_schemas import DispatchExpedition, DispatchScout, MissionQuote, MissionView
 from app.exploration.missions import Mission
-from app.exploration.models import CityPosition
+from app.exploration.models import CityPosition, Observation
 from app.exploration.schemas import Position
-from app.exploration.travel import TravelPlan, consume, initial_supplies, plan_travel
+from app.exploration.travel import TravelPlan, initial_supplies, plan_travel
+from app.exploration.provisions import consume_carried
+from app.exploration.mission_stock import stock_state
+from app.npc.models import Camp
 from app.military.models import Army, UnitStack
 from app.military.service import own_army, prepare
 from app.simulation.clock import game_time
@@ -61,8 +64,32 @@ def quote(db: Session, world: World, account_id: UUID, body: DispatchScout) -> M
         cargo_milli=plan.cargo_milli, vision=plan.vision, speed=plan.speed)
 
 
-def dispatch(db: Session, world: World, account_id: UUID, key: UUID, body: DispatchScout) -> CommandResult:
+def known_camp(db: Session, world: World, account_id: UUID, camp_id: UUID) -> Camp:
+    member(db,world.id,account_id)
+    camp=db.get(Camp,camp_id)
+    if camp is None or camp.world_id!=world.id:
+        raise HTTPException(404,"npc_not_found")
+    observation=db.get(Observation,(world.id,account_id,camp.x,camp.y))
+    if observation is None or (observation.payload.get("camp") or {}).get("id")!=str(camp.id):
+        raise HTTPException(404,"npc_not_found")
+    if camp.phase!="active":
+        raise HTTPException(409,"npc_inactive")
+    return camp
+
+
+def expedition_quote(db: Session, world: World, account_id: UUID, army_id: UUID, camp_id: UUID) -> MissionQuote:
+    camp=known_camp(db,world,account_id,camp_id)
+    return quote(db,world,account_id,DispatchScout(army_id=army_id,x=camp.x,y=camp.y))
+
+
+def dispatch(db: Session, world: World, account_id: UUID, key: UUID, body: DispatchScout | DispatchExpedition) -> CommandResult:
     city, catalog, now = prepare(db, world, account_id, body)
+    camp=None
+    if isinstance(body,DispatchExpedition):
+        if catalog.npc is None:
+            raise HTTPException(409,"npc_not_active")
+        camp=known_camp(db,world,account_id,body.camp_id)
+        body=DispatchScout(army_id=body.army_id,x=camp.x,y=camp.y,expected_revision=body.expected_revision)
     started = game_time(world_clock(db, world), now)
     plan = quoted_plan(db, world, city, catalog, body, started)
     army = own_army(db, city, body.army_id)
@@ -78,7 +105,8 @@ def dispatch(db: Session, world: World, account_id: UUID, key: UUID, body: Dispa
     if (state.stocks["food"] - protected_food < plan.costs["food"] * Q
             or any(b is None or b.amount < plan.costs[r] for r, b in balances.items())):
         raise HTTPException(409, "mission_insufficient_supplies")
-    mission_id = uuid5(world.id, "scout:" + str(account_id) + ":" + str(key))
+    kind="expedition" if camp else "scout"
+    mission_id = uuid5(world.id, kind+":" + str(account_id) + ":" + str(key))
     for resource, cost in plan.costs.items():
         balance = balances[resource]
         assert balance is not None
@@ -88,7 +116,7 @@ def dispatch(db: Session, world: World, account_id: UUID, key: UUID, body: Dispa
                 reason="mission_supply_reservation", correlation_id=mission_id, game_us=started))
     payload = plan_adapter.dump_python(plan, mode="json")
     mission = Mission(id=mission_id, world_id=world.id, city_id=city.id, account_id=account_id, army_id=army.id,
-        catalog_id=world.catalog_id, kind="scout", status="outbound", started_us=started, settled_us=started,
+        catalog_id=world.catalog_id, kind=kind, status="outbound", started_us=started, settled_us=started,camp_id=camp.id if camp else None,
         due_us=started + plan.durations_us[0], step=0, plan=payload, plan_hash=fingerprint(payload),
         supplies=initial_supplies(plan), returned={})
     db.add(mission)
@@ -105,10 +133,17 @@ def mission_view(mission: Mission, army: Army, now_us: int) -> MissionView:
     at = plan.points[mission.step]
     target = plan.points[plan.turn_index]
     until = max(mission.settled_us, min(now_us, mission.due_us))
-    supplies = mission.supplies if mission.status == "completed" else consume(plan, mission.supplies, until - mission.settled_us)
-    return MissionView(id=mission.id, army_id=army.id, army_name=army.name, kind="scout", status=mission.status,
+    stock=stock_state(mission,plan)
+    supplies = mission.supplies if mission.status == "completed" else consume_carried(stock,mission.supplies,until-mission.settled_us)
+    eta=mission.due_us+sum(plan.durations_us[mission.step+1:])*(2 if stock.slow else 1)
+    if mission.status=="completed":
+        eta=mission.settled_us
+    return MissionView(id=mission.id, army_id=army.id, army_name=army.name, kind=mission.kind, status=mission.status,
         target=Position(x=target[0], y=target[1]), position=Position(x=at[0], y=at[1]), started_us=mission.started_us,
-        next_due_us=mission.due_us, return_us=mission.started_us + plan.duration_us, observed_us=until,
+        next_due_us=mission.due_us, return_us=eta, observed_us=until,
         step=mission.step, total_steps=len(plan.durations_us), catching_up=mission.status != "completed" and mission.due_us <= now_us,
         supplies_milli={r: amount // Q for r, amount in supplies.items()}, reserved_milli=plan.costs,
-        returned_milli={r: amount // Q for r, amount in mission.returned.items()})
+        returned_milli={r: amount // Q for r, amount in mission.returned.items()},battle_id=mission.battle_id,outcome=mission.outcome,
+        carried_loot_milli=mission.loot,delivered_loot_milli={r:a//Q for r,a in mission.delivered.items()},
+        abandoned_milli={r:a//Q for r,a in stock.abandoned.items()},
+        supply_shortage=stock.slow or stock.hungry_us>0 or bool(stock.food_rate and supplies["food"]==0))

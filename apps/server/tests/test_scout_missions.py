@@ -27,9 +27,9 @@ from tests.test_city import admin_command, command, player
 from tests.test_military import recruit, setup
 
 
-def prepared(operator, *, ruleset="exploration-1"):
+def prepared(operator, *, ruleset="exploration-1", recruits=3, field_units=2):
     world_id, city_id = setup(operator,ruleset=ruleset)
-    assert recruit(operator,world_id,count=3).status_code == 200
+    assert recruit(operator,world_id,count=recruits).status_code == 200
     assert admin_command(operator,f"/worlds/{world_id}/advance",{"seconds":9000,"reason":"Finish actual scout recruitment"}).status_code == 200
     assert command(operator,f"/{world_id}/city/survival",{"setting":1,"automation":True,"reserve_hours":1,
         "priorities":["heating","food","construction","extraction","industry","civic"]}).status_code == 200
@@ -41,7 +41,7 @@ def prepared(operator, *, ruleset="exploration-1"):
         position = db.get(CityPosition,(world_id,city_id))
         body = {"army_id":str(army_id),"x":position.x+5,"y":position.y}
         garrison_id = garrison.id
-    moved = command(operator,f"/{world_id}/armies/transfer",{"source_id":str(garrison_id),"target_id":str(army_id),"unit":"frost_riflemen","count":2})
+    moved = command(operator,f"/{world_id}/armies/transfer",{"source_id":str(garrison_id),"target_id":str(army_id),"unit":"frost_riflemen","count":field_units})
     assert moved.status_code == 200,moved.text
     return world_id,city_id,army_id,garrison_id,body
 

@@ -49,6 +49,7 @@ export const api = {
   map: (world: string, size: number, x: number | null, y: number | null) => request<WorldMap>(`/worlds/${world}/map?width=${size}&height=${size}${x === null ? '' : `&x=${x}`}${y === null ? '' : `&y=${y}`}`),
   missions: (world: string, offset: number) => request<Mission[]>(`/worlds/${world}/missions?offset=${offset}&limit=25`),
   missionQuote: (world: string, army: string, x: number, y: number) => request<MissionQuote>(`/worlds/${world}/missions/quote?army_id=${army}&x=${x}&y=${y}`),
+  expeditionQuote: (world: string, army: string, camp: string) => request<MissionQuote>(`/worlds/${world}/missions/expedition-quote?army_id=${army}&camp_id=${camp}`),
   reports: (world: string, offset: number) => request<BattleSummary[]>(`/worlds/${world}/reports?offset=${offset}&limit=25`),
   report: (world: string, battle: string) => request<BattleDetail>(`/worlds/${world}/reports/${battle}`),
   replay: (world: string, battle: string) => request<BattleReplay>(`/worlds/${world}/reports/${battle}/replay`),
