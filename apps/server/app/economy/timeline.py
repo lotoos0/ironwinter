@@ -94,6 +94,7 @@ def finish_order(state: State, catalog: Catalog, order: WorkOrder) -> None:
         if building is None or building.kind != order.building or building.level != order.target_level:
             raise ValueError("Repair no longer matches its building")
         building.condition, building.condition_accumulator = 1000, 0
+        building.combat_residual = 0
     elif building is None:
         if order.target_level != 1:
             raise ValueError("New building must start at level one")

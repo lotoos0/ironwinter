@@ -310,6 +310,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/worlds/{world_id}/skirmish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Scenario */
+        post: operations["scenario_api_v1_admin_worlds__world_id__skirmish_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worlds/{world_id}/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Reports */
+        get: operations["reports_api_v1_worlds__world_id__reports_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worlds/{world_id}/reports/{battle_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Report */
+        get: operations["report_api_v1_worlds__world_id__reports__battle_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worlds/{world_id}/reports/{battle_id}/replay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Check */
+        get: operations["check_api_v1_worlds__world_id__reports__battle_id__replay_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health/live": {
         parameters: {
             query?: never;
@@ -476,6 +544,132 @@ export interface components {
              */
             created_at: string;
         };
+        /** BattleDetail */
+        BattleDetail: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Army Id
+             * Format: uuid
+             */
+            army_id: string;
+            /** Army Name */
+            army_name: string;
+            /** Army Kind */
+            army_kind: string;
+            /** City Name */
+            city_name: string;
+            /** Game Us */
+            game_us: number;
+            /** Kind */
+            kind: string;
+            /** Source Side */
+            source_side: string;
+            /** Winner */
+            winner: string;
+            /** Reason */
+            reason: string;
+            /** Rounds */
+            rounds: number;
+            /** Units Lost */
+            units_lost: number;
+            /** Population Lost */
+            population_lost: number;
+            /** Seed */
+            seed: string;
+            /** Catalog Id */
+            catalog_id: string;
+            /** Military Content Hash */
+            military_content_hash: string;
+            environment: components["schemas"]["Environment"];
+            attacker_initial: components["schemas"]["Side"];
+            defender_initial: components["schemas"]["Side"];
+            /** Attacker Survivors */
+            attacker_survivors: components["schemas"]["Stack"][];
+            /** Defender Survivors */
+            defender_survivors: components["schemas"]["Stack"][];
+            /** Attacker Recon */
+            attacker_recon: number;
+            /** Defender Recon */
+            defender_recon: number;
+            /** Profiles */
+            profiles: {
+                [key: string]: components["schemas"]["CombatProfile"];
+            };
+            /** Round Details */
+            round_details: components["schemas"]["Round"][];
+            effects: components["schemas"]["BattleEffects"];
+        };
+        /** BattleEffects */
+        BattleEffects: {
+            /** Population Before */
+            population_before: number;
+            /** Population After */
+            population_after: number;
+            /** Population Lost */
+            population_lost: number;
+            /** Units Lost */
+            units_lost: {
+                [key: string]: number;
+            };
+            /** Buildings */
+            buildings: components["schemas"]["BuildingEffect"][];
+        };
+        /** BattleSummary */
+        BattleSummary: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Army Id
+             * Format: uuid
+             */
+            army_id: string;
+            /** Army Name */
+            army_name: string;
+            /** Army Kind */
+            army_kind: string;
+            /** City Name */
+            city_name: string;
+            /** Game Us */
+            game_us: number;
+            /** Kind */
+            kind: string;
+            /** Source Side */
+            source_side: string;
+            /** Winner */
+            winner: string;
+            /** Reason */
+            reason: string;
+            /** Rounds */
+            rounds: number;
+            /** Units Lost */
+            units_lost: number;
+            /** Population Lost */
+            population_lost: number;
+        };
+        /** BuildingEffect */
+        BuildingEffect: {
+            /** Plot */
+            plot: number;
+            /** Building */
+            building: string;
+            /** Before */
+            before: number;
+            /** After */
+            after: number;
+            /** Residual Before */
+            residual_before: number;
+            /** Residual After */
+            residual_after: number;
+            /** Damage Milli */
+            damage_milli: number;
+        };
         /** CityView */
         CityView: {
             /**
@@ -533,6 +727,51 @@ export interface components {
             /** Revision */
             revision: number;
         };
+        /** CombatProfile */
+        CombatProfile: {
+            /**
+             * Unit Class
+             * @enum {string}
+             */
+            unit_class: "soft" | "hard" | "air" | "structure";
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "infantry" | "vehicle" | "artillery" | "aircraft" | "support" | "rail" | "fortification";
+            /** Hp */
+            hp: number;
+            /** Soft Attack */
+            soft_attack: number;
+            /** Hard Attack */
+            hard_attack: number;
+            /** Air Attack */
+            air_attack: number;
+            /** Siege Attack */
+            siege_attack: number;
+            /** Armor */
+            armor: number;
+            /** Penetration */
+            penetration: number;
+            /** Speed */
+            speed: number;
+            /** Range */
+            range: number;
+            /** Recon */
+            recon: number;
+            /** Frost Resistance */
+            frost_resistance: number;
+            /** Cargo */
+            cargo: number;
+            /** Counters */
+            counters?: {
+                [key: string]: number;
+            };
+            /** Target Weights */
+            target_weights?: {
+                [key: string]: number;
+            };
+        };
         /** Command */
         Command: {
             /** Expected Revision */
@@ -589,7 +828,7 @@ export interface components {
             reason: string;
             /**
              * Ruleset
-             * @default survival-1
+             * @default military-1
              * @enum {string}
              */
             ruleset: "foundation-1" | "survival-1" | "military-1";
@@ -617,6 +856,20 @@ export interface components {
             unit: string;
             /** Count */
             count: number;
+        };
+        /** EnemyUnit */
+        EnemyUnit: {
+            /** Unit */
+            unit: string;
+            /** Count */
+            count: number;
+        };
+        /** Environment */
+        Environment: {
+            /** Terrain */
+            terrain: string;
+            /** Temperature */
+            temperature: number;
         };
         /** ForecastView */
         ForecastView: {
@@ -647,6 +900,35 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** Hit */
+        Hit: {
+            /** Attacker */
+            attacker: string;
+            /** Target */
+            target: string;
+            /** Attack Stat */
+            attack_stat: number;
+            /** Counter */
+            counter: number;
+            /** Terrain */
+            terrain: number;
+            /** Cover */
+            cover: number;
+            /** Weather */
+            weather: number;
+            /** Supply */
+            supply: number;
+            /** Commander */
+            commander: number;
+            /** Armor */
+            armor: number;
+            /** Variance */
+            variance: number;
+            /** Recon */
+            recon: number;
+            /** Damage Milli */
+            damage_milli: number;
         };
         /** JobView */
         JobView: {
@@ -822,6 +1104,20 @@ export interface components {
             /** Expected Condition */
             expected_condition: number;
         };
+        /** ReplayView */
+        ReplayView: {
+            /**
+             * Battle Id
+             * Format: uuid
+             */
+            battle_id: string;
+            /** Matches */
+            matches: boolean;
+            /** Stored Hash */
+            stored_hash: string;
+            /** Replay Hash */
+            replay_hash: string;
+        };
         /** ResourceFlowView */
         ResourceFlowView: {
             /** Gross Per Hour */
@@ -836,6 +1132,100 @@ export interface components {
             total: number;
             /** Depletion Us */
             depletion_us: number | null;
+        };
+        /** Round */
+        Round: {
+            /** Phase */
+            phase: string;
+            /** Number */
+            number: number;
+            /** Attacker Hits */
+            attacker_hits: components["schemas"]["Hit"][];
+            /** Defender Hits */
+            defender_hits: components["schemas"]["Hit"][];
+            /** Attacker Losses */
+            attacker_losses: {
+                [key: string]: number;
+            };
+            /** Defender Losses */
+            defender_losses: {
+                [key: string]: number;
+            };
+            /** Attacker Morale */
+            attacker_morale: number;
+            /** Defender Morale */
+            defender_morale: number;
+        };
+        /** Side */
+        Side: {
+            /** Stacks */
+            stacks: components["schemas"]["Stack"][];
+            /**
+             * Morale
+             * @default 1000
+             */
+            morale: number;
+            /**
+             * Supply Permille
+             * @default 1000
+             */
+            supply_permille: number;
+            /**
+             * Commander Attack Permille
+             * @default 1000
+             */
+            commander_attack_permille: number;
+        };
+        /** SkirmishCommand */
+        SkirmishCommand: {
+            /** Expected Revision */
+            expected_revision?: number | null;
+            /** Reason */
+            reason: string;
+            /**
+             * Army Id
+             * Format: uuid
+             */
+            army_id: string;
+            /**
+             * Confirm Losses
+             * @constant
+             */
+            confirm_losses: true;
+            /** Enemy Units */
+            enemy_units: components["schemas"]["EnemyUnit"][];
+            /**
+             * Terrain
+             * @enum {string}
+             */
+            terrain: "frozen_plains" | "iron_mountains" | "dead_cities" | "black_forest" | "frozen_lakes" | "thermal_valleys";
+            /**
+             * Source Side
+             * @default attacker
+             * @enum {string}
+             */
+            source_side: "attacker" | "defender";
+            /**
+             * Include City Defenses
+             * @default false
+             */
+            include_city_defenses: boolean;
+            /** Seed */
+            seed?: number | null;
+        };
+        /** Stack */
+        Stack: {
+            /** Identifier */
+            identifier: string;
+            /** Unit */
+            unit: string;
+            /** Count */
+            count: number;
+            /**
+             * Wound Milli
+             * @default 0
+             */
+            wound_milli: number;
         };
         /** StackView */
         StackView: {
@@ -1687,6 +2077,141 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CommandResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    scenario_api_v1_admin_worlds__world_id__skirmish_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SkirmishCommand"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reports_api_v1_worlds__world_id__reports_get: {
+        parameters: {
+            query?: {
+                offset?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BattleSummary"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    report_api_v1_worlds__world_id__reports__battle_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                world_id: string;
+                battle_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BattleDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    check_api_v1_worlds__world_id__reports__battle_id__replay_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                world_id: string;
+                battle_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReplayView"];
                 };
             };
             /** @description Validation Error */

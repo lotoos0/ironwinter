@@ -184,7 +184,8 @@
         "operator_role_bootstrapped": "Local operator role granted",
         "development_time_advanced": "Development simulation advanced",
         "development_resources_generated": "Development resources generated",
-        "development_survival_activated": "Development survival activated"
+        "development_survival_activated": "Development survival activated",
+        "development_skirmish": "Development battle resolved"
       },
       "errors": {
         "unavailable": "The command network is unavailable. Try again shortly.",
@@ -234,7 +235,10 @@
         "same_army": "Choose a different destination army.",
         "insufficient_units": "Not enough units are available in the source army.",
         "wounded_stack_conflict": "Move healthy units separately; these wounded stacks cannot merge without recovery.",
-        "unit_stack_limit": "The destination unit stack is full."
+        "unit_stack_limit": "The destination unit stack is full.",
+        "battle_not_found": "Battle report not found or not authorized.",
+        "army_empty": "Choose an army with troops or a defending garrison with active defenses.",
+        "defenses_require_garrison": "City defenses can only join the city garrison."
       },
       "survivalUI": {
         "title": "Survival and production",
@@ -336,7 +340,7 @@
         "demobilizeConfirm": "Demobilize {{count}} × {{unit}}? Units will be removed without a resource refund.",
         "ruleset": "Versioned game rules",
         "survivalRules": "Survival rules",
-        "militaryRules": "Military preview",
+        "militaryRules": "Military and survival rules",
         "foundationRules": "Foundation compatibility scenario"
       },
       "units": {
@@ -433,6 +437,90 @@
         "active": "Active",
         "completed": "Completed",
         "cancelled": "Cancelled"
+      },
+      "battleUI": {
+        "title": "Battle reports",
+        "privateReports": "Private combat records",
+        "empty": "No battle reports for this world.",
+        "summaryLosses": "Units lost: {{units}} · people lost: {{people}}",
+        "draw": "Draw",
+        "victory": "Victory",
+        "defeat": "Defeat",
+        "developmentReport": "Audited development battle: real losses apply to the selected army and city. No production-world rewards are granted.",
+        "yourArmy": "Your army",
+        "opponent": "Scenario opponent",
+        "initialModifiers": "Initial morale {{morale}}% · supply {{supply}}% · recon {{recon}}",
+        "initial": "Initial strength",
+        "surviving": "Survivors",
+        "carriedDamage": "Surviving stack damage (HP)",
+        "defenseEquivalent": "Defense stack strength represents HP-equivalent structure levels. Building effects retain fractional condition damage between battles.",
+        "effects": "Applied effects",
+        "populationEffect": "Population {{before}} → {{after}} · military losses {{lost}} people",
+        "rounds": "Battle phases",
+        "simultaneousExplanation": "Both sides fire from the same start-of-phase state. Damage is split among eligible targets; armor and all listed modifiers apply before casualties. Ranged fire precedes the main rounds.",
+        "noRounds": "The battle ended before an exchange of fire.",
+        "verification": "Replay verification",
+        "seed": "Battle seed",
+        "catalogHash": "World rules fingerprint",
+        "combatHash": "Effective combat rules fingerprint",
+        "replay": "Verify deterministic replay",
+        "replayMatched": "Replay matches the stored result exactly. No effects were applied again.",
+        "replayMismatch": "Replay differs from the stored result. Contact the operator.",
+        "rangedPhase": "Opening ranged fire",
+        "mainRound": "Main round {{number}}",
+        "roundMorale": "Morale: attackers {{attacker}}% / defenders {{defender}}%",
+        "losses": "Losses",
+        "noLosses": "No whole-unit losses",
+        "firingUnit": "Firing unit",
+        "target": "Target",
+        "damage": "Potential damage (HP)",
+        "attackStat": "Attack stat",
+        "scenario": "Development skirmish",
+        "scenarioExplanation": "Use real units on this development server against a configured test opponent. Terrain is selected here; temperature, supply and unit state come from the server. Every battle is recorded and audited.",
+        "sourceArmy": "Participating army",
+        "sourceSide": "Army role",
+        "terrain": "Battle terrain",
+        "includeDefenses": "Include city defenses (defending garrison only)",
+        "enemyComposition": "Test opponent composition",
+        "enemyUnit": "Enemy unit {{number}}",
+        "removeEnemy": "Remove entry",
+        "addEnemy": "Add enemy unit type",
+        "enemyLimits": "Use distinct unit types, 1–100000 each, at most 100000 units total.",
+        "optionalSeed": "Optional reproducible seed",
+        "realLosses": "This battle consumes real units and can reduce population or damage defenses. Changes remain on this development server.",
+        "confirm": "Resolve this battle with {{army}} and apply its real losses?",
+        "resolve": "Resolve and record battle"
+      },
+      "battleReasons": {
+        "mutual_annihilation": "Both forces were destroyed simultaneously.",
+        "annihilation": "One force lost all combatants.",
+        "mutual_retreat": "Both forces retreated due to morale.",
+        "retreat": "One force retreated due to morale.",
+        "no_eligible_targets": "Neither force could attack an eligible target.",
+        "round_limit": "The round limit was reached without a decisive result."
+      },
+      "battleSides": {
+        "attacker": "Attackers",
+        "defender": "Defenders"
+      },
+      "terrainNames": {
+        "frozen_plains": "Frozen Plains",
+        "iron_mountains": "Iron Mountains",
+        "dead_cities": "Dead Cities",
+        "black_forest": "Black Forest",
+        "frozen_lakes": "Frozen Lakes",
+        "thermal_valleys": "Thermal Valleys"
+      },
+      "battleModifiers": {
+        "counter": "Counter",
+        "terrain": "Terrain",
+        "cover": "Cover",
+        "weather": "Frost",
+        "supply": "Supply",
+        "commander": "Commander",
+        "armor": "Armor",
+        "variance": "Variance",
+        "recon": "Recon"
       }
     }
   },
@@ -621,7 +709,8 @@
         "operator_role_bootstrapped": "Nadano lokalne uprawnienia operatora",
         "development_time_advanced": "Przesunięto symulację testową",
         "development_resources_generated": "Wygenerowano surowce testowe",
-        "development_survival_activated": "Aktywowano przetrwanie w świecie deweloperskim"
+        "development_survival_activated": "Aktywowano przetrwanie w świecie deweloperskim",
+        "development_skirmish": "Rozstrzygnięto bitwę deweloperską"
       },
       "errors": {
         "unavailable": "Sieć dowodzenia jest niedostępna. Spróbuj ponownie za chwilę.",
@@ -671,7 +760,10 @@
         "same_army": "Wybierz inną armię docelową.",
         "insufficient_units": "W armii źródłowej brakuje jednostek.",
         "wounded_stack_conflict": "Przenieś zdrowe jednostki osobno; tych rannych stosów nie można połączyć bez regeneracji.",
-        "unit_stack_limit": "Docelowy stos jednostek jest pełny."
+        "unit_stack_limit": "Docelowy stos jednostek jest pełny.",
+        "battle_not_found": "Nie znaleziono raportu bitwy lub brak dostępu.",
+        "army_empty": "Wybierz armię z jednostkami albo broniący garnizon z działającą obroną.",
+        "defenses_require_garrison": "Obrona miasta może walczyć tylko z garnizonem miasta."
       },
       "survivalUI": {
         "title": "Przetrwanie i produkcja",
@@ -773,7 +865,7 @@
         "demobilizeConfirm": "Zdemobilizować {{count}} × {{unit}}? Jednostki zostaną usunięte bez zwrotu zasobów.",
         "ruleset": "Wersja zasad gry",
         "survivalRules": "Zasady przetrwania",
-        "militaryRules": "Podgląd zasad wojskowych",
+        "militaryRules": "Wojsko i przetrwanie",
         "foundationRules": "Scenariusz zgodności zasad podstawowych"
       },
       "units": {
@@ -870,6 +962,90 @@
         "active": "Aktywne",
         "completed": "Ukończone",
         "cancelled": "Anulowane"
+      },
+      "battleUI": {
+        "title": "Raporty bitew",
+        "privateReports": "Prywatne zapisy walk",
+        "empty": "Brak raportów bitew w tym świecie.",
+        "summaryLosses": "Utracone jednostki: {{units}} · polegli ludzie: {{people}}",
+        "draw": "Remis",
+        "victory": "Zwycięstwo",
+        "defeat": "Porażka",
+        "developmentReport": "Audytowana bitwa deweloperska: rzeczywiste straty dotyczą wybranej armii i miasta. Nie przyznaje nagród w światach produkcyjnych.",
+        "yourArmy": "Twoja armia",
+        "opponent": "Przeciwnik scenariusza",
+        "initialModifiers": "Początkowe morale {{morale}}% · zaopatrzenie {{supply}}% · zwiad {{recon}}",
+        "initial": "Siła początkowa",
+        "surviving": "Ocalali",
+        "carriedDamage": "Obrażenia ocalałego stosu (PW)",
+        "defenseEquivalent": "Siła stosów obronnych odpowiada wytrzymałości poziomów struktur. Skutki dla budynków zachowują ułamkowe obrażenia między bitwami.",
+        "effects": "Zastosowane skutki",
+        "populationEffect": "Ludność {{before}} → {{after}} · straty wojskowe: {{lost}} ludzi",
+        "rounds": "Fazy bitwy",
+        "simultaneousExplanation": "Obie strony strzelają według stanu z początku fazy. Obrażenia dzielą się między dozwolone cele; pancerz i wymienione modyfikatory działają przed obliczeniem strat. Ostrzał dystansowy poprzedza główne rundy.",
+        "noRounds": "Bitwa zakończyła się przed wymianą ognia.",
+        "verification": "Weryfikacja odtworzenia",
+        "seed": "Ziarno bitwy",
+        "catalogHash": "Odcisk zasad świata",
+        "combatHash": "Odcisk użytych zasad walki",
+        "replay": "Sprawdź deterministyczne odtworzenie",
+        "replayMatched": "Odtworzenie dokładnie odpowiada zapisanemu wynikowi. Skutki nie zostały naliczone ponownie.",
+        "replayMismatch": "Odtworzenie różni się od zapisanego wyniku. Skontaktuj się z operatorem.",
+        "rangedPhase": "Otwierający ostrzał dystansowy",
+        "mainRound": "Runda główna {{number}}",
+        "roundMorale": "Morale: atakujący {{attacker}}% / obrońcy {{defender}}%",
+        "losses": "Straty",
+        "noLosses": "Bez strat całych jednostek",
+        "firingUnit": "Strzelająca jednostka",
+        "target": "Cel",
+        "damage": "Potencjalne obrażenia (PW)",
+        "attackStat": "Siła ataku",
+        "scenario": "Potyczka deweloperska",
+        "scenarioExplanation": "Użyj rzeczywistych jednostek na serwerze deweloperskim przeciw skonfigurowanemu przeciwnikowi testowemu. Wybierasz teren; temperatura, zaopatrzenie i stan jednostek pochodzą z serwera. Każda bitwa jest zapisywana i audytowana.",
+        "sourceArmy": "Uczestnicząca armia",
+        "sourceSide": "Rola armii",
+        "terrain": "Teren bitwy",
+        "includeDefenses": "Uwzględnij obronę miasta (tylko broniący garnizon)",
+        "enemyComposition": "Skład przeciwnika testowego",
+        "enemyUnit": "Jednostka przeciwnika {{number}}",
+        "removeEnemy": "Usuń pozycję",
+        "addEnemy": "Dodaj typ jednostki przeciwnika",
+        "enemyLimits": "Użyj różnych typów jednostek, po 1–100000, łącznie do 100000 jednostek.",
+        "optionalSeed": "Opcjonalne ziarno odtwarzania",
+        "realLosses": "Ta bitwa zużywa rzeczywiste jednostki i może zmniejszyć ludność lub uszkodzić obronę. Zmiany pozostają w tym świecie deweloperskim.",
+        "confirm": "Rozstrzygnąć bitwę z armią {{army}} i zastosować rzeczywiste straty?",
+        "resolve": "Rozstrzygnij i zapisz bitwę"
+      },
+      "battleReasons": {
+        "mutual_annihilation": "Obie siły zostały zniszczone jednocześnie.",
+        "annihilation": "Jedna strona straciła wszystkich walczących.",
+        "mutual_retreat": "Obie strony wycofały się z powodu morale.",
+        "retreat": "Jedna strona wycofała się z powodu morale.",
+        "no_eligible_targets": "Żadna strona nie mogła zaatakować dozwolonego celu.",
+        "round_limit": "Osiągnięto limit rund bez rozstrzygnięcia."
+      },
+      "battleSides": {
+        "attacker": "Atakujący",
+        "defender": "Obrońcy"
+      },
+      "terrainNames": {
+        "frozen_plains": "Zamarznięte równiny",
+        "iron_mountains": "Żelazne góry",
+        "dead_cities": "Martwe miasta",
+        "black_forest": "Czarny las",
+        "frozen_lakes": "Zamarznięte jeziora",
+        "thermal_valleys": "Doliny termiczne"
+      },
+      "battleModifiers": {
+        "counter": "Kontra",
+        "terrain": "Teren",
+        "cover": "Osłona",
+        "weather": "Mróz",
+        "supply": "Zaopatrzenie",
+        "commander": "Dowódca",
+        "armor": "Pancerz",
+        "variance": "Odchylenie",
+        "recon": "Zwiad"
       }
     }
   }

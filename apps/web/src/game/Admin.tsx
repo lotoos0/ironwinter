@@ -6,9 +6,10 @@ import type { components } from '../api/schema';
 import type { GameCommand } from './useCommand';
 import { ErrorNotice, Pagination } from './common';
 import { parseQuantity } from './quantity';
+import { Skirmish } from './Skirmish';
 
-export function Admin({ identity, command, city, onCreated }: {
-  identity: Identity; command: GameCommand; city: City | undefined; onCreated: () => void;
+export function Admin({ identity, command, city, onCreated, onReport }: {
+  identity: Identity; command: GameCommand; city: City | undefined; onCreated: () => void; onReport: (id: string) => void;
 }) {
   const { t, i18n } = useTranslation();
   const [offset, setOffset] = useState(0);
@@ -26,7 +27,7 @@ export function Admin({ identity, command, city, onCreated }: {
       }}><label>{t('worldName')}<input name="name" minLength={3} maxLength={64} required/></label>
         <label>{t('worldType')}<select name="mode" defaultValue="development"><option value="development">{t('worldMode.development')}</option><option value="public">{t('worldMode.public')}</option></select></label>
         <label>{t('serverSpeed')}<select name="speed" defaultValue="1">{[1, 5, 10].map(speed => <option key={speed} value={speed}>×{speed}</option>)}</select></label>
-        <label>{t('militaryUI.ruleset')}<select name="ruleset" defaultValue="survival-1"><option value="survival-1">{t('militaryUI.survivalRules')}</option><option value="military-1">{t('militaryUI.militaryRules')}</option><option value="foundation-1">{t('militaryUI.foundationRules')}</option></select></label>
+        <label>{t('militaryUI.ruleset')}<select name="ruleset" defaultValue="military-1"><option value="military-1">{t('militaryUI.militaryRules')}</option><option value="survival-1">{t('militaryUI.survivalRules')}</option><option value="foundation-1">{t('militaryUI.foundationRules')}</option></select></label>
         <label>{t('auditReason')}<input name="reason" minLength={8} maxLength={300} required/></label>
         <p>{t('fixedSpeedExplanation')}</p><button disabled={command.busy}>{t('createWorld')}</button>
       </form></section>
@@ -61,6 +62,7 @@ export function Admin({ identity, command, city, onCreated }: {
             <label>{t('auditReason')}<input name="reason" minLength={8} maxLength={300} required/></label><button disabled={command.busy}>{t('generateResources')}</button>
           </form><p>{t('developmentIsolation')}</p></>}
       </section></div>
+    {city?.world.mode === 'development' && city.military_available && <Skirmish city={city} identity={identity} command={command} onReport={onReport}/>}
     <section className="panel"><h2>{t('auditLog')}</h2><ErrorNotice error={audit.error} retry={() => void audit.refetch()}/>
       {audit.isPending && <p role="status">{t('waiting')}</p>}{audit.data?.length === 0 && <p>{t('emptyAudit')}</p>}
       <div className="audit-list">{audit.data?.map(entry => <article key={entry.id}><div className="section-heading"><strong>{t(`auditActions.${entry.action}`, { defaultValue: t('other') })}</strong>

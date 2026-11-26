@@ -11,6 +11,7 @@ class Army(Base):
     __table_args__ = (
         ForeignKeyConstraint(["world_id", "city_id", "account_id"], ["cities.world_id", "cities.id", "cities.account_id"]),
         UniqueConstraint("world_id", "id"),
+        UniqueConstraint("world_id", "id", "city_id", "account_id", name="uq_army_owner"),
         CheckConstraint("kind IN ('garrison','field')", name="army_kind"),
         CheckConstraint("status IN ('stationed','deployed')", name="army_status"),
         Index("ix_armies_city", "world_id", "city_id", "id"),

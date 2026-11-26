@@ -30,6 +30,7 @@ class Building:
     ring: int
     condition: int = 1000
     condition_accumulator: int = 0
+    combat_residual: int = 0
 
 
 @dataclass
@@ -460,6 +461,7 @@ def advance(state: State, catalog: Catalog, target_us: int, *, max_segments: int
             or len(state.buildings) > 12 or len({b.number for b in state.buildings}) != len(state.buildings)
             or any(not 0 <= b.number < 12 or not 0 <= b.level <= 20 or not 1 <= b.ring <= 3
                    or not 0 <= b.condition <= 1000 for b in state.buildings)
+            or any(not 0 <= b.combat_residual < FACTOR or b.condition == 0 and b.combat_residual != 0 for b in state.buildings)
             or any(quantity < 0 for quantity in state.stocks.values())):
         raise ValueError("Invalid simulation time/speed")
     trace = Trace()

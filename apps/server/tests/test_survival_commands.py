@@ -138,7 +138,7 @@ def test_activation_http_command_is_audited_idempotent_and_admin_development_onl
             assert db.get(EconomyCheckpoint, (world_id, city_id)) is not None
 
 
-def test_new_public_world_defaults_to_survival_and_isolates_two_ordinary_players() -> None:
+def test_new_public_world_includes_survival_and_military_and_isolates_two_ordinary_players() -> None:
     with player(admin=True) as operator, player() as first, player() as second:
         created = operator.post('/api/v1/admin/worlds', json={
             "name": "Multiplayer Survival Default", "mode": "public", "speed": 5,
@@ -150,6 +150,8 @@ def test_new_public_world_defaults_to_survival_and_isolates_two_ordinary_players
             assert joined.status_code == 200, joined.text
             city = client.get(f"/api/v1/worlds/{world_id}/city").json()
             assert city["survival"] is not None and city["world"]["speed"] == 5
+            assert city["military_available"] is True
+            assert client.get(f"/api/v1/worlds/{world_id}/military").status_code == 200
         first_build = command(first, f"/{world_id}/city/construction", {"plot": 2, "building": "coal_mine"})
         assert first_build.status_code == 200, first_build.text
         a = first.get(f"/api/v1/worlds/{world_id}/city").json()

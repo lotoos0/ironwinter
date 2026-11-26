@@ -1103,6 +1103,246 @@
         }
       }
     },
+    "/api/v1/admin/worlds/{world_id}/skirmish": {
+      "post": {
+        "tags": [
+          "battle reports"
+        ],
+        "summary": "Scenario",
+        "operationId": "scenario_api_v1_admin_worlds__world_id__skirmish_post",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SkirmishCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/worlds/{world_id}/reports": {
+      "get": {
+        "tags": [
+          "battle reports"
+        ],
+        "summary": "Reports",
+        "operationId": "reports_api_v1_worlds__world_id__reports_get",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 25,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BattleSummary"
+                  },
+                  "title": "Response Reports Api V1 Worlds  World Id  Reports Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/worlds/{world_id}/reports/{battle_id}": {
+      "get": {
+        "tags": [
+          "battle reports"
+        ],
+        "summary": "Report",
+        "operationId": "report_api_v1_worlds__world_id__reports__battle_id__get",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "battle_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Battle Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BattleDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/worlds/{world_id}/reports/{battle_id}/replay": {
+      "get": {
+        "tags": [
+          "battle reports"
+        ],
+        "summary": "Check",
+        "operationId": "check_api_v1_worlds__world_id__reports__battle_id__replay_get",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "battle_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Battle Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplayView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/health/live": {
       "get": {
         "summary": "Live",
@@ -1422,6 +1662,311 @@
         ],
         "title": "AuditView"
       },
+      "BattleDetail": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "army_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Army Id"
+          },
+          "army_name": {
+            "type": "string",
+            "title": "Army Name"
+          },
+          "army_kind": {
+            "type": "string",
+            "title": "Army Kind"
+          },
+          "city_name": {
+            "type": "string",
+            "title": "City Name"
+          },
+          "game_us": {
+            "type": "integer",
+            "title": "Game Us"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "source_side": {
+            "type": "string",
+            "title": "Source Side"
+          },
+          "winner": {
+            "type": "string",
+            "title": "Winner"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "rounds": {
+            "type": "integer",
+            "title": "Rounds"
+          },
+          "units_lost": {
+            "type": "integer",
+            "title": "Units Lost"
+          },
+          "population_lost": {
+            "type": "integer",
+            "title": "Population Lost"
+          },
+          "seed": {
+            "type": "string",
+            "title": "Seed"
+          },
+          "catalog_id": {
+            "type": "string",
+            "title": "Catalog Id"
+          },
+          "military_content_hash": {
+            "type": "string",
+            "title": "Military Content Hash"
+          },
+          "environment": {
+            "$ref": "#/components/schemas/Environment"
+          },
+          "attacker_initial": {
+            "$ref": "#/components/schemas/Side"
+          },
+          "defender_initial": {
+            "$ref": "#/components/schemas/Side"
+          },
+          "attacker_survivors": {
+            "items": {
+              "$ref": "#/components/schemas/Stack"
+            },
+            "type": "array",
+            "title": "Attacker Survivors"
+          },
+          "defender_survivors": {
+            "items": {
+              "$ref": "#/components/schemas/Stack"
+            },
+            "type": "array",
+            "title": "Defender Survivors"
+          },
+          "attacker_recon": {
+            "type": "integer",
+            "title": "Attacker Recon"
+          },
+          "defender_recon": {
+            "type": "integer",
+            "title": "Defender Recon"
+          },
+          "profiles": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/CombatProfile"
+            },
+            "type": "object",
+            "title": "Profiles"
+          },
+          "round_details": {
+            "items": {
+              "$ref": "#/components/schemas/Round"
+            },
+            "type": "array",
+            "title": "Round Details"
+          },
+          "effects": {
+            "$ref": "#/components/schemas/BattleEffects"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "army_id",
+          "army_name",
+          "army_kind",
+          "city_name",
+          "game_us",
+          "kind",
+          "source_side",
+          "winner",
+          "reason",
+          "rounds",
+          "units_lost",
+          "population_lost",
+          "seed",
+          "catalog_id",
+          "military_content_hash",
+          "environment",
+          "attacker_initial",
+          "defender_initial",
+          "attacker_survivors",
+          "defender_survivors",
+          "attacker_recon",
+          "defender_recon",
+          "profiles",
+          "round_details",
+          "effects"
+        ],
+        "title": "BattleDetail"
+      },
+      "BattleEffects": {
+        "properties": {
+          "population_before": {
+            "type": "integer",
+            "title": "Population Before"
+          },
+          "population_after": {
+            "type": "integer",
+            "title": "Population After"
+          },
+          "population_lost": {
+            "type": "integer",
+            "title": "Population Lost"
+          },
+          "units_lost": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Units Lost"
+          },
+          "buildings": {
+            "items": {
+              "$ref": "#/components/schemas/BuildingEffect"
+            },
+            "type": "array",
+            "title": "Buildings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "population_before",
+          "population_after",
+          "population_lost",
+          "units_lost",
+          "buildings"
+        ],
+        "title": "BattleEffects"
+      },
+      "BattleSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "army_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Army Id"
+          },
+          "army_name": {
+            "type": "string",
+            "title": "Army Name"
+          },
+          "army_kind": {
+            "type": "string",
+            "title": "Army Kind"
+          },
+          "city_name": {
+            "type": "string",
+            "title": "City Name"
+          },
+          "game_us": {
+            "type": "integer",
+            "title": "Game Us"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "source_side": {
+            "type": "string",
+            "title": "Source Side"
+          },
+          "winner": {
+            "type": "string",
+            "title": "Winner"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "rounds": {
+            "type": "integer",
+            "title": "Rounds"
+          },
+          "units_lost": {
+            "type": "integer",
+            "title": "Units Lost"
+          },
+          "population_lost": {
+            "type": "integer",
+            "title": "Population Lost"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "army_id",
+          "army_name",
+          "army_kind",
+          "city_name",
+          "game_us",
+          "kind",
+          "source_side",
+          "winner",
+          "reason",
+          "rounds",
+          "units_lost",
+          "population_lost"
+        ],
+        "title": "BattleSummary"
+      },
+      "BuildingEffect": {
+        "properties": {
+          "plot": {
+            "type": "integer",
+            "title": "Plot"
+          },
+          "building": {
+            "type": "string",
+            "title": "Building"
+          },
+          "before": {
+            "type": "integer",
+            "title": "Before"
+          },
+          "after": {
+            "type": "integer",
+            "title": "After"
+          },
+          "residual_before": {
+            "type": "integer",
+            "title": "Residual Before"
+          },
+          "residual_after": {
+            "type": "integer",
+            "title": "Residual After"
+          },
+          "damage_milli": {
+            "type": "integer",
+            "title": "Damage Milli"
+          }
+        },
+        "type": "object",
+        "required": [
+          "plot",
+          "building",
+          "before",
+          "after",
+          "residual_before",
+          "residual_after",
+          "damage_milli"
+        ],
+        "title": "BuildingEffect"
+      },
       "CityView": {
         "properties": {
           "id": {
@@ -1565,6 +2110,138 @@
           "revision"
         ],
         "title": "ClockView"
+      },
+      "CombatProfile": {
+        "properties": {
+          "unit_class": {
+            "type": "string",
+            "enum": [
+              "soft",
+              "hard",
+              "air",
+              "structure"
+            ],
+            "title": "Unit Class"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "infantry",
+              "vehicle",
+              "artillery",
+              "aircraft",
+              "support",
+              "rail",
+              "fortification"
+            ],
+            "title": "Role"
+          },
+          "hp": {
+            "type": "integer",
+            "maximum": 1000000.0,
+            "minimum": 1.0,
+            "title": "Hp"
+          },
+          "soft_attack": {
+            "type": "integer",
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Soft Attack"
+          },
+          "hard_attack": {
+            "type": "integer",
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Hard Attack"
+          },
+          "air_attack": {
+            "type": "integer",
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Air Attack"
+          },
+          "siege_attack": {
+            "type": "integer",
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Siege Attack"
+          },
+          "armor": {
+            "type": "integer",
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Armor"
+          },
+          "penetration": {
+            "type": "integer",
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Penetration"
+          },
+          "speed": {
+            "type": "integer",
+            "maximum": 500.0,
+            "minimum": 1.0,
+            "title": "Speed"
+          },
+          "range": {
+            "type": "integer",
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "Range"
+          },
+          "recon": {
+            "type": "integer",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Recon"
+          },
+          "frost_resistance": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Frost Resistance"
+          },
+          "cargo": {
+            "type": "integer",
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Cargo"
+          },
+          "counters": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Counters"
+          },
+          "target_weights": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Target Weights"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "unit_class",
+          "role",
+          "hp",
+          "soft_attack",
+          "hard_attack",
+          "air_attack",
+          "siege_attack",
+          "armor",
+          "penetration",
+          "speed",
+          "range",
+          "recon",
+          "frost_resistance",
+          "cargo"
+        ],
+        "title": "CombatProfile"
       },
       "Command": {
         "properties": {
@@ -1727,7 +2404,7 @@
               "military-1"
             ],
             "title": "Ruleset",
-            "default": "survival-1"
+            "default": "military-1"
           }
         },
         "additionalProperties": false,
@@ -1799,6 +2476,47 @@
           "count"
         ],
         "title": "DemobilizeUnits"
+      },
+      "EnemyUnit": {
+        "properties": {
+          "unit": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Unit"
+          },
+          "count": {
+            "type": "integer",
+            "maximum": 100000.0,
+            "minimum": 1.0,
+            "title": "Count"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "unit",
+          "count"
+        ],
+        "title": "EnemyUnit"
+      },
+      "Environment": {
+        "properties": {
+          "terrain": {
+            "type": "string",
+            "title": "Terrain"
+          },
+          "temperature": {
+            "type": "integer",
+            "title": "Temperature"
+          }
+        },
+        "type": "object",
+        "required": [
+          "terrain",
+          "temperature"
+        ],
+        "title": "Environment"
       },
       "ForecastView": {
         "properties": {
@@ -1879,6 +2597,79 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "Hit": {
+        "properties": {
+          "attacker": {
+            "type": "string",
+            "title": "Attacker"
+          },
+          "target": {
+            "type": "string",
+            "title": "Target"
+          },
+          "attack_stat": {
+            "type": "integer",
+            "title": "Attack Stat"
+          },
+          "counter": {
+            "type": "integer",
+            "title": "Counter"
+          },
+          "terrain": {
+            "type": "integer",
+            "title": "Terrain"
+          },
+          "cover": {
+            "type": "integer",
+            "title": "Cover"
+          },
+          "weather": {
+            "type": "integer",
+            "title": "Weather"
+          },
+          "supply": {
+            "type": "integer",
+            "title": "Supply"
+          },
+          "commander": {
+            "type": "integer",
+            "title": "Commander"
+          },
+          "armor": {
+            "type": "integer",
+            "title": "Armor"
+          },
+          "variance": {
+            "type": "integer",
+            "title": "Variance"
+          },
+          "recon": {
+            "type": "integer",
+            "title": "Recon"
+          },
+          "damage_milli": {
+            "type": "integer",
+            "title": "Damage Milli"
+          }
+        },
+        "type": "object",
+        "required": [
+          "attacker",
+          "target",
+          "attack_stat",
+          "counter",
+          "terrain",
+          "cover",
+          "weather",
+          "supply",
+          "commander",
+          "armor",
+          "variance",
+          "recon",
+          "damage_milli"
+        ],
+        "title": "Hit"
       },
       "JobView": {
         "properties": {
@@ -2351,6 +3142,35 @@
         ],
         "title": "RepairCommand"
       },
+      "ReplayView": {
+        "properties": {
+          "battle_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Battle Id"
+          },
+          "matches": {
+            "type": "boolean",
+            "title": "Matches"
+          },
+          "stored_hash": {
+            "type": "string",
+            "title": "Stored Hash"
+          },
+          "replay_hash": {
+            "type": "string",
+            "title": "Replay Hash"
+          }
+        },
+        "type": "object",
+        "required": [
+          "battle_id",
+          "matches",
+          "stored_hash",
+          "replay_hash"
+        ],
+        "title": "ReplayView"
+      },
       "ResourceFlowView": {
         "properties": {
           "gross_per_hour": {
@@ -2395,6 +3215,215 @@
           "depletion_us"
         ],
         "title": "ResourceFlowView"
+      },
+      "Round": {
+        "properties": {
+          "phase": {
+            "type": "string",
+            "title": "Phase"
+          },
+          "number": {
+            "type": "integer",
+            "title": "Number"
+          },
+          "attacker_hits": {
+            "items": {
+              "$ref": "#/components/schemas/Hit"
+            },
+            "type": "array",
+            "title": "Attacker Hits"
+          },
+          "defender_hits": {
+            "items": {
+              "$ref": "#/components/schemas/Hit"
+            },
+            "type": "array",
+            "title": "Defender Hits"
+          },
+          "attacker_losses": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Attacker Losses"
+          },
+          "defender_losses": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Defender Losses"
+          },
+          "attacker_morale": {
+            "type": "integer",
+            "title": "Attacker Morale"
+          },
+          "defender_morale": {
+            "type": "integer",
+            "title": "Defender Morale"
+          }
+        },
+        "type": "object",
+        "required": [
+          "phase",
+          "number",
+          "attacker_hits",
+          "defender_hits",
+          "attacker_losses",
+          "defender_losses",
+          "attacker_morale",
+          "defender_morale"
+        ],
+        "title": "Round"
+      },
+      "Side": {
+        "properties": {
+          "stacks": {
+            "items": {
+              "$ref": "#/components/schemas/Stack"
+            },
+            "type": "array",
+            "title": "Stacks"
+          },
+          "morale": {
+            "type": "integer",
+            "title": "Morale",
+            "default": 1000
+          },
+          "supply_permille": {
+            "type": "integer",
+            "title": "Supply Permille",
+            "default": 1000
+          },
+          "commander_attack_permille": {
+            "type": "integer",
+            "title": "Commander Attack Permille",
+            "default": 1000
+          }
+        },
+        "type": "object",
+        "required": [
+          "stacks"
+        ],
+        "title": "Side"
+      },
+      "SkirmishCommand": {
+        "properties": {
+          "expected_revision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Revision"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 8,
+            "title": "Reason"
+          },
+          "army_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Army Id"
+          },
+          "confirm_losses": {
+            "type": "boolean",
+            "const": true,
+            "title": "Confirm Losses"
+          },
+          "enemy_units": {
+            "items": {
+              "$ref": "#/components/schemas/EnemyUnit"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Enemy Units"
+          },
+          "terrain": {
+            "type": "string",
+            "enum": [
+              "frozen_plains",
+              "iron_mountains",
+              "dead_cities",
+              "black_forest",
+              "frozen_lakes",
+              "thermal_valleys"
+            ],
+            "title": "Terrain"
+          },
+          "source_side": {
+            "type": "string",
+            "enum": [
+              "attacker",
+              "defender"
+            ],
+            "title": "Source Side",
+            "default": "attacker"
+          },
+          "include_city_defenses": {
+            "type": "boolean",
+            "title": "Include City Defenses",
+            "default": false
+          },
+          "seed": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMaximum": 9.223372036854776e+18,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seed"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reason",
+          "army_id",
+          "confirm_losses",
+          "enemy_units",
+          "terrain"
+        ],
+        "title": "SkirmishCommand"
+      },
+      "Stack": {
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "title": "Identifier"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "wound_milli": {
+            "type": "integer",
+            "title": "Wound Milli",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "identifier",
+          "unit",
+          "count"
+        ],
+        "title": "Stack"
       },
       "StackView": {
         "properties": {

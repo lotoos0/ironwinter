@@ -38,6 +38,7 @@ class Plot(Base):
         CheckConstraint("(building IS NULL AND level=0) OR building IS NOT NULL",
                         name="plot_occupancy"),
         CheckConstraint("condition BETWEEN 0 AND 1000", name="plot_condition"),
+        CheckConstraint("combat_residual >= 0 AND combat_residual < 1000000000 AND (condition > 0 OR combat_residual = 0)", name="plot_combat_residual"),
     )
     world_id: Mapped[UUID] = mapped_column(primary_key=True)
     city_id: Mapped[UUID] = mapped_column(primary_key=True)
@@ -47,6 +48,7 @@ class Plot(Base):
     level: Mapped[int]
     condition: Mapped[int] = mapped_column(default=1000, server_default="1000")
     condition_accumulator: Mapped[int] = mapped_column(BigInteger, default=0, server_default="0")
+    combat_residual: Mapped[int] = mapped_column(BigInteger, default=0, server_default="0")
 
 
 class Balance(Base):

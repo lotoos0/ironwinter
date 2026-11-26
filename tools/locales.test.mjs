@@ -26,6 +26,10 @@ test('every versioned catalog building, faction and resource is translated', () 
     for (const id of catalog.factions) assert.ok(locale.translation.factions[id], id);
     for (const id of Object.keys(catalog.starting_resources)) assert.ok(locale.translation.resourcesNames[id], id);
     if (catalog.military) {
+      for (const terrain of Object.keys(catalog.military.combat.terrains)) assert.ok(locale.translation.terrainNames[terrain], terrain);
+      for (const modifier of ['counter', 'terrain', 'cover', 'weather', 'supply', 'commander', 'armor', 'variance', 'recon']) {
+        assert.ok(locale.translation.battleModifiers[modifier], modifier);
+      }
       for (const id of Object.keys(catalog.military.units)) {
         assert.ok(locale.translation.units[id], id);
         assert.ok(locale.translation.unitDescriptions[id], id);

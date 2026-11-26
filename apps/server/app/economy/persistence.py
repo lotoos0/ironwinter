@@ -27,7 +27,7 @@ def plots_for(db: Session, city: City) -> list[Plot]:
 
 
 def building_states(plots: list[Plot]) -> list[Building]:
-    return [Building(p.number, p.building, p.level, p.ring, p.condition, p.condition_accumulator)
+    return [Building(p.number, p.building, p.level, p.ring, p.condition, p.condition_accumulator, p.combat_residual)
             for p in plots if p.building is not None and p.level > 0]
 
 
@@ -77,6 +77,7 @@ def save_state(db: Session, world: World, city: City, catalog: Catalog, state: S
             raise RuntimeError("Economy building snapshot disagrees with authoritative plots")
         by_number[building.number].condition = building.condition
         by_number[building.number].condition_accumulator = building.condition_accumulator
+        by_number[building.number].combat_residual = building.combat_residual
     city.population, city.region = state.population, state.region
     assert catalog.survival is not None
     city.workforce = max(0, state.population * catalog.survival.workforce_percent // 100 - state.mobilized)
