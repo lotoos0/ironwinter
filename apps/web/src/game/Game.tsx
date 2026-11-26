@@ -8,13 +8,14 @@ import { City } from './City';
 import { Admin } from './Admin';
 import { Military } from './Military';
 import { Reports } from './Reports';
+import { WorldMap } from './WorldMap';
 import { ErrorNotice } from './common';
 
 export function Game({ identity, logout, loggingOut }: { identity: Identity; logout: () => void; loggingOut: boolean }) {
   const { t } = useTranslation();
   const storageKey = `ironwinter-world:${identity.email}`;
   const [worldId, setWorldId] = useState<string | null>(() => localStorage.getItem(storageKey));
-  const [page, setPage] = useState<'worlds' | 'city' | 'admin' | 'military' | 'reports'>(worldId ? 'city' : 'worlds');
+  const [page, setPage] = useState<'worlds' | 'city' | 'admin' | 'military' | 'reports' | 'map'>(worldId ? 'city' : 'worlds');
   const [reportId, setReportId] = useState<string | null>(null);
   const command = useCommand(identity);
   const city = useQuery({ queryKey: ['game', identity.email, 'city', worldId],
@@ -28,6 +29,7 @@ export function Game({ identity, logout, loggingOut }: { identity: Identity; log
     <nav className="command-nav" aria-label={t('navigation')}>
       <div><button className="nav-button" aria-current={page === 'worlds' ? 'page' : undefined} onClick={() => setPage('worlds')}>{t('worlds')}</button>
         {worldId && <button className="nav-button" aria-current={page === 'city' ? 'page' : undefined} onClick={() => setPage('city')}>{t('city')}</button>}
+        {city.data?.exploration_available && <button className="nav-button" aria-current={page === 'map' ? 'page' : undefined} onClick={() => setPage('map')}>{t('mapUI.title')}</button>}
         {city.data?.military_available && <button className="nav-button" aria-current={page === 'military' ? 'page' : undefined} onClick={() => setPage('military')}>{t('militaryUI.title')}</button>}
         {city.data?.military_available && <button className="nav-button" aria-current={page === 'reports' ? 'page' : undefined} onClick={() => setPage('reports')}>{t('battleUI.title')}</button>}
         {identity.role === 'admin' && <button className="nav-button" aria-current={page === 'admin' ? 'page' : undefined} onClick={() => setPage('admin')}>{t('gameMaster')}</button>}</div>
@@ -42,6 +44,7 @@ export function Game({ identity, logout, loggingOut }: { identity: Identity; log
     {page !== 'worlds' && worldId && <ErrorNotice error={city.error} retry={() => void city.refetch()}/>}
     {page === 'city' && city.isPending && <p role="status">{t('waiting')}</p>}
     {page === 'city' && city.data && <City key={city.data.id} city={city.data} identity={identity} command={command} stale={city.isError}/>}
+    {page === 'map' && city.data?.exploration_available && <WorldMap key={city.data.id} city={city.data} identity={identity}/>}
     {page === 'military' && city.data?.military_available && <Military key={city.data.id} city={city.data} identity={identity} command={command} stale={city.isError}/>}
     {page === 'reports' && city.data?.military_available && worldId && <Reports key={worldId} worldId={worldId} identity={identity} initialId={reportId}/>}
     {page === 'admin' && identity.role === 'admin' && <Admin identity={identity} command={command} city={city.data} onCreated={() => setPage('worlds')} onReport={id => { setReportId(id); setPage('reports'); }}/>}

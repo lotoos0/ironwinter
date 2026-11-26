@@ -6,6 +6,7 @@ from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from app.combat.rules import MilitaryCatalog
+from app.exploration.rules import ExplorationRules
 
 RESOURCE_IDS = ("coal", "oil", "ore", "steel", "fuel", "food", "components", "credits")
 SECTORS = ("heating", "food", "extraction", "industry", "civic", "construction")
@@ -86,6 +87,7 @@ class Catalog(BaseModel):
     base_capacity: int = Field(gt=0)
     survival: SurvivalRules | None = None
     military: MilitaryCatalog | None = None
+    exploration: ExplorationRules | None = None
 
     @model_validator(mode="after")
     def validate_references(self) -> "Catalog":
@@ -158,6 +160,8 @@ class Catalog(BaseModel):
                         raise ValueError("Invalid unit prerequisite")
             if not set(self.military.defenses) <= set(self.buildings):
                 raise ValueError("Unknown defensive building")
+        if self.exploration is not None and self.military is None:
+            raise ValueError("Exploration requires military and survival rules")
         return self
 
 
@@ -167,7 +171,7 @@ def canonical(value: object) -> str:
 
 def load_catalog(version: str = "foundation-1") -> Catalog:
     filename = {"foundation-1": "catalog-v1.json", "survival-1": "catalog-v2.json",
-                "military-1": "catalog-v3.json"}.get(version)
+                "military-1": "catalog-v3.json", "exploration-1": "catalog-v4.json"}.get(version)
     if filename is None:
         raise ValueError("Unsupported catalog version")
     path = Path(os.environ.get("CATALOG_PATH", "game-data/" + filename))

@@ -1,0 +1,91 @@
+"""Placement and intelligence. Call mutation services while holding the world lock."""
+from datetime import UTC, datetime
+from uuid import UUID
+
+from fastapi import HTTPException
+from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.orm import Session
+
+from app.cities.models import City
+from app.exploration.geography import Point, circle, region, spawn_slots, tile
+from app.exploration.models import CityPosition, Observation
+from app.exploration.rules import ExplorationRules
+from app.exploration.schemas import Contact, MapView, Position, TileIntel, TileView
+from app.simulation.clock import game_time
+from app.worlds.models import Membership, World, WorldClock
+
+
+def place_city(db: Session, world: World, city: City, rules: ExplorationRules, game_us: int) -> CityPosition:
+    occupied = {(p.x, p.y) for p in db.scalars(select(CityPosition).where(CityPosition.world_id == world.id))}
+    point = next((p for p in spawn_slots(world.seed) if p not in occupied), None)
+    if point is None:
+        raise HTTPException(409, "world_full")
+    position = CityPosition(world_id=world.id, city_id=city.id, account_id=city.account_id, x=point[0], y=point[1])
+    city.region = region(point)
+    db.add(position)
+    db.flush()
+    observe(db, world, city.account_id, circle(point, rules.city_vision), game_us)
+    return position
+
+
+def contacts(db: Session, world: World, points: set[Point]) -> dict[Point, Contact]:
+    if not points:
+        return {}
+    xs, ys = [p[0] for p in points], [p[1] for p in points]
+    rows = db.execute(select(CityPosition, City.name, Membership.faction).join(City, City.id == CityPosition.city_id)
+        .join(Membership, (Membership.world_id == CityPosition.world_id) & (Membership.account_id == CityPosition.account_id))
+        .where(CityPosition.world_id == world.id, CityPosition.x.between(min(xs), max(xs)), CityPosition.y.between(min(ys), max(ys))))
+    return {(p.x, p.y): Contact(city_id=p.city_id, name=name, faction=faction)
+            for p, name, faction in rows if (p.x, p.y) in points}
+
+
+def intelligence(world: World, point: Point, known_contacts: dict[Point, Contact]) -> TileIntel:
+    terrain = tile(world.seed, point)
+    return TileIntel(terrain=terrain.terrain, resource=terrain.resource, city=known_contacts.get(point))
+
+
+def observe(db: Session, world: World, account_id: UUID, points: set[Point], game_us: int) -> None:
+    if not points or len(points) > 4096 or game_us < 0 or any(not 0 <= c < 256 for p in points for c in p):
+        raise ValueError("Invalid observation extent/time")
+    known = contacts(db, world, points)
+    for x, y in sorted(points):
+        statement = insert(Observation).values(world_id=world.id, account_id=account_id, x=x, y=y,
+            observed_us=game_us, payload=intelligence(world, (x, y), known).model_dump(mode="json"))
+        db.execute(statement.on_conflict_do_update(index_elements=[Observation.world_id, Observation.account_id, Observation.x, Observation.y],
+            set_={"observed_us": statement.excluded.observed_us, "payload": statement.excluded.payload},
+            where=Observation.observed_us <= statement.excluded.observed_us))
+
+
+def map_view(db: Session, world: World, account_id: UUID, rules: ExplorationRules,
+             x: int | None, y: int | None, width: int, height: int) -> MapView:
+    position = db.scalar(select(CityPosition).where(CityPosition.world_id == world.id, CityPosition.account_id == account_id))
+    if position is None:
+        raise HTTPException(404, "city_not_found")
+    origin = (position.x, position.y)
+    left = max(0, min(rules.size - width, origin[0] - width // 2)) if x is None else x
+    top = max(0, min(rules.size - height, origin[1] - height // 2)) if y is None else y
+    if left + width > rules.size or top + height > rules.size:
+        raise HTTPException(422, "map_bounds")
+    extent = {(cx, cy) for cy in range(top, top + height) for cx in range(left, left + width)}
+    visible = circle(origin, rules.city_vision) & extent
+    current_contacts = contacts(db, world, visible)
+    history = {(o.x, o.y): o for o in db.scalars(select(Observation).where(
+        Observation.world_id == world.id, Observation.account_id == account_id,
+        Observation.x.between(left, left + width - 1), Observation.y.between(top, top + height - 1)))}
+    clock = db.get(WorldClock, world.id)
+    assert clock is not None
+    now = game_time(clock, datetime.now(UTC))
+    tiles = []
+    for point in sorted(extent, key=lambda p: (p[1], p[0])):
+        previous = history.get(point)
+        if point in visible:
+            view = TileView(x=point[0], y=point[1], visibility="visible", observed_us=now,
+                            intel=intelligence(world, point, current_contacts))
+        elif previous:
+            view = TileView(x=point[0], y=point[1], visibility="explored", observed_us=previous.observed_us,
+                            intel=TileIntel.model_validate(previous.payload))
+        else:
+            view = TileView(x=point[0], y=point[1], visibility="unknown", observed_us=None, intel=None)
+        tiles.append(view)
+    return MapView(size=rules.size, region_size=rules.region_size, origin=Position(x=origin[0], y=origin[1]), game_us=now, tiles=tiles)

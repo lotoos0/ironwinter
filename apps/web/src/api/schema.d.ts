@@ -378,6 +378,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/worlds/{world_id}/map": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Chunk */
+        get: operations["chunk_api_v1_worlds__world_id__map_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health/live": {
         parameters: {
             query?: never;
@@ -713,6 +730,11 @@ export interface components {
              * @default false
              */
             military_available: boolean;
+            /**
+             * Exploration Available
+             * @default false
+             */
+            exploration_available: boolean;
         };
         /** ClockView */
         ClockView: {
@@ -799,6 +821,18 @@ export interface components {
             /** Building */
             building: string;
         };
+        /** Contact */
+        Contact: {
+            /**
+             * City Id
+             * Format: uuid
+             */
+            city_id: string;
+            /** Name */
+            name: string;
+            /** Faction */
+            faction: string;
+        };
         /** CreateArmy */
         CreateArmy: {
             /** Expected Revision */
@@ -831,7 +865,7 @@ export interface components {
              * @default military-1
              * @enum {string}
              */
-            ruleset: "foundation-1" | "survival-1" | "military-1";
+            ruleset: "foundation-1" | "survival-1" | "military-1" | "exploration-1";
         };
         /** Credentials */
         Credentials: {
@@ -996,6 +1030,18 @@ export interface components {
              */
             correlation_id: string;
         };
+        /** MapView */
+        MapView: {
+            /** Size */
+            size: number;
+            /** Region Size */
+            region_size: number;
+            origin: components["schemas"]["Position"];
+            /** Game Us */
+            game_us: number;
+            /** Tiles */
+            tiles: components["schemas"]["TileView"][];
+        };
         /** MilitaryView */
         MilitaryView: {
             /**
@@ -1060,6 +1106,13 @@ export interface components {
              */
             workers: number;
             repair_quote?: components["schemas"]["Quote"] | null;
+        };
+        /** Position */
+        Position: {
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
         };
         /** Quote */
         Quote: {
@@ -1291,6 +1344,29 @@ export interface components {
             resources: {
                 [key: string]: components["schemas"]["ResourceFlowView"];
             };
+        };
+        /** TileIntel */
+        TileIntel: {
+            /** Terrain */
+            terrain: string;
+            /** Resource */
+            resource: string | null;
+            city: components["schemas"]["Contact"] | null;
+        };
+        /** TileView */
+        TileView: {
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+            /**
+             * Visibility
+             * @enum {string}
+             */
+            visibility: "unknown" | "explored" | "visible";
+            /** Observed Us */
+            observed_us: number | null;
+            intel: components["schemas"]["TileIntel"] | null;
         };
         /** TrainingView */
         TrainingView: {
@@ -2212,6 +2288,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReplayView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    chunk_api_v1_worlds__world_id__map_get: {
+        parameters: {
+            query?: {
+                x?: number | null;
+                y?: number | null;
+                width?: number;
+                height?: number;
+            };
+            header?: never;
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MapView"];
                 };
             };
             /** @description Validation Error */

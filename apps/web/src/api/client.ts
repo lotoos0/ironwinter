@@ -9,6 +9,7 @@ export type MilitaryState = components['schemas']['MilitaryView'];
 export type BattleSummary = components['schemas']['BattleSummary'];
 export type BattleDetail = components['schemas']['BattleDetail'];
 export type BattleReplay = components['schemas']['ReplayView'];
+export type WorldMap = components['schemas']['MapView'];
 export type CommandResult = components['schemas']['CommandResult'];
 export type Identity = { email: string; csrf: string; role: 'admin' | 'player' };
 export type Envelope = { path: string; body: object; key: string };
@@ -43,6 +44,7 @@ export const api = {
   worlds: (offset = 0) => request<World[]>(`/worlds?offset=${offset}&limit=50`),
   city: (world: string) => request<City>(`/worlds/${world}/city`),
   military: (world: string) => request<MilitaryState>(`/worlds/${world}/military`),
+  map: (world: string, size: number, x: number | null, y: number | null) => request<WorldMap>(`/worlds/${world}/map?width=${size}&height=${size}${x === null ? '' : `&x=${x}`}${y === null ? '' : `&y=${y}`}`),
   reports: (world: string, offset: number) => request<BattleSummary[]>(`/worlds/${world}/reports?offset=${offset}&limit=25`),
   report: (world: string, battle: string) => request<BattleDetail>(`/worlds/${world}/reports/${battle}`),
   replay: (world: string, battle: string) => request<BattleReplay>(`/worlds/${world}/reports/${battle}/replay`),

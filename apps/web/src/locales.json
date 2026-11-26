@@ -238,7 +238,10 @@
         "unit_stack_limit": "The destination unit stack is full.",
         "battle_not_found": "Battle report not found or not authorized.",
         "army_empty": "Choose an army with troops or a defending garrison with active defenses.",
-        "defenses_require_garrison": "City defenses can only join the city garrison."
+        "defenses_require_garrison": "City defenses can only join the city garrison.",
+        "exploration_not_active": "This world retains an earlier ruleset without exploration.",
+        "world_full": "All settlement positions in this world are occupied.",
+        "map_bounds": "The requested map area is outside this world."
       },
       "survivalUI": {
         "title": "Survival and production",
@@ -521,6 +524,30 @@
         "armor": "Armor",
         "variance": "Variance",
         "recon": "Recon"
+      },
+      "mapUI": {
+        "title": "World map",
+        "intelligenceExplanation": "Your city provides nearby vision. Dark tiles are unknown; explored tiles keep the last observation rather than revealing current activity. Select a tile to inspect its intelligence.",
+        "home": "Center on city",
+        "zoomIn": "Zoom in",
+        "zoomOut": "Zoom out",
+        "west": "West",
+        "east": "East",
+        "north": "North",
+        "south": "South",
+        "canvasLabel": "Terrain and fog map. Use the tile selector and direction buttons for keyboard navigation.",
+        "rendererFallback": "The graphics renderer is unavailable. The tile selector below provides the same authorized information.",
+        "legend": "Gold dots mark resources; gold blocks mark observed cities. Drag to pan, or use the direction buttons. Terrain symbols and tile details distinguish biomes.",
+        "selectTile": "Inspect tile",
+        "coordinate": "Tile {{x}}, {{y}}",
+        "unknown": "Unknown",
+        "explored": "Explored",
+        "visible": "Visible",
+        "resource": "Resource site",
+        "none": "None observed",
+        "observed": "Observed: {{time}}",
+        "unknownExplanation": "No observation exists for this tile. Send a scouting mission to discover terrain and contacts.",
+        "previewRules": "Exploration preview (M4 in progress)"
       }
     }
   },
@@ -763,7 +790,10 @@
         "unit_stack_limit": "Docelowy stos jednostek jest pełny.",
         "battle_not_found": "Nie znaleziono raportu bitwy lub brak dostępu.",
         "army_empty": "Wybierz armię z jednostkami albo broniący garnizon z działającą obroną.",
-        "defenses_require_garrison": "Obrona miasta może walczyć tylko z garnizonem miasta."
+        "defenses_require_garrison": "Obrona miasta może walczyć tylko z garnizonem miasta.",
+        "exploration_not_active": "Ten świat zachował wcześniejsze reguły bez eksploracji.",
+        "world_full": "Wszystkie miejsca osadnicze w tym świecie są zajęte.",
+        "map_bounds": "Wybrany obszar mapy wykracza poza granice świata."
       },
       "survivalUI": {
         "title": "Przetrwanie i produkcja",
@@ -1046,6 +1076,30 @@
         "armor": "Pancerz",
         "variance": "Odchylenie",
         "recon": "Zwiad"
+      },
+      "mapUI": {
+        "title": "Mapa świata",
+        "intelligenceExplanation": "Miasto zapewnia widoczność w pobliżu. Ciemne pola są nieznane; rozpoznane pola przechowują ostatnią obserwację, zamiast ujawniać bieżącą aktywność. Wybierz pole, aby sprawdzić dane zwiadowcze.",
+        "home": "Wyśrodkuj na mieście",
+        "zoomIn": "Przybliż",
+        "zoomOut": "Oddal",
+        "west": "Zachód",
+        "east": "Wschód",
+        "north": "Północ",
+        "south": "Południe",
+        "canvasLabel": "Mapa terenu i mgły wojny. Wybór pola oraz przyciski kierunkowe umożliwiają obsługę klawiaturą.",
+        "rendererFallback": "Renderer graficzny jest niedostępny. Wybór pola poniżej zapewnia te same dozwolone informacje.",
+        "legend": "Złote kropki oznaczają surowce; złote bloki — zaobserwowane miasta. Przeciągnij mapę lub użyj przycisków kierunkowych. Symbole i szczegóły pól rozróżniają biomy.",
+        "selectTile": "Sprawdź pole",
+        "coordinate": "Pole {{x}}, {{y}}",
+        "unknown": "Nieznane",
+        "explored": "Rozpoznane",
+        "visible": "Widoczne",
+        "resource": "Stanowisko surowca",
+        "none": "Nie zaobserwowano",
+        "observed": "Obserwacja: {{time}}",
+        "unknownExplanation": "Brak obserwacji tego pola. Wyślij misję zwiadowczą, aby odkryć teren i kontakty.",
+        "previewRules": "Podgląd eksploracji (M4 w toku)"
       }
     }
   }

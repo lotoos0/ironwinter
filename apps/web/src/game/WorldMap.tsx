@@ -1,0 +1,47 @@
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import { api, type City, type Identity } from '../api/client';
+import { ErrorNotice, gameDate } from './common';
+import { MapCanvas } from './MapCanvas';
+
+export function WorldMap({ city, identity }: { city: City; identity: Identity }) {
+  const { t, i18n } = useTranslation();
+  const [viewport, setViewport] = useState<{x: number | null; y: number | null; size: number}>({x:null,y:null,size:16});
+  const [selected, setSelected] = useState('');
+  const query = useQuery({queryKey:['game',identity.email,'map',city.world.id,viewport],
+    queryFn:()=>api.map(city.world.id,viewport.size,viewport.x,viewport.y),refetchInterval:15000,placeholderData:previous=>previous});
+  const data = query.data;
+  const tile = data?.tiles.find(item=>`${item.x},${item.y}` === selected)
+    || data?.tiles.find(item=>item.x===data.origin.x && item.y===data.origin.y) || data?.tiles[0];
+  const key = tile ? `${tile.x},${tile.y}` : '';
+  function pan(dx: number, dy: number) {
+    if (!data || query.isFetching) return;
+    const left = Math.min(...data.tiles.map(t=>t.x)), top = Math.min(...data.tiles.map(t=>t.y));
+    setViewport(v=>({...v,x:Math.min(data.size-v.size,Math.max(0,left+dx)),y:Math.min(data.size-v.size,Math.max(0,top+dy))}));
+  }
+  function zoom(size: number) {
+    if (!data || query.isFetching) return;
+    const left = Math.min(...data.tiles.map(t=>t.x)), top = Math.min(...data.tiles.map(t=>t.y));
+    setViewport({size,x:Math.max(0,Math.min(data.size-size,left+(viewport.size-size)/2)),
+      y:Math.max(0,Math.min(data.size-size,top+(viewport.size-size)/2))});
+  }
+  return <section><p className="eyebrow">{city.world.name} · {city.name}</p><h1>{t('mapUI.title')}</h1>
+    <p>{t('mapUI.intelligenceExplanation')}</p><ErrorNotice error={query.error} retry={()=>void query.refetch()}/>
+    {query.isPending && <p role="status">{t('waiting')}</p>}
+    {data && <><div className="map-controls"><button className="secondary" disabled={query.isFetching} onClick={()=>{setSelected('');setViewport(v=>({...v,x:null,y:null}));}}>{t('mapUI.home')}</button>
+      <button className="secondary" disabled={query.isFetching || viewport.size<=8} onClick={()=>zoom(viewport.size/2)}>{t('mapUI.zoomIn')}</button>
+      <button className="secondary" disabled={query.isFetching || viewport.size>=32} onClick={()=>zoom(viewport.size*2)}>{t('mapUI.zoomOut')}</button>
+      {([['west',-1,0],['north',0,-1],['south',0,1],['east',1,0]] as const).map(([direction,dx,dy])=><button key={direction} className="secondary" disabled={query.isFetching} onClick={()=>pan(dx*viewport.size/2,dy*viewport.size/2)}>{t(`mapUI.${direction}`)}</button>)}</div>
+      <div className="map-layout"><div><MapCanvas data={data} selected={key} onSelect={setSelected} onPan={pan} label={t('mapUI.canvasLabel')} fallback={t('mapUI.rendererFallback')}/>
+        <p className="muted">{t('mapUI.legend')}</p><label>{t('mapUI.selectTile')}<select value={key} onChange={event=>setSelected(event.target.value)}>
+          {data.tiles.map(item=><option key={`${item.x},${item.y}`} value={`${item.x},${item.y}`}>{item.x}, {item.y} · {t(`mapUI.${item.visibility}`)}{item.intel ? ` · ${t(`terrainNames.${item.intel.terrain}`)}` : ''}</option>)}</select></label></div>
+        {tile && <aside className="panel map-intelligence" aria-live="polite"><h2>{t('mapUI.coordinate',{x:tile.x,y:tile.y})}</h2><p>{t(`mapUI.${tile.visibility}`)}</p>
+          {tile.intel ? <><h3>{t(`terrainNames.${tile.intel.terrain}`)}</h3>
+            <p>{t('mapUI.resource')}: {tile.intel.resource ? t(`resourcesNames.${tile.intel.resource}`) : t('mapUI.none')}</p>
+            {tile.intel.city && <><h3>{tile.intel.city.name}</h3><p>{t(`factions.${tile.intel.city.faction}`)}</p></>}
+            {tile.observed_us !== null && <p className="muted">{t('mapUI.observed',{time:gameDate(tile.observed_us,i18n.language)})}</p>}
+          </> : <p>{t('mapUI.unknownExplanation')}</p>}
+        </aside>}</div></>}
+  </section>;
+}

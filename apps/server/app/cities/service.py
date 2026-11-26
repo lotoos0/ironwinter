@@ -150,6 +150,9 @@ def join_world(db: Session, world: World, account_id: UUID, body: JoinWorld) -> 
     db.flush()
     if catalog.survival is not None:
         city.region = sample(world.seed, city.id.hex, "city-region") % 64
+        if catalog.exploration is not None:
+            from app.exploration.service import place_city
+            place_city(db, world, city, catalog.exploration, game_time(clock, now))
         if catalog.military is not None:
             from app.military.persistence import garrison
             garrison(db, city)
@@ -323,6 +326,7 @@ def city_view(db: Session, world: World, account_id: UUID) -> CityView:
               for j in jobs], catching_up=catching_up,
         survival=survival_view(projected, catalog) if projected else None,
         military_available=catalog.military is not None,
+        exploration_available=catalog.exploration is not None,
     )
     db.commit()
     return response

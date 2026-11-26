@@ -1343,6 +1343,109 @@
         }
       }
     },
+    "/api/v1/worlds/{world_id}/map": {
+      "get": {
+        "tags": [
+          "exploration"
+        ],
+        "summary": "Chunk",
+        "operationId": "chunk_api_v1_worlds__world_id__map_get",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "x",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 255,
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X"
+            }
+          },
+          {
+            "name": "y",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 255,
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Y"
+            }
+          },
+          {
+            "name": "width",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 32,
+              "minimum": 1,
+              "default": 16,
+              "title": "Width"
+            }
+          },
+          {
+            "name": "height",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 32,
+              "minimum": 1,
+              "default": 16,
+              "title": "Height"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MapView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/health/live": {
       "get": {
         "summary": "Live",
@@ -2055,6 +2158,11 @@
             "type": "boolean",
             "title": "Military Available",
             "default": false
+          },
+          "exploration_available": {
+            "type": "boolean",
+            "title": "Exploration Available",
+            "default": false
           }
         },
         "type": "object",
@@ -2321,6 +2429,30 @@
         ],
         "title": "ConstructionCommand"
       },
+      "Contact": {
+        "properties": {
+          "city_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "City Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "faction": {
+            "type": "string",
+            "title": "Faction"
+          }
+        },
+        "type": "object",
+        "required": [
+          "city_id",
+          "name",
+          "faction"
+        ],
+        "title": "Contact"
+      },
       "CreateArmy": {
         "properties": {
           "expected_revision": {
@@ -2401,7 +2533,8 @@
             "enum": [
               "foundation-1",
               "survival-1",
-              "military-1"
+              "military-1",
+              "exploration-1"
             ],
             "title": "Ruleset",
             "default": "military-1"
@@ -2830,6 +2963,41 @@
         ],
         "title": "LedgerView"
       },
+      "MapView": {
+        "properties": {
+          "size": {
+            "type": "integer",
+            "title": "Size"
+          },
+          "region_size": {
+            "type": "integer",
+            "title": "Region Size"
+          },
+          "origin": {
+            "$ref": "#/components/schemas/Position"
+          },
+          "game_us": {
+            "type": "integer",
+            "title": "Game Us"
+          },
+          "tiles": {
+            "items": {
+              "$ref": "#/components/schemas/TileView"
+            },
+            "type": "array",
+            "title": "Tiles"
+          }
+        },
+        "type": "object",
+        "required": [
+          "size",
+          "region_size",
+          "origin",
+          "game_us",
+          "tiles"
+        ],
+        "title": "MapView"
+      },
       "MilitaryView": {
         "properties": {
           "city_id": {
@@ -3003,6 +3171,24 @@
           "quotes"
         ],
         "title": "PlotView"
+      },
+      "Position": {
+        "properties": {
+          "x": {
+            "type": "integer",
+            "title": "X"
+          },
+          "y": {
+            "type": "integer",
+            "title": "Y"
+          }
+        },
+        "type": "object",
+        "required": [
+          "x",
+          "y"
+        ],
+        "title": "Position"
       },
       "Quote": {
         "properties": {
@@ -3615,6 +3801,93 @@
           "resources"
         ],
         "title": "SurvivalView"
+      },
+      "TileIntel": {
+        "properties": {
+          "terrain": {
+            "type": "string",
+            "title": "Terrain"
+          },
+          "resource": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resource"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Contact"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "terrain",
+          "resource",
+          "city"
+        ],
+        "title": "TileIntel"
+      },
+      "TileView": {
+        "properties": {
+          "x": {
+            "type": "integer",
+            "title": "X"
+          },
+          "y": {
+            "type": "integer",
+            "title": "Y"
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "unknown",
+              "explored",
+              "visible"
+            ],
+            "title": "Visibility"
+          },
+          "observed_us": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed Us"
+          },
+          "intel": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TileIntel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "x",
+          "y",
+          "visibility",
+          "observed_us",
+          "intel"
+        ],
+        "title": "TileView"
       },
       "TrainingView": {
         "properties": {
