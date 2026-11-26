@@ -15,4 +15,3 @@ Every milestone delivers real UI + domain + persistence + tests; update PROGRESS
 - M10 Release: full functional catalog, coherent licensed assets, full GM panel, responsive PL/EN UI, monitoring, backup/restore, load/security tests, deployment guide. Gates: every TESTING.md and DEFINITION_OF_DONE.md requirement verified with measured evidence. Depends M9. No public launch without operator approval.
 
 M1 is not final delivery. Full 1.0 remains the objective; only explicitly approved Solo/full-civilization-AI work is deferred. POST_RELEASE.md tracks v1.1+. Do not implement that backlog prematurely or treat it as an unfinished 1.0 gate.
-

@@ -16,6 +16,13 @@ from app.worlds.models import World
 provisions_adapter: TypeAdapter[Provisions] = TypeAdapter(Provisions)
 
 
+def current_vision(db: Session, world: World, catalog: Catalog, mission: Mission) -> int:
+    assert catalog.military is not None
+    units = list(db.scalars(select(UnitStack.unit).where(UnitStack.world_id == world.id,
+        UnitStack.army_id == mission.army_id, UnitStack.count > 0)))
+    return min(4, 2 + max(catalog.military.units[unit].recon for unit in units) // 20) if units else 0
+
+
 def stock_state(mission: Mission, plan: TravelPlan) -> Provisions:
     if not mission.provisions:
         return Provisions(plan.food_per_hour,plan.fuel_per_hour,plan.cargo_milli)

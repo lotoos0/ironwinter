@@ -15,7 +15,7 @@ from app.exploration.missions import Mission
 from app.exploration.service import observe
 from app.exploration.travel import TravelPlan
 from app.exploration.provisions import consume_carried
-from app.exploration.mission_stock import abandon_all, attrition, save_stock, stock_state
+from app.exploration.mission_stock import abandon_all, attrition, current_vision, save_stock, stock_state
 from app.military.models import Army
 from app.simulation.models import Outbox
 from app.worlds.models import World, WorldClock
@@ -73,7 +73,7 @@ def apply_step(db: Session, world: World, city: City, catalog: Catalog, mission:
         from app.npc.encounters import encounter
         survivors=encounter(db,world,city,catalog,army,mission,stock)
     if survivors:
-        observe(db, world, city.account_id, circle(plan.points[mission.step], plan.vision), due)
+        observe(db, world, city.account_id, circle(plan.points[mission.step], current_vision(db, world, catalog, mission)), due)
     if recalling:
         from app.exploration.recall import turn_home
         plan = turn_home(db, world, catalog, mission, plan, due)

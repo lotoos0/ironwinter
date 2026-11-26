@@ -92,10 +92,15 @@ def map_view(db: Session, world: World, account_id: UUID, rules: ExplorationRule
             catching_up=True
     from app.exploration.missions import Mission
     from app.exploration.mission_queue import decode
+    from app.exploration.mission_stock import current_vision
+    from app.worlds.service import world_catalog
+    catalog = world_catalog(db, world)
     for mission in db.scalars(select(Mission).where(Mission.world_id == world.id, Mission.account_id == account_id,
             Mission.status != "completed", Mission.due_us > now)):
         plan = decode(mission)
-        visible |= circle(plan.points[mission.step], plan.vision) & extent
+        radius = current_vision(db, world, catalog, mission)
+        if radius:
+            visible |= circle(plan.points[mission.step], radius) & extent
     current_contacts = contacts(db, world, visible)
     current_camps = camp_contacts(db,world,visible)
     history = {(o.x, o.y): o for o in db.scalars(select(Observation).where(
