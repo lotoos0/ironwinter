@@ -23,6 +23,7 @@ def main() -> None:
         data["survival"]["emergency_shelter_centi"] = 6000
         data["survival"].pop("cold_wear_cap", None)
         data["survival"].pop("thermal_refuge_on_cold", None)
+        data["survival"].pop("emergency_refuge_target_centi", None)
         catalog = Catalog.model_validate(data)
     cases = []
     for speed in (1, 5, 10):

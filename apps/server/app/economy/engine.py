@@ -278,7 +278,10 @@ def make_plan(state: State, catalog: Catalog, trace: Trace) -> Plan:
     if state.automation and rules.thermal_refuge_on_cold and core_temperature < 0:
         emergency = True
     if emergency:
-        core_temperature += rules.emergency_shelter_centi * min(FACTOR, heating_factor * 10) // FACTOR
+        bonus = rules.emergency_shelter_centi * min(FACTOR, heating_factor * 10) // FACTOR
+        if rules.emergency_refuge_target_centi is not None:
+            bonus = min(bonus, max(0, rules.emergency_refuge_target_centi - core_temperature))
+        core_temperature += bonus
     capacity = (catalog.base_capacity + sum(profile(catalog, b).storage_units * b.level for b in buildings)) * catalog.quantity_scale * INVENTORY_DENOMINATOR
     return Plan(end, weather, emergency, coal_shortage, food_shortage, setting, workers, temperatures,
                 core_temperature, buffers, flows, power, power_demand,

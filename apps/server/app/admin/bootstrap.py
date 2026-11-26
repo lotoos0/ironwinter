@@ -22,6 +22,7 @@ def main() -> None:
     world.add_argument("--mode", choices=["public", "development"], default="development")
     world.add_argument("--speed", choices=[1, 5, 10], type=int, default=1)
     world.add_argument("--reason", required=True)
+    world.add_argument("--ruleset", choices=["foundation-1", "survival-1"], default="survival-1")
     args = parser.parse_args()
     if not 8 <= len(args.reason) <= 300:
         parser.error("A reason of 8–300 characters is required")
@@ -39,7 +40,7 @@ def main() -> None:
             print("Operator role ready; log in again to refresh the interface")
         else:
             result = create_world(db, actor.id, CreateWorld(name=args.name, mode=args.mode,
-                                                           speed=args.speed, reason=args.reason))
+                                                           speed=args.speed, reason=args.reason, ruleset=args.ruleset))
             print(result.model_dump_json())
 
 

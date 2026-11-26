@@ -9,6 +9,7 @@ from app.cities.service import (
     cancel_construction, city_view, join_world, own_city, start_construction,
 )
 from app.models import Account, LoginSession
+from app.economy.commands import RepairCommand, SurvivalCommand, configure_survival, start_repair
 from app.security import DB, command_session, current_session
 from app.worlds.models import Membership, World, WorldClock
 from app.worlds.schemas import (
@@ -55,6 +56,20 @@ def construct(
 ) -> CommandResult:
     return execute_command(db, actor.account_id, key, ["build", str(world_id), body.model_dump()],
                             lambda: start_construction(db, visible_world(
+                                db, world_id, actor.account_id, lock=True), actor.account_id, body))
+
+
+@router.post("/{world_id}/city/survival", response_model=CommandResult)
+def survival(world_id: UUID, body: SurvivalCommand, db: DB, actor: Commander, key: Key) -> CommandResult:
+    return execute_command(db, actor.account_id, key, ["survival", str(world_id), body.model_dump()],
+                            lambda: configure_survival(db, visible_world(
+                                db, world_id, actor.account_id, lock=True), actor.account_id, body))
+
+
+@router.post("/{world_id}/city/repair", response_model=CommandResult)
+def repair(world_id: UUID, body: RepairCommand, db: DB, actor: Commander, key: Key) -> CommandResult:
+    return execute_command(db, actor.account_id, key, ["repair", str(world_id), body.model_dump()],
+                            lambda: start_repair(db, visible_world(
                                 db, world_id, actor.account_id, lock=True), actor.account_id, body))
 
 

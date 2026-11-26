@@ -7,6 +7,11 @@ from sqlalchemy.orm import Session
 
 from app.cities.models import Balance, City, Ledger, Plot
 from app.content import Catalog, scaled
+from app.economy.engine import INVENTORY_DENOMINATOR as Q
+from app.economy.kernel import project_timeline, replan_city, settle_timeline, settle_world
+from app.economy.persistence import initialize_state
+from app.economy.timeline import WorkOrder
+from app.economy.views import survival_view
 from app.simulation.clock import MICROSECOND, game_time
 from app.simulation.models import Job, Outbox, ScheduledEvent
 from app.worlds.models import Membership, World, WorldClock
@@ -14,6 +19,7 @@ from app.worlds.schemas import (
     CityView, CommandResult, ConstructionCommand, JobView, JoinWorld, PlotView, Quote,
 )
 from app.worlds.service import clock_view, member, world_catalog, world_view
+from app.weather.engine import sample
 
 
 def own_city(db: Session, world_id: UUID, account_id: UUID) -> City:
@@ -39,6 +45,9 @@ def settle_jobs(db: Session, world: World, now: datetime, *, limit: int = 100) -
     """Caller holds world lock. State, event receipt and outbox commit atomically."""
     clock = world_clock(db, world)
     due = game_time(clock, now)
+    catalog = world_catalog(db, world)
+    if catalog.survival is not None:
+        return settle_world(db, world, catalog, due, city_limit=limit)
     events = list(db.scalars(select(ScheduledEvent).where(
         ScheduledEvent.world_id == world.id, ScheduledEvent.done.is_(False),
         ScheduledEvent.due_us <= due,
@@ -69,6 +78,16 @@ def quote(catalog: Catalog, building: str, level: int) -> Quote:
                  duration_us=scaled(definition.seconds, level, 135) * MICROSECOND)
 
 
+def repair_quote(catalog: Catalog, plot: Plot) -> Quote | None:
+    if catalog.survival is None or plot.building is None or plot.level == 0 or plot.condition == 1000:
+        return None
+    basis = quote(catalog, plot.building, plot.level)
+    missing = 1000 - plot.condition
+    return Quote(building=plot.building, target_level=plot.level,
+                 cost={resource: max(1, amount * missing // 4000) for resource, amount in basis.cost.items()},
+                 duration_us=max(60 * MICROSECOND, basis.duration_us * missing // 1000))
+
+
 def plots_for(db: Session, city: City) -> list[Plot]:
     return list(db.scalars(select(Plot).where(Plot.world_id == city.world_id, Plot.city_id == city.id)
                            .order_by(Plot.number)))
@@ -76,6 +95,8 @@ def plots_for(db: Session, city: City) -> list[Plot]:
 
 def construction_capacity(catalog: Catalog, city: City, plots: list[Plot]) -> int:
     command_level = max((p.level for p in plots if p.building == "command_center"), default=1)
+    if catalog.survival is not None:
+        return command_level * catalog.construction.parallel_per_command_level
     operating_workers = sum(catalog.buildings[p.building].workforce for p in plots
                             if p.building is not None and p.level > 0)
     return max(0, min(command_level * catalog.construction.parallel_per_command_level,
@@ -127,6 +148,9 @@ def join_world(db: Session, world: World, account_id: UUID, body: JoinWorld) -> 
         db.add(Balance(world_id=world.id, city_id=city.id, resource=resource,
                        amount=amount * catalog.quantity_scale))
     db.flush()
+    if catalog.survival is not None:
+        city.region = sample(world.seed, city.id.hex, "city-region") % 64
+        initialize_state(db, world, city, catalog, game_time(clock, now))
     for resource, amount in catalog.starting_resources.items():
         db.add(Ledger(world_id=world.id, city_id=city.id, resource=resource,
                       delta=amount * catalog.quantity_scale, reason="starter_grant",
@@ -142,13 +166,13 @@ def start_construction(
 ) -> CommandResult:
     member(db, world.id, account_id)
     now = datetime.now(UTC)
-    if settle_jobs(db, world, now):
+    city = own_city(db, world.id, account_id)
+    catalog = world_catalog(db, world)
+    if settle_command(db, world, city, catalog, now):
         raise HTTPException(409, "catchup_pending")
     clock = world_clock(db, world)
     if body.expected_revision is not None and body.expected_revision != clock.revision:
         raise HTTPException(409, "revision_conflict")
-    city = own_city(db, world.id, account_id)
-    catalog = world_catalog(db, world)
     plots = plots_for(db, city)
     plot = next(p for p in plots if p.number == body.plot)
     active = list(db.scalars(select(Job).where(Job.world_id == world.id, Job.city_id == city.id,
@@ -173,10 +197,14 @@ def start_construction(
     plot.building = chosen.building
     job = Job(id=job_id, world_id=world.id, city_id=city.id, plot_number=plot.number,
                building=chosen.building, target_level=chosen.target_level, status="active",
-               started_us=started, due_us=started + chosen.duration_us, cost=chosen.cost)
+               started_us=started, due_us=started + chosen.duration_us, cost=chosen.cost,
+               remaining_work_us=chosen.duration_us if catalog.survival else None)
     db.add(job)
     db.flush()
     db.add(ScheduledEvent(world_id=world.id, job_id=job_id, due_us=job.due_us, priority=0, done=False))
+    db.flush()
+    if catalog.survival is not None:
+        replan_city(db, world, city, catalog)
     clock.revision += 1
     notify(db, city, clock, "construction_started", job_id)
     return CommandResult(world_id=world.id, clock=clock_view(clock, now),
@@ -188,7 +216,8 @@ def cancel_construction(
 ) -> CommandResult:
     city = own_city(db, world.id, account_id)
     now = datetime.now(UTC)
-    if settle_jobs(db, world, now):
+    catalog = world_catalog(db, world)
+    if settle_command(db, world, city, catalog, now):
         raise HTTPException(409, "catchup_pending")
     clock = world_clock(db, world)
     if expected_revision is not None and expected_revision != clock.revision:
@@ -198,13 +227,18 @@ def cancel_construction(
         raise HTTPException(404, "job_not_found")
     if job.status != "active":
         raise HTTPException(409, "job_not_active")
-    catalog = world_catalog(db, world)
+    capacity = catalog.base_capacity * catalog.quantity_scale
+    if catalog.survival is not None:
+        state, _ = settle_timeline(db, world, city, catalog, game_time(clock, now))
+        assert state.plan is not None
+        capacity = state.plan.capacities["coal"] // Q
     refunds = {}
     for resource, amount in job.cost.items():
         balance = db.get(Balance, (world.id, city.id, resource))
         assert balance is not None
         refund = min(amount * catalog.construction.cancel_refund_percent // 100,
-                     max(0, catalog.base_capacity * catalog.quantity_scale - balance.amount))
+                     max(0, (capacity * Q - state.total(resource)) // Q)
+                     if catalog.survival is not None else max(0, capacity - balance.amount))
         balance.amount += refund
         refunds[resource] = refund
         db.add(Ledger(world_id=world.id, city_id=city.id, resource=resource, delta=refund,
@@ -218,40 +252,87 @@ def cancel_construction(
     for event in db.scalars(select(ScheduledEvent).where(ScheduledEvent.world_id == world.id,
                                                         ScheduledEvent.job_id == job_id)):
         event.done = True
+    db.flush()
+    if catalog.survival is not None:
+        replan_city(db, world, city, catalog)
     clock.revision += 1
     notify(db, city, clock, "construction_cancelled", job_id)
     return CommandResult(world_id=world.id, clock=clock_view(clock, now),
                           result={"job_id": str(job_id), "refund": refunds})
 
 
+def settle_command(db: Session, world: World, city: City, catalog: Catalog, now: datetime) -> bool:
+    if catalog.survival is None:
+        return settle_jobs(db, world, now)
+    target = game_time(world_clock(db, world), now)
+    state, _ = settle_timeline(db, world, city, catalog, target)
+    return state.time_us < target
+
+
 def city_view(db: Session, world: World, account_id: UUID) -> CityView:
     membership = member(db, world.id, account_id)
     now = datetime.now(UTC)
-    catching_up = settle_jobs(db, world, now)
     city = own_city(db, world.id, account_id)
     catalog = world_catalog(db, world)
     clock = world_clock(db, world)
+    projected = None
+    projected_orders = {}
+    if catalog.survival is not None:
+        projected, orders, _ = project_timeline(db, world, city, catalog, game_time(clock, now))
+        projected_orders = {order.identifier: order for order in orders}
+        catching_up = projected.time_us < game_time(clock, now)
+    else:
+        catching_up = settle_jobs(db, world, now)
     plots = plots_for(db, city)
+    if projected is not None:
+        # Transient view rows keep projection completely separate from ORM state.
+        buildings = {building.number: building for building in projected.buildings}
+        plots = [Plot(world_id=p.world_id, city_id=p.city_id, number=p.number, ring=p.ring,
+                      building=p.building, level=buildings[p.number].level if p.number in buildings else p.level,
+                      condition=buildings[p.number].condition if p.number in buildings else p.condition)
+                 for p in plots]
     command_level = max(p.level for p in plots if p.building == "command_center")
     jobs = list(db.scalars(select(Job).where(Job.world_id == world.id, Job.city_id == city.id)
                             .order_by((Job.status == "active").desc(), Job.started_us.desc(), Job.id)
                             .limit(50)))
     response = CityView(
         id=city.id, name=city.name, world=world_view(world, True, clock.speed), clock=clock_view(clock, now),
-        faction=membership.faction, population=city.population, workforce=city.workforce,
-        construction_workers=sum(j.status == "active" for j in jobs)
-        * catalog.construction.workers_per_job,
+        faction=membership.faction, population=projected.population if projected else city.population,
+        workforce=(projected.population * catalog.survival.workforce_percent // 100 - projected.mobilized
+                   if projected and catalog.survival else city.workforce),
+        construction_workers=(projected.plan.workers["construction"] if projected and projected.plan else
+                              sum(j.status == "active" for j in jobs) * catalog.construction.workers_per_job),
         construction_capacity=construction_capacity(catalog, city, plots),
-        quantity_scale=catalog.quantity_scale, capacity=catalog.base_capacity * catalog.quantity_scale,
+        quantity_scale=catalog.quantity_scale,
+        capacity=projected.plan.capacities["coal"] // Q if projected and projected.plan else catalog.base_capacity * catalog.quantity_scale,
         cancel_refund_percent=catalog.construction.cancel_refund_percent,
-        balances={b.resource: b.amount for b in db.scalars(select(Balance).where(
-            Balance.world_id == world.id, Balance.city_id == city.id))},
+        balances=({r: amount // Q for r, amount in projected.stocks.items()} if projected else
+                  {b.resource: b.amount for b in db.scalars(select(Balance).where(
+                      Balance.world_id == world.id, Balance.city_id == city.id).order_by(Balance.resource))}),
         plots=[PlotView(number=p.number, ring=p.ring, building=p.building, level=p.level,
                          unlocked=p.number < min(12, 6 + command_level * 2),
-                         quotes=legal_quotes(catalog, plots, p)) for p in plots],
-        jobs=[JobView(id=j.id, plot=j.plot_number, building=j.building, target_level=j.target_level,
-                       started_us=j.started_us, due_us=j.due_us, status=j.status, cost=j.cost)
+                         quotes=legal_quotes(catalog, plots, p), condition=p.condition,
+                         temperature_centi=projected.plan.temperatures.get(p.number) if projected and projected.plan else None,
+                         workers=projected.plan.workers.get(str(p.number), 0) if projected and projected.plan else 0,
+                         repair_quote=repair_quote(catalog, p))
+               for p in plots],
+        jobs=[job_view(j, projected_orders.get(str(j.id)), projected.time_us if projected else None)
               for j in jobs], catching_up=catching_up,
+        survival=survival_view(projected, catalog) if projected else None,
     )
     db.commit()
     return response
+
+
+def job_view(job: Job, order: WorkOrder | None, projected_us: int | None) -> JobView:
+    completed = order is not None and order.completed_us is not None
+    due = job.due_us
+    if order is not None:
+        if order.completed_us is not None:
+            due = order.completed_us
+        elif projected_us is not None:
+            due = projected_us + order.remaining_work_us
+    return JobView(id=job.id, plot=job.plot_number, building=job.building, target_level=job.target_level,
+                   started_us=job.started_us, due_us=due, status="completed" if completed else job.status,
+                   cost=job.cost, kind=job.kind, remaining_work_us=order.remaining_work_us if order else job.remaining_work_us,
+                   paused_reason=order.paused_reason if order else job.paused_reason)

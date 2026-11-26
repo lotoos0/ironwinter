@@ -72,6 +72,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/worlds/{world_id}/city/survival": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Survival */
+        post: operations["survival_api_v1_worlds__world_id__city_survival_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worlds/{world_id}/city/repair": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Repair */
+        post: operations["repair_api_v1_worlds__world_id__city_repair_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/worlds/{world_id}/jobs/{job_id}/cancel": {
         parameters: {
             query?: never;
@@ -151,6 +185,23 @@ export interface paths {
         put?: never;
         /** Resources */
         post: operations["resources_api_v1_admin_worlds__world_id__resources_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/worlds/{world_id}/survival": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Survival */
+        post: operations["survival_api_v1_admin_worlds__world_id__survival_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -280,6 +331,13 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AdminCommand */
+        AdminCommand: {
+            /** Expected Revision */
+            expected_revision?: number | null;
+            /** Reason */
+            reason: string;
+        };
         /** AdvanceTime */
         AdvanceTime: {
             /** Expected Revision */
@@ -354,6 +412,7 @@ export interface components {
             jobs: components["schemas"]["JobView"][];
             /** Catching Up */
             catching_up: boolean;
+            survival?: components["schemas"]["SurvivalView"] | null;
         };
         /** ClockView */
         ClockView: {
@@ -415,6 +474,12 @@ export interface components {
             mode: "public" | "development";
             /** Reason */
             reason: string;
+            /**
+             * Ruleset
+             * @default survival-1
+             * @enum {string}
+             */
+            ruleset: "foundation-1" | "survival-1";
         };
         /** Credentials */
         Credentials: {
@@ -425,6 +490,15 @@ export interface components {
             email: string;
             /** Password */
             password: string;
+        };
+        /** ForecastView */
+        ForecastView: {
+            /** Game Us */
+            game_us: number;
+            /** Low */
+            low: number;
+            /** High */
+            high: number;
         };
         /** GrantResources */
         GrantResources: {
@@ -470,6 +544,15 @@ export interface components {
             cost: {
                 [key: string]: number;
             };
+            /**
+             * Kind
+             * @default construction
+             */
+            kind: string;
+            /** Remaining Work Us */
+            remaining_work_us?: number | null;
+            /** Paused Reason */
+            paused_reason?: string | null;
         };
         /** JoinWorld */
         JoinWorld: {
@@ -518,6 +601,19 @@ export interface components {
             unlocked: boolean;
             /** Quotes */
             quotes: components["schemas"]["Quote"][];
+            /**
+             * Condition
+             * @default 1000
+             */
+            condition: number;
+            /** Temperature Centi */
+            temperature_centi?: number | null;
+            /**
+             * Workers
+             * @default 0
+             */
+            workers: number;
+            repair_quote?: components["schemas"]["Quote"] | null;
         };
         /** Quote */
         Quote: {
@@ -531,6 +627,86 @@ export interface components {
             };
             /** Duration Us */
             duration_us: number;
+        };
+        /** RepairCommand */
+        RepairCommand: {
+            /** Expected Revision */
+            expected_revision?: number | null;
+            /** Plot */
+            plot: number;
+            /** Expected Condition */
+            expected_condition: number;
+        };
+        /** ResourceFlowView */
+        ResourceFlowView: {
+            /** Gross Per Hour */
+            gross_per_hour: number;
+            /** Consumed Per Hour */
+            consumed_per_hour: number;
+            /** Net Per Hour */
+            net_per_hour: number;
+            /** Reserved */
+            reserved: number;
+            /** Total */
+            total: number;
+            /** Depletion Us */
+            depletion_us: number | null;
+        };
+        /** SurvivalCommand */
+        SurvivalCommand: {
+            /** Expected Revision */
+            expected_revision?: number | null;
+            /** Setting */
+            setting: number;
+            /** Automation */
+            automation: boolean;
+            /** Reserve Hours */
+            reserve_hours: number;
+            /** Priorities */
+            priorities: ("heating" | "food" | "extraction" | "industry" | "civic" | "construction")[];
+        };
+        /** SurvivalView */
+        SurvivalView: {
+            /** Simulated Us */
+            simulated_us: number;
+            /** Region */
+            region: number;
+            /** Temperature */
+            temperature: number;
+            /** Weather */
+            weather: string;
+            /** Forecast */
+            forecast: components["schemas"]["ForecastView"][];
+            /** Morale */
+            morale: number;
+            /** Stability */
+            stability: number;
+            /** Setting */
+            setting: number;
+            /** Effective Setting */
+            effective_setting: number;
+            /** Automation */
+            automation: boolean;
+            /** Emergency */
+            emergency: boolean;
+            /** Reserve Hours */
+            reserve_hours: number;
+            /** Core Temperature Centi */
+            core_temperature_centi: number;
+            /** Power Available */
+            power_available: number;
+            /** Power Demand */
+            power_demand: number;
+            /** Priorities */
+            priorities: string[];
+            /** Sector Workers */
+            sector_workers: {
+                [key: string]: number;
+            };
+            /** Resources */
+            resources: {
+                [key: string]: components["schemas"]["ResourceFlowView"];
+            };
         };
         /** ValidationError */
         ValidationError: {
@@ -682,6 +858,80 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["ConstructionCommand"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    survival_api_v1_worlds__world_id__city_survival_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SurvivalCommand"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    repair_api_v1_worlds__world_id__city_repair_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RepairCommand"];
             };
         };
         responses: {
@@ -863,6 +1113,43 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["GrantResources"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    survival_api_v1_admin_worlds__world_id__survival_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminCommand"];
             };
         };
         responses: {

@@ -235,6 +235,132 @@
         }
       }
     },
+    "/api/v1/worlds/{world_id}/city/survival": {
+      "post": {
+        "tags": [
+          "worlds and cities"
+        ],
+        "summary": "Survival",
+        "operationId": "survival_api_v1_worlds__world_id__city_survival_post",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SurvivalCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/worlds/{world_id}/city/repair": {
+      "post": {
+        "tags": [
+          "worlds and cities"
+        ],
+        "summary": "Repair",
+        "operationId": "repair_api_v1_worlds__world_id__city_repair_post",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RepairCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/worlds/{world_id}/jobs/{job_id}/cancel": {
       "post": {
         "tags": [
@@ -558,6 +684,69 @@
         }
       }
     },
+    "/api/v1/admin/worlds/{world_id}/survival": {
+      "post": {
+        "tags": [
+          "game master"
+        ],
+        "summary": "Survival",
+        "operationId": "survival_api_v1_admin_worlds__world_id__survival_post",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/audit": {
       "get": {
         "tags": [
@@ -783,6 +972,34 @@
   },
   "components": {
     "schemas": {
+      "AdminCommand": {
+        "properties": {
+          "expected_revision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Revision"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 8,
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "title": "AdminCommand"
+      },
       "AdvanceTime": {
         "properties": {
           "expected_revision": {
@@ -946,6 +1163,16 @@
           "catching_up": {
             "type": "boolean",
             "title": "Catching Up"
+          },
+          "survival": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SurvivalView"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -1125,6 +1352,15 @@
             "maxLength": 300,
             "minLength": 8,
             "title": "Reason"
+          },
+          "ruleset": {
+            "type": "string",
+            "enum": [
+              "foundation-1",
+              "survival-1"
+            ],
+            "title": "Ruleset",
+            "default": "survival-1"
           }
         },
         "additionalProperties": false,
@@ -1155,6 +1391,29 @@
           "password"
         ],
         "title": "Credentials"
+      },
+      "ForecastView": {
+        "properties": {
+          "game_us": {
+            "type": "integer",
+            "title": "Game Us"
+          },
+          "low": {
+            "type": "integer",
+            "title": "Low"
+          },
+          "high": {
+            "type": "integer",
+            "title": "High"
+          }
+        },
+        "type": "object",
+        "required": [
+          "game_us",
+          "low",
+          "high"
+        ],
+        "title": "ForecastView"
       },
       "GrantResources": {
         "properties": {
@@ -1250,6 +1509,33 @@
             },
             "type": "object",
             "title": "Cost"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind",
+            "default": "construction"
+          },
+          "remaining_work_us": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remaining Work Us"
+          },
+          "paused_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paused Reason"
           }
         },
         "type": "object",
@@ -1380,6 +1666,37 @@
             },
             "type": "array",
             "title": "Quotes"
+          },
+          "condition": {
+            "type": "integer",
+            "title": "Condition",
+            "default": 1000
+          },
+          "temperature_centi": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temperature Centi"
+          },
+          "workers": {
+            "type": "integer",
+            "title": "Workers",
+            "default": 0
+          },
+          "repair_quote": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Quote"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -1423,6 +1740,254 @@
           "duration_us"
         ],
         "title": "Quote"
+      },
+      "RepairCommand": {
+        "properties": {
+          "expected_revision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Revision"
+          },
+          "plot": {
+            "type": "integer",
+            "maximum": 11.0,
+            "minimum": 0.0,
+            "title": "Plot"
+          },
+          "expected_condition": {
+            "type": "integer",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Expected Condition"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "plot",
+          "expected_condition"
+        ],
+        "title": "RepairCommand"
+      },
+      "ResourceFlowView": {
+        "properties": {
+          "gross_per_hour": {
+            "type": "integer",
+            "title": "Gross Per Hour"
+          },
+          "consumed_per_hour": {
+            "type": "integer",
+            "title": "Consumed Per Hour"
+          },
+          "net_per_hour": {
+            "type": "integer",
+            "title": "Net Per Hour"
+          },
+          "reserved": {
+            "type": "integer",
+            "title": "Reserved"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "depletion_us": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Depletion Us"
+          }
+        },
+        "type": "object",
+        "required": [
+          "gross_per_hour",
+          "consumed_per_hour",
+          "net_per_hour",
+          "reserved",
+          "total",
+          "depletion_us"
+        ],
+        "title": "ResourceFlowView"
+      },
+      "SurvivalCommand": {
+        "properties": {
+          "expected_revision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Revision"
+          },
+          "setting": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Setting"
+          },
+          "automation": {
+            "type": "boolean",
+            "title": "Automation"
+          },
+          "reserve_hours": {
+            "type": "integer",
+            "maximum": 72.0,
+            "minimum": 1.0,
+            "title": "Reserve Hours"
+          },
+          "priorities": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "heating",
+                "food",
+                "extraction",
+                "industry",
+                "civic",
+                "construction"
+              ]
+            },
+            "type": "array",
+            "maxItems": 6,
+            "minItems": 6,
+            "title": "Priorities"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "setting",
+          "automation",
+          "reserve_hours",
+          "priorities"
+        ],
+        "title": "SurvivalCommand"
+      },
+      "SurvivalView": {
+        "properties": {
+          "simulated_us": {
+            "type": "integer",
+            "title": "Simulated Us"
+          },
+          "region": {
+            "type": "integer",
+            "title": "Region"
+          },
+          "temperature": {
+            "type": "integer",
+            "title": "Temperature"
+          },
+          "weather": {
+            "type": "string",
+            "title": "Weather"
+          },
+          "forecast": {
+            "items": {
+              "$ref": "#/components/schemas/ForecastView"
+            },
+            "type": "array",
+            "title": "Forecast"
+          },
+          "morale": {
+            "type": "integer",
+            "title": "Morale"
+          },
+          "stability": {
+            "type": "integer",
+            "title": "Stability"
+          },
+          "setting": {
+            "type": "integer",
+            "title": "Setting"
+          },
+          "effective_setting": {
+            "type": "integer",
+            "title": "Effective Setting"
+          },
+          "automation": {
+            "type": "boolean",
+            "title": "Automation"
+          },
+          "emergency": {
+            "type": "boolean",
+            "title": "Emergency"
+          },
+          "reserve_hours": {
+            "type": "integer",
+            "title": "Reserve Hours"
+          },
+          "core_temperature_centi": {
+            "type": "integer",
+            "title": "Core Temperature Centi"
+          },
+          "power_available": {
+            "type": "integer",
+            "title": "Power Available"
+          },
+          "power_demand": {
+            "type": "integer",
+            "title": "Power Demand"
+          },
+          "priorities": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Priorities"
+          },
+          "sector_workers": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Sector Workers"
+          },
+          "resources": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ResourceFlowView"
+            },
+            "type": "object",
+            "title": "Resources"
+          }
+        },
+        "type": "object",
+        "required": [
+          "simulated_us",
+          "region",
+          "temperature",
+          "weather",
+          "forecast",
+          "morale",
+          "stability",
+          "setting",
+          "effective_setting",
+          "automation",
+          "emergency",
+          "reserve_hours",
+          "core_temperature_centi",
+          "power_available",
+          "power_demand",
+          "priorities",
+          "sector_workers",
+          "resources"
+        ],
+        "title": "SurvivalView"
       },
       "ValidationError": {
         "properties": {

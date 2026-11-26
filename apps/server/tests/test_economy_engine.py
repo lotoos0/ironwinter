@@ -261,3 +261,15 @@ def test_starter_overnight_regression_all_regions_and_server_speeds() -> None:
             assert state.morale >= 700, (speed, region, "morale")
             assert min(b.condition for b in state.buildings) >= 900, (speed, region, "condition")
             assert state.total("coal") > 0 and state.total("food") > 0
+
+
+def test_emergency_refuge_does_not_overheat_in_mild_weather_or_heat_without_fuel() -> None:
+    catalog = load_catalog("survival-1")
+    state = city(speed=10, productive=False)
+    advance(state, catalog, 1)
+    assert state.plan is not None and state.plan.emergency
+    assert state.plan.core_temperature <= 1000
+    empty = city(productive=False)
+    empty.stocks["coal"] = 0
+    advance(empty, catalog, 1)
+    assert empty.plan is not None and empty.plan.core_temperature < 0

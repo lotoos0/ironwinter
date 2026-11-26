@@ -86,17 +86,29 @@ def grant_resources(db: Session, actor_id: UUID, world_id: UUID, key: UUID,
         raise HTTPException(404, "city_not_found")
     catalog = world_catalog(db, world)
     capacity = catalog.base_capacity * catalog.quantity_scale
+    state = None
+    if catalog.survival is not None:
+        from app.economy.kernel import settle_timeline
+        from app.economy.engine import INVENTORY_DENOMINATOR as Q
+        state, _ = settle_timeline(db, world, city, catalog, game_time(clock, now))
+        assert state.plan is not None
+        capacity = state.plan.capacities["coal"] // Q
     for resource, amount in body.amounts.items():
         if resource not in RESOURCE_IDS or amount <= 0 or amount > capacity:
             raise HTTPException(422, "invalid_resource_grant")
         balance = db.get(Balance, (world_id, city.id, resource))
         assert balance is not None
-        if balance.amount + amount > capacity:
+        if ((state.total(resource) + amount * Q > capacity * Q) if state is not None
+                else balance.amount + amount > capacity):
             raise HTTPException(409, "storage_capacity")
         balance.amount += amount
         db.add(Ledger(world_id=world_id, city_id=city.id, resource=resource, delta=amount,
                       reason="admin_development_grant", correlation_id=key,
                       game_us=game_time(clock, now)))
+    db.flush()
+    if catalog.survival is not None:
+        from app.economy.kernel import replan_city
+        replan_city(db, world, city, catalog)
     clock.revision += 1
     audit(db, actor_id, world_id, "development_resources_generated", body.reason,
            {"city_id": str(city.id), "amounts": body.amounts, "correlation_id": str(key)})

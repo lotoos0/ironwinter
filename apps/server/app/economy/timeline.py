@@ -1,0 +1,123 @@
+"""Chronological survival and work orders; independent of HTTP and persistence."""
+from dataclasses import dataclass, field
+
+from app.content import Catalog
+from app.economy.engine import Building, State, Trace, advance, ensure_plan, release_plan
+
+
+@dataclass
+class WorkOrder:
+    identifier: str
+    plot: int
+    building: str
+    target_level: int
+    ring: int
+    started_us: int
+    remaining_work_us: int
+    kind: str = "construction"
+    completed_us: int | None = None
+    paused_reason: str | None = None
+
+
+@dataclass
+class TimelineTrace:
+    economy: Trace = field(default_factory=Trace)
+    completed: list[tuple[str, int]] = field(default_factory=list)
+
+
+def merge_trace(total: Trace, part: Trace) -> None:
+    for attribute in ("produced", "consumed", "ledger"):
+        destination = getattr(total, attribute)
+        for key, amount in getattr(part, attribute).items():
+            destination[key] = destination.get(key, 0) + amount
+    total.segments += part.segments
+    total.hours += part.hours
+
+
+def active_orders(orders: list[WorkOrder]) -> list[WorkOrder]:
+    return sorted((order for order in orders if order.completed_us is None),
+                  key=lambda order: (order.started_us, order.identifier))
+
+
+def assign_work(state: State, catalog: Catalog, orders: list[WorkOrder], trace: Trace) -> list[WorkOrder]:
+    active = active_orders(orders)
+    if state.construction_jobs != len(active):
+        release_plan(state, trace)
+        state.construction_jobs = len(active)
+    plan = ensure_plan(state, catalog, trace)
+    available = plan.workers["construction"]
+    required = catalog.construction.workers_per_job
+    levels = {name: max((b.level for b in state.buildings if b.kind == name), default=0)
+              for name in catalog.buildings}
+    running = []
+    for order in active:
+        definition = catalog.buildings[order.building]
+        if order.kind == "construction" and any(levels[parent] < level for parent, level in definition.requires.items()):
+            order.paused_reason = "prerequisites"
+        elif available < required:
+            order.paused_reason = "workforce"
+        else:
+            order.paused_reason = None
+            available -= required
+            running.append(order)
+    return running
+
+
+def finish_order(state: State, order: WorkOrder) -> None:
+    building = next((b for b in state.buildings if b.number == order.plot), None)
+    if order.kind == "repair":
+        if building is None or building.kind != order.building or building.level != order.target_level:
+            raise ValueError("Repair no longer matches its building")
+        building.condition, building.condition_accumulator = 1000, 0
+    elif building is None:
+        if order.target_level != 1:
+            raise ValueError("New building must start at level one")
+        state.buildings.append(Building(order.plot, order.building, 1, order.ring))
+        state.buildings.sort(key=lambda item: item.number)
+    else:
+        if building.kind != order.building or building.level + 1 != order.target_level:
+            raise ValueError("Upgrade no longer matches its building")
+        building.level = order.target_level
+    order.completed_us, order.paused_reason = state.time_us, None
+
+
+def advance_timeline(state: State, catalog: Catalog, orders: list[WorkOrder], target_us: int,
+                     *, max_segments: int = 128) -> TimelineTrace:
+    """Work needs a full crew; oldest eligible jobs receive crews first.
+
+    Integrate at every inventory/hour/work-completion boundary. A bounded call
+    leaves the exact reached timestamp in state; callers must never skip its lag.
+    Completion effects and new rates apply at the completion instant, including
+    a completion simultaneous with hourly physiology.
+    """
+    if (target_us < state.time_us or max_segments < 1
+            or len({order.identifier for order in orders}) != len(orders)
+            or len({order.plot for order in active_orders(orders)}) != len(active_orders(orders))
+            or any(order.building not in catalog.buildings or order.kind not in {"construction", "repair"}
+                   or not 0 <= order.plot < 12 or not 1 <= order.ring <= 3
+                   or not 1 <= order.target_level <= catalog.buildings[order.building].max_level
+                   or order.remaining_work_us < 0 or not 0 <= order.started_us <= state.time_us
+                   for order in orders)):
+        raise ValueError("Invalid work timeline")
+    result = TimelineTrace()
+    while True:
+        running = assign_work(state, catalog, orders, result.economy)
+        completed = [order for order in active_orders(orders) if order.remaining_work_us == 0]
+        if completed:
+            release_plan(state, result.economy)
+            for order in completed:
+                finish_order(state, order)
+                result.completed.append((order.identifier, state.time_us))
+            continue
+        if state.time_us == target_us or result.economy.segments >= max_segments:
+            break
+        assert state.plan is not None
+        boundary = min(target_us, state.plan.end_us,
+                       min((state.time_us + order.remaining_work_us for order in running), default=target_us))
+        before = state.time_us
+        # One engine segment may stop earlier at an inventory boundary. Crew
+        # allocation belongs to that exact interval, before any hourly replan.
+        merge_trace(result.economy, advance(state, catalog, boundary, max_segments=1))
+        for order in running:
+            order.remaining_work_us -= state.time_us - before
+    return result

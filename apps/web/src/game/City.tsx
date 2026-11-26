@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { api, type City as CityState, type Identity } from '../api/client';
 import { duration, ErrorNotice, gameDate, Pagination } from './common';
 import type { GameCommand } from './useCommand';
+import { Survival } from './Survival';
 
 export function City({ city, identity, command, stale }: {
   city: CityState; identity: Identity; command: GameCommand; stale: boolean;
@@ -34,12 +35,15 @@ export function City({ city, identity, command, stale }: {
   const full = active.length >= city.construction_capacity;
   return <>
     <div className="resource-strip" aria-label={t('resources')}>{Object.entries(city.balances).map(([resource, amount]) =>
-      <div key={resource}><span>{t(`resourcesNames.${resource}`)}</span><strong>{format(amount)}</strong></div>)}</div>
+      <div key={resource}><span>{t(`resourcesNames.${resource}`)}</span><strong>{format(amount)}</strong>
+        {city.survival && <small className={city.survival.resources[resource].net_per_hour < 0 ? 'shortage' : 'muted'}>
+          {t('survivalUI.perHour', { value: format(city.survival.resources[resource].net_per_hour) })}</small>}</div>)}</div>
     <div className="section-heading city-heading"><div><p className="eyebrow">{city.world.name} · ×{city.clock.speed} · {t(`factions.${city.faction}`)}</p>
       <h1>{city.name}</h1></div><div className="city-clock"><span>{t('worldTime')}</span><time>{gameDate(gameUs, i18n.language)}</time></div></div>
     <div className="city-metrics"><span>{t('population')}: <strong>{city.population}</strong></span><span>{t('workforce')}: <strong>{city.workforce}</strong></span>
       <span>{t('constructionWorkers')}: <strong>{city.construction_workers}</strong></span><span>{t('storagePerResource')}: <strong>{format(city.capacity)}</strong></span></div>
     {city.catching_up && <p className="notice" role="status">{t('catchingUp')}</p>}
+    <Survival key={city.id} city={city} command={command} blocked={blocked}/>
     <div className="city-layout"><section className="city-map panel" aria-labelledby="plots-heading">
       <div className="section-heading"><h2 id="plots-heading">{t('cityPlots')}</h2><span className="eyebrow">{t('heatRings')}</span></div>
       <div className="plot-grid">{city.plots.map(p => {
@@ -56,6 +60,8 @@ export function City({ city, identity, command, stale }: {
     </section><aside className="panel plot-details" aria-labelledby="plot-heading"><p className="eyebrow">{t('selectedPlot', { number: plot.number + 1 })}</p>
       <h2 id="plot-heading">{t(plot.building ? `buildings.${plot.building}` : 'emptyPlot')}</h2>
       <p>{t(plot.building ? `buildingDescriptions.${plot.building}` : 'emptyPlotDescription')}</p>
+      {city.survival && plot.building && plot.level > 0 && <p>{t('survivalUI.buildingStatus', {
+        condition: (plot.condition ?? 1000) / 10, temperature: ((plot.temperature_centi ?? 0) / 100).toFixed(1), workers: plot.workers })}</p>}
       {!plot.unlocked ? <p className="notice">{t('unlockPlots')}</p> : plotJob ? <><p>{t('buildingInProgress')} · {t('level', { number: plotJob.target_level })}</p>
         <strong className="timer">{duration(plotJob.due_us - gameUs)}</strong></> : quote ? <form onSubmit={event => {
           event.preventDefault(); command.run(`/worlds/${city.world.id}/city/construction`, {
@@ -71,14 +77,23 @@ export function City({ city, identity, command, stale }: {
         {full && <p className="notice">{t('errors.construction_capacity')}</p>}
         <button disabled={blocked || full || insufficient}>{t(plot.building ? 'upgradeBuilding' : 'constructBuilding')}</button>
       </form> : <p className="notice">{t('maxLevel')}</p>}
+      {plot.repair_quote && !plotJob && <form className="repair-form" onSubmit={event => {
+        event.preventDefault(); command.run(`/worlds/${city.world.id}/city/repair`, {
+          plot: plot.number, expected_condition: plot.condition, expected_revision: city.clock.revision });
+      }}><h3>{t('survivalUI.repair')}</h3><p>{t('survivalUI.repairExplanation')} · {duration(plot.repair_quote.duration_us)}</p>
+        <dl className="cost-list">{Object.entries(plot.repair_quote.cost).map(([resource, amount]) => <div key={resource}>
+          <dt>{t(`resourcesNames.${resource}`)}</dt><dd>{format(amount)}</dd></div>)}</dl>
+        <button disabled={blocked || full || Object.entries(plot.repair_quote.cost).some(([r, amount]) => city.balances[r] < amount)}>{t('survivalUI.repair')}</button>
+      </form>}
     </aside></div>
     <section className="panel queue" aria-labelledby="queue-heading"><div className="section-heading"><h2 id="queue-heading">{t('constructionQueue')}</h2>
       <span>{active.length} / {city.construction_capacity}</span></div>
       {active.length === 0 && <p>{t('noJobs')}</p>}
       {active.map(job => <article className="queue-row" key={job.id}><div><strong>{t(`buildings.${job.building}`)}</strong>
-        <p>{t('selectedPlot', { number: job.plot + 1 })} · {t('level', { number: job.target_level })}</p>
-        <progress aria-label={t('constructionProgress')} max={job.due_us - job.started_us} value={Math.min(job.due_us - job.started_us, Math.max(0, gameUs - job.started_us))}/></div>
-        <strong className="timer">{duration(job.due_us - gameUs)}</strong>
+        <p>{t('selectedPlot', { number: job.plot + 1 })} · {t('level', { number: job.target_level })}{job.kind === 'repair' && ` · ${t('survivalUI.repair')}`}</p>
+        {job.paused_reason && <p className="shortage">{t(`pauseReasons.${job.paused_reason}`)}</p>}
+        {job.remaining_work_us == null && <progress aria-label={t('constructionProgress')} max={job.due_us - job.started_us} value={Math.min(job.due_us - job.started_us, Math.max(0, gameUs - job.started_us))}/>}</div>
+        <strong className="timer">{job.paused_reason ? t('survivalUI.paused') : duration(job.due_us - gameUs)}</strong>
         <button className="secondary" disabled={blocked} onClick={() => command.run(`/worlds/${city.world.id}/jobs/${job.id}/cancel`, { expected_revision: city.clock.revision })}>{t('cancelConstruction')}</button>
       </article>)}<p className="muted">{t('refundExplanation', { percent: city.cancel_refund_percent })}</p>
     </section>

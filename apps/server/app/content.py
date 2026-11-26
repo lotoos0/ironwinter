@@ -53,6 +53,7 @@ class SurvivalRules(BaseModel):
     minimum_condition: int = Field(ge=1, le=1000)
     cold_wear_cap: int = Field(default=5, ge=0, le=10)
     thermal_refuge_on_cold: bool = False
+    emergency_refuge_target_centi: int | None = Field(default=None, ge=0, le=2000)
 
 
 class Definition(BaseModel):

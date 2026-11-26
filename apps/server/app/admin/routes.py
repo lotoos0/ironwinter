@@ -8,6 +8,8 @@ from sqlalchemy import select
 
 from app.admin.models import AdminAudit
 from app.admin.service import AdvanceTime, GrantResources, advance_time, grant_resources, require_admin
+from app.admin.service import AdminCommand
+from app.economy.activation import activate_survival
 from app.models import LoginSession
 from app.security import DB, command_session, current_session
 from app.worlds.routes import Key
@@ -48,6 +50,13 @@ def resources(world_id: UUID, body: GrantResources, db: DB, actor: Commander, ke
     require_admin(db, actor.account_id)
     return execute_command(db, actor.account_id, key, ["grant", str(world_id), body.model_dump(mode="json")],
                             lambda: grant_resources(db, actor.account_id, world_id, key, body))
+
+
+@router.post("/worlds/{world_id}/survival", response_model=CommandResult)
+def survival(world_id: UUID, body: AdminCommand, db: DB, actor: Commander, key: Key) -> CommandResult:
+    require_admin(db, actor.account_id)
+    return execute_command(db, actor.account_id, key, ["activate_survival", str(world_id), body.model_dump()],
+                            lambda: activate_survival(db, actor.account_id, world_id, body))
 
 
 @router.get("/audit", response_model=list[AuditView])

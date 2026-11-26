@@ -84,7 +84,7 @@ def create_world(db: Session, account_id: UUID, body: CreateWorld) -> CommandRes
     # so operator CLI and future controllers cannot bypass the HTTP role check.
     from app.admin.service import audit, require_admin
     require_admin(db, account_id)
-    catalog = load_catalog()
+    catalog = load_catalog(body.ruleset)
     version_id = catalog_id(catalog)
     db.execute(insert(CatalogVersion).values(id=version_id, data=catalog.model_dump(exclude_unset=True))
                .on_conflict_do_nothing(index_elements=[CatalogVersion.id]))
@@ -99,5 +99,8 @@ def create_world(db: Session, account_id: UUID, body: CreateWorld) -> CommandRes
                        speed=body.speed, paused=False, revision=0)
     db.add(clock)
     db.flush()
+    if catalog.survival is not None:
+        from app.weather.persistence import save_weather
+        save_weather(db, world, 0)
     return CommandResult(world_id=world.id, clock=clock_view(clock, now),
                           result={"world": world_view(world, False, body.speed).model_dump(mode="json")})

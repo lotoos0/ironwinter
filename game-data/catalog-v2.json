@@ -332,6 +332,7 @@
     "loss_people_milli_per_hour": 200,
     "minimum_condition": 500,
     "cold_wear_cap": 1,
-    "thermal_refuge_on_cold": true
+    "thermal_refuge_on_cold": true,
+    "emergency_refuge_target_centi": 1000
   }
 }

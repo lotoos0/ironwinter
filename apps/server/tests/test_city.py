@@ -48,6 +48,10 @@ def command(client: TestClient, path: str, data: dict, key: UUID | None = None):
 
 
 def admin_command(client: TestClient, path: str, data: dict, key: UUID | None = None):
+    # M1 compatibility fixtures deliberately retain their immutable foundation
+    # rules; M2 default-world tests use the HTTP endpoint without this override.
+    if path == "/worlds":
+        data = {"ruleset": "foundation-1", **data}
     return client.post("/api/v1/admin" + path, json=data,
                        headers={"Idempotency-Key": str(key or uuid4())})
 

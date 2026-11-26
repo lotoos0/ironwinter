@@ -15,9 +15,14 @@ from sqlalchemy.exc import SQLAlchemyError
 from app.database import sessions
 from app.models import LoginSession
 from app.cities.service import settle_jobs
+from app.economy.kernel import settle_world
+from app.economy.models import EconomyCheckpoint
 from app.security import cache
 from app.simulation.models import Outbox, ScheduledEvent
 from app.worlds.models import World
+from app.worlds.models import WorldClock
+from app.worlds.service import world_catalog
+from app.simulation.clock import game_time
 
 stop = Event()
 logging.basicConfig(level=logging.INFO, format='{"level":"%(levelname)s","message":"%(message)s"}')
@@ -36,7 +41,8 @@ def main() -> None:
             with sessions.begin() as db:
                 db.execute(delete(LoginSession).where(LoginSession.expires_at <= datetime.now(UTC)))
                 query = select(World.id).where(exists().where(
-                    ScheduledEvent.world_id == World.id, ScheduledEvent.done.is_(False)))
+                    ScheduledEvent.world_id == World.id, ScheduledEvent.done.is_(False)) | exists().where(
+                    EconomyCheckpoint.world_id == World.id))
                 if cursor:
                     query = query.where(World.id > cursor)
                 world_ids = list(db.scalars(query.order_by(World.id).limit(64)))
@@ -56,7 +62,14 @@ def process_world(world_id: UUID) -> None:
         world = db.scalar(select(World).where(World.id == world_id)
                            .with_for_update(skip_locked=True))
         if world:
-            settle_jobs(db, world, datetime.now(UTC))
+            catalog = world_catalog(db, world)
+            now = datetime.now(UTC)
+            if catalog.survival is not None:
+                clock = db.get(WorldClock, world.id)
+                assert clock is not None
+                settle_world(db, world, catalog, game_time(clock, now), checkpoint_only=True)
+            else:
+                settle_jobs(db, world, now)
 
 
 def publish_outbox() -> None:

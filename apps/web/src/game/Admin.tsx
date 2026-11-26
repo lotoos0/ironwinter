@@ -19,6 +19,7 @@ export function Admin({ identity, command, city, onCreated }: {
       <form onSubmit={event => {
         event.preventDefault(); const data = new FormData(event.currentTarget);
         const body: components['schemas']['CreateWorld'] = { name: String(data.get('name')).trim(),
+          ruleset: 'survival-1',
           speed: Number(data.get('speed')) as 1 | 5 | 10,
           mode: String(data.get('mode')) as 'public' | 'development', reason: String(data.get('reason')).trim() };
         command.run('/admin/worlds', body, onCreated);
@@ -30,6 +31,13 @@ export function Admin({ identity, command, city, onCreated }: {
       </form></section>
       <section className="panel"><h2>{t('developmentTools')}</h2>
         {city?.world.mode !== 'development' ? <p>{t('selectDevelopmentCity')}</p> : <><p>{t('developmentTarget', { city: city.name, world: city.world.name })}</p>
+          {!city.survival && <form onSubmit={event => {
+            event.preventDefault(); const data = new FormData(event.currentTarget);
+            command.run(`/admin/worlds/${city.world.id}/survival`, {
+              reason: String(data.get('reason')).trim(), expected_revision: city.clock.revision });
+          }}><h3>{t('survivalUI.activate')}</h3><p>{t('survivalUI.activationExplanation')}</p>
+            <label>{t('auditReason')}<input name="reason" minLength={8} maxLength={300} required/></label>
+            <button disabled={command.busy}>{t('survivalUI.activate')}</button></form>}
           <form onSubmit={event => {
             event.preventDefault(); const data = new FormData(event.currentTarget);
             const body: components['schemas']['AdvanceTime'] = { seconds: Number(data.get('seconds')),

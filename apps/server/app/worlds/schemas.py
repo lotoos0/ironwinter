@@ -14,6 +14,7 @@ class CreateWorld(Command):
     speed: Literal[1, 5, 10] = 1
     mode: Literal["public", "development"] = "public"
     reason: str = Field(min_length=8, max_length=300)
+    ruleset: Literal["foundation-1", "survival-1"] = "survival-1"
 
 
 class JoinWorld(Command):
@@ -58,6 +59,9 @@ class JobView(BaseModel):
     due_us: int
     status: str
     cost: dict[str, int]
+    kind: str = "construction"
+    remaining_work_us: int | None = None
+    paused_reason: str | None = None
 
 
 class Quote(BaseModel):
@@ -74,6 +78,46 @@ class PlotView(BaseModel):
     level: int
     unlocked: bool
     quotes: list[Quote]
+    condition: int = 1000
+    temperature_centi: int | None = None
+    workers: int = 0
+    repair_quote: Quote | None = None
+
+
+class ResourceFlowView(BaseModel):
+    gross_per_hour: int
+    consumed_per_hour: int
+    net_per_hour: int
+    reserved: int
+    total: int
+    depletion_us: int | None
+
+
+class ForecastView(BaseModel):
+    game_us: int
+    low: int
+    high: int
+
+
+class SurvivalView(BaseModel):
+    simulated_us: int
+    region: int
+    temperature: int
+    weather: str
+    forecast: list[ForecastView]
+    morale: int
+    stability: int
+    setting: int
+    effective_setting: int
+    automation: bool
+    emergency: bool
+    reserve_hours: int
+    core_temperature_centi: int
+    power_available: int
+    power_demand: int
+    priorities: list[str]
+    sector_workers: dict[str, int]
+    resources: dict[str, ResourceFlowView]
 
 
 class CityView(BaseModel):
@@ -93,6 +137,7 @@ class CityView(BaseModel):
     plots: list[PlotView]
     jobs: list[JobView]
     catching_up: bool
+    survival: SurvivalView | None = None
 
 
 class LedgerView(BaseModel):

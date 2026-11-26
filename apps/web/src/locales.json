@@ -126,7 +126,14 @@
         "coal_mine": "Coal Mine",
         "iron_mine": "Iron Mine",
         "greenhouse": "Greenhouse",
-        "warehouse": "Warehouse"
+        "warehouse": "Warehouse",
+        "oil_derrick": "Oil Derrick",
+        "steelworks": "Steelworks",
+        "refinery": "Refinery",
+        "workshop": "Workshop",
+        "power_plant": "Power Plant",
+        "heating_station": "Heating Station",
+        "housing": "Housing"
       },
       "buildingDescriptions": {
         "generator": "The central furnace around which the settlement is built. Its position is fixed.",
@@ -134,19 +141,32 @@
         "coal_mine": "Mining infrastructure for the fuel that sustains the settlement.",
         "iron_mine": "An industrial mine for the ore used by the city’s production chains.",
         "greenhouse": "A protected growing district for the settlement’s food supply.",
-        "warehouse": "A designated storage district for the city’s reserves."
+        "warehouse": "A designated storage district for the city’s reserves.",
+        "oil_derrick": "Extracts crude oil; low output remains possible without power.",
+        "steelworks": "Consumes iron ore and coal to produce steel. Essential coal reserves take priority.",
+        "refinery": "Converts crude oil into fuel with workers, heat and power.",
+        "workshop": "Consumes steel to manufacture components.",
+        "power_plant": "Burns coal to supply power; emergency automation may stop it.",
+        "heating_station": "Uses workers and power to heat buildings in its own ring.",
+        "housing": "Adds population capacity and insulation for the civilian refuge."
       },
       "ledgerReasons": {
         "starter_grant": "City founding reserves",
         "construction_reservation": "Construction cost reserved",
         "construction_refund": "Construction cancellation refund",
-        "admin_development_grant": "Audited development grant"
+        "admin_development_grant": "Audited development grant",
+        "production": "Production",
+        "production_inputs": "Production inputs",
+        "utility_reservation": "Food and utility reservation",
+        "utility_release": "Unused utility reserve returned",
+        "repair_reservation": "Repair reservation"
       },
       "auditActions": {
         "world_created": "Server created",
         "operator_role_bootstrapped": "Local operator role granted",
         "development_time_advanced": "Development simulation advanced",
-        "development_resources_generated": "Development resources generated"
+        "development_resources_generated": "Development resources generated",
+        "development_survival_activated": "Development survival activated"
       },
       "errors": {
         "unavailable": "The command network is unavailable. Try again shortly.",
@@ -175,7 +195,73 @@
         "job_not_active": "This order has already completed or been cancelled.",
         "invalid_resource_grant": "Choose a valid positive resource amount.",
         "storage_capacity": "This grant would exceed the city’s storage capacity.",
-        "dependencies_unavailable": "Server dependencies are unavailable."
+        "dependencies_unavailable": "Server dependencies are unavailable.",
+        "survival_not_active": "This server uses the earlier foundation rules.",
+        "generator_setting_locked": "Upgrade the generator to unlock this setting.",
+        "repair_not_needed": "This building does not need repair.",
+        "repair_quote_changed": "Condition changed. Review the refreshed repair quote.",
+        "survival_already_active": "Survival rules are already active.",
+        "catalog_upgrade_requires_idle_world": "Finish or cancel every construction in this world first."
+      },
+      "survivalUI": {
+        "title": "Survival and production",
+        "emergency": "Emergency automation active",
+        "normal": "Stable operation",
+        "weather": "Outdoor temperature",
+        "coreHeat": "Civilian refuge",
+        "refugeExplanation": "Fuelled central shelter; workplaces use their own ring temperature.",
+        "power": "Power",
+        "supplyDemand": "Supply / demand",
+        "moraleStability": "Morale / stability",
+        "region": "Region {{number}}",
+        "activeRules": "Generator {{requested}} (effective {{effective}}) · reserve target {{hours}} real hours",
+        "automationExplanation": "Automation protects coal and food, may ration supplies and concentrate civilian heat. Low supplies prioritize essential workers. Industrial coal use waits while the protected reserve is unmet.",
+        "forecast": "Regional forecast",
+        "forecastExplanation": "Forecast ranges include uncertainty, which grows with the forecast horizon.",
+        "rateExplanation": "Rates per simulation hour; estimated depletion in real time at current rates. Weather and future jobs can change them.",
+        "gross": "Production / h",
+        "consumed": "Consumption / h",
+        "net": "Net / h",
+        "reserved": "Reserved utilities",
+        "total": "Total stock",
+        "depletion": "Estimated depletion",
+        "reservationExplanation": "The top bar shows spendable stock. Utility reserves are consumed continuously and unused supplies return when plans change. Full storage stops matching production and its inputs. A reserve target larger than storage requires more storage or a smaller target.",
+        "configure": "Configure survival",
+        "generatorSetting": "Generator setting",
+        "reserveHours": "Reserve target (real hours, 1–72)",
+        "automation": "Automatic emergency protection",
+        "manualExplanation": "Emergency throttling, civilian refuge and protected reserve priorities are disabled. Normal food and fuel consumption continues.",
+        "priorities": "Workforce priorities",
+        "priorityExplanation": "Highest first. The generator and emergency food/coal crews retain essential priority. Work needs a full crew; paused jobs resume without another charge.",
+        "moveUp": "Raise priority: {{sector}}",
+        "moveDown": "Lower priority: {{sector}}",
+        "save": "Save survival rules",
+        "perHour": "{{value}} / h",
+        "buildingStatus": "Condition {{condition}}% · {{temperature}} °C · workers {{workers}}",
+        "repair": "Repair building",
+        "repairExplanation": "Restores condition without increasing level. Uses a construction crew and queue slot.",
+        "paused": "Paused",
+        "activate": "Activate survival rules",
+        "activationExplanation": "Development world only. All construction must be finished or cancelled. Starts the survival catalog now without charging earlier foundation time. Applies to every city in this world and is audited."
+      },
+      "sectors": {
+        "heating": "Heating",
+        "food": "Food",
+        "extraction": "Extraction",
+        "industry": "Industry",
+        "civic": "Civic",
+        "construction": "Construction and repair"
+      },
+      "weatherNames": {
+        "cold": "Cold",
+        "severe_frost": "Severe frost",
+        "deep_freeze": "Deep freeze",
+        "blizzard": "Blizzard",
+        "white_death": "White death"
+      },
+      "pauseReasons": {
+        "workforce": "Paused: a full crew is unavailable.",
+        "prerequisites": "Paused: building prerequisites are unavailable."
       }
     }
   },
@@ -306,7 +392,14 @@
         "coal_mine": "Kopalnia Węgla",
         "iron_mine": "Kopalnia Żelaza",
         "greenhouse": "Szklarnia",
-        "warehouse": "Magazyn"
+        "warehouse": "Magazyn",
+        "oil_derrick": "Szyb naftowy",
+        "steelworks": "Huta",
+        "refinery": "Rafineria",
+        "workshop": "Warsztat",
+        "power_plant": "Elektrownia",
+        "heating_station": "Stacja grzewcza",
+        "housing": "Domy"
       },
       "buildingDescriptions": {
         "generator": "Centralny piec, wokół którego powstaje osada. Jego położenie jest stałe.",
@@ -314,19 +407,32 @@
         "coal_mine": "Infrastruktura wydobywcza paliwa niezbędnego do przetrwania osady.",
         "iron_mine": "Kopalnia przemysłowa dostarczająca rudę dla miejskich łańcuchów produkcji.",
         "greenhouse": "Osłonięta dzielnica uprawna przeznaczona na zaopatrzenie osady w żywność.",
-        "warehouse": "Wyznaczona dzielnica składowania miejskich zapasów."
+        "warehouse": "Wyznaczona dzielnica składowania miejskich zapasów.",
+        "oil_derrick": "Wydobywa ropę; ograniczone wydobycie jest możliwe bez energii.",
+        "steelworks": "Zużywa rudę żelaza i węgiel do produkcji stali. Niezbędne rezerwy węgla mają pierwszeństwo.",
+        "refinery": "Przetwarza ropę w paliwo dzięki pracownikom, ciepłu i energii.",
+        "workshop": "Zużywa stal do produkcji komponentów.",
+        "power_plant": "Spala węgiel, dostarczając energię; automatyka awaryjna może ją zatrzymać.",
+        "heating_station": "Wykorzystuje pracowników i energię do ogrzewania budynków w swoim pierścieniu.",
+        "housing": "Zwiększa pojemność miasta i izolację schronienia mieszkańców."
       },
       "ledgerReasons": {
         "starter_grant": "Zapasy założycielskie miasta",
         "construction_reservation": "Rezerwacja kosztu budowy",
         "construction_refund": "Zwrot za anulowanie budowy",
-        "admin_development_grant": "Audytowane nadanie testowe"
+        "admin_development_grant": "Audytowane nadanie testowe",
+        "production": "Produkcja",
+        "production_inputs": "Surowce produkcyjne",
+        "utility_reservation": "Rezerwa na żywność i media",
+        "utility_release": "Zwrot niewykorzystanej rezerwy na media",
+        "repair_reservation": "Rezerwa na naprawę"
       },
       "auditActions": {
         "world_created": "Utworzono serwer",
         "operator_role_bootstrapped": "Nadano lokalne uprawnienia operatora",
         "development_time_advanced": "Przesunięto symulację testową",
-        "development_resources_generated": "Wygenerowano surowce testowe"
+        "development_resources_generated": "Wygenerowano surowce testowe",
+        "development_survival_activated": "Aktywowano przetrwanie w świecie deweloperskim"
       },
       "errors": {
         "unavailable": "Sieć dowodzenia jest niedostępna. Spróbuj ponownie za chwilę.",
@@ -355,7 +461,73 @@
         "job_not_active": "To zlecenie zostało już ukończone lub anulowane.",
         "invalid_resource_grant": "Wybierz poprawną dodatnią ilość surowca.",
         "storage_capacity": "Nadanie przekroczyłoby pojemność miejskiego magazynu.",
-        "dependencies_unavailable": "Usługi serwera są niedostępne."
+        "dependencies_unavailable": "Usługi serwera są niedostępne.",
+        "survival_not_active": "Ten serwer korzysta z wcześniejszych zasad podstawowych.",
+        "generator_setting_locked": "Rozbuduj generator, aby odblokować ten poziom pracy.",
+        "repair_not_needed": "Ten budynek nie wymaga naprawy.",
+        "repair_quote_changed": "Stan się zmienił. Sprawdź odświeżony koszt naprawy.",
+        "survival_already_active": "Zasady przetrwania są już aktywne.",
+        "catalog_upgrade_requires_idle_world": "Najpierw ukończ lub anuluj wszystkie budowy w tym świecie."
+      },
+      "survivalUI": {
+        "title": "Przetrwanie i produkcja",
+        "emergency": "Aktywna automatyka awaryjna",
+        "normal": "Stabilna praca",
+        "weather": "Temperatura zewnętrzna",
+        "coreHeat": "Schronienie mieszkańców",
+        "refugeExplanation": "Ogrzewane paliwem schronienie; zakłady pracują w temperaturze swojego pierścienia.",
+        "power": "Energia",
+        "supplyDemand": "Podaż / zapotrzebowanie",
+        "moraleStability": "Morale / stabilność",
+        "region": "Region {{number}}",
+        "activeRules": "Generator {{requested}} (efektywnie {{effective}}) · cel rezerw: {{hours}} godzin rzeczywistych",
+        "automationExplanation": "Automatyka chroni węgiel i żywność, może ograniczać racje i skupiać ogrzewanie mieszkańców. Niedobory dają pierwszeństwo niezbędnym pracownikom. Przemysł czeka z poborem węgla, gdy chroniona rezerwa jest niepełna.",
+        "forecast": "Prognoza regionalna",
+        "forecastExplanation": "Przedziały prognozy uwzględniają niepewność rosnącą wraz z jej horyzontem.",
+        "rateExplanation": "Tempo na godzinę symulacji; szacowane wyczerpanie w czasie rzeczywistym przy obecnym tempie. Pogoda i przyszłe zadania mogą je zmienić.",
+        "gross": "Produkcja / h",
+        "consumed": "Zużycie / h",
+        "net": "Bilans / h",
+        "reserved": "Rezerwa na media",
+        "total": "Łączny zapas",
+        "depletion": "Szacowane wyczerpanie",
+        "reservationExplanation": "Górny pasek pokazuje dostępne zasoby. Rezerwy na media są zużywane w sposób ciągły, a niewykorzystana część wraca po zmianie planu. Pełny magazyn zatrzymuje odpowiednią produkcję i zużycie jej surowców. Cel rezerwy większy od magazynu wymaga rozbudowy magazynu lub zmniejszenia celu.",
+        "configure": "Ustaw przetrwanie",
+        "generatorSetting": "Poziom pracy generatora",
+        "reserveHours": "Cel rezerw (godziny rzeczywiste, 1–72)",
+        "automation": "Automatyczna ochrona awaryjna",
+        "manualExplanation": "Awaryjne ograniczenia, schronienie mieszkańców i priorytety chronionych rezerw są wyłączone. Zwykłe zużycie żywności i paliwa trwa nadal.",
+        "priorities": "Priorytety pracowników",
+        "priorityExplanation": "Najwyższy na górze. Generator i awaryjne ekipy żywności i węgla zachowują niezbędne pierwszeństwo. Zadanie wymaga pełnej ekipy; wstrzymane prace wznawiają się bez ponownej opłaty.",
+        "moveUp": "Podnieś priorytet: {{sector}}",
+        "moveDown": "Obniż priorytet: {{sector}}",
+        "save": "Zapisz zasady przetrwania",
+        "perHour": "{{value}} / h",
+        "buildingStatus": "Stan {{condition}}% · {{temperature}} °C · pracownicy {{workers}}",
+        "repair": "Napraw budynek",
+        "repairExplanation": "Przywraca stan bez zwiększania poziomu. Wymaga ekipy budowlanej i miejsca w kolejce.",
+        "paused": "Wstrzymano",
+        "activate": "Aktywuj zasady przetrwania",
+        "activationExplanation": "Tylko świat deweloperski. Najpierw ukończ lub anuluj wszystkie budowy. Uruchamia katalog przetrwania od teraz, bez opłat za wcześniejszy czas. Obejmuje każde miasto w tym świecie i zapisuje się w audycie."
+      },
+      "sectors": {
+        "heating": "Ogrzewanie",
+        "food": "Żywność",
+        "extraction": "Wydobycie",
+        "industry": "Przemysł",
+        "civic": "Administracja",
+        "construction": "Budowa i naprawy"
+      },
+      "weatherNames": {
+        "cold": "Mróz",
+        "severe_frost": "Silny mróz",
+        "deep_freeze": "Głębokie zamarzanie",
+        "blizzard": "Zamieć",
+        "white_death": "Biała śmierć"
+      },
+      "pauseReasons": {
+        "workforce": "Wstrzymano: brak pełnej ekipy.",
+        "prerequisites": "Wstrzymano: brak wymaganych budynków."
       }
     }
   }

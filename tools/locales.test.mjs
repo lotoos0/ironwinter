@@ -15,8 +15,9 @@ test('Polish and English have identical nonempty translation keys and placeholde
     assert.deepEqual((value.match(/\{\{\w+\}\}/g) || []).sort(), (polish[key].match(/\{\{\w+\}\}/g) || []).sort(), key);
   }
 });
-test('every starter catalog building, faction and resource is translated', () => {
-  const catalog = JSON.parse(readFileSync(new URL('../game-data/catalog-v1.json', import.meta.url)));
+test('every versioned catalog building, faction and resource is translated', () => {
+  for (const version of [1, 2]) {
+  const catalog = JSON.parse(readFileSync(new URL(`../game-data/catalog-v${version}.json`, import.meta.url)));
   for (const locale of Object.values(resources)) {
     for (const id of Object.keys(catalog.buildings)) {
       assert.ok(locale.translation.buildings[id], id);
@@ -24,5 +25,6 @@ test('every starter catalog building, faction and resource is translated', () =>
     }
     for (const id of catalog.factions) assert.ok(locale.translation.factions[id], id);
     for (const id of Object.keys(catalog.starting_resources)) assert.ok(locale.translation.resourcesNames[id], id);
+  }
   }
 });

@@ -18,7 +18,7 @@ from app.worlds.models import World, WorldClock
 
 def balances_for(db: Session, city: City) -> dict[str, Balance]:
     return {b.resource: b for b in db.scalars(select(Balance).where(
-        Balance.world_id == city.world_id, Balance.city_id == city.id))}
+        Balance.world_id == city.world_id, Balance.city_id == city.id).order_by(Balance.resource))}
 
 
 def plots_for(db: Session, city: City) -> list[Plot]:
