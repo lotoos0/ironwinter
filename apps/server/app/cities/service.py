@@ -161,6 +161,9 @@ def join_world(db: Session, world: World, account_id: UUID, body: JoinWorld) -> 
             from app.military.persistence import garrison
             garrison(db, city)
         initialize_state(db, world, city, catalog, game_time(clock, now))
+        if catalog.npc is not None and catalog.npc.raids is not None:
+            from app.npc.raid_service import watch_city
+            watch_city(db,world,city,catalog,game_time(clock,now))
     for resource, amount in catalog.starting_resources.items():
         db.add(Ledger(world_id=world.id, city_id=city.id, resource=resource,
                       delta=amount * catalog.quantity_scale, reason="starter_grant",

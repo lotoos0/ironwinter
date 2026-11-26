@@ -25,6 +25,7 @@ from app.worlds.models import WorldClock
 from app.worlds.service import world_catalog
 from app.simulation.clock import game_time
 from app.npc.models import Camp
+from app.npc.raids import Raid
 
 stop = Event()
 logging.basicConfig(level=logging.INFO, format='{"level":"%(levelname)s","message":"%(message)s"}')
@@ -38,7 +39,8 @@ def world_batch(db: Session, cursor: UUID | None) -> list[UUID]:
     query = select(World.id).where(exists().where(
         ScheduledEvent.world_id == World.id, ScheduledEvent.done.is_(False)) | exists().where(
         EconomyCheckpoint.world_id == World.id) | exists().where(
-        Camp.world_id == World.id,Camp.next_us.is_not(None)))
+        Camp.world_id == World.id,Camp.next_us.is_not(None)) | exists().where(
+        Raid.world_id == World.id,Raid.phase != "completed"))
     if cursor:
         query = query.where(World.id > cursor)
     return list(db.scalars(query.order_by(World.id).limit(64)))

@@ -378,6 +378,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/worlds/{world_id}/npc/raids": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Raids */
+        get: operations["raids_api_v1_worlds__world_id__npc_raids_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/worlds/{world_id}/map": {
         parameters: {
             query?: never;
@@ -744,6 +761,10 @@ export interface components {
             npc_kind?: string | null;
             /** Npc Stage */
             npc_stage?: number | null;
+            /** Resources Lost Milli */
+            resources_lost_milli?: {
+                [key: string]: number;
+            };
         };
         /** BattleSummary */
         BattleSummary: {
@@ -997,7 +1018,7 @@ export interface components {
              * @default military-1
              * @enum {string}
              */
-            ruleset: "foundation-1" | "survival-1" | "military-1" | "exploration-1" | "frontier-1";
+            ruleset: "foundation-1" | "survival-1" | "military-1" | "exploration-1" | "frontier-1" | "raids-1";
         };
         /** Credentials */
         Credentials: {
@@ -1401,6 +1422,57 @@ export interface components {
             };
             /** Duration Us */
             duration_us: number;
+        };
+        /** RaidHistory */
+        RaidHistory: {
+            rules: components["schemas"]["RaidRules"] | null;
+            /** Raids */
+            raids: components["schemas"]["RaidView"][];
+        };
+        /** RaidRules */
+        RaidRules: {
+            /** Grace Real Hours */
+            grace_real_hours: number;
+            /** Warning Real Hours */
+            warning_real_hours: number;
+            /** Interval Real Hours */
+            interval_real_hours: number;
+            /** Search Radius */
+            search_radius: number;
+            /** Loot Permille */
+            loot_permille: number;
+        };
+        /** RaidView */
+        RaidView: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Phase
+             * @enum {string}
+             */
+            phase: "watching" | "warning" | "outbound" | "returning" | "completed";
+            /** Changed Us */
+            changed_us: number;
+            /** Due Us */
+            due_us: number;
+            origin: components["schemas"]["Position"] | null;
+            /** Camp Id */
+            camp_id: string | null;
+            /** Units */
+            units: {
+                [key: string]: number;
+            };
+            /** Battle Id */
+            battle_id: string | null;
+            /** Outcome */
+            outcome: string;
+            /** Resources Lost Milli */
+            resources_lost_milli: {
+                [key: string]: number;
+            };
         };
         /** RecruitCommand */
         RecruitCommand: {
@@ -2564,6 +2636,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReplayView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    raids_api_v1_worlds__world_id__npc_raids_get: {
+        parameters: {
+            query?: {
+                offset?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RaidHistory"];
                 };
             };
             /** @description Validation Error */

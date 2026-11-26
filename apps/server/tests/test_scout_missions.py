@@ -27,10 +27,10 @@ from tests.test_city import admin_command, command, player
 from tests.test_military import recruit, setup
 
 
-def prepared(operator, *, ruleset="exploration-1", recruits=3, field_units=2):
-    world_id, city_id = setup(operator,ruleset=ruleset)
+def prepared(operator, *, ruleset="exploration-1", recruits=3, field_units=2, speed=10):
+    world_id, city_id = setup(operator,ruleset=ruleset,speed=speed)
     assert recruit(operator,world_id,count=recruits).status_code == 200
-    assert admin_command(operator,f"/worlds/{world_id}/advance",{"seconds":9000,"reason":"Finish actual scout recruitment"}).status_code == 200
+    assert admin_command(operator,f"/worlds/{world_id}/advance",{"seconds":9000*max(1,(recruits+5)//6),"reason":"Finish actual scout recruitment"}).status_code == 200
     assert command(operator,f"/{world_id}/city/survival",{"setting":1,"automation":True,"reserve_hours":1,
         "priorities":["heating","food","construction","extraction","industry","civic"]}).status_code == 200
     created = command(operator,f"/{world_id}/armies",{"name":"Survey Group"})

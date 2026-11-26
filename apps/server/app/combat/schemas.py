@@ -67,6 +67,7 @@ class BattleEffects(BaseModel):
     loot_collected_milli: dict[str,int] = Field(default_factory=dict)
     npc_kind: str | None = None
     npc_stage: int | None = None
+    resources_lost_milli: dict[str, int] = Field(default_factory=dict)
 
 
 class BattleDetail(BattleSummary):

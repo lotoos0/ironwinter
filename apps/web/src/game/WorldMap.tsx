@@ -5,6 +5,7 @@ import { api, type City, type Identity } from '../api/client';
 import { ErrorNotice, gameDate } from './common';
 import { MapCanvas } from './MapCanvas';
 import { Missions, ScoutDispatch } from './Scout';
+import { Raids } from './Raids';
 import type { GameCommand } from './useCommand';
 
 export function WorldMap({ city, identity, command, stale, onReport }: { city: City; identity: Identity; command: GameCommand; stale: boolean; onReport: (id: string) => void }) {
@@ -30,6 +31,9 @@ export function WorldMap({ city, identity, command, stale, onReport }: { city: C
   }
   return <section><p className="eyebrow">{city.world.name} · {city.name}</p><h1>{t('mapUI.title')}</h1>
     <p>{t('mapUI.intelligenceExplanation')}</p><ErrorNotice error={query.error} retry={()=>void query.refetch()}/>
+    <Raids city={city} identity={identity} onReport={onReport} onInspect={(x,y)=>{
+      setSelected(`${x},${y}`);setViewport(v=>({...v,x:Math.max(0,Math.min(256-v.size,x-v.size/2)),y:Math.max(0,Math.min(256-v.size,y-v.size/2))}));
+    }}/>
     {data?.catching_up && <p className="notice" role="status">{t('catchingUp')}</p>}
     {query.isPending && <p role="status">{t('waiting')}</p>}
     {data && <><div className="map-controls"><button className="secondary" disabled={query.isFetching} onClick={()=>{setSelected('');setViewport(v=>({...v,x:null,y:null}));}}>{t('mapUI.home')}</button>

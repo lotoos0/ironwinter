@@ -19,10 +19,19 @@ from app.exploration.missions import Mission
 from app.military.models import Army
 from app.simulation.clock import game_time
 from app.exploration.recall import request_recall
+from app.npc.raid_views import RaidHistory, history
 
 router = APIRouter(prefix="/api/v1/worlds", tags=["exploration"])
 Reader = Annotated[LoginSession, Depends(current_session)]
 Commander = Annotated[LoginSession, Depends(command_session)]
+
+
+@router.get("/{world_id}/npc/raids",response_model=RaidHistory)
+def raids(world_id: UUID,db: DB,actor: Reader,
+          offset: Annotated[int,Query(ge=0,le=100000)]=0,limit: Annotated[int,Query(ge=1,le=50)]=25) -> RaidHistory:
+    world = visible_world(db,world_id,actor.account_id,lock=False)
+    member(db,world.id,actor.account_id)
+    return history(db,world,actor.account_id,world_catalog(db,world),offset,limit)
 
 
 @router.get("/{world_id}/map", response_model=MapView)

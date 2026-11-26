@@ -22,11 +22,21 @@ class CampDefinition(BaseModel):
         return self
 
 
+class RaidRules(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    grace_real_hours: int = Field(ge=72, le=168)
+    warning_real_hours: int = Field(ge=6, le=48)
+    interval_real_hours: int = Field(ge=24, le=168)
+    search_radius: int = Field(ge=6, le=16)
+    loot_permille: int = Field(ge=0, le=100)
+
+
 class NpcRules(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
     algorithm: Literal["npc-1"]
     camps: dict[str, CampDefinition]
     loot_priority: list[str] = Field(min_length=8, max_length=8)
+    raids: RaidRules | None = None
 
     @model_validator(mode="after")
     def camp_kinds(self) -> "NpcRules":

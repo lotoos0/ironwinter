@@ -1343,6 +1343,73 @@
         }
       }
     },
+    "/api/v1/worlds/{world_id}/npc/raids": {
+      "get": {
+        "tags": [
+          "exploration"
+        ],
+        "summary": "Raids",
+        "operationId": "raids_api_v1_worlds__world_id__npc_raids_get",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 25,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RaidHistory"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/worlds/{world_id}/map": {
       "get": {
         "tags": [
@@ -2377,6 +2444,13 @@
               }
             ],
             "title": "Npc Stage"
+          },
+          "resources_lost_milli": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Resources Lost Milli"
           }
         },
         "type": "object",
@@ -3026,7 +3100,8 @@
               "survival-1",
               "military-1",
               "exploration-1",
-              "frontier-1"
+              "frontier-1",
+              "raids-1"
             ],
             "title": "Ruleset",
             "default": "military-1"
@@ -4024,6 +4099,171 @@
           "duration_us"
         ],
         "title": "Quote"
+      },
+      "RaidHistory": {
+        "properties": {
+          "rules": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RaidRules"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "raids": {
+            "items": {
+              "$ref": "#/components/schemas/RaidView"
+            },
+            "type": "array",
+            "title": "Raids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rules",
+          "raids"
+        ],
+        "title": "RaidHistory"
+      },
+      "RaidRules": {
+        "properties": {
+          "grace_real_hours": {
+            "type": "integer",
+            "maximum": 168.0,
+            "minimum": 72.0,
+            "title": "Grace Real Hours"
+          },
+          "warning_real_hours": {
+            "type": "integer",
+            "maximum": 48.0,
+            "minimum": 6.0,
+            "title": "Warning Real Hours"
+          },
+          "interval_real_hours": {
+            "type": "integer",
+            "maximum": 168.0,
+            "minimum": 24.0,
+            "title": "Interval Real Hours"
+          },
+          "search_radius": {
+            "type": "integer",
+            "maximum": 16.0,
+            "minimum": 6.0,
+            "title": "Search Radius"
+          },
+          "loot_permille": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Loot Permille"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "grace_real_hours",
+          "warning_real_hours",
+          "interval_real_hours",
+          "search_radius",
+          "loot_permille"
+        ],
+        "title": "RaidRules"
+      },
+      "RaidView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "phase": {
+            "type": "string",
+            "enum": [
+              "watching",
+              "warning",
+              "outbound",
+              "returning",
+              "completed"
+            ],
+            "title": "Phase"
+          },
+          "changed_us": {
+            "type": "integer",
+            "title": "Changed Us"
+          },
+          "due_us": {
+            "type": "integer",
+            "title": "Due Us"
+          },
+          "origin": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Position"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "camp_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Camp Id"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Units"
+          },
+          "battle_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Battle Id"
+          },
+          "outcome": {
+            "type": "string",
+            "title": "Outcome"
+          },
+          "resources_lost_milli": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Resources Lost Milli"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "phase",
+          "changed_us",
+          "due_us",
+          "origin",
+          "camp_id",
+          "units",
+          "battle_id",
+          "outcome",
+          "resources_lost_milli"
+        ],
+        "title": "RaidView"
       },
       "RecruitCommand": {
         "properties": {

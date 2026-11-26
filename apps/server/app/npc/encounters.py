@@ -55,7 +55,7 @@ def encounter(db: Session, world: World, city: City, catalog: Catalog, army: Arm
         room=max(0,stock.cargo_milli*Q-sum(mission.supplies.values()))//Q
         carried={}
         for resource in catalog.npc.loot_priority:
-            taken=min(room,camp.loot.get(resource,0))
+            taken=min(room,camp.loot.get(resource,0)+camp.salvage.get(resource,0))
             if taken:
                 carried[resource]=taken
                 room-=taken
@@ -67,6 +67,7 @@ def encounter(db: Session, world: World, city: City, catalog: Catalog, army: Arm
         camp.next_us=mission.settled_us+catalog.npc.camps[camp.kind].respawn_hours*HOUR_US
         camp.units=[]
         camp.loot={}
+        camp.salvage={}
     request_hash=fingerprint({"mission":str(mission.id),"camp":str(camp.id),"generation":camp.generation})
     record_battle(db,world,city,army.id,battle_id,"pve",mission.settled_us,request_hash,snapshot,result,effects)
     mission.battle_id=battle_id

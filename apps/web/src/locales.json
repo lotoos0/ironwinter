@@ -463,6 +463,7 @@
         "developmentReport": "Audited development battle: real losses apply to the selected army and city. No production-world rewards are granted.",
         "yourArmy": "Your army",
         "opponent": "Scenario opponent",
+        "emptyForce": "No units or operational defenses participated on this side.",
         "initialModifiers": "Initial morale {{morale}}% · supply {{supply}}% · recon {{recon}}",
         "initial": "Initial strength",
         "surviving": "Survivors",
@@ -606,7 +607,7 @@
       },
       "expeditionUI": {
         "operation": "Mission operation",
-        "opponent": "NPC garrison",
+        "opponent": "NPC forces",
         "attack": "Attack observed NPC site",
         "warning": "This expedition applies real unit and population losses. Intelligence may be stale. Loot is limited by surviving cargo and reaches your city only after return.",
         "confirm": "Dispatch this army into a real NPC battle and accept its possible casualties?",
@@ -623,6 +624,35 @@
         "scout": "Scouting patrol",
         "expedition": "Combat expedition"
       },
+        "raidUI": {
+          "title": "NPC threats",
+          "previewRules": "Raider warnings and city defense preview",
+          "rules": "New cities have {{grace}} real hours of protection from NPC raids. Raids are announced at least {{warning}} real hours before departure. Only your city garrison and defenses fight at arrival; field armies do not defend automatically.",
+          "empty": "No raid records.",
+          "response": "Defeat the source camp before departure to cancel this raid, or prepare your city garrison.",
+          "inspect": "Inspect source camp {{x}}, {{y}}",
+          "losses": "Resources taken from city storage",
+          "due": {
+            "watching": "Next patrol check: {{time}}",
+            "warning": "Earliest departure: {{time}}",
+            "outbound": "Arrival at your city: {{time}}",
+            "returning": "Raiders reach their camp: {{time}}"
+          }
+        },
+        "raidPhases": {
+          "watching": "No incoming raid",
+          "warning": "Raid preparations detected",
+          "outbound": "Raiders approaching",
+          "returning": "Raiders withdrawing",
+          "completed": "Raid resolved"
+        },
+        "raidOutcomes": {
+          "source_defeated": "The source camp was defeated before departure. The raid was cancelled.",
+          "source_empty": "The camp had insufficient troops to dispatch. The raid was cancelled.",
+          "city_breached": "The raiders overcame the garrison. Cargo-limited losses were applied once.",
+          "held": "The garrison held the city. The surviving raiders withdrew.",
+          "raiders_defeated": "The garrison defeated the raiders."
+        },
       "expeditionOutcomes": {
         "victory": "The army won the encounter.",
         "defeat": "The army lost the encounter.",
@@ -1097,6 +1127,7 @@
         "developmentReport": "Audytowana bitwa deweloperska: rzeczywiste straty dotyczą wybranej armii i miasta. Nie przyznaje nagród w światach produkcyjnych.",
         "yourArmy": "Twoja armia",
         "opponent": "Przeciwnik scenariusza",
+        "emptyForce": "Po tej stronie nie uczestniczyły żadne jednostki ani czynne umocnienia.",
         "initialModifiers": "Początkowe morale {{morale}}% · zaopatrzenie {{supply}}% · zwiad {{recon}}",
         "initial": "Siła początkowa",
         "surviving": "Ocalali",
@@ -1240,7 +1271,7 @@
       },
       "expeditionUI": {
         "operation": "Rodzaj misji",
-        "opponent": "Garnizon NPC",
+        "opponent": "Siły NPC",
         "attack": "Atakuj rozpoznane miejsce NPC",
         "warning": "Ekspedycja powoduje rzeczywiste straty jednostek i ludności. Dane zwiadowcze mogą być nieaktualne. Łup ogranicza ocalała ładowność i trafia do miasta dopiero po powrocie.",
         "confirm": "Wysłać tę armię do rzeczywistej walki z NPC i zaakceptować możliwe straty?",
@@ -1257,6 +1288,35 @@
         "scout": "Patrol zwiadowczy",
         "expedition": "Ekspedycja bojowa"
       },
+        "raidUI": {
+          "title": "Zagrożenia NPC",
+          "previewRules": "Zapowiedzi najazdów i obrona miasta — podgląd",
+          "rules": "Nowe miasta mają {{grace}} rzeczywistych godzin ochrony przed najazdami NPC. Najazd jest zapowiadany co najmniej {{warning}} rzeczywistych godzin przed wymarszem. Przy dotarciu napastników walczą garnizon i umocnienia miasta; armie polowe nie bronią automatycznie.",
+          "empty": "Brak zapisów najazdów.",
+          "response": "Pokonaj obóz źródłowy przed wymarszem, aby odwołać najazd, albo przygotuj garnizon miasta.",
+          "inspect": "Sprawdź obóz źródłowy {{x}}, {{y}}",
+          "losses": "Zasoby zabrane z magazynów miasta",
+          "due": {
+            "watching": "Następne sprawdzenie patroli: {{time}}",
+            "warning": "Najwcześniejszy wymarsz: {{time}}",
+            "outbound": "Dotarcie do Twojego miasta: {{time}}",
+            "returning": "Powrót napastników do obozu: {{time}}"
+          }
+        },
+        "raidPhases": {
+          "watching": "Brak nadchodzącego najazdu",
+          "warning": "Wykryto przygotowania do najazdu",
+          "outbound": "Napastnicy zbliżają się",
+          "returning": "Napastnicy wycofują się",
+          "completed": "Najazd rozstrzygnięty"
+        },
+        "raidOutcomes": {
+          "source_defeated": "Obóz źródłowy pokonano przed wymarszem. Najazd odwołano.",
+          "source_empty": "Obóz nie miał dość wojsk do wymarszu. Najazd odwołano.",
+          "city_breached": "Napastnicy pokonali garnizon. Straty ograniczone ładownością naliczono raz.",
+          "held": "Garnizon utrzymał miasto. Ocalali napastnicy wycofali się.",
+          "raiders_defeated": "Garnizon pokonał napastników."
+        },
       "expeditionOutcomes": {
         "victory": "Armia wygrała starcie.",
         "defeat": "Armia przegrała starcie.",

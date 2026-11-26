@@ -8,6 +8,7 @@ from app.cities.models import City
 from app.content import Catalog
 from app.exploration.missions import Mission
 from app.npc.models import Camp
+from app.npc.raids import Raid
 from app.worlds.models import World
 
 
@@ -15,7 +16,7 @@ from app.worlds.models import World
 class Event:
     due_us: int
     priority: int
-    entity: Camp | Mission
+    entity: Camp | Mission | Raid
 
 
 def next_event(db: Session, world: World) -> Event | None:
@@ -24,6 +25,10 @@ def next_event(db: Session, world: World) -> Event | None:
     mission = db.scalar(select(Mission).where(Mission.world_id==world.id,Mission.status!="completed")
         .order_by(Mission.due_us,Mission.id).limit(1))
     candidates = []
+    raid = db.scalar(select(Raid).where(Raid.world_id==world.id,Raid.phase!="completed")
+        .order_by(Raid.due_us,Raid.id).limit(1))
+    if raid is not None:
+        candidates.append(Event(raid.due_us,20,raid))
     if camp is not None:
         assert camp.next_us is not None
         candidates.append(Event(camp.next_us,0,camp))
@@ -54,6 +59,10 @@ def settle_events(db: Session, world: World, catalog: Catalog, target_us: int,
             state,_=settle_economy_timeline(db,world,city,catalog,event.due_us,max_segments=max_segments)
             if state.time_us<event.due_us:
                 return True
-            apply_step(db,world,city,catalog,mission)
+            if isinstance(mission,Mission):
+                apply_step(db,world,city,catalog,mission)
+            else:
+                from app.npc.raid_service import apply_raid_event
+                apply_raid_event(db,world,city,catalog,mission)
     remaining=next_event(db,world)
     return remaining is not None and remaining.due_us<=target_us

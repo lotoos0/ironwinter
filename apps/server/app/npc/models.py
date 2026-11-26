@@ -29,3 +29,4 @@ class Camp(Base):
     next_us: Mapped[int | None] = mapped_column(BigInteger)
     units: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
     loot: Mapped[dict[str,int]] = mapped_column(JSONB)
+    salvage: Mapped[dict[str,int]] = mapped_column(JSONB,default=dict,server_default="{}")
