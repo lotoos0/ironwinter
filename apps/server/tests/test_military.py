@@ -22,9 +22,9 @@ from app.worlds.service import world_catalog
 from tests.test_city import admin_command, command, player
 
 
-def setup(operator):
+def setup(operator, *, ruleset="military-1"):
     created = admin_command(operator, "/worlds", {"name": "Recruitment Integration", "mode": "development",
-                                                 "ruleset": "military-1", "speed": 10,
+                                                 "ruleset": ruleset, "speed": 10,
                                                  "reason": "Real recruitment persistence regression"})
     assert created.status_code == 201, created.text
     world_id = UUID(created.json()["world_id"])

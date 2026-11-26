@@ -395,6 +395,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/worlds/{world_id}/missions/quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Preview */
+        get: operations["preview_api_v1_worlds__world_id__missions_quote_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worlds/{world_id}/missions/scout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Scout */
+        post: operations["scout_api_v1_worlds__world_id__missions_scout_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worlds/{world_id}/missions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Missions */
+        get: operations["missions_api_v1_worlds__world_id__missions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health/live": {
         parameters: {
             query?: never;
@@ -891,6 +942,20 @@ export interface components {
             /** Count */
             count: number;
         };
+        /** DispatchScout */
+        DispatchScout: {
+            /** Expected Revision */
+            expected_revision?: number | null;
+            /**
+             * Army Id
+             * Format: uuid
+             */
+            army_id: string;
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+        };
         /** EnemyUnit */
         EnemyUnit: {
             /** Unit */
@@ -1078,6 +1143,82 @@ export interface components {
             catching_up: boolean;
             /** Army Limit */
             army_limit: number;
+        };
+        /** MissionQuote */
+        MissionQuote: {
+            /**
+             * Army Id
+             * Format: uuid
+             */
+            army_id: string;
+            target: components["schemas"]["Position"];
+            /** Duration Us */
+            duration_us: number;
+            /** Outward Us */
+            outward_us: number;
+            /** Cost */
+            cost: {
+                [key: string]: number;
+            };
+            /** Cargo Milli */
+            cargo_milli: number;
+            /** Vision */
+            vision: number;
+            /** Speed */
+            speed: number;
+        };
+        /** MissionView */
+        MissionView: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Army Id
+             * Format: uuid
+             */
+            army_id: string;
+            /** Army Name */
+            army_name: string;
+            /**
+             * Kind
+             * @constant
+             */
+            kind: "scout";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "outbound" | "returning" | "completed";
+            target: components["schemas"]["Position"];
+            position: components["schemas"]["Position"];
+            /** Started Us */
+            started_us: number;
+            /** Next Due Us */
+            next_due_us: number;
+            /** Return Us */
+            return_us: number;
+            /** Observed Us */
+            observed_us: number;
+            /** Step */
+            step: number;
+            /** Total Steps */
+            total_steps: number;
+            /** Catching Up */
+            catching_up: boolean;
+            /** Supplies Milli */
+            supplies_milli: {
+                [key: string]: number;
+            };
+            /** Reserved Milli */
+            reserved_milli: {
+                [key: string]: number;
+            };
+            /** Returned Milli */
+            returned_milli: {
+                [key: string]: number;
+            };
         };
         /** PlotView */
         PlotView: {
@@ -2324,6 +2465,112 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MapView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_api_v1_worlds__world_id__missions_quote_get: {
+        parameters: {
+            query: {
+                army_id: string;
+                x: number;
+                y: number;
+            };
+            header?: never;
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MissionQuote"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    scout_api_v1_worlds__world_id__missions_scout_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DispatchScout"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    missions_api_v1_worlds__world_id__missions_get: {
+        parameters: {
+            query?: {
+                offset?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MissionView"][];
                 };
             };
             /** @description Validation Error */

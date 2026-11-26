@@ -184,7 +184,7 @@ def overview(db: Session, world: World, account_id: UUID) -> MilitaryView:
     city, catalog = city_catalog(db, world, account_id)
     assert catalog.military is not None and catalog.survival is not None
     now, clock = datetime.now(UTC), world_clock(db, world)
-    state, orders, _ = project_timeline(db, world, city, catalog, game_time(clock, now))
+    state, orders, trace = project_timeline(db, world, city, catalog, game_time(clock, now))
     assert state.plan is not None
     armies = list(db.scalars(select(Army).where(Army.world_id == world.id, Army.city_id == city.id).order_by(Army.kind, Army.id)))
     garrison = next((army for army in armies if army.kind == "garrison"), None)
@@ -237,4 +237,4 @@ def overview(db: Session, world: World, account_id: UUID) -> MilitaryView:
                          balances={r: amount // Q for r, amount in state.stocks.items()},
                          armies=[ArmyView(id=army.id, name=army.name, kind=army.kind, status=army.status,
                                           units=sorted(views[army.id].values(), key=lambda stack: stack.unit)) for army in armies],
-                         training=training, catalog=options, catching_up=state.time_us < game_time(clock, now), army_limit=ARMY_LIMIT)
+                         training=training, catalog=options, catching_up=state.time_us < game_time(clock, now) or trace.pending_events, army_limit=ARMY_LIMIT)

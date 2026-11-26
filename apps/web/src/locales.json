@@ -241,7 +241,12 @@
         "defenses_require_garrison": "City defenses can only join the city garrison.",
         "exploration_not_active": "This world retains an earlier ruleset without exploration.",
         "world_full": "All settlement positions in this world are occupied.",
-        "map_bounds": "The requested map area is outside this world."
+        "map_bounds": "The requested map area is outside this world.",
+        "mission_field_army_required": "Create a field army for this mission; the city garrison stays home.",
+        "mission_same_tile": "Select a destination outside your city.",
+        "rail_requires_tracks": "Rail units require usable connected tracks before dispatch.",
+        "mission_cargo_capacity": "The army cannot carry enough supplies for this return journey. Add cargo capacity or choose a closer destination.",
+        "mission_insufficient_supplies": "Not enough unreserved food or fuel for the journey. Increase production or adjust your civilian reserve target."
       },
       "survivalUI": {
         "title": "Survival and production",
@@ -270,7 +275,7 @@
         "generatorSetting": "Generator setting",
         "reserveHours": "Reserve target (real hours, 1–72)",
         "automation": "Automatic emergency protection",
-        "manualExplanation": "Emergency throttling, civilian refuge and protected reserve priorities are disabled. Normal food and fuel consumption continues.",
+        "manualExplanation": "Emergency industrial throttling and civilian refuge are disabled. Normal food and fuel consumption continues; army supplies still honor civilian food targets.",
         "priorities": "Workforce priorities",
         "priorityExplanation": "Highest first. The generator and emergency food/coal crews retain essential priority. Work needs a full crew; paused jobs resume without another charge.",
         "moveUp": "Raise priority: {{sector}}",
@@ -548,6 +553,32 @@
         "observed": "Observed: {{time}}",
         "unknownExplanation": "No observation exists for this tile. Send a scouting mission to discover terrain and contacts.",
         "previewRules": "Exploration preview (M4 in progress)"
+      },
+      "missionUI": {
+        "scout": "Scouting mission",
+        "title": "Missions",
+        "army": "Participating field army",
+        "chooseDestination": "Select another tile to plan a scouting journey.",
+        "noArmy": "Recruit units, create a field army in Military and transfer troops into it. Stationed field armies with troops can scout.",
+        "roundTrip": "Estimated round trip: {{duration}} of simulation time.",
+        "vision": "Vision radius {{radius}} tiles · slowest speed {{speed}} km/h.",
+        "supplyExplanation": "Reserve carried food and fuel for the full return journey. Civilian reserves stay protected. Supplies are consumed during travel; unused fractions return subject to storage space. The deployed army remains mobilized and unavailable for transfers.",
+        "dispatch": "Dispatch scouts",
+        "deployed": "Deployed on a mission. These troops remain mobilized and cannot transfer or demobilize until return.",
+        "empty": "No scouting missions yet. Select a destination and a populated field army to send your first patrol.",
+        "destination": "Destination {{x}}, {{y}}",
+        "progress": "Travel stages {{done}} / {{total}}",
+        "position": "Last reached tile: {{x}}, {{y}}",
+        "nextArrival": "Next arrival: {{time}}",
+        "plannedReturn": "Planned return: {{time}}",
+        "carried": "Carried food {{food}} · fuel {{fuel}}",
+        "returned": "Patrol returned. Remaining food {{food}} · fuel {{fuel}} credited within storage capacity.",
+        "away": "Your field armies are on missions. Wait for their return or prepare another populated field army."
+      },
+      "missionStates": {
+        "outbound": "Outbound",
+        "returning": "Returning",
+        "completed": "Returned"
       }
     }
   },
@@ -793,7 +824,12 @@
         "defenses_require_garrison": "Obrona miasta może walczyć tylko z garnizonem miasta.",
         "exploration_not_active": "Ten świat zachował wcześniejsze reguły bez eksploracji.",
         "world_full": "Wszystkie miejsca osadnicze w tym świecie są zajęte.",
-        "map_bounds": "Wybrany obszar mapy wykracza poza granice świata."
+        "map_bounds": "Wybrany obszar mapy wykracza poza granice świata.",
+        "mission_field_army_required": "Utwórz armię polową do tej misji; garnizon pozostaje w mieście.",
+        "mission_same_tile": "Wybierz cel poza swoim miastem.",
+        "rail_requires_tracks": "Jednostki kolejowe wymagają połączonych, sprawnych torów przed wyruszeniem.",
+        "mission_cargo_capacity": "Armia nie uniesie zapasów na całą podróż powrotną. Dodaj ładowność lub wybierz bliższy cel.",
+        "mission_insufficient_supplies": "Za mało niezarezerwowanej żywności lub paliwa na podróż. Zwiększ produkcję lub zmień cel rezerw mieszkańców."
       },
       "survivalUI": {
         "title": "Przetrwanie i produkcja",
@@ -822,7 +858,7 @@
         "generatorSetting": "Poziom pracy generatora",
         "reserveHours": "Cel rezerw (godziny rzeczywiste, 1–72)",
         "automation": "Automatyczna ochrona awaryjna",
-        "manualExplanation": "Awaryjne ograniczenia, schronienie mieszkańców i priorytety chronionych rezerw są wyłączone. Zwykłe zużycie żywności i paliwa trwa nadal.",
+        "manualExplanation": "Awaryjne ograniczanie przemysłu i schronienie mieszkańców są wyłączone. Normalne zużycie żywności i paliwa trwa nadal; zaopatrzenie wojska wciąż respektuje docelowe zapasy żywności mieszkańców.",
         "priorities": "Priorytety pracowników",
         "priorityExplanation": "Najwyższy na górze. Generator i awaryjne ekipy żywności i węgla zachowują niezbędne pierwszeństwo. Zadanie wymaga pełnej ekipy; wstrzymane prace wznawiają się bez ponownej opłaty.",
         "moveUp": "Podnieś priorytet: {{sector}}",
@@ -1100,6 +1136,32 @@
         "observed": "Obserwacja: {{time}}",
         "unknownExplanation": "Brak obserwacji tego pola. Wyślij misję zwiadowczą, aby odkryć teren i kontakty.",
         "previewRules": "Podgląd eksploracji (M4 w toku)"
+      },
+      "missionUI": {
+        "scout": "Misja zwiadowcza",
+        "title": "Misje",
+        "army": "Uczestnicząca armia polowa",
+        "chooseDestination": "Wybierz inne pole, aby zaplanować podróż zwiadowczą.",
+        "noArmy": "Zrekrutuj jednostki, utwórz armię polową w zakładce Wojsko i przenieś do niej żołnierzy. Zwiad wymaga stacjonującej armii polowej z jednostkami.",
+        "roundTrip": "Szacowana podróż w obie strony: {{duration}} czasu symulacji.",
+        "vision": "Zasięg widzenia: {{radius}} pola · najwolniejsza prędkość: {{speed}} km/h.",
+        "supplyExplanation": "Zarezerwuj niesioną żywność i paliwo na całą podróż powrotną. Rezerwy mieszkańców pozostają chronione. Zapasy zużywają się podczas podróży; niewykorzystane ułamki wracają w granicach miejsca w magazynie. Wysłana armia pozostaje zmobilizowana i niedostępna do przenoszenia.",
+        "dispatch": "Wyślij zwiad",
+        "deployed": "Armia wykonuje misję. Żołnierze pozostają zmobilizowani i nie mogą być przenoszeni ani demobilizowani do czasu powrotu.",
+        "empty": "Brak misji zwiadowczych. Wybierz cel i armię polową z jednostkami, aby wysłać pierwszy patrol.",
+        "destination": "Cel {{x}}, {{y}}",
+        "progress": "Etapy podróży {{done}} / {{total}}",
+        "position": "Ostatnie osiągnięte pole: {{x}}, {{y}}",
+        "nextArrival": "Następne przybycie: {{time}}",
+        "plannedReturn": "Planowany powrót: {{time}}",
+        "carried": "Niesiona żywność {{food}} · paliwo {{fuel}}",
+        "returned": "Patrol wrócił. Pozostała żywność {{food}} · paliwo {{fuel}} dodane w granicach pojemności magazynu.",
+        "away": "Twoje armie polowe wykonują misje. Poczekaj na powrót lub przygotuj kolejną armię polową z jednostkami."
+      },
+      "missionStates": {
+        "outbound": "W drodze do celu",
+        "returning": "W drodze powrotnej",
+        "completed": "Powróciła"
       }
     }
   }

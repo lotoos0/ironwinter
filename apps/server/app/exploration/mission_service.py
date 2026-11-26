@@ -1,0 +1,114 @@
+from datetime import UTC, datetime
+from uuid import UUID, uuid5
+
+from fastapi import HTTPException
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.cities.models import Balance, City, Ledger
+from app.cities.service import notify, own_city, world_clock
+from app.combat.engine import Stack
+from app.combat.snapshot import fingerprint
+from app.content import Catalog
+from app.economy.engine import INVENTORY_DENOMINATOR as Q
+from app.economy.kernel import replan_city
+from app.exploration.mission_queue import decode, plan_adapter
+from app.exploration.mission_schemas import DispatchScout, MissionQuote, MissionView
+from app.exploration.missions import Mission
+from app.exploration.models import CityPosition
+from app.exploration.schemas import Position
+from app.exploration.travel import TravelPlan, consume, initial_supplies, plan_travel
+from app.military.models import Army, UnitStack
+from app.military.service import own_army, prepare
+from app.simulation.clock import game_time
+from app.worlds.models import World
+from app.worlds.schemas import CommandResult
+from app.worlds.service import clock_view, member, world_catalog
+
+
+def quoted_plan(db: Session, world: World, city: City, catalog: Catalog, body: DispatchScout, now_us: int) -> TravelPlan:
+    if catalog.exploration is None or catalog.military is None:
+        raise HTTPException(409, "exploration_not_active")
+    army = own_army(db, city, body.army_id)
+    if army.kind != "field":
+        raise HTTPException(409, "mission_field_army_required")
+    position = db.get(CityPosition, (world.id, city.id))
+    if position is None:
+        raise RuntimeError("Exploration city has no position")
+    if (body.x, body.y) == (position.x, position.y):
+        raise HTTPException(422, "mission_same_tile")
+    stacks = tuple(Stack(s.unit, s.unit, s.count, s.wound_milli) for s in db.scalars(select(UnitStack).where(
+        UnitStack.world_id == world.id, UnitStack.army_id == army.id, UnitStack.count > 0).order_by(UnitStack.unit)))
+    if not stacks:
+        raise HTTPException(409, "army_empty")
+    try:
+        plan = plan_travel(world.seed, catalog.exploration, catalog.military, stacks,
+                           (position.x, position.y), (body.x, body.y), now_us)
+        initial_supplies(plan)
+    except ValueError as error:
+        if str(error) in {"rail_requires_tracks", "mission_cargo_capacity"}:
+            raise HTTPException(409, str(error)) from error
+        raise
+    return plan
+
+
+def quote(db: Session, world: World, account_id: UUID, body: DispatchScout) -> MissionQuote:
+    member(db, world.id, account_id)
+    city, catalog = own_city(db, world.id, account_id), world_catalog(db, world)
+    plan = quoted_plan(db, world, city, catalog, body, game_time(world_clock(db, world), datetime.now(UTC)))
+    return MissionQuote(army_id=body.army_id, target=Position(x=body.x, y=body.y), duration_us=plan.duration_us,
+        outward_us=sum(plan.durations_us[:plan.turn_index]), cost=plan.costs,
+        cargo_milli=plan.cargo_milli, vision=plan.vision, speed=plan.speed)
+
+
+def dispatch(db: Session, world: World, account_id: UUID, key: UUID, body: DispatchScout) -> CommandResult:
+    city, catalog, now = prepare(db, world, account_id, body)
+    started = game_time(world_clock(db, world), now)
+    plan = quoted_plan(db, world, city, catalog, body, started)
+    army = own_army(db, city, body.army_id)
+    # Release unused city military buffers before reserving the carried stock;
+    # civilian emergency allocations remain unavailable to this command.
+    army.status = "deployed"
+    db.flush()
+    state = replan_city(db, world, city, catalog)
+    assert state.plan is not None
+    civilian_target = state.plan.food_need * state.reserve_hours * state.speed * Q
+    protected_food = max(0, civilian_target - state.plan.buffers["food"].remaining)
+    balances = {r: db.get(Balance, (world.id, city.id, r)) for r in plan.costs}
+    if (state.stocks["food"] - protected_food < plan.costs["food"] * Q
+            or any(b is None or b.amount < plan.costs[r] for r, b in balances.items())):
+        raise HTTPException(409, "mission_insufficient_supplies")
+    mission_id = uuid5(world.id, "scout:" + str(account_id) + ":" + str(key))
+    for resource, cost in plan.costs.items():
+        balance = balances[resource]
+        assert balance is not None
+        balance.amount -= cost
+        if cost:
+            db.add(Ledger(world_id=world.id, city_id=city.id, resource=resource, delta=-cost,
+                reason="mission_supply_reservation", correlation_id=mission_id, game_us=started))
+    payload = plan_adapter.dump_python(plan, mode="json")
+    mission = Mission(id=mission_id, world_id=world.id, city_id=city.id, account_id=account_id, army_id=army.id,
+        catalog_id=world.catalog_id, kind="scout", status="outbound", started_us=started, settled_us=started,
+        due_us=started + plan.durations_us[0], step=0, plan=payload, plan_hash=fingerprint(payload),
+        supplies=initial_supplies(plan), returned={})
+    db.add(mission)
+    db.flush()
+    replan_city(db, world, city, catalog)
+    clock = world_clock(db, world)
+    clock.revision += 1
+    notify(db, city, clock, "mission_dispatched", mission.id)
+    return CommandResult(world_id=world.id, clock=clock_view(clock, now), result={"mission_id": str(mission.id)})
+
+
+def mission_view(mission: Mission, army: Army, now_us: int) -> MissionView:
+    plan = decode(mission)
+    at = plan.points[mission.step]
+    target = plan.points[plan.turn_index]
+    until = max(mission.settled_us, min(now_us, mission.due_us))
+    supplies = mission.supplies if mission.status == "completed" else consume(plan, mission.supplies, until - mission.settled_us)
+    return MissionView(id=mission.id, army_id=army.id, army_name=army.name, kind="scout", status=mission.status,
+        target=Position(x=target[0], y=target[1]), position=Position(x=at[0], y=at[1]), started_us=mission.started_us,
+        next_due_us=mission.due_us, return_us=mission.started_us + plan.duration_us, observed_us=until,
+        step=mission.step, total_steps=len(plan.durations_us), catching_up=mission.status != "completed" and mission.due_us <= now_us,
+        supplies_milli={r: amount // Q for r, amount in supplies.items()}, reserved_milli=plan.costs,
+        returned_milli={r: amount // Q for r, amount in mission.returned.items()})

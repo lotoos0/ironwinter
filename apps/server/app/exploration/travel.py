@@ -33,9 +33,10 @@ class TravelPlan:
 
 def plan_travel(seed: int, rules: ExplorationRules, military: MilitaryCatalog, stacks: tuple[Stack, ...],
                 start: Point, target: Point, started_us: int) -> TravelPlan:
-    if not stacks or start == target or started_us < 0:
+    if not stacks or start == target or type(started_us) is not int or started_us < 0:
         raise ValueError("Empty army or invalid journey")
-    if any(s.unit not in military.units or s.count < 1 for s in stacks):
+    if (len({s.unit for s in stacks}) != len(stacks)
+            or any(s.unit not in military.units or type(s.count) is not int or not 1 <= s.count <= 1_000_000 for s in stacks)):
         raise ValueError("Invalid travelling stack")
     definitions = [military.units[s.unit] for s in stacks]
     if any(d.movement == "rail" for d in definitions):
@@ -63,7 +64,8 @@ def plan_travel(seed: int, rules: ExplorationRules, military: MilitaryCatalog, s
 
 def consume(plan: TravelPlan, supplies: dict[str, int], elapsed_us: int) -> dict[str, int]:
     """Amounts use the same Q numerator as city stock, so refunds retain fractions."""
-    if elapsed_us < 0 or set(supplies) != {"food", "fuel"} or any(v < 0 for v in supplies.values()):
+    if (type(elapsed_us) is not int or elapsed_us < 0 or set(supplies) != {"food", "fuel"}
+            or any(type(v) is not int or v < 0 for v in supplies.values())):
         raise ValueError("Invalid mission supplies/time")
     consumed = {resource: rate * elapsed_us * FACTOR
                 for resource, rate in (("food", plan.food_per_hour), ("fuel", plan.fuel_per_hour))}

@@ -7,12 +7,13 @@ from app.content import Catalog
 from app.economy.engine import FACTOR, State, Trace, advance, ceil_div, release_plan
 from app.economy.models import EconomyCheckpoint
 from app.economy.persistence import load_state, save_state
-from app.economy.timeline import TimelineTrace, WorkOrder, advance_timeline
+from app.economy.timeline import TimelineTrace, WorkOrder, advance_timeline, merge_trace
 from app.simulation.models import Job, Outbox, ScheduledEvent
 from app.weather.engine import HOUR_US
 from app.weather.persistence import save_weather
 from app.worlds.models import World, WorldClock
 from app.military.persistence import complete_recruitment
+from app.exploration.missions import Mission
 
 
 def replan_city(db: Session, world: World, city: City, catalog: Catalog) -> State:
@@ -46,12 +47,47 @@ def project_timeline(db: Session, world: World, city: City, catalog: Catalog, ta
                      *, max_segments: int = 128) -> tuple[State, list[WorkOrder], TimelineTrace]:
     state = load_state(db, world, city, catalog)
     _, orders = work_orders(db, world, city)
-    result = advance_timeline(state, catalog, orders, target_us, max_segments=max_segments)
+    boundary = None
+    if catalog.exploration is not None:
+        from app.exploration.mission_queue import next_mission
+        boundary = next_mission(db, world.id, city.id)
+    pending = boundary is not None and boundary.due_us <= target_us
+    projected_target = min(target_us, boundary.due_us) if pending and boundary else target_us
+    result = advance_timeline(state, catalog, orders, projected_target, max_segments=max_segments)
+    result.pending_events = pending
     return state, orders, result
 
 
 def settle_timeline(db: Session, world: World, city: City, catalog: Catalog, target_us: int,
                     *, max_segments: int = 128) -> tuple[State, TimelineTrace]:
+    if max_segments < 1:
+        raise ValueError("Invalid city timeline budget")
+    if catalog.exploration is None:
+        return settle_economy_timeline(db, world, city, catalog, target_us, max_segments=max_segments)
+    from app.exploration.mission_queue import apply_step, next_mission
+    total = TimelineTrace()
+    for _ in range(128):
+        mission = next_mission(db, world.id, city.id)
+        boundary = min(target_us, mission.due_us) if mission else target_us
+        state, part = settle_economy_timeline(db, world, city, catalog, boundary,
+            max_segments=max(1, max_segments - total.economy.segments))
+        merge_trace(total.economy, part.economy)
+        total.completed.extend(part.completed)
+        if state.time_us < boundary:
+            total.pending_events = mission is not None and mission.due_us <= target_us
+            return state, total
+        if mission is None or mission.due_us > target_us:
+            return state, total
+        apply_step(db, world, city, catalog, mission)
+        if total.economy.segments >= max_segments:
+            break
+    remaining = next_mission(db, world.id, city.id)
+    total.pending_events = remaining is not None and remaining.due_us <= target_us
+    return load_state(db, world, city, catalog), total
+
+
+def settle_economy_timeline(db: Session, world: World, city: City, catalog: Catalog, target_us: int,
+                            *, max_segments: int = 128) -> tuple[State, TimelineTrace]:
     state = load_state(db, world, city, catalog)
     jobs, orders = work_orders(db, world, city)
     result = advance_timeline(state, catalog, orders, target_us, max_segments=max_segments)
@@ -117,11 +153,13 @@ def settle_world(db: Session, world: World, catalog: Catalog, target_us: int,
                               Job.status == "active", ScheduledEvent.world_id == Job.world_id,
                               ScheduledEvent.job_id == Job.id, ScheduledEvent.done.is_(False),
                               ScheduledEvent.due_us <= target_us)
+    due_mission = exists().where(Mission.world_id == world.id, Mission.city_id == EconomyCheckpoint.city_id,
+        Mission.status != "completed", Mission.due_us <= target_us)
     query = select(EconomyCheckpoint).where(EconomyCheckpoint.world_id == world.id)
     if checkpoint_only:
-        query = query.where((EconomyCheckpoint.settled_us < hour) | due_job)
+        query = query.where((EconomyCheckpoint.settled_us < hour) | due_job | due_mission)
     else:
-        query = query.where(EconomyCheckpoint.settled_us < target_us)
+        query = query.where((EconomyCheckpoint.settled_us < target_us) | due_mission)
     checkpoints = list(db.scalars(query.order_by(EconomyCheckpoint.settled_us, EconomyCheckpoint.city_id)
                                   .limit(city_limit + 1)))
     pending = len(checkpoints) > city_limit
@@ -136,10 +174,12 @@ def settle_world(db: Session, world: World, catalog: Catalog, target_us: int,
                 Job.world_id == world.id, Job.city_id == city.id, Job.status == "active",
                 ScheduledEvent.world_id == world.id, ScheduledEvent.done.is_(False),
                 ScheduledEvent.due_us <= target_us).limit(1))
-            if event_due is None:
+            mission_due = db.scalar(select(Mission.id).where(Mission.world_id == world.id, Mission.city_id == city.id,
+                Mission.status != "completed", Mission.due_us <= target_us).limit(1))
+            if event_due is None and mission_due is None:
                 target = hour
-        state, _ = settle_timeline(db, world, city, catalog, target, max_segments=max_segments)
-        pending |= state.time_us < target
+        state, trace = settle_timeline(db, world, city, catalog, target, max_segments=max_segments)
+        pending |= state.time_us < target or trace.pending_events
         latest = max(latest, state.time_us)
     if checkpoints:
         save_weather(db, world, latest)

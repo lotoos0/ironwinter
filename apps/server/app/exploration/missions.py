@@ -1,5 +1,5 @@
 """Durable mission queue; each next tile is a transactional simulation boundary."""
-from typing import Any
+from typing import Any, Literal
 from uuid import UUID
 
 from sqlalchemy import BigInteger, CheckConstraint, ForeignKey, ForeignKeyConstraint, Index, String, text
@@ -27,8 +27,8 @@ class Mission(Base):
     account_id: Mapped[UUID]
     army_id: Mapped[UUID]
     catalog_id: Mapped[str] = mapped_column(String(64), ForeignKey("catalog_versions.id"))
-    kind: Mapped[str] = mapped_column(String(16))
-    status: Mapped[str] = mapped_column(String(16))
+    kind: Mapped[Literal["scout"]] = mapped_column(String(16))
+    status: Mapped[Literal["outbound", "returning", "completed"]] = mapped_column(String(16))
     started_us: Mapped[int] = mapped_column(BigInteger)
     settled_us: Mapped[int] = mapped_column(BigInteger)
     due_us: Mapped[int] = mapped_column(BigInteger)

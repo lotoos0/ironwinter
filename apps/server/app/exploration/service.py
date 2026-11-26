@@ -49,12 +49,12 @@ def observe(db: Session, world: World, account_id: UUID, points: set[Point], gam
     if not points or len(points) > 4096 or game_us < 0 or any(not 0 <= c < 256 for p in points for c in p):
         raise ValueError("Invalid observation extent/time")
     known = contacts(db, world, points)
-    for x, y in sorted(points):
-        statement = insert(Observation).values(world_id=world.id, account_id=account_id, x=x, y=y,
-            observed_us=game_us, payload=intelligence(world, (x, y), known).model_dump(mode="json"))
-        db.execute(statement.on_conflict_do_update(index_elements=[Observation.world_id, Observation.account_id, Observation.x, Observation.y],
-            set_={"observed_us": statement.excluded.observed_us, "payload": statement.excluded.payload},
-            where=Observation.observed_us <= statement.excluded.observed_us))
+    statement = insert(Observation).values([{"world_id":world.id, "account_id":account_id, "x":x, "y":y,
+        "observed_us":game_us, "payload":intelligence(world, (x, y), known).model_dump(mode="json")}
+        for x, y in sorted(points)])
+    db.execute(statement.on_conflict_do_update(index_elements=[Observation.world_id, Observation.account_id, Observation.x, Observation.y],
+        set_={"observed_us": statement.excluded.observed_us, "payload": statement.excluded.payload},
+        where=Observation.observed_us <= statement.excluded.observed_us))
 
 
 def map_view(db: Session, world: World, account_id: UUID, rules: ExplorationRules,
@@ -69,13 +69,19 @@ def map_view(db: Session, world: World, account_id: UUID, rules: ExplorationRule
         raise HTTPException(422, "map_bounds")
     extent = {(cx, cy) for cy in range(top, top + height) for cx in range(left, left + width)}
     visible = circle(origin, rules.city_vision) & extent
+    clock = db.get(WorldClock, world.id)
+    assert clock is not None
+    now = game_time(clock, datetime.now(UTC))
+    from app.exploration.missions import Mission
+    from app.exploration.mission_queue import decode
+    for mission in db.scalars(select(Mission).where(Mission.world_id == world.id, Mission.account_id == account_id,
+            Mission.status != "completed", Mission.due_us > now)):
+        plan = decode(mission)
+        visible |= circle(plan.points[mission.step], plan.vision) & extent
     current_contacts = contacts(db, world, visible)
     history = {(o.x, o.y): o for o in db.scalars(select(Observation).where(
         Observation.world_id == world.id, Observation.account_id == account_id,
         Observation.x.between(left, left + width - 1), Observation.y.between(top, top + height - 1)))}
-    clock = db.get(WorldClock, world.id)
-    assert clock is not None
-    now = game_time(clock, datetime.now(UTC))
     tiles = []
     for point in sorted(extent, key=lambda p: (p[1], p[0])):
         previous = history.get(point)

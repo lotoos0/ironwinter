@@ -4,8 +4,10 @@ import { useTranslation } from 'react-i18next';
 import { api, type City, type Identity } from '../api/client';
 import { ErrorNotice, gameDate } from './common';
 import { MapCanvas } from './MapCanvas';
+import { Missions, ScoutDispatch } from './Scout';
+import type { GameCommand } from './useCommand';
 
-export function WorldMap({ city, identity }: { city: City; identity: Identity }) {
+export function WorldMap({ city, identity, command, stale }: { city: City; identity: Identity; command: GameCommand; stale: boolean }) {
   const { t, i18n } = useTranslation();
   const [viewport, setViewport] = useState<{x: number | null; y: number | null; size: number}>({x:null,y:null,size:16});
   const [selected, setSelected] = useState('');
@@ -42,6 +44,9 @@ export function WorldMap({ city, identity }: { city: City; identity: Identity })
             {tile.intel.city && <><h3>{tile.intel.city.name}</h3><p>{t(`factions.${tile.intel.city.faction}`)}</p></>}
             {tile.observed_us !== null && <p className="muted">{t('mapUI.observed',{time:gameDate(tile.observed_us,i18n.language)})}</p>}
           </> : <p>{t('mapUI.unknownExplanation')}</p>}
+          <ScoutDispatch city={city} identity={identity} command={command} x={tile.x} y={tile.y}
+            atHome={tile.x === data.origin.x && tile.y === data.origin.y} stale={stale || query.isError}/>
         </aside>}</div></>}
+    <Missions city={city} identity={identity}/>
   </section>;
 }

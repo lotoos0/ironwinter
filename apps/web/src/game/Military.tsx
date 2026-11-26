@@ -95,6 +95,7 @@ function ArmyCard({ army, state, city, command, blocked }: { army: ArmyState; st
   const armyName = (item: ArmyState) => item.kind === 'garrison' ? t('militaryUI.garrison') : item.name;
   const valid = stack && Number.isSafeInteger(count) && count >= 1 && count <= stack.count;
   return <section className="panel"><p className="eyebrow">{t(army.kind === 'garrison' ? 'militaryUI.garrison' : 'militaryUI.fieldArmy')}</p><h2>{armyName(army)}</h2>
+    {army.status === 'deployed' && <p className="notice">{t('missionUI.deployed')}</p>}
     {army.units.length === 0 ? <p>{t(army.kind === 'garrison' ? 'militaryUI.emptyGarrison' : 'militaryUI.emptyArmy')}</p> : <><div className="table-scroll"><table><thead><tr><th>{t('militaryUI.unit')}</th><th>{t('militaryUI.count')}</th></tr></thead>
       <tbody>{army.units.map(item => <tr key={item.unit}><td>{t(`units.${item.unit}`)}</td><td>{item.count}</td></tr>)}</tbody></table></div>
       <form onSubmit={event => { event.preventDefault(); const data = new FormData(event.currentTarget);

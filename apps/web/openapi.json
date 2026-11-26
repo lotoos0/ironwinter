@@ -1446,6 +1446,215 @@
         }
       }
     },
+    "/api/v1/worlds/{world_id}/missions/quote": {
+      "get": {
+        "tags": [
+          "exploration"
+        ],
+        "summary": "Preview",
+        "operationId": "preview_api_v1_worlds__world_id__missions_quote_get",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "army_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Army Id"
+            }
+          },
+          {
+            "name": "x",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 255,
+              "minimum": 0,
+              "title": "X"
+            }
+          },
+          {
+            "name": "y",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 255,
+              "minimum": 0,
+              "title": "Y"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MissionQuote"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/worlds/{world_id}/missions/scout": {
+      "post": {
+        "tags": [
+          "exploration"
+        ],
+        "summary": "Scout",
+        "operationId": "scout_api_v1_worlds__world_id__missions_scout_post",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DispatchScout"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/worlds/{world_id}/missions": {
+      "get": {
+        "tags": [
+          "exploration"
+        ],
+        "summary": "Missions",
+        "operationId": "missions_api_v1_worlds__world_id__missions_get",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 25,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MissionView"
+                  },
+                  "title": "Response Missions Api V1 Worlds  World Id  Missions Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/health/live": {
       "get": {
         "summary": "Live",
@@ -2610,6 +2819,47 @@
         ],
         "title": "DemobilizeUnits"
       },
+      "DispatchScout": {
+        "properties": {
+          "expected_revision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Revision"
+          },
+          "army_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Army Id"
+          },
+          "x": {
+            "type": "integer",
+            "maximum": 255.0,
+            "minimum": 0.0,
+            "title": "X"
+          },
+          "y": {
+            "type": "integer",
+            "maximum": 255.0,
+            "minimum": 0.0,
+            "title": "Y"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "army_id",
+          "x",
+          "y"
+        ],
+        "title": "DispatchScout"
+      },
       "EnemyUnit": {
         "properties": {
           "unit": {
@@ -3092,6 +3342,165 @@
           "army_limit"
         ],
         "title": "MilitaryView"
+      },
+      "MissionQuote": {
+        "properties": {
+          "army_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Army Id"
+          },
+          "target": {
+            "$ref": "#/components/schemas/Position"
+          },
+          "duration_us": {
+            "type": "integer",
+            "title": "Duration Us"
+          },
+          "outward_us": {
+            "type": "integer",
+            "title": "Outward Us"
+          },
+          "cost": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Cost"
+          },
+          "cargo_milli": {
+            "type": "integer",
+            "title": "Cargo Milli"
+          },
+          "vision": {
+            "type": "integer",
+            "title": "Vision"
+          },
+          "speed": {
+            "type": "integer",
+            "title": "Speed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "army_id",
+          "target",
+          "duration_us",
+          "outward_us",
+          "cost",
+          "cargo_milli",
+          "vision",
+          "speed"
+        ],
+        "title": "MissionQuote"
+      },
+      "MissionView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "army_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Army Id"
+          },
+          "army_name": {
+            "type": "string",
+            "title": "Army Name"
+          },
+          "kind": {
+            "type": "string",
+            "const": "scout",
+            "title": "Kind"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "outbound",
+              "returning",
+              "completed"
+            ],
+            "title": "Status"
+          },
+          "target": {
+            "$ref": "#/components/schemas/Position"
+          },
+          "position": {
+            "$ref": "#/components/schemas/Position"
+          },
+          "started_us": {
+            "type": "integer",
+            "title": "Started Us"
+          },
+          "next_due_us": {
+            "type": "integer",
+            "title": "Next Due Us"
+          },
+          "return_us": {
+            "type": "integer",
+            "title": "Return Us"
+          },
+          "observed_us": {
+            "type": "integer",
+            "title": "Observed Us"
+          },
+          "step": {
+            "type": "integer",
+            "title": "Step"
+          },
+          "total_steps": {
+            "type": "integer",
+            "title": "Total Steps"
+          },
+          "catching_up": {
+            "type": "boolean",
+            "title": "Catching Up"
+          },
+          "supplies_milli": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Supplies Milli"
+          },
+          "reserved_milli": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Reserved Milli"
+          },
+          "returned_milli": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Returned Milli"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "army_id",
+          "army_name",
+          "kind",
+          "status",
+          "target",
+          "position",
+          "started_us",
+          "next_due_us",
+          "return_us",
+          "observed_us",
+          "step",
+          "total_steps",
+          "catching_up",
+          "supplies_milli",
+          "reserved_milli",
+          "returned_milli"
+        ],
+        "title": "MissionView"
       },
       "PlotView": {
         "properties": {

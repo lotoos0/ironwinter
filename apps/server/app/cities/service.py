@@ -271,8 +271,8 @@ def settle_command(db: Session, world: World, city: City, catalog: Catalog, now:
     if catalog.survival is None:
         return settle_jobs(db, world, now)
     target = game_time(world_clock(db, world), now)
-    state, _ = settle_timeline(db, world, city, catalog, target)
-    return state.time_us < target
+    state, trace = settle_timeline(db, world, city, catalog, target)
+    return state.time_us < target or trace.pending_events
 
 
 def city_view(db: Session, world: World, account_id: UUID) -> CityView:
@@ -284,9 +284,9 @@ def city_view(db: Session, world: World, account_id: UUID) -> CityView:
     projected = None
     projected_orders = {}
     if catalog.survival is not None:
-        projected, orders, _ = project_timeline(db, world, city, catalog, game_time(clock, now))
+        projected, orders, trace = project_timeline(db, world, city, catalog, game_time(clock, now))
         projected_orders = {order.identifier: order for order in orders}
-        catching_up = projected.time_us < game_time(clock, now)
+        catching_up = projected.time_us < game_time(clock, now) or trace.pending_events
     else:
         catching_up = settle_jobs(db, world, now)
     plots = plots_for(db, city)

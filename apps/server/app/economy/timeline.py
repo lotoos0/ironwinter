@@ -26,6 +26,7 @@ class WorkOrder:
 class TimelineTrace:
     economy: Trace = field(default_factory=Trace)
     completed: list[tuple[str, int]] = field(default_factory=list)
+    pending_events: bool = False
 
 
 def merge_trace(total: Trace, part: Trace) -> None:

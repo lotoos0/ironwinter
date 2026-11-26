@@ -2,15 +2,26 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy import select
+from datetime import UTC, datetime
 
 from app.exploration.schemas import MapView
 from app.exploration.service import map_view
 from app.models import LoginSession
-from app.security import DB, current_session, rate_limit
-from app.worlds.service import member, visible_world, world_catalog
+from app.security import DB, command_session, current_session, rate_limit
+from app.worlds.service import execute_command, member, visible_world, world_catalog
+from app.worlds.schemas import CommandResult
+from app.worlds.routes import Key
+from app.cities.service import world_clock
+from app.exploration.mission_schemas import DispatchScout, MissionQuote, MissionView
+from app.exploration.mission_service import dispatch, mission_view, quote
+from app.exploration.missions import Mission
+from app.military.models import Army
+from app.simulation.clock import game_time
 
 router = APIRouter(prefix="/api/v1/worlds", tags=["exploration"])
 Reader = Annotated[LoginSession, Depends(current_session)]
+Commander = Annotated[LoginSession, Depends(command_session)]
 
 
 @router.get("/{world_id}/map", response_model=MapView)
@@ -26,3 +37,30 @@ def chunk(world_id: UUID, db: DB, actor: Reader,
         raise HTTPException(409, "exploration_not_active")
     rate_limit(str(actor.account_id), limit=120, namespace="map-read")
     return map_view(db, world, actor.account_id, rules, x, y, width, height)
+
+
+@router.get("/{world_id}/missions/quote", response_model=MissionQuote)
+def preview(world_id: UUID, army_id: UUID, x: Annotated[int, Query(ge=0, le=255)],
+            y: Annotated[int, Query(ge=0, le=255)], db: DB, actor: Reader) -> MissionQuote:
+    rate_limit(str(actor.account_id), limit=30, namespace="mission-quote")
+    return quote(db, visible_world(db, world_id, actor.account_id, lock=False), actor.account_id,
+                 DispatchScout(army_id=army_id, x=x, y=y))
+
+
+@router.post("/{world_id}/missions/scout", response_model=CommandResult)
+def scout(world_id: UUID, body: DispatchScout, db: DB, actor: Commander, key: Key) -> CommandResult:
+    return execute_command(db, actor.account_id, key, ["scout", str(world_id), body.model_dump(mode="json")],
+        lambda: dispatch(db, visible_world(db, world_id, actor.account_id, lock=True), actor.account_id, key, body))
+
+
+@router.get("/{world_id}/missions", response_model=list[MissionView])
+def missions(world_id: UUID, db: DB, actor: Reader,
+             offset: Annotated[int, Query(ge=0, le=100000)] = 0,
+             limit: Annotated[int, Query(ge=1, le=50)] = 25) -> list[MissionView]:
+    world = visible_world(db, world_id, actor.account_id, lock=False)
+    member(db, world.id, actor.account_id)
+    now = game_time(world_clock(db, world), datetime.now(UTC))
+    rows = db.execute(select(Mission, Army).join(Army, Army.id == Mission.army_id).where(
+        Mission.world_id == world.id, Mission.account_id == actor.account_id)
+        .order_by((Mission.status == "completed"), Mission.started_us.desc(), Mission.id).offset(offset).limit(limit))
+    return [mission_view(mission, army, now) for mission, army in rows]
