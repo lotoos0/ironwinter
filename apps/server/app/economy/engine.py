@@ -98,6 +98,7 @@ class State:
     military_food_per_hour: int = 0
     military_fuel_per_hour: int = 0
     researched: list[str] = field(default_factory=list)
+    faction: str | None = None
 
     def total(self, resource: str) -> int:
         reserved = sum(buffer.remaining for buffer in self.plan.buffers.values()
@@ -199,6 +200,8 @@ def make_plan(state: State, catalog: Catalog, trace: Trace) -> Plan:
                          if catalog.research else 0)
     insulation_bonus = (catalog.research.modifier(state.researched, "insulation_centi")
                         if catalog.research else 0)
+    faction = catalog.faction_profile(state.faction)
+    insulation_bonus += faction.insulation_centi
     nominal = ceil_div(nominal * (1000 - generator_reduction), 1000)
     civilians = state.population - state.mobilized if catalog.military else state.population
     food_need = civilians * rules.food_per_person_hour
@@ -307,7 +310,8 @@ def make_plan(state: State, catalog: Catalog, trace: Trace) -> Plan:
         inputs = {r: scaled(v, building.level, 125) for r, v in economy.recipe.inputs_per_hour.items()}
         outputs = {r: scaled(v, building.level, 125) for r, v in economy.recipe.outputs_per_hour.items()}
         if catalog.research is not None:
-            outputs = {r: v * (1000 + catalog.research.output_bonus(state.researched, r)) // 1000
+            outputs = {r: v * (1000 + min(700, catalog.research.output_bonus(state.researched, r)
+                                          + faction.output_permille.get(r, 0))) // 1000
                        for r, v in outputs.items()}
         if building.kind == "command_center":
             outputs = {r: v * state.population // rules.tax_population_basis for r, v in outputs.items()}

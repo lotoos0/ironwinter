@@ -49,6 +49,7 @@ def research_factor(state: State, catalog: Catalog, plot: int) -> int:
     assert state.plan is not None
     base = state.plan.operating_factors.get(plot, 0)
     bonus = catalog.research.modifier(state.researched, "research_speed_permille") if catalog.research else 0
+    bonus = max(-200, min(500, bonus + catalog.faction_profile(state.faction).research_speed_permille))
     return base * (1000 + bonus) // 1000
 
 
@@ -118,7 +119,8 @@ def finish_order(state: State, catalog: Catalog, order: WorkOrder) -> None:
         return
     if order.kind == "recruitment":
         assert catalog.military is not None and order.unit is not None
-        state.military_fuel_per_hour += catalog.military.units[order.unit].fuel_per_hour * order.count
+        state.military_fuel_per_hour += catalog.faction_profile(state.faction).stationed_fuel(
+            catalog.military.units[order.unit].fuel_per_hour) * order.count
         order.completed_us, order.paused_reason, order.work_residual = state.time_us, None, 0
         return
     building = next((b for b in state.buildings if b.number == order.plot), None)

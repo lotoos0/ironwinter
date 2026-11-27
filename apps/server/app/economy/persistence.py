@@ -13,7 +13,7 @@ from app.economy.engine import (
 from app.economy.models import EconomyCheckpoint, WorkforcePriority
 from app.economy.snapshot import export_snapshot, restore_snapshot
 from app.simulation.models import Job
-from app.worlds.models import World, WorldClock
+from app.worlds.models import Membership, World, WorldClock
 
 
 def balances_for(db: Session, city: City) -> dict[str, Balance]:
@@ -44,6 +44,9 @@ def load_state(db: Session, world: World, city: City, catalog: Catalog) -> State
     data["buildings"] = [vars(building) for building in building_states(plots_for(db, city))]
     data["population"] = city.population
     data["region"] = city.region
+    membership = db.get(Membership, (world.id, city.account_id))
+    assert membership is not None
+    data["faction"] = membership.faction if catalog.faction_rules else None
     data["priorities"] = list(db.scalars(select(WorkforcePriority.sector).where(
         WorkforcePriority.world_id == world.id, WorkforcePriority.city_id == city.id,
     ).order_by(WorkforcePriority.priority)))
@@ -86,7 +89,7 @@ def save_state(db: Session, world: World, city: City, catalog: Catalog, state: S
     assert catalog.survival is not None
     city.workforce = max(0, state.population * catalog.survival.workforce_percent // 100 - state.mobilized)
     payload = export_snapshot(state, catalog)
-    for derived in ("stocks", "buildings", "population", "region", "priorities", "construction_jobs"):
+    for derived in ("stocks", "buildings", "population", "region", "priorities", "construction_jobs", "faction"):
         payload["state"].pop(derived)
     if catalog.research is not None:
         payload["state"].pop("researched")
@@ -115,13 +118,16 @@ def initialize_state(db: Session, world: World, city: City, catalog: Catalog, ga
         raise RuntimeError("Invalid economy initialization")
     clock = db.get(WorldClock, world.id)
     assert clock is not None
+    membership = db.get(Membership, (world.id, city.account_id))
+    assert membership is not None
     for priority, sector in enumerate(SECTORS):
         db.add(WorkforcePriority(world_id=world.id, city_id=city.id, sector=sector, priority=priority))
     state = State(game_us,
                   {resource: balance.amount * INVENTORY_DENOMINATOR + balance.residual
                    for resource, balance in balances_for(db, city).items()},
                   building_states(plots_for(db, city)), world.seed, city.region, speed=clock.speed,
-                  population=city.population, reserve_hours=catalog.survival.reserve_real_hours)
+                  population=city.population, reserve_hours=catalog.survival.reserve_real_hours,
+                  faction=membership.faction if catalog.faction_rules else None)
     trace = advance(state, catalog, game_us)
     save_state(db, world, city, catalog, state, trace)
     return state

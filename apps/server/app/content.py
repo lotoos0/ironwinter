@@ -10,6 +10,7 @@ from app.exploration.rules import ExplorationRules
 from app.npc.rules import NpcRules
 from app.outposts.rules import OutpostRules
 from app.research.rules import ResearchRules
+from app.factions.rules import FactionRules
 
 RESOURCE_IDS = ("coal", "oil", "ore", "steel", "fuel", "food", "components", "credits")
 SECTORS = ("heating", "food", "extraction", "industry", "civic", "construction")
@@ -94,6 +95,7 @@ class Catalog(BaseModel):
     npc: NpcRules | None = None
     outposts: OutpostRules | None = None
     research: ResearchRules | None = None
+    faction_rules: dict[str, FactionRules] = Field(default_factory=dict)
 
     @model_validator(mode="after")
     def validate_references(self) -> "Catalog":
@@ -196,7 +198,20 @@ class Catalog(BaseModel):
                 if any(self.military.units[unit].faction not in {None, technology.faction}
                        for unit in technology.unlock_units):
                     raise ValueError("Technology cannot unlock a foreign faction unit")
+        if self.faction_rules:
+            if self.research is None or set(self.faction_rules) != set(self.factions):
+                raise ValueError("Faction effects require research and all four factions")
+            if any(not set(profile.output_permille) <= set(RESOURCE_IDS) for profile in self.faction_rules.values()):
+                raise ValueError("Unknown faction production resource")
         return self
+
+    def faction_profile(self, faction: str | None) -> FactionRules:
+        if not self.faction_rules:
+            return FactionRules()
+        if faction not in self.faction_rules:
+            raise ValueError("Missing or unknown city faction")
+        assert faction is not None
+        return self.faction_rules[faction]
 
 
 def canonical(value: object) -> str:
