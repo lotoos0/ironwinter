@@ -1,0 +1,504 @@
+{
+  "catalog_id": "15eceb5d1c5ace07e7c62a3dc41519961abf74e53a1064c61388bbeb1c917e17",
+  "cases": [
+    {
+      "carriers_trained": 1,
+      "coal_milli": 4059916,
+      "collected_coal_q": 1313013600000000000000000,
+      "elapsed_real_seconds": 33434,
+      "faction": "black_oil",
+      "food_milli": 1816538,
+      "minimum_condition": 1000,
+      "morale": 982,
+      "population": 100,
+      "post_level": 2,
+      "reserve_real_hours": 1,
+      "riflemen_trained": 3,
+      "seed": 913,
+      "simulation_us": 33434000000,
+      "speed": 1,
+      "surviving_units": {
+        "frost_riflemen": 3,
+        "supply_crawler": 1
+      },
+      "victories": [
+        {
+          "battle_id": "08c397c2-40b0-54f8-8bbc-b58127dc3337",
+          "stage": 2
+        }
+      ],
+      "workforce": 51,
+      "world_id": "322a70be-f189-460d-96d9-95192634bc68"
+    },
+    {
+      "carriers_trained": 1,
+      "coal_milli": 3907608,
+      "collected_coal_q": 957722400000000000000000,
+      "elapsed_real_seconds": 34936,
+      "faction": "eternal_flame",
+      "food_milli": 1810461,
+      "minimum_condition": 997,
+      "morale": 982,
+      "population": 100,
+      "post_level": 2,
+      "reserve_real_hours": 1,
+      "riflemen_trained": 3,
+      "seed": 1113,
+      "simulation_us": 34936000000,
+      "speed": 1,
+      "surviving_units": {
+        "frost_riflemen": 3,
+        "supply_crawler": 1
+      },
+      "victories": [
+        {
+          "battle_id": "ed24502a-4c0d-5187-b0b2-7a739abbe0b8",
+          "stage": 2
+        }
+      ],
+      "workforce": 51,
+      "world_id": "7d8eb958-5c15-451f-8494-08f7024cf995"
+    },
+    {
+      "carriers_trained": 1,
+      "coal_milli": 3923163,
+      "collected_coal_q": 905770800000000000000000,
+      "elapsed_real_seconds": 33756,
+      "faction": "foundry",
+      "food_milli": 1810764,
+      "minimum_condition": 993,
+      "morale": 982,
+      "population": 100,
+      "post_level": 2,
+      "reserve_real_hours": 1,
+      "riflemen_trained": 3,
+      "seed": 1213,
+      "simulation_us": 33756000000,
+      "speed": 1,
+      "surviving_units": {
+        "frost_riflemen": 3,
+        "supply_crawler": 1
+      },
+      "victories": [
+        {
+          "battle_id": "6a959332-249f-5acc-8b40-fb49d5046915",
+          "stage": 2
+        }
+      ],
+      "workforce": 51,
+      "world_id": "06c4ee59-e548-4158-b839-4c2ade6215e2"
+    },
+    {
+      "carriers_trained": 1,
+      "coal_milli": 4020319,
+      "collected_coal_q": 1313013600000000000000000,
+      "elapsed_real_seconds": 34061,
+      "faction": "iron_rail",
+      "food_milli": 1809742,
+      "minimum_condition": 996,
+      "morale": 982,
+      "population": 100,
+      "post_level": 2,
+      "reserve_real_hours": 1,
+      "riflemen_trained": 3,
+      "seed": 1013,
+      "simulation_us": 34061000000,
+      "speed": 1,
+      "surviving_units": {
+        "frost_riflemen": 3,
+        "supply_crawler": 1
+      },
+      "victories": [
+        {
+          "battle_id": "875a9433-98bf-5499-9d28-423dabb031a5",
+          "stage": 2
+        }
+      ],
+      "workforce": 51,
+      "world_id": "3689848e-7edb-4797-8a93-56065123cf21"
+    },
+    {
+      "carriers_trained": 2,
+      "coal_milli": 3354290,
+      "collected_coal_q": 1348635600000000000000000,
+      "elapsed_real_seconds": 8468,
+      "faction": "black_oil",
+      "food_milli": 1685429,
+      "minimum_condition": 1000,
+      "morale": 978,
+      "population": 100,
+      "post_level": 2,
+      "reserve_real_hours": 1,
+      "riflemen_trained": 3,
+      "seed": 917,
+      "simulation_us": 42344000000,
+      "speed": 5,
+      "surviving_units": {
+        "frost_riflemen": 3,
+        "supply_crawler": 2
+      },
+      "victories": [
+        {
+          "battle_id": "81f6af72-0d86-5597-9fa0-170e5312d60c",
+          "stage": 2
+        }
+      ],
+      "workforce": 49,
+      "world_id": "fbfef8c5-c152-4db6-9263-9b2e4241d853"
+    },
+    {
+      "carriers_trained": 2,
+      "coal_milli": 3302652,
+      "collected_coal_q": 1207357200000000000000000,
+      "elapsed_real_seconds": 8467,
+      "faction": "eternal_flame",
+      "food_milli": 1685593,
+      "minimum_condition": 993,
+      "morale": 978,
+      "population": 100,
+      "post_level": 2,
+      "reserve_real_hours": 1,
+      "riflemen_trained": 3,
+      "seed": 1117,
+      "simulation_us": 42339000000,
+      "speed": 5,
+      "surviving_units": {
+        "frost_riflemen": 3,
+        "supply_crawler": 2
+      },
+      "victories": [
+        {
+          "battle_id": "5011d658-a22f-5f25-aa71-c3ee994bd4fa",
+          "stage": 2
+        }
+      ],
+      "workforce": 49,
+      "world_id": "1d86fbe5-60e7-4709-9dd5-7d874efa5b8e"
+    },
+    {
+      "carriers_trained": 2,
+      "coal_milli": 3217400,
+      "collected_coal_q": 919861200000000000000000,
+      "elapsed_real_seconds": 8590,
+      "faction": "foundry",
+      "food_milli": 1682333,
+      "minimum_condition": 998,
+      "morale": 996,
+      "population": 100,
+      "post_level": 2,
+      "reserve_real_hours": 1,
+      "riflemen_trained": 3,
+      "seed": 1217,
+      "simulation_us": 42950000000,
+      "speed": 5,
+      "surviving_units": {
+        "frost_riflemen": 3,
+        "supply_crawler": 2
+      },
+      "victories": [
+        {
+          "battle_id": "88281742-8fc6-5ec6-8f12-c494fd7578ef",
+          "stage": 2
+        }
+      ],
+      "workforce": 49,
+      "world_id": "ea6e0ede-f1f0-4a7b-ac2d-163248757517"
+    },
+    {
+      "carriers_trained": 2,
+      "coal_milli": 3232376,
+      "collected_coal_q": 977299200000000000000000,
+      "elapsed_real_seconds": 8544,
+      "faction": "iron_rail",
+      "food_milli": 1685740,
+      "minimum_condition": 991,
+      "morale": 978,
+      "population": 100,
+      "post_level": 2,
+      "reserve_real_hours": 1,
+      "riflemen_trained": 3,
+      "seed": 1017,
+      "simulation_us": 42724000000,
+      "speed": 5,
+      "surviving_units": {
+        "frost_riflemen": 3,
+        "supply_crawler": 2
+      },
+      "victories": [
+        {
+          "battle_id": "a993741f-992a-5eaf-a290-a50e435fc66f",
+          "stage": 2
+        }
+      ],
+      "workforce": 49,
+      "world_id": "a4ab000d-6439-4efa-b07f-5f111b79ff85"
+    },
+    {
+      "carriers_trained": 4,
+      "coal_milli": 2184646,
+      "collected_coal_q": 1339704000000000000000000,
+      "elapsed_real_seconds": 6104,
+      "faction": "black_oil",
+      "food_milli": 1499092,
+      "minimum_condition": 996,
+      "morale": 968,
+      "population": 100,
+      "post_level": 2,
+      "reserve_real_hours": 1,
+      "riflemen_trained": 3,
+      "seed": 922,
+      "simulation_us": 61040000000,
+      "speed": 10,
+      "surviving_units": {
+        "frost_riflemen": 3,
+        "supply_crawler": 4
+      },
+      "victories": [
+        {
+          "battle_id": "4d857ec2-9717-5be7-a8bf-6db436fe4a1f",
+          "stage": 3
+        }
+      ],
+      "workforce": 45,
+      "world_id": "95b13b6f-f468-4d3a-8f51-a71948692836"
+    },
+    {
+      "carriers_trained": 4,
+      "coal_milli": 2184575,
+      "collected_coal_q": 1386172800000000000000000,
+      "elapsed_real_seconds": 6113,
+      "faction": "eternal_flame",
+      "food_milli": 1499405,
+      "minimum_condition": 1000,
+      "morale": 968,
+      "population": 100,
+      "post_level": 2,
+      "reserve_real_hours": 1,
+      "riflemen_trained": 3,
+      "seed": 1122,
+      "simulation_us": 61130000000,
+      "speed": 10,
+      "surviving_units": {
+        "frost_riflemen": 3,
+        "supply_crawler": 4
+      },
+      "victories": [
+        {
+          "battle_id": "fa6f746b-395f-5b06-96f6-b98897e1b737",
+          "stage": 3
+        }
+      ],
+      "workforce": 45,
+      "world_id": "9083062f-7f8d-4bf6-8f89-75561c55f080"
+    },
+    {
+      "carriers_trained": 4,
+      "coal_milli": 2222603,
+      "collected_coal_q": 1386172800000000000000000,
+      "elapsed_real_seconds": 6023,
+      "faction": "foundry",
+      "food_milli": 1493520,
+      "minimum_condition": 997,
+      "morale": 968,
+      "population": 100,
+      "post_level": 2,
+      "reserve_real_hours": 1,
+      "riflemen_trained": 3,
+      "seed": 1222,
+      "simulation_us": 60230000000,
+      "speed": 10,
+      "surviving_units": {
+        "frost_riflemen": 3,
+        "supply_crawler": 4
+      },
+      "victories": [
+        {
+          "battle_id": "792150e0-ee3c-5b60-a11c-6e709bcb3ea5",
+          "stage": 3
+        }
+      ],
+      "workforce": 45,
+      "world_id": "b858dd3f-476b-4e46-addc-92da5ce295e6"
+    },
+    {
+      "carriers_trained": 4,
+      "coal_milli": 2197527,
+      "collected_coal_q": 1386172800000000000000000,
+      "elapsed_real_seconds": 6023,
+      "faction": "iron_rail",
+      "food_milli": 1493820,
+      "minimum_condition": 997,
+      "morale": 968,
+      "population": 100,
+      "post_level": 2,
+      "reserve_real_hours": 1,
+      "riflemen_trained": 3,
+      "seed": 1022,
+      "simulation_us": 60230000000,
+      "speed": 10,
+      "surviving_units": {
+        "frost_riflemen": 3,
+        "supply_crawler": 4
+      },
+      "victories": [
+        {
+          "battle_id": "c5f6a0d5-743b-5553-b35b-8b5a618b87ba",
+          "stage": 3
+        }
+      ],
+      "workforce": 45,
+      "world_id": "357bd38a-ed2c-4956-b03d-03b40f6fa440"
+    }
+  ],
+  "by_speed": {
+    "1": {
+      "elapsed_real_seconds": {
+        "min": 33434,
+        "p50": 34061,
+        "max": 34936
+      },
+      "simulation_us": {
+        "min": 33434000000,
+        "p50": 34061000000,
+        "max": 34936000000
+      },
+      "population": {
+        "min": 100,
+        "p50": 100,
+        "max": 100
+      },
+      "morale": {
+        "min": 982,
+        "p50": 982,
+        "max": 982
+      },
+      "minimum_condition": {
+        "min": 993,
+        "p50": 997,
+        "max": 1000
+      },
+      "coal_milli": {
+        "min": 3907608,
+        "p50": 4020319,
+        "max": 4059916
+      },
+      "food_milli": {
+        "min": 1809742,
+        "p50": 1810764,
+        "max": 1816538
+      }
+    },
+    "5": {
+      "elapsed_real_seconds": {
+        "min": 8467,
+        "p50": 8544,
+        "max": 8590
+      },
+      "simulation_us": {
+        "min": 42339000000,
+        "p50": 42724000000,
+        "max": 42950000000
+      },
+      "population": {
+        "min": 100,
+        "p50": 100,
+        "max": 100
+      },
+      "morale": {
+        "min": 978,
+        "p50": 978,
+        "max": 996
+      },
+      "minimum_condition": {
+        "min": 991,
+        "p50": 998,
+        "max": 1000
+      },
+      "coal_milli": {
+        "min": 3217400,
+        "p50": 3302652,
+        "max": 3354290
+      },
+      "food_milli": {
+        "min": 1682333,
+        "p50": 1685593,
+        "max": 1685740
+      }
+    },
+    "10": {
+      "elapsed_real_seconds": {
+        "min": 6023,
+        "p50": 6104,
+        "max": 6113
+      },
+      "simulation_us": {
+        "min": 60230000000,
+        "p50": 61040000000,
+        "max": 61130000000
+      },
+      "population": {
+        "min": 100,
+        "p50": 100,
+        "max": 100
+      },
+      "morale": {
+        "min": 968,
+        "p50": 968,
+        "max": 968
+      },
+      "minimum_condition": {
+        "min": 996,
+        "p50": 997,
+        "max": 1000
+      },
+      "coal_milli": {
+        "min": 2184575,
+        "p50": 2197527,
+        "max": 2222603
+      },
+      "food_milli": {
+        "min": 1493520,
+        "p50": 1499092,
+        "max": 1499405
+      }
+    }
+  },
+  "case_count": 12,
+  "policy": {
+    "civilian_reserve_real_hours": 1,
+    "automatic_emergency": true,
+    "priorities": [
+      "heating",
+      "food",
+      "industry",
+      "civic",
+      "construction",
+      "extraction"
+    ],
+    "carriers_by_speed": {
+      "1": 1,
+      "5": 2,
+      "10": 4
+    },
+    "riflemen": 3
+  },
+  "gates": {
+    "minimum_population": 95,
+    "minimum_morale": 700,
+    "minimum_condition": 900,
+    "real_own_post_level": 2,
+    "actual_npc_victory_and_replay": true,
+    "no_artificial_resource_grants": true
+  },
+  "reproduction": [
+    "docker compose run --rm test sh -c '.venv/bin/pytest tests/test_m4_progression.py -q -s -x -k common_unit'",
+    "Capture stdout to a log, then run tools/m4_progression_report.py LOG OUTPUT."
+  ],
+  "limitations": [
+    "Finite common-unit functional progression; not faction-modifier, unique-unit, economy-optimum or full-release balance certification.",
+    "Uses normal owner-selected one-real-hour reserves and sector priorities, not the default reserve policy.",
+    "Simulation elapsed time is a prescribed audited-advance test schedule, not measured fastest progression or required player attendance.",
+    "Seeded new-world geography/camps are reproducible; fresh UUIDs affect battle variance. Stored battle IDs/replay retain the exact measured fights.",
+    "No civilization AI, public season, 500-player load or complete new-feature offline-survival claim. Those have their own gates."
+  ]
+}

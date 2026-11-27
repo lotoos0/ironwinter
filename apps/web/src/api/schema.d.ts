@@ -1195,7 +1195,7 @@ export interface components {
             reason: string;
             /**
              * Ruleset
-             * @default military-1
+             * @default outposts-1
              * @enum {string}
              */
             ruleset: "foundation-1" | "survival-1" | "military-1" | "exploration-1" | "frontier-1" | "raids-1" | "expeditions-1" | "outposts-1";

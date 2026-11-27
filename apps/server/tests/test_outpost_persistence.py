@@ -20,13 +20,13 @@ from app.worker import process_world
 from tests.test_city import admin_command, command, player
 
 
-def scenario(operator, *, with_post=True, mode="public"):
+def scenario(operator, *, with_post=True, mode="public", speed=1, faction="foundry"):
     created = admin_command(
         operator,
         "/worlds",
         {
             "name": "Remote persistence fixture",
-            "speed": 1,
+            "speed": speed,
             "mode": mode,
             "ruleset": "outposts-1",
             "reason": "Remote production persistence integration fixture",
@@ -39,7 +39,7 @@ def scenario(operator, *, with_post=True, mode="public"):
         version = world.catalog_id
         clock = db.get(WorldClock, wid)
         clock.game_us, clock.paused = 0, True  # Explicit isolated deterministic fixture.
-    joined = command(operator, f"/{wid}/join", {"faction": "foundry", "city_name": "Remote Hearth"})
+    joined = command(operator, f"/{wid}/join", {"faction": faction, "city_name": "Remote Hearth"})
     assert joined.status_code == 200, joined.text
     oid = uuid4()
     if not with_post:

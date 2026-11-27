@@ -24,10 +24,20 @@ from tests.test_expeditions import advance_to
 from tests.test_outpost_persistence import scenario
 
 
-def prepared(operator, *, recruits=1):
-    wid, _ = scenario(operator, with_post=False, mode="development")
+def prepared(operator, *, recruits=1, world_id=None):
+    if world_id is None:
+        wid, _ = scenario(operator, with_post=False, mode="development")
+    else:
+        wid = world_id
+        joined = command(
+            operator, f"/{wid}/join", {"faction": "foundry", "city_name": "Second Claim Hearth"}
+        )
+        assert joined.status_code == 200, joined.text
+    overview = operator.get(f"/api/v1/worlds/{wid}/city")
+    assert overview.status_code == 200, overview.text
+    owned_city_id = UUID(overview.json()["id"])
     with sessions() as db:
-        city = db.scalar(select(City).where(City.world_id == wid))
+        city = db.get(City, owned_city_id)
         city_id = city.id
         position = db.get(CityPosition, (wid, city.id))
         point = (position.x + 3, position.y)
@@ -47,6 +57,9 @@ def prepared(operator, *, recruits=1):
             {"seconds": 1200, "reason": "Finish actual outpost support construction"},
         )
         assert advanced.status_code == 200, advanced.text
+        if advanced.json()["result"]["catching_up"]:
+            for _ in range(8):
+                process_world(wid)
     trained = command(
         operator,
         f"/{wid}/military/recruit",
@@ -66,7 +79,11 @@ def prepared(operator, *, recruits=1):
     assert made.status_code == 200, made.text
     army_id = UUID(made.json()["result"]["army_id"])
     with sessions() as db:
-        garrison = db.scalar(select(Army).where(Army.world_id == wid, Army.kind == "garrison"))
+        garrison = db.scalar(
+            select(Army).where(
+                Army.world_id == wid, Army.city_id == city_id, Army.kind == "garrison"
+            )
+        )
         garrison_id = garrison.id
     moved = command(
         operator,
@@ -472,3 +489,66 @@ def test_stale_empty_intelligence_does_not_leak_hidden_claim_and_arrival_returns
                 )
                 == 0
             )
+
+
+def test_two_real_accounts_race_for_one_site_and_loser_returns_crew_and_cargo():
+    from unittest.mock import patch
+
+    with player(admin=True) as first, player(admin=True) as second:
+        # Real seed46 places the first two fair spawn slots20 tiles apart; no teleport fixture.
+        with patch("app.worlds.service.secrets.randbits", return_value=46):
+            wid, first_city, first_army, body = prepared(first)
+        _, second_city, second_army, _ = prepared(second, world_id=wid)
+        discovered = command(
+            second,
+            f"/{wid}/missions/scout",
+            {"army_id": str(second_army), "x": body["x"], "y": body["y"]},
+        )
+        assert discovered.status_code == 200, discovered.text
+        scout_id = UUID(discovered.json()["result"]["mission_id"])
+        with sessions() as db:
+            scout = db.get(Mission, scout_id)
+            home = scout.started_us + decode(scout).duration_us
+        advance_to(wid, home)
+        competing = {**body, "army_id": str(second_army), "name": "Competing Coal Reach"}
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            jobs = [pool.submit(send, first, wid, body), pool.submit(send, second, wid, competing)]
+            mids = [job.result(timeout=30) for job in jobs]
+        with sessions() as db:
+            end = max(
+                db.get(Mission, mid).started_us + decode(db.get(Mission, mid)).duration_us
+                for mid in mids
+            )
+        advance_to(wid, end)
+        with sessions() as db:
+            missions = [db.get(Mission, mid) for mid in mids]
+            assert sorted(m.outcome for m in missions) == [
+                "outpost_founded",
+                "outpost_site_unavailable",
+            ]
+            assert all(m.status == "completed" and m.personnel == 0 for m in missions)
+            posts = list(db.scalars(select(Outpost).where(Outpost.world_id == wid)))
+            assert len(posts) == 1 and posts[0].crew == 4
+            loser = next(m for m in missions if m.outcome == "outpost_site_unavailable")
+            goods = {
+                r: loser.operation["kit"].get(r, 0) + loser.operation["startup"].get(r, 0)
+                for r in set(loser.operation["kit"]) | set(loser.operation["startup"])
+            }
+            assert loser.delivered == {r: amount * Q for r, amount in goods.items() if amount}
+            assert loser.lost_personnel == 0 and loser.outpost_id is None
+            assert all(db.get(Army, aid).status == "stationed" for aid in (first_army, second_army))
+            assert (
+                db.get(City, first_city).population == db.get(City, second_city).population == 100
+            )
+            assert (
+                db.scalar(
+                    select(func.count())
+                    .select_from(Ledger)
+                    .where(Ledger.world_id == wid, Ledger.reason == "admin_development_grant")
+                )
+                == 0
+            )
+        assert sorted(
+            len(client.get(f"/api/v1/worlds/{wid}/outposts").json()["posts"])
+            for client in (first, second)
+        ) == [0, 1]
