@@ -87,8 +87,8 @@ def test_exact_research_completion_effects_split_checkpoint_and_pause(speed):
     assert stopped.completed_us > HOUR_US
 
 
-def setup(operator, speed=1):
-    response = admin_command(operator, "/worlds", {"name": "Research Integration", "ruleset": "research-1",
+def setup(operator, speed=1, ruleset="research-1"):
+    response = admin_command(operator, "/worlds", {"name": "Research Integration", "ruleset": ruleset,
         "mode": "development", "speed": speed, "reason": "Real research prerequisite and durability test"})
     assert response.status_code == 201, response.text
     wid = UUID(response.json()["world_id"])

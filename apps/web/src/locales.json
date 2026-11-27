@@ -802,7 +802,15 @@
         "consortium_engineering": "Consortium engineering",
         "federation_arsenal": "Federation arsenal",
         "eternal_forge": "Eternal forge",
-        "directorate_automation": "Directorate automation"
+        "directorate_automation": "Directorate automation",
+        "layered_insulation": "Layered insulation",
+        "generator_calibration": "Generator calibration",
+        "sealed_mains": "Sealed boiler circuits",
+        "heat_recovery": "Heat recovery",
+        "thermal_mass": "Thermal mass",
+        "closed_cycle_heating": "Closed-cycle heating",
+        "scientific_method": "Scientific method",
+        "parallel_analysis": "Parallel analysis"
       },
       "researchUI": {
         "title": "Research",
@@ -820,8 +828,15 @@
         "queue": "Research queue",
         "cancel": "Cancel research ({{percent}}% refund, limited by storage)",
         "none": "No active research",
-        "bonus": "Current production bonuses",
-        "preview": "Research preview (M5 in progress)"
+        "bonus": "Completed technology effects",
+        "preview": "Research preview (M5 in progress)",
+        "thermalPreview": "Thermal research preview (M5 in progress)"
+      },
+      "researchModifiers": {
+        "generator_coal_reduction_permille": "Generator coal use −{{value}}%",
+        "utility_coal_reduction_permille": "Power plant coal use −{{value}}%",
+        "insulation_centi": "Building insulation +{{value}} °C",
+        "research_speed_permille": "Research work speed +{{value}}%"
       }
     }
   },
@@ -1628,7 +1643,15 @@
         "consortium_engineering": "Inżynieria Konsorcjum",
         "federation_arsenal": "Arsenał Federacji",
         "eternal_forge": "Wieczna kuźnia",
-        "directorate_automation": "Automatyzacja Dyrektoriatu"
+        "directorate_automation": "Automatyzacja Dyrektoriatu",
+        "layered_insulation": "Izolacja warstwowa",
+        "generator_calibration": "Kalibracja generatora",
+        "sealed_mains": "Szczelne obiegi kotłów",
+        "heat_recovery": "Odzysk ciepła",
+        "thermal_mass": "Masa termiczna",
+        "closed_cycle_heating": "Ogrzewanie w obiegu zamkniętym",
+        "scientific_method": "Metoda naukowa",
+        "parallel_analysis": "Analiza równoległa"
       },
       "researchUI": {
         "title": "Badania",
@@ -1646,8 +1669,15 @@
         "queue": "Kolejka badań",
         "cancel": "Anuluj badania (zwrot {{percent}}%, do pojemności magazynu)",
         "none": "Brak aktywnych badań",
-        "bonus": "Obecne premie produkcji",
-        "preview": "Badania — podgląd (M5 w realizacji)"
+        "bonus": "Efekty ukończonych technologii",
+        "preview": "Badania — podgląd (M5 w realizacji)",
+        "thermalPreview": "Badania termiczne — podgląd (M5 w realizacji)"
+      },
+      "researchModifiers": {
+        "generator_coal_reduction_permille": "Zużycie węgla generatora −{{value}}%",
+        "utility_coal_reduction_permille": "Zużycie węgla elektrowni −{{value}}%",
+        "insulation_centi": "Izolacja budynków +{{value}} °C",
+        "research_speed_permille": "Szybkość badań +{{value}}%"
       }
     }
   }

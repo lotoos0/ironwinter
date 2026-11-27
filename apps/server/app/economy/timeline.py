@@ -44,6 +44,14 @@ def active_orders(orders: list[WorkOrder]) -> list[WorkOrder]:
                   key=lambda order: (order.started_us, order.identifier))
 
 
+def research_factor(state: State, catalog: Catalog, plot: int) -> int:
+    """The same current progress factor drives worker wake-ups and UI estimates."""
+    assert state.plan is not None
+    base = state.plan.operating_factors.get(plot, 0)
+    bonus = catalog.research.modifier(state.researched, "research_speed_permille") if catalog.research else 0
+    return base * (1000 + bonus) // 1000
+
+
 def assign_work(state: State, catalog: Catalog, orders: list[WorkOrder], trace: Trace) -> list[tuple[WorkOrder, int]]:
     active = active_orders(orders)
     construction_count = sum(order.kind in {"construction", "repair"} for order in active)
@@ -71,7 +79,7 @@ def assign_work(state: State, catalog: Catalog, orders: list[WorkOrder], trace: 
                 order.paused_reason = "facility"
             else:
                 order.paused_reason = None
-                running.append((order, plan.operating_factors[order.plot]))
+                running.append((order, research_factor(state, catalog, order.plot)))
             continue
         if order.kind == "recruitment":
             assert catalog.military is not None and order.unit is not None
@@ -182,5 +190,8 @@ def advance_timeline(state: State, catalog: Catalog, orders: list[WorkOrder], ta
         merge_trace(result.economy, advance(state, catalog, boundary, max_segments=1))
         for order, factor in running:
             progress, order.work_residual = divmod((state.time_us - before) * factor + order.work_residual, FACTOR)
-            order.remaining_work_us -= progress
+            # Faster-than-real-time work can finish between integer microseconds.
+            # Discard sub-tick excess at completion instead of creating negative
+            # remaining work or carrying it into another order.
+            order.remaining_work_us = max(0, order.remaining_work_us - progress)
     return result

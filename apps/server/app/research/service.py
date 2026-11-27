@@ -12,6 +12,8 @@ from app.content import RESOURCE_IDS
 from app.economy.engine import FACTOR, INVENTORY_DENOMINATOR as Q, ceil_div
 from app.economy.kernel import project_timeline, replan_city
 from app.economy.persistence import load_state
+from app.economy.timeline import research_factor
+from app.research.rules import MODIFIER_CAPS
 from app.research.schemas import ResearchJob, ResearchOption, ResearchView, StartResearch
 from app.simulation.clock import MICROSECOND, game_time
 from app.simulation.models import Job, ScheduledEvent
@@ -48,7 +50,7 @@ def start(db: Session, world: World, account_id: UUID, body: StartResearch) -> C
             or not set(node.requires) <= set(state.researched)):
         raise HTTPException(409, "research_prerequisites")
     assert state.plan is not None
-    factor = state.plan.operating_factors.get(facility.number, 0)
+    factor = research_factor(state, catalog, facility.number)
     if factor == 0:
         raise HTTPException(409, "research_facility_unavailable")
     cost = {r: amount * catalog.quantity_scale for r, amount in node.cost.items()}
@@ -99,7 +101,7 @@ def overview(db: Session, world: World, account_id: UUID) -> ResearchView:
         status = row.status
         due: int | None = row.due_us
         if order is not None:
-            factor = state.plan.operating_factors.get(row.plot_number, 0)
+            factor = research_factor(state, catalog, row.plot_number)
             if order.completed_us is not None:
                 status, due = "completed", order.completed_us
             elif order.paused_reason or factor == 0:
@@ -129,4 +131,5 @@ def overview(db: Session, world: World, account_id: UUID) -> ResearchView:
         catching_up=state.time_us < game_time(clock, now) or trace.pending_events,
         quantity_scale=catalog.quantity_scale, facility=rules.facility, facility_level=level,
         cancel_refund_percent=catalog.construction.cancel_refund_percent,
-        output_bonuses={r: rules.output_bonus(state.researched, r) for r in RESOURCE_IDS}, options=options, jobs=jobs)
+        output_bonuses={r: rules.output_bonus(state.researched, r) for r in RESOURCE_IDS},
+        modifiers={key: rules.modifier(state.researched, key) for key in MODIFIER_CAPS}, options=options, jobs=jobs)

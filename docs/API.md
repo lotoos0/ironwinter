@@ -12,3 +12,6 @@ GET /worlds/{world_id}/outposts returns only owned posts, projected stocks/net r
 
 
 Research (explicit research-1 worlds): GET /worlds/{world_id}/research projects only the member's city, returning versioned definitions/prerequisites, server-calculated status/blocked reasons/cost/work, actual output bonuses, facility level and bounded own history. It does not write progress. POST on the same path takes technology and optional expected_revision with normal CSRF/session/Idempotency-Key controls. A completed prerequisite set and operating institute are required. Existing POST /jobs/{job_id}/cancel cancels owned research with bounded refunds. Legacy immutable worlds return research_not_active. CityView.research_available gates navigation. Military options include research_requirement/research_unlocked; POST recruit independently enforces technology as well as prior prerequisites.
+
+
+ResearchView.modifiers returns only the owner's completed capped generator/plant coal reductions, insulation in centi-degrees and research speed in permille. Technology.modifiers lists versioned prospective effects. Initial/wake/projected research estimates use the same effective factor as progress. Old research-1 worlds retain their16-node catalog and return zero for these absent effects; other immutable worlds still reject research entirely.

@@ -1221,7 +1221,7 @@ export interface components {
              * @default outposts-1
              * @enum {string}
              */
-            ruleset: "foundation-1" | "survival-1" | "military-1" | "exploration-1" | "frontier-1" | "raids-1" | "expeditions-1" | "outposts-1" | "research-1";
+            ruleset: "foundation-1" | "survival-1" | "military-1" | "exploration-1" | "frontier-1" | "raids-1" | "expeditions-1" | "outposts-1" | "research-1" | "research-2";
         };
         /** Credentials */
         Credentials: {
@@ -2019,6 +2019,10 @@ export interface components {
             output_bonuses: {
                 [key: string]: number;
             };
+            /** Modifiers */
+            modifiers: {
+                [key: string]: number;
+            };
             /** Options */
             options: components["schemas"]["ResearchOption"][];
             /** Jobs */
@@ -2230,6 +2234,10 @@ export interface components {
             };
             /** Unlock Units */
             unlock_units?: string[];
+            /** Modifiers */
+            modifiers?: {
+                [key: string]: number;
+            };
         };
         /** TileIntel */
         TileIntel: {

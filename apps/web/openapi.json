@@ -3865,7 +3865,8 @@
               "raids-1",
               "expeditions-1",
               "outposts-1",
-              "research-1"
+              "research-1",
+              "research-2"
             ],
             "title": "Ruleset",
             "default": "outposts-1"
@@ -5880,6 +5881,13 @@
             "type": "object",
             "title": "Output Bonuses"
           },
+          "modifiers": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Modifiers"
+          },
           "options": {
             "items": {
               "$ref": "#/components/schemas/ResearchOption"
@@ -5905,6 +5913,7 @@
           "facility_level",
           "cancel_refund_percent",
           "output_bonuses",
+          "modifiers",
           "options",
           "jobs"
         ],
@@ -6448,6 +6457,21 @@
             },
             "type": "array",
             "title": "Unlock Units"
+          },
+          "modifiers": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "propertyNames": {
+              "enum": [
+                "generator_coal_reduction_permille",
+                "utility_coal_reduction_permille",
+                "insulation_centi",
+                "research_speed_permille"
+              ]
+            },
+            "type": "object",
+            "title": "Modifiers"
           }
         },
         "additionalProperties": false,

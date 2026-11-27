@@ -7,7 +7,7 @@ from app.content import Catalog
 from app.economy.engine import FACTOR, State, Trace, advance, ceil_div, release_plan
 from app.economy.models import EconomyCheckpoint
 from app.economy.persistence import load_state, save_state
-from app.economy.timeline import TimelineTrace, WorkOrder, advance_timeline, merge_trace
+from app.economy.timeline import TimelineTrace, WorkOrder, advance_timeline, merge_trace, research_factor
 from app.simulation.models import Job, Outbox, ScheduledEvent
 from app.weather.engine import HOUR_US
 from app.weather.persistence import save_weather
@@ -132,6 +132,8 @@ def settle_economy_timeline(db: Session, world: World, city: City, catalog: Cata
             # An estimate while staffed; a paused order wakes at the next hourly
             # allocation boundary. Completion is decided by remaining work only.
             factor = state.plan.operating_factors.get(job.plot_number, FACTOR) if job.kind in {"recruitment", "research"} else FACTOR
+            if job.kind == "research":
+                factor = research_factor(state, catalog, job.plot_number)
             estimate = (state.plan.end_us - state.time_us if order.paused_reason or factor == 0 else
                         ceil_div(order.remaining_work_us * FACTOR - order.work_residual, factor))
             if job.kind in {"recruitment", "research"}:

@@ -193,6 +193,13 @@ def make_plan(state: State, catalog: Catalog, trace: Trace) -> Plan:
     requested = min(state.setting, generator.level, 5)
     nominal = (rules.generator_coal_base * rules.generator_multipliers[requested - 1]
                * (50 + abs(weather.temperature)) + 25000) // 50000
+    generator_reduction = (catalog.research.modifier(state.researched, "generator_coal_reduction_permille")
+                           if catalog.research else 0)
+    utility_reduction = (catalog.research.modifier(state.researched, "utility_coal_reduction_permille")
+                         if catalog.research else 0)
+    insulation_bonus = (catalog.research.modifier(state.researched, "insulation_centi")
+                        if catalog.research else 0)
+    nominal = ceil_div(nominal * (1000 - generator_reduction), 1000)
     civilians = state.population - state.mobilized if catalog.military else state.population
     food_need = civilians * rules.food_per_person_hour
     coal_target = nominal * state.reserve_hours * state.speed * INVENTORY_DENOMINATOR
@@ -204,6 +211,7 @@ def make_plan(state: State, catalog: Catalog, trace: Trace) -> Plan:
     setting = 1 if coal_shortage else requested
     nominal = (rules.generator_coal_base * rules.generator_multipliers[setting - 1]
                * (50 + abs(weather.temperature)) + 25000) // 50000
+    nominal = ceil_div(nominal * (1000 - generator_reduction), 1000)
     # Recompute the reserve target using the emergency setting, avoiding excess demand.
     coal_target = nominal * state.reserve_hours * state.speed * INVENTORY_DENOMINATOR
     buffers: dict[str, Buffer] = {}
@@ -248,12 +256,13 @@ def make_plan(state: State, catalog: Catalog, trace: Trace) -> Plan:
         if not economy.power_supply:
             continue
         factor = workers[str(building.number)] * FACTOR // max(1, catalog.buildings[building.kind].workforce)
-        desired = scaled(economy.utility_coal_per_hour, building.level, 125) * factor // FACTOR
+        nominal_plant = ceil_div(scaled(economy.utility_coal_per_hour, building.level, 125)
+                                 * (1000 - utility_reduction), 1000)
+        desired = nominal_plant * factor // FACTOR
         desired = desired * building.condition // 1000
         if coal_shortage:
             desired = 0
         rate = reserve(f"power:{building.number}", "coal", desired)
-        nominal_plant = scaled(economy.utility_coal_per_hour, building.level, 125)
         power += scaled(economy.power_supply, building.level, 125) * rate // max(1, nominal_plant)
     remaining_power = power
     power_factors: dict[int, int] = {}
@@ -284,7 +293,7 @@ def make_plan(state: State, catalog: Catalog, trace: Trace) -> Plan:
         temperature = (weather.temperature * 100 + rules.heating_per_setting_centi * setting * heating_factor // FACTOR
                        - rules.ring_loss_centi * (building.ring - 1)
                        + min(rules.maximum_local_heat_bonus_centi, bonus)
-                       + economy.insulation_centi * building.level)
+                       + economy.insulation_centi * building.level + insulation_bonus)
         temperatures[building.number] = temperature
         need = catalog.buildings[building.kind].workforce
         work_factor = workers[str(building.number)] * FACTOR // need if need else FACTOR

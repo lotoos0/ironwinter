@@ -3,6 +3,15 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+Modifier = Literal["generator_coal_reduction_permille", "utility_coal_reduction_permille",
+                   "insulation_centi", "research_speed_permille"]
+MODIFIER_CAPS: dict[Modifier, int] = {
+    "generator_coal_reduction_permille": 300,
+    "utility_coal_reduction_permille": 300,
+    "insulation_centi": 600,
+    "research_speed_permille": 500,
+}
+
 
 class Technology(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
@@ -14,6 +23,7 @@ class Technology(BaseModel):
     faction: str | None = None
     output_permille: dict[str, int] = Field(default_factory=dict)
     unlock_units: list[str] = Field(default_factory=list)
+    modifiers: dict[Modifier, int] = Field(default_factory=dict)
 
 
 class ResearchRules(BaseModel):
@@ -29,7 +39,8 @@ class ResearchRules(BaseModel):
             if (not name.isascii() or not name.replace("_", "").isalnum() or len(name) > 40
                     or not node.cost or any(v <= 0 for v in node.cost.values())
                     or any(not 1 <= v <= self.output_cap_permille for v in node.output_permille.values())
-                    or not (node.output_permille or node.unlock_units)
+                    or any(not 1 <= value <= MODIFIER_CAPS[key] for key, value in node.modifiers.items())
+                    or not (node.output_permille or node.unlock_units or node.modifiers)
                     or len(set(node.requires)) != len(node.requires)
                     or len(set(node.unlock_units)) != len(node.unlock_units)):
                 raise ValueError("Invalid technology definition")
@@ -63,3 +74,9 @@ class ResearchRules(BaseModel):
 
     def unit_requirement(self, unit: str) -> str | None:
         return next((name for name, node in self.technologies.items() if unit in node.unlock_units), None)
+
+    def modifier(self, completed: list[str], modifier: Modifier) -> int:
+        if len(set(completed)) != len(completed) or not set(completed) <= self.technologies.keys():
+            raise ValueError("Invalid completed technologies")
+        return min(MODIFIER_CAPS[modifier],
+                   sum(self.technologies[name].modifiers.get(modifier, 0) for name in completed))

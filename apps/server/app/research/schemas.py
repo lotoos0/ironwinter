@@ -37,5 +37,6 @@ class ResearchView(BaseModel):
     facility_level: int
     cancel_refund_percent: int
     output_bonuses: dict[str, int]
+    modifiers: dict[str, int]
     options: list[ResearchOption]
     jobs: list[ResearchJob]
