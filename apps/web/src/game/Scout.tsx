@@ -62,6 +62,8 @@ export function Missions({ city, identity, onReport, command }: { city: City; id
       <p className="eyebrow">{t(`missionKinds.${mission.kind}`)}</p>
       <div className="section-heading"><h3>{mission.army_name}</h3><strong>{t(`missionStates.${mission.outcome === 'destroyed' ? 'destroyed' : mission.status}`)}</strong></div>
       <p>{t('missionUI.destination', { x: mission.target.x, y: mission.target.y })} · {t('missionUI.progress', { done: mission.step, total: mission.total_steps })}</p>
+      {(mission.personnel || 0) > 0 && <p>{t('outpostUI.crewInTransit', { count: mission.personnel })}</p>}
+      {(mission.lost_personnel || 0) > 0 && <p className="shortage">{t('outpostUI.crewLost', { count: mission.lost_personnel })}</p>}
       {mission.status !== 'completed' && <><p>{t('missionUI.position', { x: mission.position.x, y: mission.position.y })}</p>
         <p>{t('missionUI.nextArrival', { time: gameDate(mission.next_due_us, i18n.language) })}</p>
         <p>{t('missionUI.plannedReturn', { time: gameDate(mission.return_us, i18n.language) })}</p>
@@ -76,8 +78,8 @@ export function Missions({ city, identity, onReport, command }: { city: City; id
       {mission.outcome && mission.outcome !== 'returned' && <p className={mission.outcome === 'destroyed' ? 'shortage' : ''}>{t(`expeditionOutcomes.${mission.outcome}`)}</p>}
       {mission.supply_shortage && mission.status !== 'completed' && <p className="notice">{t('expeditionUI.shortage')}</p>}
       {mission.status === 'completed' && mission.outcome !== 'destroyed' && <p>{t('missionUI.returned', { food: format(mission.returned_milli.food || 0), fuel: format(mission.returned_milli.fuel || 0) })}</p>}
-      {Object.keys(mission.carried_loot_milli || {}).length > 0 && <><h4>{t('expeditionUI.carriedLoot')}</h4><ul>{Object.entries(mission.carried_loot_milli || {}).map(([r,a]) => <li key={r}>{t(`resourcesNames.${r}`)}: {format(a)}</li>)}</ul></>}
-      {Object.keys(mission.delivered_loot_milli || {}).length > 0 && <><h4>{t('expeditionUI.deliveredLoot')}</h4><ul>{Object.entries(mission.delivered_loot_milli || {}).map(([r,a]) => <li key={r}>{t(`resourcesNames.${r}`)}: {format(a)}</li>)}</ul></>}
+      {Object.keys(mission.carried_loot_milli || {}).length > 0 && <><h4>{t(mission.cargo_reason === 'mission_cargo_return' ? 'outpostUI.carriedMaterials' : 'expeditionUI.carriedLoot')}</h4><ul>{Object.entries(mission.carried_loot_milli || {}).map(([r,a]) => <li key={r}>{t(`resourcesNames.${r}`)}: {format(a)}</li>)}</ul></>}
+      {Object.keys(mission.delivered_loot_milli || {}).length > 0 && <><h4>{t(mission.cargo_reason === 'mission_cargo_return' ? 'outpostUI.returnedMaterials' : 'expeditionUI.deliveredLoot')}</h4><ul>{Object.entries(mission.delivered_loot_milli || {}).map(([r,a]) => <li key={r}>{t(`resourcesNames.${r}`)}: {format(a)}</li>)}</ul></>}
       {Object.values(mission.abandoned_milli || {}).some(amount => amount > 0) && <><h4>{t('expeditionUI.abandoned')}</h4><ul>{Object.entries(mission.abandoned_milli || {}).filter(([,a]) => a > 0).map(([r,a]) => <li key={r}>{t(`resourcesNames.${r}`)}: {format(a)}</li>)}</ul></>}
       {mission.battle_id && <button className="secondary" onClick={() => onReport(mission.battle_id!)}>{t('expeditionUI.report')}</button>}
     </article>)}</div>

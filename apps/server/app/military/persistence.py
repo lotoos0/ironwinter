@@ -2,7 +2,7 @@
 from dataclasses import dataclass, field
 from uuid import uuid4
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.cities.models import City
@@ -52,6 +52,14 @@ def totals(db: Session, city: City, catalog: Catalog) -> MilitaryTotals:
         result.mobilized += job.reserved_manpower
         result.food_per_hour += job.unit_count * definition.food_per_hour
         result.training_workers[str(job.id)] = definition.training_workers
+    if catalog.outposts is not None:
+        from app.exploration.missions import Mission
+        from app.outposts.models import Outpost
+        result.mobilized += db.scalar(select(func.coalesce(func.sum(Outpost.crew), 0)).where(
+            Outpost.world_id == city.world_id, Outpost.city_id == city.id)) or 0
+        result.mobilized += db.scalar(select(func.coalesce(func.sum(Mission.personnel), 0)).where(
+            Mission.world_id == city.world_id, Mission.city_id == city.id,
+            Mission.status != "completed")) or 0
     return result
 
 

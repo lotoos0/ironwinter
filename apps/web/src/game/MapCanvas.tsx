@@ -61,6 +61,9 @@ export function MapCanvas({ data, selected, onSelect, onPan, label, fallback }: 
           if (tile.intel.terrain === 'thermal_valleys') shape.circle(x+cell/2,y+cell/2,cell*.22).fill({color:0xe29b54,alpha:.7});
           if (tile.intel.resource) shape.circle(x+cell*.78,y+cell*.22,cell*.08).fill(0xd4b080);
           if (tile.intel.city) shape.rect(x+cell*.25,y+cell*.3,cell*.5,cell*.45).fill(0xd4b080).stroke({color:0x10171e,width:2});
+          if (tile.intel.outpost) shape.rect(x+cell*.3,y+cell*.45,cell*.4,cell*.3).fill(0x9cb8cc)
+            .moveTo(x+cell*.5,y+cell*.45).lineTo(x+cell*.5,y+cell*.16).lineTo(x+cell*.75,y+cell*.25)
+            .lineTo(x+cell*.5,y+cell*.34).stroke({color:0xc6e6f3,width:2});
           if (tile.intel.camp) shape.poly([x+cell*.5,y+cell*.15,x+cell*.85,y+cell*.5,x+cell*.5,y+cell*.85,x+cell*.15,y+cell*.5])
             .fill(tile.intel.camp.phase === 'ruins' ? 0x647a88 : 0xc66e3d).stroke({color:0x10171e,width:2});
           if (tile.visibility === 'explored') shape.rect(x,y,cell,cell).fill({color:0x10171e,alpha:.5});

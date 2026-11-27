@@ -75,12 +75,19 @@ def apply_step(db: Session, world: World, city: City, catalog: Catalog, mission:
     if survivors and not recalling and mission.kind=="boss_claim" and mission.step==plan.turn_index:
         from app.npc.boss_rewards import collect
         collect(db,world,city,catalog,mission,stock)
+    if survivors and not recalling and mission.kind=="outpost_found" and mission.step==plan.turn_index:
+        from app.outposts.founding import arrive
+        arrive(db, world, city, catalog, mission, stock)
     if survivors:
         observe(db, world, city.account_id, circle(plan.points[mission.step], current_vision(db, world, catalog, mission)), due)
     if recalling:
         from app.exploration.recall import turn_home
         plan = turn_home(db, world, catalog, mission, plan, due)
     if not survivors:
+        if mission.personnel:
+            city.population -= mission.personnel
+            mission.lost_personnel += mission.personnel
+            mission.personnel = 0
         abandon_all(mission,stock)
         mission.outcome="destroyed"
         mission.status,army.status="completed","stationed"
@@ -103,7 +110,7 @@ def apply_step(db: Session, world: World, city: City, catalog: Catalog, mission:
         for resource,amount in mission.loot.items():
             # Supply refunds above changed the same in-memory state.
             credited=min(amount*Q,max(0,state.plan.capacities[resource]-state.total(resource)))
-            change_stock(state,resource,credited,"expedition_loot",trace)
+            change_stock(state,resource,credited,mission.cargo_reason,trace)
             delivered[resource]=credited
             if amount*Q>credited:
                 stock.abandoned[resource]=stock.abandoned.get(resource,0)+amount*Q-credited
@@ -113,6 +120,7 @@ def apply_step(db: Session, world: World, city: City, catalog: Catalog, mission:
         if not mission.outcome:
             mission.outcome="returned"
         mission.status, army.status = "completed", "stationed"
+        mission.personnel = 0
         mission.supplies = {"food": 0, "fuel": 0}
         db.flush()
         replan_city(db, world, city, catalog)

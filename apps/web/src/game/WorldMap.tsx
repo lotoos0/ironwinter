@@ -48,6 +48,8 @@ export function WorldMap({ city, identity, command, stale, onReport }: { city: C
           {tile.intel ? <><h3>{t(`terrainNames.${tile.intel.terrain}`)}</h3>
             <p>{t('mapUI.resource')}: {tile.intel.resource ? t(`resourcesNames.${tile.intel.resource}`) : t('mapUI.none')}</p>
             {tile.intel.city && <><h3>{tile.intel.city.name}</h3><p>{t(`factions.${tile.intel.city.faction}`)}</p></>}
+            {tile.intel.outpost && <><h3>{tile.intel.outpost.name}</h3><p>{t(`outpostKinds.${tile.intel.outpost.kind}`)} · {t('outpostUI.level', { level: tile.intel.outpost.level })}</p>
+              <p>{t('outpostUI.owner', { name: tile.intel.outpost.owner.name })} · {t(`factions.${tile.intel.outpost.owner.faction}`)}</p></>}
             {tile.intel.camp && <section className="camp-intelligence"><h3>{t(`npcKinds.${tile.intel.camp.kind}`)}</h3>
               <p>{t(`npcPhases.${tile.intel.camp.phase}`)} · {t('npcUI.stage', { stage: tile.intel.camp.stage })}</p>
               <p className="muted">{t('npcUI.lastKnown')}</p>

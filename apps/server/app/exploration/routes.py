@@ -21,10 +21,28 @@ from app.simulation.clock import game_time
 from app.exploration.recall import request_recall
 from app.npc.raid_views import RaidHistory, history
 from app.npc.boss_views import BossRewardView, history as boss_history
+from app.outposts.schemas import FoundOutpost, FoundQuote, OutpostKind
+from app.outposts.founding import quote as founding_quote, dispatch as dispatch_founding
 
 router = APIRouter(prefix="/api/v1/worlds", tags=["exploration"])
 Reader = Annotated[LoginSession, Depends(current_session)]
 Commander = Annotated[LoginSession, Depends(command_session)]
+
+
+@router.get("/{world_id}/outposts/founding-quote", response_model=FoundQuote)
+def preview_founding(world_id: UUID, army_id: UUID, kind: OutpostKind,
+                     x: Annotated[int, Query(ge=0, le=255)],
+                     y: Annotated[int, Query(ge=0, le=255)], db: DB, actor: Reader) -> FoundQuote:
+    rate_limit(str(actor.account_id), limit=30, namespace="mission-quote")
+    return founding_quote(db, visible_world(db, world_id, actor.account_id, lock=False),
+        actor.account_id, FoundOutpost(army_id=army_id, kind=kind, x=x, y=y, name="Quote"))
+
+
+@router.post("/{world_id}/outposts/found", response_model=CommandResult)
+def found_outpost(world_id: UUID, body: FoundOutpost, db: DB, actor: Commander, key: Key) -> CommandResult:
+    return execute_command(db, actor.account_id, key, ["outpost-found", str(world_id), body.model_dump(mode="json")],
+        lambda: dispatch_founding(db, visible_world(db, world_id, actor.account_id, lock=True),
+                                 actor.account_id, key, body))
 
 
 @router.get("/{world_id}/npc/boss-rewards",response_model=list[BossRewardView])

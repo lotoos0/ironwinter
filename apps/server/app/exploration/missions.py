@@ -9,6 +9,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.database import Base
 from app.combat import models as battle_models  # noqa: F401 - register foreign-key targets in standalone workers
 from app.npc import boss_models  # noqa: F401 - register reward foreign-key targets
+from app.outposts import models as outpost_models  # noqa: F401 - register physical destination
 
 
 class Mission(Base):
@@ -19,7 +20,9 @@ class Mission(Base):
         ForeignKeyConstraint(["world_id","camp_id"],["npc_camps.world_id","npc_camps.id"]),
         ForeignKeyConstraint(["world_id","battle_id"],["battles.world_id","battles.id"]),
         ForeignKeyConstraint(["world_id","boss_reward_id"],["boss_rewards.world_id","boss_rewards.id"]),
-        CheckConstraint("kind IN ('scout','expedition','boss_claim') AND status IN ('outbound','returning','completed')", name="mission_state"),
+        ForeignKeyConstraint(["world_id","outpost_id"],["outposts.world_id","outposts.id"]),
+        CheckConstraint("kind IN ('scout','expedition','boss_claim','outpost_found') AND status IN ('outbound','returning','completed')", name="mission_state"),
+        CheckConstraint("personnel BETWEEN 0 AND 10 AND lost_personnel BETWEEN 0 AND 10", name="mission_personnel"),
         CheckConstraint("started_us >= 0 AND settled_us >= started_us AND due_us >= settled_us AND step >= 0", name="mission_time"),
         Index("ix_missions_due", "world_id", "status", "due_us", "id"),
         Index("ix_missions_city", "world_id", "city_id", "started_us", "id"),
@@ -32,7 +35,7 @@ class Mission(Base):
     account_id: Mapped[UUID]
     army_id: Mapped[UUID]
     catalog_id: Mapped[str] = mapped_column(String(64), ForeignKey("catalog_versions.id"))
-    kind: Mapped[Literal["scout","expedition","boss_claim"]] = mapped_column(String(16))
+    kind: Mapped[Literal["scout","expedition","boss_claim","outpost_found"]] = mapped_column(String(16))
     status: Mapped[Literal["outbound", "returning", "completed"]] = mapped_column(String(16))
     started_us: Mapped[int] = mapped_column(BigInteger)
     settled_us: Mapped[int] = mapped_column(BigInteger)
@@ -53,3 +56,8 @@ class Mission(Base):
     recalled_us: Mapped[int | None] = mapped_column(BigInteger)
     return_plan: Mapped[dict[str, Any]] = mapped_column(JSONB,default=dict,server_default=text("'{}'::jsonb"))
     return_plan_hash: Mapped[str | None] = mapped_column(String(64))
+    outpost_id: Mapped[UUID | None]
+    personnel: Mapped[int] = mapped_column(default=0,server_default="0")
+    lost_personnel: Mapped[int] = mapped_column(default=0,server_default="0")
+    operation: Mapped[dict[str,Any]] = mapped_column(JSONB,default=dict,server_default=text("'{}'::jsonb"))
+    cargo_reason: Mapped[str] = mapped_column(String(32),default="expedition_loot",server_default="expedition_loot")

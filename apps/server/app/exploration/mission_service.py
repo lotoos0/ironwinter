@@ -177,4 +177,6 @@ def mission_view(mission: Mission, army: Army, now_us: int) -> MissionView:
         carried_loot_milli=mission.loot,delivered_loot_milli={r:a//Q for r,a in mission.delivered.items()},
         abandoned_milli={r:a//Q for r,a in stock.abandoned.items()},
         recall_requested_us=mission.recall_requested_us, recalled_us=mission.recalled_us,
+        outpost_id=mission.outpost_id, personnel=mission.personnel,
+        lost_personnel=mission.lost_personnel,cargo_reason=mission.cargo_reason,
         supply_shortage=stock.slow or stock.hungry_us>0 or bool(stock.food_rate and supplies["food"]==0))

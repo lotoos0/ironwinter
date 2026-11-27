@@ -1343,6 +1343,161 @@
         }
       }
     },
+    "/api/v1/worlds/{world_id}/outposts/founding-quote": {
+      "get": {
+        "tags": [
+          "exploration"
+        ],
+        "summary": "Preview Founding",
+        "operationId": "preview_founding_api_v1_worlds__world_id__outposts_founding_quote_get",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "army_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Army Id"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "mining",
+                "oil",
+                "military",
+                "logistics",
+                "research",
+                "thermal"
+              ],
+              "type": "string",
+              "title": "Kind"
+            }
+          },
+          {
+            "name": "x",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 255,
+              "minimum": 0,
+              "title": "X"
+            }
+          },
+          {
+            "name": "y",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 255,
+              "minimum": 0,
+              "title": "Y"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FoundQuote"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/worlds/{world_id}/outposts/found": {
+      "post": {
+        "tags": [
+          "exploration"
+        ],
+        "summary": "Found Outpost",
+        "operationId": "found_outpost_api_v1_worlds__world_id__outposts_found_post",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FoundOutpost"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/worlds/{world_id}/npc/boss-rewards": {
       "get": {
         "tags": [
@@ -3639,6 +3794,155 @@
         ],
         "title": "ForecastView"
       },
+      "FoundOutpost": {
+        "properties": {
+          "expected_revision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Revision"
+          },
+          "army_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Army Id"
+          },
+          "x": {
+            "type": "integer",
+            "maximum": 255.0,
+            "minimum": 0.0,
+            "title": "X"
+          },
+          "y": {
+            "type": "integer",
+            "maximum": 255.0,
+            "minimum": 0.0,
+            "title": "Y"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "mining",
+              "oil",
+              "military",
+              "logistics",
+              "research",
+              "thermal"
+            ],
+            "title": "Kind"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 3,
+            "pattern": "\\S",
+            "title": "Name"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "army_id",
+          "x",
+          "y",
+          "kind",
+          "name"
+        ],
+        "title": "FoundOutpost"
+      },
+      "FoundQuote": {
+        "properties": {
+          "army_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Army Id"
+          },
+          "target": {
+            "$ref": "#/components/schemas/Position"
+          },
+          "duration_us": {
+            "type": "integer",
+            "title": "Duration Us"
+          },
+          "outward_us": {
+            "type": "integer",
+            "title": "Outward Us"
+          },
+          "cost": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Cost"
+          },
+          "cargo_milli": {
+            "type": "integer",
+            "title": "Cargo Milli"
+          },
+          "vision": {
+            "type": "integer",
+            "title": "Vision"
+          },
+          "speed": {
+            "type": "integer",
+            "title": "Speed"
+          },
+          "kit_milli": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Kit Milli"
+          },
+          "startup_milli": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Startup Milli"
+          },
+          "personnel": {
+            "type": "integer",
+            "title": "Personnel"
+          },
+          "personnel_bulk_milli": {
+            "type": "integer",
+            "title": "Personnel Bulk Milli"
+          },
+          "used_slots": {
+            "type": "integer",
+            "title": "Used Slots"
+          },
+          "maximum_slots": {
+            "type": "integer",
+            "title": "Maximum Slots"
+          }
+        },
+        "type": "object",
+        "required": [
+          "army_id",
+          "target",
+          "duration_us",
+          "outward_us",
+          "cost",
+          "cargo_milli",
+          "vision",
+          "speed",
+          "kit_milli",
+          "startup_milli",
+          "personnel",
+          "personnel_bulk_milli",
+          "used_slots",
+          "maximum_slots"
+        ],
+        "title": "FoundQuote"
+      },
       "GrantResources": {
         "properties": {
           "expected_revision": {
@@ -4135,7 +4439,8 @@
             "enum": [
               "scout",
               "expedition",
-              "boss_claim"
+              "boss_claim",
+              "outpost_found"
             ],
             "title": "Kind"
           },
@@ -4267,6 +4572,33 @@
               }
             ],
             "title": "Recalled Us"
+          },
+          "outpost_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outpost Id"
+          },
+          "personnel": {
+            "type": "integer",
+            "title": "Personnel",
+            "default": 0
+          },
+          "lost_personnel": {
+            "type": "integer",
+            "title": "Lost Personnel",
+            "default": 0
+          },
+          "cargo_reason": {
+            "type": "string",
+            "title": "Cargo Reason",
+            "default": "expedition_loot"
           }
         },
         "type": "object",
@@ -4290,6 +4622,39 @@
           "returned_milli"
         ],
         "title": "MissionView"
+      },
+      "OutpostContact": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "level": {
+            "type": "integer",
+            "title": "Level"
+          },
+          "owner": {
+            "$ref": "#/components/schemas/Contact"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "level",
+          "owner"
+        ],
+        "title": "OutpostContact"
       },
       "PlotView": {
         "properties": {
@@ -5196,6 +5561,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/CampContact"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "outpost": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OutpostContact"
               },
               {
                 "type": "null"

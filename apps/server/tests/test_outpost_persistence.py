@@ -21,13 +21,14 @@ from tests.test_city import admin_command, command, player
 from tests.test_outpost_engine import rules
 
 
-def scenario(operator):
+def scenario(operator, *, with_post=True, mode="public"):
     created = admin_command(
         operator,
         "/worlds",
         {
             "name": "Remote persistence fixture",
             "speed": 1,
+            "mode": mode,
             "ruleset": "expeditions-1",
             "reason": "Remote production persistence integration fixture",
         },
@@ -51,6 +52,8 @@ def scenario(operator):
     joined = command(operator, f"/{wid}/join", {"faction": "foundry", "city_name": "Remote Hearth"})
     assert joined.status_code == 200, joined.text
     oid = uuid4()
+    if not with_post:
+        return wid, oid
     with sessions.begin() as db:
         city = db.scalar(select(City).where(City.world_id == wid))
         db.add(

@@ -378,6 +378,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/worlds/{world_id}/outposts/founding-quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Preview Founding */
+        get: operations["preview_founding_api_v1_worlds__world_id__outposts_founding_quote_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worlds/{world_id}/outposts/found": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Found Outpost */
+        post: operations["found_outpost_api_v1_worlds__world_id__outposts_found_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/worlds/{world_id}/npc/boss-rewards": {
         parameters: {
             query?: never;
@@ -1206,6 +1240,66 @@ export interface components {
             /** High */
             high: number;
         };
+        /** FoundOutpost */
+        FoundOutpost: {
+            /** Expected Revision */
+            expected_revision?: number | null;
+            /**
+             * Army Id
+             * Format: uuid
+             */
+            army_id: string;
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "mining" | "oil" | "military" | "logistics" | "research" | "thermal";
+            /** Name */
+            name: string;
+        };
+        /** FoundQuote */
+        FoundQuote: {
+            /**
+             * Army Id
+             * Format: uuid
+             */
+            army_id: string;
+            target: components["schemas"]["Position"];
+            /** Duration Us */
+            duration_us: number;
+            /** Outward Us */
+            outward_us: number;
+            /** Cost */
+            cost: {
+                [key: string]: number;
+            };
+            /** Cargo Milli */
+            cargo_milli: number;
+            /** Vision */
+            vision: number;
+            /** Speed */
+            speed: number;
+            /** Kit Milli */
+            kit_milli: {
+                [key: string]: number;
+            };
+            /** Startup Milli */
+            startup_milli: {
+                [key: string]: number;
+            };
+            /** Personnel */
+            personnel: number;
+            /** Personnel Bulk Milli */
+            personnel_bulk_milli: number;
+            /** Used Slots */
+            used_slots: number;
+            /** Maximum Slots */
+            maximum_slots: number;
+        };
         /** GrantResources */
         GrantResources: {
             /** Expected Revision */
@@ -1417,7 +1511,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "scout" | "expedition" | "boss_claim";
+            kind: "scout" | "expedition" | "boss_claim" | "outpost_found";
             /**
              * Status
              * @enum {string}
@@ -1479,6 +1573,38 @@ export interface components {
             recall_requested_us?: number | null;
             /** Recalled Us */
             recalled_us?: number | null;
+            /** Outpost Id */
+            outpost_id?: string | null;
+            /**
+             * Personnel
+             * @default 0
+             */
+            personnel: number;
+            /**
+             * Lost Personnel
+             * @default 0
+             */
+            lost_personnel: number;
+            /**
+             * Cargo Reason
+             * @default expedition_loot
+             */
+            cargo_reason: string;
+        };
+        /** OutpostContact */
+        OutpostContact: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Kind */
+            kind: string;
+            /** Level */
+            level: number;
+            owner: components["schemas"]["Contact"];
         };
         /** PlotView */
         PlotView: {
@@ -1805,6 +1931,7 @@ export interface components {
             resource: string | null;
             city: components["schemas"]["Contact"] | null;
             camp?: components["schemas"]["CampContact"] | null;
+            outpost?: components["schemas"]["OutpostContact"] | null;
         };
         /** TileView */
         TileView: {
@@ -2741,6 +2868,79 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReplayView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_founding_api_v1_worlds__world_id__outposts_founding_quote_get: {
+        parameters: {
+            query: {
+                army_id: string;
+                kind: "mining" | "oil" | "military" | "logistics" | "research" | "thermal";
+                x: number;
+                y: number;
+            };
+            header?: never;
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FoundQuote"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    found_outpost_api_v1_worlds__world_id__outposts_found_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FoundOutpost"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
                 };
             };
             /** @description Validation Error */

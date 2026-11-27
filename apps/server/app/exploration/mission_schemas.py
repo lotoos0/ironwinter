@@ -39,7 +39,7 @@ class MissionView(BaseModel):
     id: UUID
     army_id: UUID
     army_name: str
-    kind: Literal["scout","expedition","boss_claim"]
+    kind: Literal["scout","expedition","boss_claim","outpost_found"]
     status: Literal["outbound", "returning", "completed"]
     target: Position
     position: Position
@@ -61,3 +61,7 @@ class MissionView(BaseModel):
     supply_shortage: bool = False
     recall_requested_us: int | None = None
     recalled_us: int | None = None
+    outpost_id: UUID | None = None
+    personnel: int = 0
+    lost_personnel: int = 0
+    cargo_reason: str = "expedition_loot"

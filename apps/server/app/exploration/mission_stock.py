@@ -39,6 +39,10 @@ def refresh_rates(db: Session, world: World, catalog: Catalog, mission: Mission,
     stock.food_rate=sum(s.count*catalog.military.units[s.unit].food_per_hour for s in rows)
     stock.fuel_rate=sum(s.count*catalog.military.units[s.unit].fuel_per_hour for s in rows)
     stock.cargo_milli=sum(s.count*catalog.military.units[s.unit].cargo*1000 for s in rows)
+    if mission.personnel:
+        assert catalog.outposts is not None and catalog.survival is not None
+        stock.food_rate += mission.personnel * catalog.survival.food_per_person_hour
+        stock.cargo_milli = max(0, stock.cargo_milli - mission.personnel * catalog.outposts.crew_bulk_milli)
     priority=catalog.npc.loot_priority if catalog.npc else list(RESOURCE_IDS)
     mission.supplies,mission.loot=fit_cargo(stock,mission.supplies,mission.loot,priority)
     return sum(s.count for s in rows)

@@ -22,11 +22,20 @@ class CampContact(BaseModel):
     maximum_hp_milli: int | None = None
 
 
+class OutpostContact(BaseModel):
+    id: UUID
+    name: str
+    kind: str
+    level: int
+    owner: Contact
+
+
 class TileIntel(BaseModel):
     terrain: str
     resource: str | None
     city: Contact | None
     camp: CampContact | None = None
+    outpost: OutpostContact | None = None
 
 
 class TileView(BaseModel):
