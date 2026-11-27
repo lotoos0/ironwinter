@@ -198,4 +198,8 @@ def settle_world(db: Session, world: World, catalog: Catalog, target_us: int,
         latest = max(latest, state.time_us)
     if checkpoints:
         save_weather(db, world, latest)
+    if catalog.outposts is not None:
+        from app.outposts.persistence import settle_remote_world
+        pending |= settle_remote_world(db, world, catalog, target_us,
+            checkpoint_only=checkpoint_only, limit=city_limit, max_segments=max_segments)
     return pending

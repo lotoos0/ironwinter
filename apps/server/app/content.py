@@ -8,6 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from app.combat.rules import MilitaryCatalog
 from app.exploration.rules import ExplorationRules
 from app.npc.rules import NpcRules
+from app.outposts.rules import OutpostRules
 
 RESOURCE_IDS = ("coal", "oil", "ore", "steel", "fuel", "food", "components", "credits")
 SECTORS = ("heating", "food", "extraction", "industry", "civic", "construction")
@@ -90,6 +91,7 @@ class Catalog(BaseModel):
     military: MilitaryCatalog | None = None
     exploration: ExplorationRules | None = None
     npc: NpcRules | None = None
+    outposts: OutpostRules | None = None
 
     @model_validator(mode="after")
     def validate_references(self) -> "Catalog":
@@ -171,6 +173,14 @@ class Catalog(BaseModel):
                 if (not set(camp.units) <= set(self.military.units) or not set(camp.growth_units) <= set(self.military.units)
                         or not set(camp.loot) <= set(RESOURCE_IDS)):
                     raise ValueError("Unknown NPC unit/resource reference")
+        if self.outposts is not None:
+            if self.npc is None:
+                raise ValueError("Outposts require the shared NPC event timeline")
+            for outpost_definition in self.outposts.definitions.values():
+                for quantities in (outpost_definition.cost, outpost_definition.inputs_per_hour,
+                                   outpost_definition.outputs_per_hour):
+                    if not set(quantities) <= set(RESOURCE_IDS):
+                        raise ValueError("Unknown outpost resource reference")
         return self
 
 
