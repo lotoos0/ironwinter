@@ -2481,6 +2481,110 @@
         }
       }
     },
+    "/api/v1/worlds/{world_id}/research": {
+      "get": {
+        "tags": [
+          "research"
+        ],
+        "summary": "View",
+        "operationId": "view_api_v1_worlds__world_id__research_get",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResearchView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "research"
+        ],
+        "summary": "Begin",
+        "operationId": "begin_api_v1_worlds__world_id__research_post",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartResearch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/health/live": {
       "get": {
         "summary": "Live",
@@ -3366,6 +3470,11 @@
               }
             ]
           },
+          "research_available": {
+            "type": "boolean",
+            "title": "Research Available",
+            "default": false
+          },
           "military_available": {
             "type": "boolean",
             "title": "Military Available",
@@ -3755,7 +3864,8 @@
               "frontier-1",
               "raids-1",
               "expeditions-1",
-              "outposts-1"
+              "outposts-1",
+              "research-1"
             ],
             "title": "Ruleset",
             "default": "outposts-1"
@@ -5533,6 +5643,22 @@
           "definition": {
             "$ref": "#/components/schemas/UnitDefinition"
           },
+          "research_requirement": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Research Requirement"
+          },
+          "research_unlocked": {
+            "type": "boolean",
+            "title": "Research Unlocked",
+            "default": true
+          },
           "faction_unlocked": {
             "type": "boolean",
             "title": "Faction Unlocked"
@@ -5617,6 +5743,172 @@
           "replay_hash"
         ],
         "title": "ReplayView"
+      },
+      "ResearchJob": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "technology": {
+            "type": "string",
+            "title": "Technology"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "remaining_work_us": {
+            "type": "integer",
+            "title": "Remaining Work Us"
+          },
+          "paused_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paused Reason"
+          },
+          "due_us": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Us"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "technology",
+          "status",
+          "remaining_work_us",
+          "paused_reason",
+          "due_us"
+        ],
+        "title": "ResearchJob"
+      },
+      "ResearchOption": {
+        "properties": {
+          "technology": {
+            "type": "string",
+            "title": "Technology"
+          },
+          "definition": {
+            "$ref": "#/components/schemas/Technology"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "blocked_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blocked Reason"
+          },
+          "cost": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Cost"
+          },
+          "duration_us": {
+            "type": "integer",
+            "title": "Duration Us"
+          }
+        },
+        "type": "object",
+        "required": [
+          "technology",
+          "definition",
+          "status",
+          "blocked_reason",
+          "cost",
+          "duration_us"
+        ],
+        "title": "ResearchOption"
+      },
+      "ResearchView": {
+        "properties": {
+          "clock": {
+            "$ref": "#/components/schemas/ClockView"
+          },
+          "simulated_us": {
+            "type": "integer",
+            "title": "Simulated Us"
+          },
+          "catching_up": {
+            "type": "boolean",
+            "title": "Catching Up"
+          },
+          "quantity_scale": {
+            "type": "integer",
+            "title": "Quantity Scale"
+          },
+          "facility": {
+            "type": "string",
+            "title": "Facility"
+          },
+          "facility_level": {
+            "type": "integer",
+            "title": "Facility Level"
+          },
+          "cancel_refund_percent": {
+            "type": "integer",
+            "title": "Cancel Refund Percent"
+          },
+          "output_bonuses": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Output Bonuses"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/ResearchOption"
+            },
+            "type": "array",
+            "title": "Options"
+          },
+          "jobs": {
+            "items": {
+              "$ref": "#/components/schemas/ResearchJob"
+            },
+            "type": "array",
+            "title": "Jobs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "clock",
+          "simulated_us",
+          "catching_up",
+          "quantity_scale",
+          "facility",
+          "facility_level",
+          "cancel_refund_percent",
+          "output_bonuses",
+          "options",
+          "jobs"
+        ],
+        "title": "ResearchView"
       },
       "ResourceFlowView": {
         "properties": {
@@ -5895,6 +6187,34 @@
         ],
         "title": "StackView"
       },
+      "StartResearch": {
+        "properties": {
+          "expected_revision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Revision"
+          },
+          "technology": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Technology"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "technology"
+        ],
+        "title": "StartResearch"
+      },
       "SurvivalCommand": {
         "properties": {
           "expected_revision": {
@@ -6062,6 +6382,83 @@
           "resources"
         ],
         "title": "SurvivalView"
+      },
+      "Technology": {
+        "properties": {
+          "branch": {
+            "type": "string",
+            "enum": [
+              "industrial",
+              "thermal",
+              "military",
+              "logistics",
+              "science",
+              "intelligence"
+            ],
+            "title": "Branch"
+          },
+          "requires": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "title": "Requires"
+          },
+          "facility_level": {
+            "type": "integer",
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Facility Level"
+          },
+          "cost": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Cost"
+          },
+          "seconds": {
+            "type": "integer",
+            "maximum": 604800.0,
+            "minimum": 60.0,
+            "title": "Seconds"
+          },
+          "faction": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Faction"
+          },
+          "output_permille": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Output Permille"
+          },
+          "unlock_units": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Unlock Units"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "branch",
+          "facility_level",
+          "cost",
+          "seconds"
+        ],
+        "title": "Technology"
       },
       "TileIntel": {
         "properties": {

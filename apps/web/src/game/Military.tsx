@@ -55,6 +55,7 @@ function MilitaryContent({ city, state, command, blocked }: { city: City; state:
         <p>{t('militaryUI.unitUpkeep', { manpower: definition.manpower, workers: definition.training_workers,
           food: format(definition.food_per_hour), fuel: format(definition.fuel_per_hour) })}</p>
         <p>{t('militaryUI.prerequisites')}: {Object.entries(definition.requires).map(([building, required]) => `${t(`buildings.${building}`)} ${required}`).join(' · ')}</p>
+        {!selected.research_unlocked && <p className="shortage">{t('errors.unit_research_locked')} {t(`technologies.${selected.research_requirement}`)}</p>}
         {!selected.faction_unlocked && <p className="shortage">{t('errors.unit_faction_locked')}</p>}
         {selected.eligible_plots.length === 0 ? <p className="notice">{t('militaryUI.noFacility')}</p> : <label>{t('militaryUI.facility')}<select value={plot} onChange={event => setPlot(Number(event.target.value))}>
           {selected.eligible_plots.map(number => <option key={number} value={number}>{t('selectedPlot', { number: number + 1 })} · {t(`buildings.${definition.facility}`)}</option>)}</select></label>}
@@ -64,7 +65,7 @@ function MilitaryContent({ city, state, command, blocked }: { city: City; state:
         <p className="muted">{t('militaryUI.trainingExplanation')}</p>
         {insufficient && <p className="shortage">{t('errors.insufficient_resources')}</p>}
         {!validCount && <p className="shortage">{t('errors.insufficient_manpower')}</p>}
-        <button disabled={blocked || !selected.faction_unlocked || plot === undefined || !validCount || insufficient}>{t('militaryUI.recruit')}</button>
+        <button disabled={blocked || !selected.faction_unlocked || !selected.research_unlocked || plot === undefined || !validCount || insufficient}>{t('militaryUI.recruit')}</button>
       </form></section>
       <section className="panel"><h2>{t('militaryUI.training')}</h2>
         {active.length === 0 && <p>{t('militaryUI.noTraining')}</p>}

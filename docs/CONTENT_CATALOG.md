@@ -21,3 +21,10 @@ The accepted M4 default outposts-1/catalog-v8 adds the six validated definitions
 | Thermal | Thermal Valleys | 60 food, geothermal shelter | 4000 | 1 |
 
 Weather/rations/input/storage constraints reduce actual throughput; displayed net rates include crew food and heating. Nonthermal posts use 4 coal/hour heating at base level. All kits cost30 steel+8 components at level1; startup essentials target24 real hours at world speed, plus4 simulation hours of recipe inputs. Staff food and transport bulk count in founding capacity. Costs scale1.55; output/input/capacity scale1.25 with explicit integer rounding. Delivered next-level kits require corresponding Command Center level; maximum20. Research progression modifiers remain part of M5; current research outposts perform real component recovery, not a dummy technology bonus. Protected capture depends on M7.
+
+
+## M5 research preview
+
+Explicit research-1/catalog-v9 (3984b85090d406ffc4794984874b4643655d1932ae3ea80890e4201906a620b5) extends outposts-1 without rewriting older files/worlds or changing the default. The Research Institute requires Command Center2, costs40 steel/8 components/50 credits, uses6 workers and3 power per level and provides one real independent research queue. Base construction600 simulation seconds. Level-at-dispatch divides technology base work; actual staffed/thermal/electric/condition factor determines progress.
+
+Sixteen real technology definitions currently cover industrial/science/military progression and four faction-specific unlocks. Resource studies provide capped additive production bonuses; armored chassis unlocks Mammoth, advanced gunnery unlocks Colossus, heavy aviation unlocks Iron Zeppelin. The four faction studies unlock Leviathan/Dreadnought Train/Flame Sentinel/Atlas Automaton only for the matching faction. Costs/prerequisites/work/effects are shown in actual PL/EN UI. Remaining40–60-node full-release target, all six branches, faction economy tradeoffs, research-post integration and commander/gear content remain M5 work. Do not treat this first slice as a complete catalog or final balance certification.

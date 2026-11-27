@@ -39,7 +39,7 @@ def work_orders(db: Session, world: World, city: City) -> tuple[list[Job], list[
         orders.append(WorkOrder(str(job.id), job.plot_number, job.building, job.target_level,
                                 plot.ring, job.started_us, job.remaining_work_us, job.kind,
                                 paused_reason=job.paused_reason, unit=job.unit, count=job.unit_count,
-                                work_residual=job.work_residual))
+                                work_residual=job.work_residual, technology=job.technology))
     return jobs, orders
 
 
@@ -121,20 +121,20 @@ def settle_economy_timeline(db: Session, world: World, city: City, catalog: Cata
             assert plot is not None
             if job.kind == "recruitment":
                 complete_recruitment(db, city, job, order.completed_us)
-            else:
+            elif job.kind != "research":
                 plot.level = order.target_level
             job.status, job.due_us = "completed", order.completed_us
             clock.revision += 1
             db.add(Outbox(world_id=world.id, account_id=city.account_id, revision=clock.revision,
-                          kind={"repair": "repair_completed", "recruitment": "recruitment_completed"}.get(job.kind, "construction_completed"),
+                          kind={"repair": "repair_completed", "recruitment": "recruitment_completed", "research": "research_completed"}.get(job.kind, "construction_completed"),
                           payload={"entity_id": str(job.id)}, published=False))
         else:
             # An estimate while staffed; a paused order wakes at the next hourly
             # allocation boundary. Completion is decided by remaining work only.
-            factor = state.plan.operating_factors.get(job.plot_number, FACTOR) if job.kind == "recruitment" else FACTOR
+            factor = state.plan.operating_factors.get(job.plot_number, FACTOR) if job.kind in {"recruitment", "research"} else FACTOR
             estimate = (state.plan.end_us - state.time_us if order.paused_reason or factor == 0 else
                         ceil_div(order.remaining_work_us * FACTOR - order.work_residual, factor))
-            if job.kind == "recruitment":
+            if job.kind in {"recruitment", "research"}:
                 estimate = min(estimate, state.plan.end_us - state.time_us)
             job.due_us = max(job.started_us + 1, state.time_us + estimate)
         for event in events:

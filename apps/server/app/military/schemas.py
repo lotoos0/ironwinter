@@ -59,6 +59,8 @@ class TrainingView(BaseModel):
 class RecruitOption(BaseModel):
     unit: str
     definition: UnitDefinition
+    research_requirement: str | None = None
+    research_unlocked: bool = True
     faction_unlocked: bool
     eligible_plots: list[int]
 

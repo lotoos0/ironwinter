@@ -114,7 +114,7 @@ def legal_quotes(catalog: Catalog, plots: list[Plot], plot: Plot) -> list[Quote]
             continue
         if plot.level >= definition.max_level:
             continue
-        if plot.building is None and definition.unique:
+        if plot.building is None and definition.unique and any(p.building == name for p in plots):
             continue
         if any(levels[parent] < required for parent, required in definition.requires.items()):
             continue
@@ -189,7 +189,7 @@ def start_construction(
     plots = plots_for(db, city)
     plot = next(p for p in plots if p.number == body.plot)
     active = list(db.scalars(select(Job).where(Job.world_id == world.id, Job.city_id == city.id,
-                                              Job.status == "active", Job.kind != "recruitment")))
+                                              Job.status == "active", Job.kind.in_(["construction", "repair"]))))
     if any(job.plot_number == body.plot for job in active):
         raise HTTPException(409, "plot_busy")
     if len(active) >= construction_capacity(catalog, city, plots):
@@ -255,7 +255,7 @@ def cancel_construction(
         balance.amount += refund
         refunds[resource] = refund
         db.add(Ledger(world_id=world.id, city_id=city.id, resource=resource, delta=refund,
-                      reason="recruitment_refund" if job.kind == "recruitment" else "construction_refund", correlation_id=job_id,
+                      reason={"recruitment": "recruitment_refund", "research": "research_refund"}.get(job.kind, "construction_refund"), correlation_id=job_id,
                       game_us=game_time(clock, now)))
     plot = db.get(Plot, (world.id, city.id, job.plot_number))
     assert plot is not None
@@ -269,7 +269,7 @@ def cancel_construction(
     if catalog.survival is not None:
         replan_city(db, world, city, catalog)
     clock.revision += 1
-    notify(db, city, clock, "recruitment_cancelled" if job.kind == "recruitment" else "construction_cancelled", job_id)
+    notify(db, city, clock, {"recruitment": "recruitment_cancelled", "research": "research_cancelled"}.get(job.kind, "construction_cancelled"), job_id)
     return CommandResult(world_id=world.id, clock=clock_view(clock, now),
                           result={"job_id": str(job_id), "refund": refunds})
 
@@ -305,7 +305,7 @@ def city_view(db: Session, world: World, account_id: UUID) -> CityView:
                       condition=buildings[p.number].condition if p.number in buildings else p.condition)
                  for p in plots]
     command_level = max(p.level for p in plots if p.building == "command_center")
-    jobs = list(db.scalars(select(Job).where(Job.world_id == world.id, Job.city_id == city.id, Job.kind != "recruitment")
+    jobs = list(db.scalars(select(Job).where(Job.world_id == world.id, Job.city_id == city.id, Job.kind.in_(["construction", "repair"]))
                             .order_by((Job.status == "active").desc(), Job.started_us.desc(), Job.id)
                             .limit(50)))
     response = CityView(
@@ -313,6 +313,7 @@ def city_view(db: Session, world: World, account_id: UUID) -> CityView:
         faction=membership.faction, population=projected.population if projected else city.population,
         workforce=(max(0, projected.population * catalog.survival.workforce_percent // 100 - projected.mobilized)
                    if projected and catalog.survival else city.workforce),
+        research_available=catalog.research is not None,
         construction_workers=(projected.plan.workers["construction"] if projected and projected.plan else
                               sum(j.status == "active" for j in jobs) * catalog.construction.workers_per_job),
         construction_capacity=construction_capacity(catalog, city, plots),

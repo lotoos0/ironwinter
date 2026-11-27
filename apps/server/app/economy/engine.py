@@ -97,6 +97,7 @@ class State:
     training_workers: dict[str, int] = field(default_factory=dict)
     military_food_per_hour: int = 0
     military_fuel_per_hour: int = 0
+    researched: list[str] = field(default_factory=list)
 
     def total(self, resource: str) -> int:
         reserved = sum(buffer.remaining for buffer in self.plan.buffers.values()
@@ -296,6 +297,9 @@ def make_plan(state: State, catalog: Catalog, trace: Trace) -> Plan:
             continue
         inputs = {r: scaled(v, building.level, 125) for r, v in economy.recipe.inputs_per_hour.items()}
         outputs = {r: scaled(v, building.level, 125) for r, v in economy.recipe.outputs_per_hour.items()}
+        if catalog.research is not None:
+            outputs = {r: v * (1000 + catalog.research.output_bonus(state.researched, r)) // 1000
+                       for r, v in outputs.items()}
         if building.kind == "command_center":
             outputs = {r: v * state.population // rules.tax_population_basis for r, v in outputs.items()}
         flows.append(Flow(str(building.number), inputs, outputs, ranks[economy.sector] * 100 + building.number, factor))

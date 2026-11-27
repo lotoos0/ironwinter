@@ -12,6 +12,7 @@ from app.content import Catalog
 from app.combat.rules import ROLES
 from app.economy.engine import FACTOR, INVENTORY_DENOMINATOR as Q, ceil_div
 from app.economy.kernel import project_timeline, replan_city
+from app.economy.persistence import load_state
 from app.military.models import Army, UnitLedger, UnitStack
 from app.military.schemas import (
     ArmyView, CreateArmy, DemobilizeUnits, MilitaryView, RecruitCommand, RecruitOption, StackView,
@@ -52,6 +53,10 @@ def recruit(db: Session, world: World, account_id: UUID, body: RecruitCommand) -
     unit = catalog.military.units.get(body.unit)
     if unit is None:
         raise HTTPException(422, "invalid_unit")
+    if catalog.research is not None:
+        required = catalog.research.unit_requirement(body.unit)
+        if required is not None and required not in load_state(db, world, city, catalog).researched:
+            raise HTTPException(409, "unit_research_locked")
     membership = member(db, world.id, account_id)
     if unit.faction is not None and unit.faction != membership.faction:
         raise HTTPException(403, "unit_faction_locked")
@@ -226,7 +231,11 @@ def overview(db: Session, world: World, account_id: UUID) -> MilitaryView:
     faction = member(db, world.id, account_id).faction
     levels = {name: max((b.level for b in state.buildings if b.kind == name), default=0) for name in catalog.buildings}
     busy = {order.plot for order in orders if order.kind == "recruitment" and order.completed_us is None}
-    options = [RecruitOption(unit=name, definition=unit, faction_unlocked=unit.faction is None or unit.faction == faction,
+    options = [RecruitOption(unit=name, definition=unit,
+                            research_requirement=catalog.research.unit_requirement(name) if catalog.research else None,
+                            research_unlocked=(catalog.research is None or catalog.research.unit_requirement(name) is None
+                                               or catalog.research.unit_requirement(name) in state.researched),
+                            faction_unlocked=unit.faction is None or unit.faction == faction,
                             eligible_plots=[b.number for b in state.buildings if b.kind == unit.facility and b.number not in busy
                                             and all(levels[parent] >= level for parent, level in unit.requires.items())])
                for name, unit in sorted(catalog.military.units.items(), key=lambda item: (item[1].tier, ROLES.index(item[1].role), item[0]))]

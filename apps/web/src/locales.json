@@ -141,7 +141,8 @@
         "fortification": "Fortification",
         "guard_tower": "Guard Tower",
         "anti_air_battery": "Anti-Air Battery",
-        "bunker": "Bunker"
+        "bunker": "Bunker",
+        "research_institute": "Research Institute"
       },
       "buildingDescriptions": {
         "generator": "The central furnace around which the settlement is built. Its position is fixed.",
@@ -164,7 +165,8 @@
         "fortification": "Passive defensive structure with high hit points and armor.",
         "guard_tower": "Defensive ranged fire and local reconnaissance.",
         "anti_air_battery": "Specialized defensive fire against aircraft.",
-        "bunker": "Armored defensive structure with anti-infantry and anti-vehicle fire."
+        "bunker": "Armored defensive structure with anti-infantry and anti-vehicle fire.",
+        "research_institute": "Runs one staffed research queue. Heat, power, condition and workforce affect progress."
       },
       "ledgerReasons": {
         "starter_grant": "City founding reserves",
@@ -269,7 +271,15 @@
         "outpost_not_found": "This outpost does not belong to your city on this server.",
         "outpost_upgrade_prerequisites": "The upgrade needs the next outpost level and a sufficiently upgraded Command Center.",
         "invalid_outpost_order": "Check the operation, cargo quantities and requested level.",
-        "outpost_supply_resource": "This outpost cannot use that supply resource. Choose its food, heating fuel or production inputs."
+        "outpost_supply_resource": "This outpost cannot use that supply resource. Choose its food, heating fuel or production inputs.",
+        "research_not_active": "Research is unavailable under this world’s immutable rules.",
+        "invalid_technology": "Unknown technology.",
+        "technology_faction_locked": "This technology belongs to another faction.",
+        "technology_completed": "This technology is already completed.",
+        "research_capacity": "Finish or cancel the active research first.",
+        "research_prerequisites": "Complete the required technologies and institute level.",
+        "research_facility_unavailable": "The research institute cannot operate. Check workforce, heat, power and condition.",
+        "unit_research_locked": "Complete the required technology before recruiting this unit."
       },
       "survivalUI": {
         "title": "Survival and production",
@@ -648,35 +658,35 @@
         "outpost_collect": "Outpost collection",
         "outpost_upgrade": "Outpost upgrade"
       },
-        "raidUI": {
-          "title": "NPC threats",
-          "previewRules": "Raider warnings and city defense preview",
-          "rules": "New cities have {{grace}} real hours of protection from NPC raids. Raids are announced at least {{warning}} real hours before departure. Only your city garrison and defenses fight at arrival; field armies do not defend automatically.",
-          "empty": "No raid records.",
-          "response": "Defeat the source camp before departure to cancel this raid, or prepare your city garrison.",
-          "inspect": "Inspect source camp {{x}}, {{y}}",
-          "losses": "Resources taken from city storage",
-          "due": {
-            "watching": "Next patrol check: {{time}}",
-            "warning": "Earliest departure: {{time}}",
-            "outbound": "Arrival at your city: {{time}}",
-            "returning": "Raiders reach their camp: {{time}}"
-          }
-        },
-        "raidPhases": {
-          "watching": "No incoming raid",
-          "warning": "Raid preparations detected",
-          "outbound": "Raiders approaching",
-          "returning": "Raiders withdrawing",
-          "completed": "Raid resolved"
-        },
-        "raidOutcomes": {
-          "source_defeated": "The source camp was defeated before departure. The raid was cancelled.",
-          "source_empty": "The camp had insufficient troops to dispatch. The raid was cancelled.",
-          "city_breached": "The raiders overcame the garrison. Cargo-limited losses were applied once.",
-          "held": "The garrison held the city. The surviving raiders withdrew.",
-          "raiders_defeated": "The garrison defeated the raiders."
-        },
+      "raidUI": {
+        "title": "NPC threats",
+        "previewRules": "Raider warnings and city defense preview",
+        "rules": "New cities have {{grace}} real hours of protection from NPC raids. Raids are announced at least {{warning}} real hours before departure. Only your city garrison and defenses fight at arrival; field armies do not defend automatically.",
+        "empty": "No raid records.",
+        "response": "Defeat the source camp before departure to cancel this raid, or prepare your city garrison.",
+        "inspect": "Inspect source camp {{x}}, {{y}}",
+        "losses": "Resources taken from city storage",
+        "due": {
+          "watching": "Next patrol check: {{time}}",
+          "warning": "Earliest departure: {{time}}",
+          "outbound": "Arrival at your city: {{time}}",
+          "returning": "Raiders reach their camp: {{time}}"
+        }
+      },
+      "raidPhases": {
+        "watching": "No incoming raid",
+        "warning": "Raid preparations detected",
+        "outbound": "Raiders approaching",
+        "returning": "Raiders withdrawing",
+        "completed": "Raid resolved"
+      },
+      "raidOutcomes": {
+        "source_defeated": "The source camp was defeated before departure. The raid was cancelled.",
+        "source_empty": "The camp had insufficient troops to dispatch. The raid was cancelled.",
+        "city_breached": "The raiders overcame the garrison. Cargo-limited losses were applied once.",
+        "held": "The garrison held the city. The surviving raiders withdrew.",
+        "raiders_defeated": "The garrison defeated the raiders."
+      },
       "bossUI": {
         "previewRules": "Cooperative boss expeditions preview",
         "rewards": "Your boss reward shares",
@@ -775,6 +785,43 @@
         "supply": "Supply outpost",
         "collect": "Collect production",
         "upgrade": "Upgrade outpost"
+      },
+      "technologies": {
+        "coal_processing": "Coal processing",
+        "ore_sorting": "Ore sorting",
+        "steel_alloys": "Steel alloys",
+        "precision_tools": "Precision tools",
+        "oil_distillation": "Oil extraction",
+        "synthetic_fuel": "Synthetic fuel",
+        "hydroponics": "Hydroponics",
+        "food_preservation": "Food preservation",
+        "industrial_taxation": "Industrial administration",
+        "armored_chassis": "Heavy armored chassis",
+        "advanced_gunnery": "Advanced gunnery",
+        "heavy_aviation": "Heavy aviation",
+        "consortium_engineering": "Consortium engineering",
+        "federation_arsenal": "Federation arsenal",
+        "eternal_forge": "Eternal forge",
+        "directorate_automation": "Directorate automation"
+      },
+      "researchUI": {
+        "title": "Research",
+        "explanation": "Research uses real resources and the staffed institute. Effects begin at completion. Work is paused when the facility cannot operate.",
+        "start": "Begin research",
+        "completed": "Completed",
+        "active": "In progress",
+        "locked": "Locked",
+        "available": "Available",
+        "facility": "Institute level: {{level}}",
+        "prerequisites": "Prerequisites",
+        "output": "{{resource}} production +{{percent}}%",
+        "unlock": "Unlock: {{unit}}",
+        "work": "Base work: {{duration}}",
+        "queue": "Research queue",
+        "cancel": "Cancel research ({{percent}}% refund, limited by storage)",
+        "none": "No active research",
+        "bonus": "Current production bonuses",
+        "preview": "Research preview (M5 in progress)"
       }
     }
   },
@@ -920,7 +967,8 @@
         "fortification": "Umocnienia",
         "guard_tower": "Wieża strażnicza",
         "anti_air_battery": "Bateria przeciwlotnicza",
-        "bunker": "Bunkier"
+        "bunker": "Bunkier",
+        "research_institute": "Instytut badawczy"
       },
       "buildingDescriptions": {
         "generator": "Centralny piec, wokół którego powstaje osada. Jego położenie jest stałe.",
@@ -943,7 +991,8 @@
         "fortification": "Pasywna struktura obronna z dużą wytrzymałością i pancerzem.",
         "guard_tower": "Obronny ogień dystansowy i lokalne rozpoznanie.",
         "anti_air_battery": "Wyspecjalizowany ogień obronny przeciw lotnictwu.",
-        "bunker": "Opancerzona struktura obronna z ogniem przeciw piechocie i pojazdom."
+        "bunker": "Opancerzona struktura obronna z ogniem przeciw piechocie i pojazdom.",
+        "research_institute": "Prowadzi jedną kolejkę badań. Ciepło, energia, stan i pracownicy wpływają na postęp."
       },
       "ledgerReasons": {
         "starter_grant": "Zapasy założycielskie miasta",
@@ -1048,7 +1097,15 @@
         "outpost_not_found": "Ten posterunek nie należy do twojego miasta na tym serwerze.",
         "outpost_upgrade_prerequisites": "Rozbudowa wymaga kolejnego poziomu posterunku i odpowiednio rozbudowanego Centrum Dowodzenia.",
         "invalid_outpost_order": "Sprawdź działanie, ilości ładunku i wybrany poziom.",
-        "outpost_supply_resource": "Ten posterunek nie może zużyć tego zasobu. Wybierz żywność, opał lub surowce jego produkcji."
+        "outpost_supply_resource": "Ten posterunek nie może zużyć tego zasobu. Wybierz żywność, opał lub surowce jego produkcji.",
+        "research_not_active": "Badania są niedostępne w regułach tego świata.",
+        "invalid_technology": "Nieznana technologia.",
+        "technology_faction_locked": "Ta technologia należy do innej frakcji.",
+        "technology_completed": "Ta technologia jest już ukończona.",
+        "research_capacity": "Najpierw ukończ lub anuluj aktywne badania.",
+        "research_prerequisites": "Ukończ wymagane technologie i rozbuduj instytut.",
+        "research_facility_unavailable": "Instytut nie działa. Sprawdź pracowników, ciepło, energię i stan.",
+        "unit_research_locked": "Zbadaj wymaganą technologię przed rekrutacją tej jednostki."
       },
       "survivalUI": {
         "title": "Przetrwanie i produkcja",
@@ -1427,35 +1484,35 @@
         "outpost_collect": "Odbiór produkcji posterunku",
         "outpost_upgrade": "Rozbudowa posterunku"
       },
-        "raidUI": {
-          "title": "Zagrożenia NPC",
-          "previewRules": "Zapowiedzi najazdów i obrona miasta — podgląd",
-          "rules": "Nowe miasta mają {{grace}} rzeczywistych godzin ochrony przed najazdami NPC. Najazd jest zapowiadany co najmniej {{warning}} rzeczywistych godzin przed wymarszem. Przy dotarciu napastników walczą garnizon i umocnienia miasta; armie polowe nie bronią automatycznie.",
-          "empty": "Brak zapisów najazdów.",
-          "response": "Pokonaj obóz źródłowy przed wymarszem, aby odwołać najazd, albo przygotuj garnizon miasta.",
-          "inspect": "Sprawdź obóz źródłowy {{x}}, {{y}}",
-          "losses": "Zasoby zabrane z magazynów miasta",
-          "due": {
-            "watching": "Następne sprawdzenie patroli: {{time}}",
-            "warning": "Najwcześniejszy wymarsz: {{time}}",
-            "outbound": "Dotarcie do Twojego miasta: {{time}}",
-            "returning": "Powrót napastników do obozu: {{time}}"
-          }
-        },
-        "raidPhases": {
-          "watching": "Brak nadchodzącego najazdu",
-          "warning": "Wykryto przygotowania do najazdu",
-          "outbound": "Napastnicy zbliżają się",
-          "returning": "Napastnicy wycofują się",
-          "completed": "Najazd rozstrzygnięty"
-        },
-        "raidOutcomes": {
-          "source_defeated": "Obóz źródłowy pokonano przed wymarszem. Najazd odwołano.",
-          "source_empty": "Obóz nie miał dość wojsk do wymarszu. Najazd odwołano.",
-          "city_breached": "Napastnicy pokonali garnizon. Straty ograniczone ładownością naliczono raz.",
-          "held": "Garnizon utrzymał miasto. Ocalali napastnicy wycofali się.",
-          "raiders_defeated": "Garnizon pokonał napastników."
-        },
+      "raidUI": {
+        "title": "Zagrożenia NPC",
+        "previewRules": "Zapowiedzi najazdów i obrona miasta — podgląd",
+        "rules": "Nowe miasta mają {{grace}} rzeczywistych godzin ochrony przed najazdami NPC. Najazd jest zapowiadany co najmniej {{warning}} rzeczywistych godzin przed wymarszem. Przy dotarciu napastników walczą garnizon i umocnienia miasta; armie polowe nie bronią automatycznie.",
+        "empty": "Brak zapisów najazdów.",
+        "response": "Pokonaj obóz źródłowy przed wymarszem, aby odwołać najazd, albo przygotuj garnizon miasta.",
+        "inspect": "Sprawdź obóz źródłowy {{x}}, {{y}}",
+        "losses": "Zasoby zabrane z magazynów miasta",
+        "due": {
+          "watching": "Następne sprawdzenie patroli: {{time}}",
+          "warning": "Najwcześniejszy wymarsz: {{time}}",
+          "outbound": "Dotarcie do Twojego miasta: {{time}}",
+          "returning": "Powrót napastników do obozu: {{time}}"
+        }
+      },
+      "raidPhases": {
+        "watching": "Brak nadchodzącego najazdu",
+        "warning": "Wykryto przygotowania do najazdu",
+        "outbound": "Napastnicy zbliżają się",
+        "returning": "Napastnicy wycofują się",
+        "completed": "Najazd rozstrzygnięty"
+      },
+      "raidOutcomes": {
+        "source_defeated": "Obóz źródłowy pokonano przed wymarszem. Najazd odwołano.",
+        "source_empty": "Obóz nie miał dość wojsk do wymarszu. Najazd odwołano.",
+        "city_breached": "Napastnicy pokonali garnizon. Straty ograniczone ładownością naliczono raz.",
+        "held": "Garnizon utrzymał miasto. Ocalali napastnicy wycofali się.",
+        "raiders_defeated": "Garnizon pokonał napastników."
+      },
       "bossUI": {
         "previewRules": "Kooperacyjne ekspedycje przeciw bossom — podgląd",
         "rewards": "Twoje udziały w nagrodach bossów",
@@ -1554,6 +1611,43 @@
         "supply": "Zaopatrz posterunek",
         "collect": "Odbierz produkcję",
         "upgrade": "Rozbuduj posterunek"
+      },
+      "technologies": {
+        "coal_processing": "Przeróbka węgla",
+        "ore_sorting": "Sortowanie rudy",
+        "steel_alloys": "Stopy stali",
+        "precision_tools": "Narzędzia precyzyjne",
+        "oil_distillation": "Wydobycie ropy",
+        "synthetic_fuel": "Paliwo syntetyczne",
+        "hydroponics": "Hydroponika",
+        "food_preservation": "Konserwacja żywności",
+        "industrial_taxation": "Administracja przemysłowa",
+        "armored_chassis": "Ciężkie podwozie pancerne",
+        "advanced_gunnery": "Zaawansowana artyleria",
+        "heavy_aviation": "Ciężkie lotnictwo",
+        "consortium_engineering": "Inżynieria Konsorcjum",
+        "federation_arsenal": "Arsenał Federacji",
+        "eternal_forge": "Wieczna kuźnia",
+        "directorate_automation": "Automatyzacja Dyrektoriatu"
+      },
+      "researchUI": {
+        "title": "Badania",
+        "explanation": "Badania zużywają zasoby i wymagają obsadzonego instytutu. Efekty działają od ukończenia. Praca zatrzymuje się, gdy budynek nie może działać.",
+        "start": "Rozpocznij badania",
+        "completed": "Ukończono",
+        "active": "W toku",
+        "locked": "Zablokowane",
+        "available": "Dostępne",
+        "facility": "Poziom instytutu: {{level}}",
+        "prerequisites": "Wymagania",
+        "output": "Produkcja: {{resource}} +{{percent}}%",
+        "unlock": "Odblokowanie: {{unit}}",
+        "work": "Praca bazowa: {{duration}}",
+        "queue": "Kolejka badań",
+        "cancel": "Anuluj badania (zwrot {{percent}}%, do pojemności magazynu)",
+        "none": "Brak aktywnych badań",
+        "bonus": "Obecne premie produkcji",
+        "preview": "Badania — podgląd (M5 w realizacji)"
       }
     }
   }

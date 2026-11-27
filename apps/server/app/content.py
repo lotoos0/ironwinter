@@ -9,6 +9,7 @@ from app.combat.rules import MilitaryCatalog
 from app.exploration.rules import ExplorationRules
 from app.npc.rules import NpcRules
 from app.outposts.rules import OutpostRules
+from app.research.rules import ResearchRules
 
 RESOURCE_IDS = ("coal", "oil", "ore", "steel", "fuel", "food", "components", "credits")
 SECTORS = ("heating", "food", "extraction", "industry", "civic", "construction")
@@ -92,6 +93,7 @@ class Catalog(BaseModel):
     exploration: ExplorationRules | None = None
     npc: NpcRules | None = None
     outposts: OutpostRules | None = None
+    research: ResearchRules | None = None
 
     @model_validator(mode="after")
     def validate_references(self) -> "Catalog":
@@ -181,6 +183,19 @@ class Catalog(BaseModel):
                                    outpost_definition.outputs_per_hour):
                     if not set(quantities) <= set(RESOURCE_IDS):
                         raise ValueError("Unknown outpost resource reference")
+        if self.research is not None:
+            if self.military is None or self.research.facility not in self.buildings:
+                raise ValueError("Research requires a real facility and military rules")
+            for technology in self.research.technologies.values():
+                if (not set(technology.cost) <= set(RESOURCE_IDS)
+                        or not set(technology.output_permille) <= set(RESOURCE_IDS)
+                        or not set(technology.unlock_units) <= set(self.military.units)
+                        or technology.facility_level > self.buildings[self.research.facility].max_level
+                        or technology.faction is not None and technology.faction not in self.factions):
+                    raise ValueError("Invalid technology reference")
+                if any(self.military.units[unit].faction not in {None, technology.faction}
+                       for unit in technology.unlock_units):
+                    raise ValueError("Technology cannot unlock a foreign faction unit")
         return self
 
 
@@ -191,7 +206,8 @@ def canonical(value: object) -> str:
 def load_catalog(version: str = "foundation-1") -> Catalog:
     filename = {"foundation-1": "catalog-v1.json", "survival-1": "catalog-v2.json",
                 "military-1": "catalog-v3.json", "exploration-1": "catalog-v4.json", "frontier-1": "catalog-v5.json",
-                "raids-1": "catalog-v6.json", "expeditions-1": "catalog-v7.json", "outposts-1": "catalog-v8.json"}.get(version)
+                "raids-1": "catalog-v6.json", "expeditions-1": "catalog-v7.json", "outposts-1": "catalog-v8.json",
+                "research-1": "catalog-v9.json"}.get(version)
     if filename is None:
         raise ValueError("Unsupported catalog version")
     path = Path(os.environ.get("CATALOG_PATH", "game-data/" + filename))

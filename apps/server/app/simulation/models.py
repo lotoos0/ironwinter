@@ -17,16 +17,21 @@ class Job(Base):
                              ["plots.world_id", "plots.city_id", "plots.number"]),
         CheckConstraint("status IN ('active','completed','cancelled')", name="job_status"),
         CheckConstraint("target_level BETWEEN 1 AND 20 AND due_us > started_us", name="job_bounds"),
-        CheckConstraint("kind IN ('construction','repair','recruitment')", name="job_kind"),
+        CheckConstraint("kind IN ('construction','repair','recruitment','research')", name="job_kind"),
         CheckConstraint("remaining_work_us IS NULL OR remaining_work_us >= 0", name="job_work"),
         Index("ix_jobs_active_plot", "world_id", "city_id", "plot_number", unique=True,
-              postgresql_where=text("status = 'active' AND kind <> 'recruitment'")),
+              postgresql_where=text("status = 'active' AND kind IN ('construction','repair')")),
         Index("ix_jobs_active_recruitment", "world_id", "city_id", "plot_number", unique=True,
               postgresql_where=text("status = 'active' AND kind = 'recruitment'")),
         CheckConstraint("work_residual >= 0 AND work_residual < 1000000000", name="job_work_residual"),
         CheckConstraint("(kind = 'recruitment' AND unit IS NOT NULL AND unit_count BETWEEN 1 AND 1000 AND reserved_manpower > 0)"
                         " OR (kind <> 'recruitment' AND unit IS NULL AND unit_count = 0 AND reserved_manpower = 0)",
                         name="job_recruitment_fields"),
+        CheckConstraint("(kind = 'research' AND technology IS NOT NULL) OR (kind <> 'research' AND technology IS NULL)", name="job_technology_fields"),
+        Index("ix_jobs_active_research", "world_id", "city_id", unique=True,
+              postgresql_where=text("status = 'active' AND kind = 'research'")),
+        Index("ix_jobs_technology", "world_id", "city_id", "technology", unique=True,
+              postgresql_where=text("kind = 'research' AND status IN ('active','completed')")),
         Index("ix_jobs_world_id", "world_id", "id", unique=True),
     )
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
@@ -42,6 +47,7 @@ class Job(Base):
     kind: Mapped[str] = mapped_column(String(20), default="construction", server_default="construction")
     remaining_work_us: Mapped[int | None] = mapped_column(BigInteger)
     paused_reason: Mapped[str | None] = mapped_column(String(32))
+    technology: Mapped[str | None] = mapped_column(String(40))
     unit: Mapped[str | None] = mapped_column(String(40))
     unit_count: Mapped[int] = mapped_column(default=0, server_default="0")
     reserved_manpower: Mapped[int] = mapped_column(default=0, server_default="0")

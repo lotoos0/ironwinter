@@ -650,6 +650,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/worlds/{world_id}/research": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** View */
+        get: operations["view_api_v1_worlds__world_id__research_get"];
+        put?: never;
+        /** Begin */
+        post: operations["begin_api_v1_worlds__world_id__research_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health/live": {
         parameters: {
             query?: never;
@@ -1054,6 +1072,11 @@ export interface components {
             catching_up: boolean;
             survival?: components["schemas"]["SurvivalView"] | null;
             /**
+             * Research Available
+             * @default false
+             */
+            research_available: boolean;
+            /**
              * Military Available
              * @default false
              */
@@ -1198,7 +1221,7 @@ export interface components {
              * @default outposts-1
              * @enum {string}
              */
-            ruleset: "foundation-1" | "survival-1" | "military-1" | "exploration-1" | "frontier-1" | "raids-1" | "expeditions-1" | "outposts-1";
+            ruleset: "foundation-1" | "survival-1" | "military-1" | "exploration-1" | "frontier-1" | "raids-1" | "expeditions-1" | "outposts-1" | "research-1";
         };
         /** Credentials */
         Credentials: {
@@ -1908,6 +1931,13 @@ export interface components {
             /** Unit */
             unit: string;
             definition: components["schemas"]["UnitDefinition"];
+            /** Research Requirement */
+            research_requirement?: string | null;
+            /**
+             * Research Unlocked
+             * @default true
+             */
+            research_unlocked: boolean;
             /** Faction Unlocked */
             faction_unlocked: boolean;
             /** Eligible Plots */
@@ -1935,6 +1965,64 @@ export interface components {
             stored_hash: string;
             /** Replay Hash */
             replay_hash: string;
+        };
+        /** ResearchJob */
+        ResearchJob: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Technology */
+            technology: string;
+            /** Status */
+            status: string;
+            /** Remaining Work Us */
+            remaining_work_us: number;
+            /** Paused Reason */
+            paused_reason: string | null;
+            /** Due Us */
+            due_us: number | null;
+        };
+        /** ResearchOption */
+        ResearchOption: {
+            /** Technology */
+            technology: string;
+            definition: components["schemas"]["Technology"];
+            /** Status */
+            status: string;
+            /** Blocked Reason */
+            blocked_reason: string | null;
+            /** Cost */
+            cost: {
+                [key: string]: number;
+            };
+            /** Duration Us */
+            duration_us: number;
+        };
+        /** ResearchView */
+        ResearchView: {
+            clock: components["schemas"]["ClockView"];
+            /** Simulated Us */
+            simulated_us: number;
+            /** Catching Up */
+            catching_up: boolean;
+            /** Quantity Scale */
+            quantity_scale: number;
+            /** Facility */
+            facility: string;
+            /** Facility Level */
+            facility_level: number;
+            /** Cancel Refund Percent */
+            cancel_refund_percent: number;
+            /** Output Bonuses */
+            output_bonuses: {
+                [key: string]: number;
+            };
+            /** Options */
+            options: components["schemas"]["ResearchOption"][];
+            /** Jobs */
+            jobs: components["schemas"]["ResearchJob"][];
         };
         /** ResourceFlowView */
         ResourceFlowView: {
@@ -2054,6 +2142,13 @@ export interface components {
             /** Wound Milli */
             wound_milli: number;
         };
+        /** StartResearch */
+        StartResearch: {
+            /** Expected Revision */
+            expected_revision?: number | null;
+            /** Technology */
+            technology: string;
+        };
         /** SurvivalCommand */
         SurvivalCommand: {
             /** Expected Revision */
@@ -2109,6 +2204,32 @@ export interface components {
             resources: {
                 [key: string]: components["schemas"]["ResourceFlowView"];
             };
+        };
+        /** Technology */
+        Technology: {
+            /**
+             * Branch
+             * @enum {string}
+             */
+            branch: "industrial" | "thermal" | "military" | "logistics" | "science" | "intelligence";
+            /** Requires */
+            requires?: string[];
+            /** Facility Level */
+            facility_level: number;
+            /** Cost */
+            cost: {
+                [key: string]: number;
+            };
+            /** Seconds */
+            seconds: number;
+            /** Faction */
+            faction?: string | null;
+            /** Output Permille */
+            output_permille?: {
+                [key: string]: number;
+            };
+            /** Unlock Units */
+            unlock_units?: string[];
         };
         /** TileIntel */
         TileIntel: {
@@ -3613,6 +3734,74 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["Command"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    view_api_v1_worlds__world_id__research_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResearchView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    begin_api_v1_worlds__world_id__research_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartResearch"];
             };
         };
         responses: {
