@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { api, type City, type Identity } from '../api/client';
@@ -8,6 +9,7 @@ export function Research({ city, identity, command, stale }: {
   city: City; identity: Identity; command: GameCommand; stale: boolean;
 }) {
   const { t, i18n } = useTranslation();
+  const [branch, setBranch] = useState('all');
   const query = useQuery({ queryKey: ['game', identity.email, 'research', city.world.id],
     queryFn: () => api.research(city.world.id), refetchInterval: 3000, retry: false });
   const state = query.data;
@@ -36,9 +38,13 @@ export function Research({ city, identity, command, stale }: {
         <ul>{Object.entries(state.output_bonuses).filter(([, bonus]) => bonus > 0).map(([resource, bonus]) =>
           <li key={resource}>{t('researchUI.output', { resource: t(`resourcesNames.${resource}`), percent: bonus / 10 })}</li>)}</ul>
         <ul>{Object.entries(state.modifiers).filter(([, bonus]) => bonus > 0).map(([key, bonus]) =>
-          <li key={key}>{t(`researchModifiers.${key}`, { value: bonus / (key === 'insulation_centi' ? 100 : 10) })}</li>)}</ul>
+          <li key={key}>{t(`researchModifiers.${key}`, { value: bonus / (key === 'insulation_centi' ? 100 : key.endsWith('_permille') ? 10 : 1) })}</li>)}</ul>
       </section>
-      <div className="research-grid">{state.options.map(option => <section className="panel" key={option.technology}>
+      <label>{t('researchUI.branch')}<select value={branch} onChange={event => setBranch(event.target.value)}>
+        <option value="all">{t('researchUI.allBranches')}</option>
+        {['industrial', 'thermal', 'military', 'logistics', 'science', 'intelligence'].map(value => <option key={value} value={value}>{t(`researchBranches.${value}`)}</option>)}
+      </select></label>
+      <div className="research-grid">{state.options.filter(option => branch === 'all' || option.definition.branch === branch).map(option => <section className="panel" key={option.technology}>
         <h2>{t(`technologies.${option.technology}`)}</h2><p>{t(`researchUI.${option.status}`)}</p>
         <p>{t('researchUI.facility', { level: option.definition.facility_level })}</p>
         {(option.definition.requires ?? []).length > 0 && <p>{t('researchUI.prerequisites')}: {(option.definition.requires ?? []).map(name => t(`technologies.${name}`)).join(' · ')}</p>}
@@ -47,7 +53,7 @@ export function Research({ city, identity, command, stale }: {
           <li key={resource}>{t('researchUI.output', { resource: t(`resourcesNames.${resource}`), percent: bonus / 10 })}</li>)}
           {(option.definition.unlock_units ?? []).map(unit => <li key={unit}>{t('researchUI.unlock', { unit: t(`units.${unit}`) })}</li>)}</ul>
         <ul>{Object.entries(option.definition.modifiers ?? {}).map(([key, bonus]) =>
-          <li key={key}>{t(`researchModifiers.${key}`, { value: bonus / (key === 'insulation_centi' ? 100 : 10) })}</li>)}</ul>
+          <li key={key}>{t(`researchModifiers.${key}`, { value: bonus / (key === 'insulation_centi' ? 100 : key.endsWith('_permille') ? 10 : 1) })}</li>)}</ul>
         <dl className="cost-list">{Object.entries(option.cost).map(([resource, amount]) =>
           <div key={resource}><dt>{t(`resourcesNames.${resource}`)}</dt><dd>{format(amount)}</dd></div>)}</dl>
         <p>{t('researchUI.work', { duration: duration(option.duration_us) })}</p>

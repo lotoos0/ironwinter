@@ -17,10 +17,12 @@ provisions_adapter: TypeAdapter[Provisions] = TypeAdapter(Provisions)
 
 
 def current_vision(db: Session, world: World, catalog: Catalog, mission: Mission) -> int:
+    from app.exploration.mission_queue import dispatch_plan
     assert catalog.military is not None
     units = list(db.scalars(select(UnitStack.unit).where(UnitStack.world_id == world.id,
         UnitStack.army_id == mission.army_id, UnitStack.count > 0)))
-    return min(4, 2 + max(catalog.military.units[unit].recon for unit in units) // 20) if units else 0
+    base = min(4, 2 + max(catalog.military.units[unit].recon for unit in units) // 20) if units else 0
+    return dispatch_plan(mission).modifiers.vision(base) if units else 0
 
 
 def stock_state(mission: Mission, plan: TravelPlan) -> Provisions:
@@ -34,11 +36,13 @@ def save_stock(mission: Mission, stock: Provisions) -> None:
 
 
 def refresh_rates(db: Session, world: World, catalog: Catalog, mission: Mission, stock: Provisions) -> int:
+    from app.exploration.mission_queue import dispatch_plan
     assert catalog.military is not None
     rows=list(db.scalars(select(UnitStack).where(UnitStack.world_id==world.id,UnitStack.army_id==mission.army_id)))
     stock.food_rate=sum(s.count*catalog.military.units[s.unit].food_per_hour for s in rows)
-    stock.fuel_rate=sum(s.count*catalog.military.units[s.unit].fuel_per_hour for s in rows)
-    stock.cargo_milli=sum(s.count*catalog.military.units[s.unit].cargo*1000 for s in rows)
+    modifiers = dispatch_plan(mission).modifiers
+    stock.fuel_rate=modifiers.fuel(sum(s.count*catalog.military.units[s.unit].fuel_per_hour for s in rows))
+    stock.cargo_milli=modifiers.cargo(sum(s.count*catalog.military.units[s.unit].cargo*1000 for s in rows))
     if mission.personnel:
         assert catalog.outposts is not None and catalog.survival is not None
         stock.food_rate += mission.personnel * catalog.survival.food_per_person_hour

@@ -114,6 +114,7 @@ def quote(db: Session, world: World, account_id: UUID, body: OutpostOrder) -> Ou
         cargo_milli=plan.cargo_milli,
         vision=plan.vision,
         speed=plan.speed,
+        modifiers=plan.modifiers,
     )
 
 

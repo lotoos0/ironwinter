@@ -15,3 +15,6 @@ Research (explicit research-1 worlds): GET /worlds/{world_id}/research projects 
 
 
 ResearchView.modifiers returns only the owner's completed capped generator/plant coal reductions, insulation in centi-degrees and research speed in permille. Technology.modifiers lists versioned prospective effects. Initial/wake/projected research estimates use the same effective factor as progress. Old research-1 worlds retain their16-node catalog and return zero for these absent effects; other immutable worlds still reject research entirely.
+
+
+MissionQuote (including founding/remote-operation subclasses) and MissionView now return a read-only modifiers object with cargo_permille, fuel_reduction_permille, speed_permille, vision_tiles and frost_resistance. It is owner-filtered and server-derived; dispatch bodies still forbid extra client capability/balance fields. MissionView shows the immutable dispatch modifiers even after return/recall. Quotes include prospective currently completed capabilities; dispatch authoritatively validates current state again. Existing zero-effect worlds and old stored plans remain compatible.

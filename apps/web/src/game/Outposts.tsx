@@ -1,3 +1,4 @@
+import { TravelEffects } from './TravelEffects';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -51,7 +52,7 @@ export function OutpostFounding({ city, identity, command, stale, x, y, terrain,
       {quote.isFetching && <p role="status">{t('waiting')}</p>}
       {quote.data && <><p>{t('outpostUI.slots', { used: quote.data.used_slots, maximum: quote.data.maximum_slots })}</p>
         <p>{t('outpostUI.crewReservation', { count: quote.data.personnel, bulk: format(quote.data.personnel_bulk_milli) })}</p>
-        <p>{t('missionUI.roundTrip', { duration: duration(quote.data.duration_us) })}</p>
+        <p>{t('missionUI.roundTrip', { duration: duration(quote.data.duration_us) })}</p><TravelEffects effects={quote.data.modifiers}/>
         <h4>{t('outpostUI.kit')}</h4><dl className="costs">{Object.entries(quote.data.kit_milli).map(([r,a]) => <div key={r}><dt>{t(`resourcesNames.${r}`)}</dt><dd>{format(a)}</dd></div>)}</dl>
         <h4>{t('outpostUI.startup')}</h4><dl className="costs">{Object.entries(quote.data.startup_milli).filter(([,a]) => a > 0).map(([r,a]) => <div key={r}><dt>{t(`resourcesNames.${r}`)}</dt><dd>{format(a)}</dd></div>)}</dl>
         <h4>{t('outpostUI.travelSupplies')}</h4><dl className="costs">{Object.entries(quote.data.cost).map(([r,a]) => <div key={r}><dt>{t(`resourcesNames.${r}`)}</dt><dd>{format(a)}</dd></div>)}</dl>
@@ -93,7 +94,7 @@ function OrderForm({ city, identity, command, stale, post, operation }: Props & 
       {operation === 'supply' && !valid && <p>{t('outpostUI.enterSupply')}</p>}
       <ErrorNotice error={quote.error} retry={() => void quote.refetch()}/>
       {quote.isFetching && <p role="status">{t('waiting')}</p>}
-      {valid && quote.data && <><p>{t('missionUI.roundTrip', { duration: duration(quote.data.duration_us) })}</p>
+      {valid && quote.data && <><p>{t('missionUI.roundTrip', { duration: duration(quote.data.duration_us) })}</p><TravelEffects effects={quote.data.modifiers}/>
         {Object.keys(quote.data.goods_milli).length > 0 && <><h4>{t(operation === 'upgrade' ? 'outpostUI.kit' : 'outpostUI.supplyCargo')}</h4><dl className="costs">{Object.entries(quote.data.goods_milli).map(([r,a]) => <div key={r}><dt>{t(`resourcesNames.${r}`)}</dt><dd>{format(a)}</dd></div>)}</dl></>}
         <h4>{t('outpostUI.travelSupplies')}</h4><dl className="costs">{Object.entries(quote.data.cost).map(([r,a]) => <div key={r}><dt>{t(`resourcesNames.${r}`)}</dt><dd>{format(a)}</dd></div>)}</dl>
         <button disabled={command.busy || stale || city.catching_up || post.catching_up || !!military.data?.catching_up || quote.isError || quote.isFetching}

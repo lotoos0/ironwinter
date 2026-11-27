@@ -1,3 +1,4 @@
+import { TravelEffects } from './TravelEffects';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -31,7 +32,7 @@ export function ScoutDispatch({ city, identity, command, x, y, atHome, stale, ca
       <label>{t('missionUI.army')}<select value={army.id} disabled={command.busy} onChange={event => setArmy(event.target.value)}>{available.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
       <ErrorNotice error={quote.error} retry={() => void quote.refetch()}/>
       {quote.isPending && <p role="status">{t('waiting')}</p>}
-      {quote.data && <><p>{t('missionUI.roundTrip', { duration: duration(quote.data.duration_us) })}</p>
+      {quote.data && <><p>{t('missionUI.roundTrip', { duration: duration(quote.data.duration_us) })}</p><TravelEffects effects={quote.data.modifiers}/>
         <p>{t('missionUI.vision', { radius: quote.data.vision, speed: quote.data.speed })}</p>
         <dl className="costs">{Object.entries(quote.data.cost).map(([resource, cost]) => <div key={resource}><dt>{t(`resourcesNames.${resource}`)}</dt><dd>{format(cost)}</dd></div>)}</dl>
         <p className="muted">{t('missionUI.supplyExplanation')}</p>
@@ -64,6 +65,7 @@ export function Missions({ city, identity, onReport, command }: { city: City; id
       <p>{t('missionUI.destination', { x: mission.target.x, y: mission.target.y })} · {t('missionUI.progress', { done: mission.step, total: mission.total_steps })}</p>
       {(mission.personnel || 0) > 0 && <p>{t('outpostUI.crewInTransit', { count: mission.personnel })}</p>}
       {(mission.lost_personnel || 0) > 0 && <p className="shortage">{t('outpostUI.crewLost', { count: mission.lost_personnel })}</p>}
+      <TravelEffects effects={mission.modifiers}/>
       {mission.status !== 'completed' && <><p>{t('missionUI.position', { x: mission.position.x, y: mission.position.y })}</p>
         <p>{t('missionUI.nextArrival', { time: gameDate(mission.next_due_us, i18n.language) })}</p>
         <p>{t('missionUI.plannedReturn', { time: gameDate(mission.return_us, i18n.language) })}</p>

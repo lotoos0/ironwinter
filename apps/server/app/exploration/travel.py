@@ -1,5 +1,5 @@
 """travel-1: integer route timing and continuously consumed carried supplies."""
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from app.combat.engine import Stack
 from app.combat.rules import MilitaryCatalog
@@ -7,6 +7,31 @@ from app.economy.engine import FACTOR, INVENTORY_DENOMINATOR as Q, ceil_div
 from app.exploration.geography import Point, region, route, tile
 from app.exploration.rules import ExplorationRules
 from app.weather.engine import HOUR_US, weather_at
+
+
+@dataclass(frozen=True)
+class TravelModifiers:
+    """Frozen dispatch capabilities; never read live research during a mission."""
+    cargo_permille: int = 0
+    fuel_reduction_permille: int = 0
+    speed_permille: int = 0
+    vision_tiles: int = 0
+    frost_resistance: int = 0
+
+    def __post_init__(self) -> None:
+        caps = {"cargo_permille": 500, "fuel_reduction_permille": 300, "speed_permille": 300,
+                "vision_tiles": 2, "frost_resistance": 20}
+        if any(type(value) is not int or not 0 <= value <= caps[name] for name, value in vars(self).items()):
+            raise ValueError("Invalid travel modifiers")
+
+    def cargo(self, base_milli: int) -> int:
+        return base_milli * (1000 + self.cargo_permille) // 1000
+
+    def fuel(self, base_milli: int) -> int:
+        return ceil_div(base_milli * (1000 - self.fuel_reduction_permille), 1000)
+
+    def vision(self, base: int) -> int:
+        return min(6, base + self.vision_tiles)
 
 
 @dataclass(frozen=True)
@@ -20,6 +45,7 @@ class TravelPlan:
     cargo_milli: int
     vision: int
     speed: int
+    modifiers: TravelModifiers = field(default_factory=TravelModifiers)
 
     @property
     def duration_us(self) -> int:
@@ -32,49 +58,52 @@ class TravelPlan:
 
 
 def plan_travel(seed: int, rules: ExplorationRules, military: MilitaryCatalog, stacks: tuple[Stack, ...],
-                start: Point, target: Point, started_us: int) -> TravelPlan:
+                start: Point, target: Point, started_us: int, *, modifiers: TravelModifiers | None = None) -> TravelPlan:
     if not stacks or start == target or type(started_us) is not int or started_us < 0:
         raise ValueError("Empty army or invalid journey")
     if (len({s.unit for s in stacks}) != len(stacks)
             or any(s.unit not in military.units or type(s.count) is not int or not 1 <= s.count <= 1_000_000 for s in stacks)):
         raise ValueError("Invalid travelling stack")
     definitions = [military.units[s.unit] for s in stacks]
+    modifiers = modifiers or TravelModifiers()
     if any(d.movement == "rail" for d in definitions):
         raise ValueError("rail_requires_tracks")
     air = all(d.movement == "air" for d in definitions)
     speed, frost = min(d.speed for d in definitions), min(d.frost_resistance for d in definitions)
     outward = route(seed, rules, start, target, air=air)
     points = (*outward, *reversed(outward[:-1]))
-    durations = segment_durations(seed, rules, points, speed, frost, air, started_us)
+    durations = segment_durations(seed, rules, points, speed, frost + modifiers.frost_resistance,
+                                   air, started_us, speed_permille=modifiers.speed_permille)
     recon = max(d.recon for d in definitions)
     return TravelPlan("travel-1", tuple(points), durations, len(outward) - 1,
                       sum(s.count * military.units[s.unit].food_per_hour for s in stacks),
-                      sum(s.count * military.units[s.unit].fuel_per_hour for s in stacks),
-                      sum(s.count * military.units[s.unit].cargo * 1000 for s in stacks),
-                      min(4, 2 + recon // 20), speed)
+                      modifiers.fuel(sum(s.count * military.units[s.unit].fuel_per_hour for s in stacks)),
+                      modifiers.cargo(sum(s.count * military.units[s.unit].cargo * 1000 for s in stacks)),
+                      modifiers.vision(min(4, 2 + recon // 20)), speed, modifiers)
 
 
 def segment_durations(seed: int, rules: ExplorationRules, points: tuple[Point, ...], speed: int,
-                      frost: int, air: bool, started_us: int) -> tuple[int, ...]:
+                      frost: int, air: bool, started_us: int, *, speed_permille: int = 0) -> tuple[int, ...]:
     durations = []
     now = started_us
     for point in points[1:]:
         terrain = 1000 if air else rules.travel_permille[tile(seed, point).terrain]
         cold = max(0, -weather_at(seed, region(point), now).temperature - frost)
         exposure = 1000 + min(1000, cold * 10)
-        duration = ceil_div(rules.tile_meters * 3_600_000 * terrain * exposure, speed * 1_000_000)
+        duration = ceil_div(rules.tile_meters * 3_600_000 * terrain * exposure * 1000,
+                            speed * 1_000_000 * (1000 + speed_permille))
         durations.append(duration)
         now += duration
     return tuple(durations)
 
 
 def plan_return(seed: int, rules: ExplorationRules, military: MilitaryCatalog, stacks: tuple[Stack, ...],
-                start: Point, home: Point, started_us: int) -> TravelPlan:
+                start: Point, home: Point, started_us: int, *, modifiers: TravelModifiers | None = None) -> TravelPlan:
     """One-way return; the original dispatch quote remains immutable on Mission."""
-    planned = plan_travel(seed, rules, military, stacks, start, home, started_us)
+    planned = plan_travel(seed, rules, military, stacks, start, home, started_us, modifiers=modifiers)
     return TravelPlan(planned.algorithm, planned.points[:planned.turn_index + 1],
                       planned.durations_us[:planned.turn_index], 0, planned.food_per_hour,
-                      planned.fuel_per_hour, planned.cargo_milli, planned.vision, planned.speed)
+                      planned.fuel_per_hour, planned.cargo_milli, planned.vision, planned.speed, planned.modifiers)
 
 
 def consume(plan: TravelPlan, supplies: dict[str, int], elapsed_us: int) -> dict[str, int]:

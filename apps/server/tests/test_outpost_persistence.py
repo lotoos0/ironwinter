@@ -20,7 +20,7 @@ from app.worker import process_world
 from tests.test_city import admin_command, command, player
 
 
-def scenario(operator, *, with_post=True, mode="public", speed=1, faction="foundry"):
+def scenario(operator, *, with_post=True, mode="public", speed=1, faction="foundry", ruleset="outposts-1"):
     created = admin_command(
         operator,
         "/worlds",
@@ -28,7 +28,7 @@ def scenario(operator, *, with_post=True, mode="public", speed=1, faction="found
             "name": "Remote persistence fixture",
             "speed": speed,
             "mode": mode,
-            "ruleset": "outposts-1",
+            "ruleset": ruleset,
             "reason": "Remote production persistence integration fixture",
         },
     )

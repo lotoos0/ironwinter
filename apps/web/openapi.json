@@ -3866,7 +3866,8 @@
               "expeditions-1",
               "outposts-1",
               "research-1",
-              "research-2"
+              "research-2",
+              "research-3"
             ],
             "title": "Ruleset",
             "default": "outposts-1"
@@ -4217,6 +4218,9 @@
           "speed": {
             "type": "integer",
             "title": "Speed"
+          },
+          "modifiers": {
+            "$ref": "#/components/schemas/TravelModifiers"
           },
           "kit_milli": {
             "additionalProperties": {
@@ -4728,6 +4732,9 @@
           "speed": {
             "type": "integer",
             "title": "Speed"
+          },
+          "modifiers": {
+            "$ref": "#/components/schemas/TravelModifiers"
           }
         },
         "type": "object",
@@ -4927,6 +4934,9 @@
             "type": "string",
             "title": "Cargo Reason",
             "default": "expedition_loot"
+          },
+          "modifiers": {
+            "$ref": "#/components/schemas/TravelModifiers"
           }
         },
         "type": "object",
@@ -5112,6 +5122,9 @@
           "speed": {
             "type": "integer",
             "title": "Speed"
+          },
+          "modifiers": {
+            "$ref": "#/components/schemas/TravelModifiers"
           },
           "outpost_id": {
             "type": "string",
@@ -6467,7 +6480,12 @@
                 "generator_coal_reduction_permille",
                 "utility_coal_reduction_permille",
                 "insulation_centi",
-                "research_speed_permille"
+                "research_speed_permille",
+                "mission_cargo_permille",
+                "mission_fuel_reduction_permille",
+                "mission_speed_permille",
+                "mission_vision_tiles",
+                "mission_frost_resistance"
               ]
             },
             "type": "object",
@@ -6713,6 +6731,38 @@
           "count"
         ],
         "title": "TransferUnits"
+      },
+      "TravelModifiers": {
+        "properties": {
+          "cargo_permille": {
+            "type": "integer",
+            "title": "Cargo Permille",
+            "default": 0
+          },
+          "fuel_reduction_permille": {
+            "type": "integer",
+            "title": "Fuel Reduction Permille",
+            "default": 0
+          },
+          "speed_permille": {
+            "type": "integer",
+            "title": "Speed Permille",
+            "default": 0
+          },
+          "vision_tiles": {
+            "type": "integer",
+            "title": "Vision Tiles",
+            "default": 0
+          },
+          "frost_resistance": {
+            "type": "integer",
+            "title": "Frost Resistance",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "title": "TravelModifiers",
+        "description": "Frozen dispatch capabilities; never read live research during a mission."
       },
       "UnitDefinition": {
         "properties": {

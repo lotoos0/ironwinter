@@ -595,7 +595,7 @@
         "chooseDestination": "Select another tile to plan a scouting journey.",
         "noArmy": "Recruit units, create a field army in Military and transfer troops into it. Stationed field armies with troops can scout.",
         "roundTrip": "Estimated round trip: {{duration}} of simulation time.",
-        "vision": "Vision radius {{radius}} tiles · slowest speed {{speed}} km/h.",
+        "vision": "Vision radius {{radius}} tiles · base slowest-unit speed {{speed}} km/h.",
         "supplyExplanation": "Reserve carried food and fuel for the full return journey. Civilian reserves stay protected. Supplies are consumed during travel; unused fractions return subject to storage space. The deployed army remains mobilized and unavailable for transfers.",
         "dispatch": "Dispatch scouts",
         "deployed": "Deployed on a mission. These troops remain mobilized and cannot transfer or demobilize until return.",
@@ -610,7 +610,8 @@
         "recall": "Recall army",
         "recallConfirm": "Cancel this mission at the next tile arrival and return home? The current travel segment and supply consumption will continue.",
         "recallPending": "Recall ordered. The army will turn home at its next tile arrival; its original destination will be abandoned.",
-        "away": "Your field armies are on missions. Wait for their return or prepare another populated field army."
+        "away": "Your field armies are on missions. Wait for their return or prepare another populated field army.",
+        "frozenEffects": "Technology effects fixed at dispatch"
       },
       "missionStates": {
         "outbound": "Outbound",
@@ -810,7 +811,23 @@
         "thermal_mass": "Thermal mass",
         "closed_cycle_heating": "Closed-cycle heating",
         "scientific_method": "Scientific method",
-        "parallel_analysis": "Parallel analysis"
+        "parallel_analysis": "Parallel analysis",
+        "cargo_packing": "Cargo packing",
+        "reinforced_frames": "Reinforced cargo frames",
+        "expedition_engines": "Expedition engines",
+        "winter_lubricants": "Winter lubricants",
+        "fuel_injection": "Fuel injection",
+        "expedition_refining": "Expedition fuel refining",
+        "heated_transmissions": "Heated transmissions",
+        "supply_doctrine": "Supply doctrine",
+        "field_optics": "Field optics",
+        "recon_aeronautics": "Reconnaissance aeronautics",
+        "interceptor_radar": "Interceptor radar",
+        "weather_recon": "Weather reconnaissance",
+        "storm_navigation": "Storm navigation",
+        "field_encryption": "Field encryption",
+        "long_range_radio": "Long-range radio",
+        "telemetry_analysis": "Telemetry analysis"
       },
       "researchUI": {
         "title": "Research",
@@ -830,13 +847,29 @@
         "none": "No active research",
         "bonus": "Completed technology effects",
         "preview": "Research preview (M5 in progress)",
-        "thermalPreview": "Thermal research preview (M5 in progress)"
+        "thermalPreview": "Thermal research preview (M5 in progress)",
+        "missionPreview": "Research across six branches (M5 in progress)",
+        "branch": "Research branch",
+        "allBranches": "All branches"
       },
       "researchModifiers": {
         "generator_coal_reduction_permille": "Generator coal use −{{value}}%",
         "utility_coal_reduction_permille": "Power plant coal use −{{value}}%",
         "insulation_centi": "Building insulation +{{value}} °C",
-        "research_speed_permille": "Research work speed +{{value}}%"
+        "research_speed_permille": "Research work speed +{{value}}%",
+        "mission_cargo_permille": "Mission cargo capacity +{{value}}%",
+        "mission_fuel_reduction_permille": "Mission fuel use −{{value}}%",
+        "mission_speed_permille": "Mission travel speed +{{value}}%",
+        "mission_vision_tiles": "Mission vision bonus (tiles): +{{value}}",
+        "mission_frost_resistance": "Mission frost resistance +{{value}} °C"
+      },
+      "researchBranches": {
+        "industrial": "Industrial",
+        "thermal": "Thermal",
+        "military": "Military",
+        "logistics": "Logistics",
+        "science": "Science",
+        "intelligence": "Intelligence"
       }
     }
   },
@@ -1436,7 +1469,7 @@
         "chooseDestination": "Wybierz inne pole, aby zaplanować podróż zwiadowczą.",
         "noArmy": "Zrekrutuj jednostki, utwórz armię polową w zakładce Wojsko i przenieś do niej żołnierzy. Zwiad wymaga stacjonującej armii polowej z jednostkami.",
         "roundTrip": "Szacowana podróż w obie strony: {{duration}} czasu symulacji.",
-        "vision": "Zasięg widzenia: {{radius}} pola · najwolniejsza prędkość: {{speed}} km/h.",
+        "vision": "Zasięg widzenia: {{radius}} pola · bazowa szybkość najwolniejszej jednostki: {{speed}} km/h.",
         "supplyExplanation": "Zarezerwuj niesioną żywność i paliwo na całą podróż powrotną. Rezerwy mieszkańców pozostają chronione. Zapasy zużywają się podczas podróży; niewykorzystane ułamki wracają w granicach miejsca w magazynie. Wysłana armia pozostaje zmobilizowana i niedostępna do przenoszenia.",
         "dispatch": "Wyślij zwiad",
         "deployed": "Armia wykonuje misję. Żołnierze pozostają zmobilizowani i nie mogą być przenoszeni ani demobilizowani do czasu powrotu.",
@@ -1451,7 +1484,8 @@
         "recall": "Odwołaj armię",
         "recallConfirm": "Przerwać misję przy dotarciu do następnego pola i wrócić do domu? Bieżący odcinek podróży i zużycie zapasów będą kontynuowane.",
         "recallPending": "Wydano rozkaz powrotu. Armia zawróci przy dotarciu do następnego pola i porzuci pierwotny cel.",
-        "away": "Twoje armie polowe wykonują misje. Poczekaj na powrót lub przygotuj kolejną armię polową z jednostkami."
+        "away": "Twoje armie polowe wykonują misje. Poczekaj na powrót lub przygotuj kolejną armię polową z jednostkami.",
+        "frozenEffects": "Efekty technologii zapisane przy wysłaniu"
       },
       "missionStates": {
         "outbound": "W drodze do celu",
@@ -1651,7 +1685,23 @@
         "thermal_mass": "Masa termiczna",
         "closed_cycle_heating": "Ogrzewanie w obiegu zamkniętym",
         "scientific_method": "Metoda naukowa",
-        "parallel_analysis": "Analiza równoległa"
+        "parallel_analysis": "Analiza równoległa",
+        "cargo_packing": "Pakowanie ładunku",
+        "reinforced_frames": "Wzmocnione ramy ładunkowe",
+        "expedition_engines": "Silniki ekspedycyjne",
+        "winter_lubricants": "Smary zimowe",
+        "fuel_injection": "Wtrysk paliwa",
+        "expedition_refining": "Rafinacja paliwa ekspedycyjnego",
+        "heated_transmissions": "Ogrzewane przekładnie",
+        "supply_doctrine": "Doktryna zaopatrzenia",
+        "field_optics": "Optyka polowa",
+        "recon_aeronautics": "Aeronautyka zwiadowcza",
+        "interceptor_radar": "Radar przechwytujący",
+        "weather_recon": "Rozpoznanie pogodowe",
+        "storm_navigation": "Nawigacja burzowa",
+        "field_encryption": "Szyfrowanie polowe",
+        "long_range_radio": "Radio dalekiego zasięgu",
+        "telemetry_analysis": "Analiza telemetrii"
       },
       "researchUI": {
         "title": "Badania",
@@ -1671,13 +1721,29 @@
         "none": "Brak aktywnych badań",
         "bonus": "Efekty ukończonych technologii",
         "preview": "Badania — podgląd (M5 w realizacji)",
-        "thermalPreview": "Badania termiczne — podgląd (M5 w realizacji)"
+        "thermalPreview": "Badania termiczne — podgląd (M5 w realizacji)",
+        "missionPreview": "Badania w sześciu gałęziach (M5 w realizacji)",
+        "branch": "Gałąź badań",
+        "allBranches": "Wszystkie gałęzie"
       },
       "researchModifiers": {
         "generator_coal_reduction_permille": "Zużycie węgla generatora −{{value}}%",
         "utility_coal_reduction_permille": "Zużycie węgla elektrowni −{{value}}%",
         "insulation_centi": "Izolacja budynków +{{value}} °C",
-        "research_speed_permille": "Szybkość badań +{{value}}%"
+        "research_speed_permille": "Szybkość badań +{{value}}%",
+        "mission_cargo_permille": "Ładowność wypraw +{{value}}%",
+        "mission_fuel_reduction_permille": "Zużycie paliwa wypraw −{{value}}%",
+        "mission_speed_permille": "Szybkość podróży wypraw +{{value}}%",
+        "mission_vision_tiles": "Premia widoczności wypraw (pola): +{{value}}",
+        "mission_frost_resistance": "Odporność wypraw na mróz +{{value}} °C"
+      },
+      "researchBranches": {
+        "industrial": "Przemysł",
+        "thermal": "Ciepłownictwo",
+        "military": "Wojsko",
+        "logistics": "Logistyka",
+        "science": "Nauka",
+        "intelligence": "Wywiad"
       }
     }
   }

@@ -11,13 +11,13 @@ from app.combat.engine import Stack
 from app.combat.snapshot import fingerprint
 from app.content import Catalog
 from app.economy.engine import INVENTORY_DENOMINATOR as Q
-from app.economy.kernel import replan_city
+from app.economy.kernel import project_timeline, replan_city
 from app.exploration.mission_queue import decode, dispatch_plan, plan_adapter
 from app.exploration.mission_schemas import DispatchBossClaim, DispatchExpedition, DispatchScout, MissionQuote, MissionView
 from app.exploration.missions import Mission
 from app.exploration.models import CityPosition, Observation
 from app.exploration.schemas import Position
-from app.exploration.travel import TravelPlan, initial_supplies, plan_travel
+from app.exploration.travel import TravelModifiers, TravelPlan, initial_supplies, plan_travel
 from app.exploration.provisions import consume_carried
 from app.exploration.mission_stock import stock_state
 from app.npc.models import Camp
@@ -46,8 +46,18 @@ def quoted_plan(db: Session, world: World, city: City, catalog: Catalog, body: D
     if not stacks:
         raise HTTPException(409, "army_empty")
     try:
+        modifiers = TravelModifiers()
+        if catalog.research is not None:
+            state, _, _ = project_timeline(db, world, city, catalog, now_us)
+            rules = catalog.research
+            modifiers = TravelModifiers(
+                cargo_permille=rules.modifier(state.researched, "mission_cargo_permille"),
+                fuel_reduction_permille=rules.modifier(state.researched, "mission_fuel_reduction_permille"),
+                speed_permille=rules.modifier(state.researched, "mission_speed_permille"),
+                vision_tiles=rules.modifier(state.researched, "mission_vision_tiles"),
+                frost_resistance=rules.modifier(state.researched, "mission_frost_resistance"))
         plan = plan_travel(world.seed, catalog.exploration, catalog.military, stacks,
-                           (position.x, position.y), (body.x, body.y), now_us)
+                           (position.x, position.y), (body.x, body.y), now_us, modifiers=modifiers)
         initial_supplies(plan)
     except ValueError as error:
         if str(error) in {"rail_requires_tracks", "mission_cargo_capacity"}:
@@ -62,7 +72,7 @@ def quote(db: Session, world: World, account_id: UUID, body: DispatchScout) -> M
     plan = quoted_plan(db, world, city, catalog, body, game_time(world_clock(db, world), datetime.now(UTC)))
     return MissionQuote(army_id=body.army_id, target=Position(x=body.x, y=body.y), duration_us=plan.duration_us,
         outward_us=sum(plan.durations_us[:plan.turn_index]), cost=plan.costs,
-        cargo_milli=plan.cargo_milli, vision=plan.vision, speed=plan.speed)
+        cargo_milli=plan.cargo_milli, vision=plan.vision, speed=plan.speed, modifiers=plan.modifiers)
 
 
 def known_camp(db: Session, world: World, account_id: UUID, camp_id: UUID) -> Camp:
@@ -178,5 +188,5 @@ def mission_view(mission: Mission, army: Army, now_us: int) -> MissionView:
         abandoned_milli={r:a//Q for r,a in stock.abandoned.items()},
         recall_requested_us=mission.recall_requested_us, recalled_us=mission.recalled_us,
         outpost_id=mission.outpost_id, personnel=mission.personnel,
-        lost_personnel=mission.lost_personnel,cargo_reason=mission.cargo_reason,
+        lost_personnel=mission.lost_personnel,cargo_reason=mission.cargo_reason, modifiers=original.modifiers,
         supply_shortage=stock.slow or stock.hungry_us>0 or bool(stock.food_rate and supplies["food"]==0))

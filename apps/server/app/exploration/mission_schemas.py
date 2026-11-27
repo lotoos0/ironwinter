@@ -4,6 +4,7 @@ from uuid import UUID
 from pydantic import BaseModel, Field
 
 from app.exploration.schemas import Position
+from app.exploration.travel import TravelModifiers
 from app.worlds.schemas import Command
 
 
@@ -33,6 +34,7 @@ class MissionQuote(BaseModel):
     cargo_milli: int
     vision: int
     speed: int
+    modifiers: TravelModifiers = Field(default_factory=TravelModifiers)
 
 
 class MissionView(BaseModel):
@@ -65,3 +67,4 @@ class MissionView(BaseModel):
     personnel: int = 0
     lost_personnel: int = 0
     cargo_reason: str = "expedition_loot"
+    modifiers: TravelModifiers = Field(default_factory=TravelModifiers)

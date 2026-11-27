@@ -1,3 +1,4 @@
+import { TravelEffects } from './TravelEffects';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -37,7 +38,7 @@ export function BossRewards({ city, identity, command }: { city: City; identity:
       {!army ? <p>{t('missionUI.noArmy')}</p> : <><label>{t('missionUI.army')}<select value={army.id} disabled={command.busy} onChange={e => setArmy(e.target.value)}>{available.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}</select></label>
         <ErrorNotice error={quote.error} retry={() => void quote.refetch()}/>
         {quote.isFetching && <p role="status">{t('waiting')}</p>}
-        {quote.data && <><p>{t('missionUI.roundTrip', { duration: duration(quote.data.duration_us) })}</p>
+        {quote.data && <><p>{t('missionUI.roundTrip', { duration: duration(quote.data.duration_us) })}</p><TravelEffects effects={quote.data.modifiers}/>
           <dl className="costs">{Object.entries(quote.data.cost).map(([resource, amount]) => <div key={resource}><dt>{t(`resourcesNames.${resource}`)}</dt><dd>{format(amount)}</dd></div>)}</dl>
           <button disabled={command.busy || city.catching_up || military.data?.catching_up || quote.isFetching || quote.isError}
             onClick={() => command.run(`/worlds/${city.world.id}/missions/boss-claim`, { army_id: army.id, reward_id: reward.id, expected_revision: city.clock.revision })}>{t('bossUI.dispatchPickup')}</button>

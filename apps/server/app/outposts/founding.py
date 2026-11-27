@@ -156,6 +156,7 @@ def quote(db: Session, world: World, account_id: UUID, body: FoundOutpost) -> Fo
         cargo_milli=plan.cargo_milli,
         vision=plan.vision,
         speed=plan.speed,
+        modifiers=plan.modifiers,
         kit_milli=kit,
         startup_milli=startup,
         personnel=catalog.outposts.crew,

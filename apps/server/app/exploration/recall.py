@@ -41,7 +41,7 @@ def turn_home(db: Session, world: World, catalog: Catalog, mission: Mission, pla
     stacks = tuple(Stack(s.unit, s.unit, s.count, s.wound_milli) for s in db.scalars(select(UnitStack).where(
         UnitStack.world_id == world.id, UnitStack.army_id == mission.army_id, UnitStack.count > 0).order_by(UnitStack.unit)))
     returning = plan_return(world.seed, catalog.exploration, catalog.military, stacks,
-                            plan.points[mission.step], plan.points[0], due_us)
+                            plan.points[mission.step], plan.points[0], due_us, modifiers=plan.modifiers)
     payload = plan_adapter.dump_python(returning, mode="json")
     mission.return_plan, mission.return_plan_hash = payload, fingerprint(payload)
     mission.recalled_us = due_us

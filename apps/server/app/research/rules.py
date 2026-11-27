@@ -4,12 +4,19 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 Modifier = Literal["generator_coal_reduction_permille", "utility_coal_reduction_permille",
-                   "insulation_centi", "research_speed_permille"]
+                   "insulation_centi", "research_speed_permille", "mission_cargo_permille",
+                   "mission_fuel_reduction_permille", "mission_speed_permille",
+                   "mission_vision_tiles", "mission_frost_resistance"]
 MODIFIER_CAPS: dict[Modifier, int] = {
     "generator_coal_reduction_permille": 300,
     "utility_coal_reduction_permille": 300,
     "insulation_centi": 600,
     "research_speed_permille": 500,
+    "mission_cargo_permille": 500,
+    "mission_fuel_reduction_permille": 300,
+    "mission_speed_permille": 300,
+    "mission_vision_tiles": 2,
+    "mission_frost_resistance": 20,
 }
 
 

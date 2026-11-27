@@ -1221,7 +1221,7 @@ export interface components {
              * @default outposts-1
              * @enum {string}
              */
-            ruleset: "foundation-1" | "survival-1" | "military-1" | "exploration-1" | "frontier-1" | "raids-1" | "expeditions-1" | "outposts-1" | "research-1" | "research-2";
+            ruleset: "foundation-1" | "survival-1" | "military-1" | "exploration-1" | "frontier-1" | "raids-1" | "expeditions-1" | "outposts-1" | "research-1" | "research-2" | "research-3";
         };
         /** Credentials */
         Credentials: {
@@ -1362,6 +1362,7 @@ export interface components {
             vision: number;
             /** Speed */
             speed: number;
+            modifiers?: components["schemas"]["TravelModifiers"];
             /** Kit Milli */
             kit_milli: {
                 [key: string]: number;
@@ -1571,6 +1572,7 @@ export interface components {
             vision: number;
             /** Speed */
             speed: number;
+            modifiers?: components["schemas"]["TravelModifiers"];
         };
         /** MissionView */
         MissionView: {
@@ -1669,6 +1671,7 @@ export interface components {
              * @default expedition_loot
              */
             cargo_reason: string;
+            modifiers?: components["schemas"]["TravelModifiers"];
         };
         /** OutpostContact */
         OutpostContact: {
@@ -1742,6 +1745,7 @@ export interface components {
             vision: number;
             /** Speed */
             speed: number;
+            modifiers?: components["schemas"]["TravelModifiers"];
             /**
              * Outpost Id
              * Format: uuid
@@ -2310,6 +2314,37 @@ export interface components {
             unit: string;
             /** Count */
             count: number;
+        };
+        /**
+         * TravelModifiers
+         * @description Frozen dispatch capabilities; never read live research during a mission.
+         */
+        TravelModifiers: {
+            /**
+             * Cargo Permille
+             * @default 0
+             */
+            cargo_permille: number;
+            /**
+             * Fuel Reduction Permille
+             * @default 0
+             */
+            fuel_reduction_permille: number;
+            /**
+             * Speed Permille
+             * @default 0
+             */
+            speed_permille: number;
+            /**
+             * Vision Tiles
+             * @default 0
+             */
+            vision_tiles: number;
+            /**
+             * Frost Resistance
+             * @default 0
+             */
+            frost_resistance: number;
         };
         /** UnitDefinition */
         UnitDefinition: {
