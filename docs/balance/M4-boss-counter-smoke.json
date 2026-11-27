@@ -1,0 +1,49 @@
+{
+  "catalog_id": "e5ebd10cb2e67d6c636cf4a84ee01cb62ae0ba188d01667ab2716eb0afda9055",
+  "army": {
+    "iron_grenadiers": 17
+  },
+  "boss": {
+    "mammoth": 3
+  },
+  "attacker_morale": 950,
+  "supply_permille": 1000,
+  "temperatures": [
+    -20,
+    -45,
+    -70
+  ],
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "terrains": [
+    "frozen_plains",
+    "iron_mountains",
+    "dead_cities",
+    "black_forest",
+    "frozen_lakes",
+    "thermal_valleys"
+  ],
+  "cases": 180,
+  "outcomes": {
+    "attacker": 180
+  },
+  "phase_counts": {
+    "2": 156,
+    "3": 24
+  },
+  "attacker_survivors": {
+    "minimum": 13,
+    "maximum": 16
+  },
+  "limitation": "Single counter formation at full supply; not faction, cost, progression, capacity or release balance certification."
+}

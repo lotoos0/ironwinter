@@ -60,7 +60,7 @@ export function Missions({ city, identity, onReport, command }: { city: City; id
     {missions.data?.length === 0 && <p className="notice">{t('missionUI.empty')}</p>}
     <div className="mission-list">{missions.data?.map(mission => <article className="panel" key={mission.id}>
       <p className="eyebrow">{t(`missionKinds.${mission.kind}`)}</p>
-      <div className="section-heading"><h3>{mission.army_name}</h3><strong>{t(`missionStates.${mission.status}`)}</strong></div>
+      <div className="section-heading"><h3>{mission.army_name}</h3><strong>{t(`missionStates.${mission.outcome === 'destroyed' ? 'destroyed' : mission.status}`)}</strong></div>
       <p>{t('missionUI.destination', { x: mission.target.x, y: mission.target.y })} · {t('missionUI.progress', { done: mission.step, total: mission.total_steps })}</p>
       {mission.status !== 'completed' && <><p>{t('missionUI.position', { x: mission.position.x, y: mission.position.y })}</p>
         <p>{t('missionUI.nextArrival', { time: gameDate(mission.next_due_us, i18n.language) })}</p>

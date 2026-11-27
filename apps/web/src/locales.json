@@ -252,7 +252,11 @@
         "mission_already_returning": "This army is already returning or has completed its mission. Refresh the mission history.",
         "mission_recall_requested": "A recall order is already pending for this army.",
         "npc_inactive": "This observed site is currently abandoned. Scout it again later.",
-        "npc_not_active": "This world does not have NPC encounter rules."
+        "npc_not_active": "This world does not have NPC encounter rules.",
+        "boss_reward_not_found": "This boss reward is not available to your city.",
+        "boss_reward_expired": "The boss has returned. This reward can no longer be collected.",
+        "boss_reward_empty": "Your armies have already collected this share.",
+        "boss_claim_too_late": "This army cannot reach the ruins before the collection deadline."
       },
       "survivalUI": {
         "title": "Survival and production",
@@ -588,12 +592,14 @@
       "missionStates": {
         "outbound": "Outbound",
         "returning": "Returning",
-        "completed": "Returned"
+        "completed": "Returned",
+        "destroyed": "Army lost"
       },
       "npcKinds": {
         "raider_camp": "Wasteland Raider Camp",
         "abandoned_depot": "Abandoned Depot",
-        "automaton_site": "Industrial Automaton Site"
+        "automaton_site": "Industrial Automaton Site",
+        "industrial_colossus": "Industrial Colossus"
       },
       "npcPhases": {
         "active": "Active",
@@ -622,7 +628,8 @@
       },
       "missionKinds": {
         "scout": "Scouting patrol",
-        "expedition": "Combat expedition"
+        "expedition": "Combat expedition",
+        "boss_claim": "Boss reward collection"
       },
         "raidUI": {
           "title": "NPC threats",
@@ -653,12 +660,31 @@
           "held": "The garrison held the city. The surviving raiders withdrew.",
           "raiders_defeated": "The garrison defeated the raiders."
         },
+      "bossUI": {
+        "previewRules": "Cooperative boss expeditions preview",
+        "rewards": "Your boss reward shares",
+        "collectionExplanation": "Rewards are split by actual damage per player. Send an army to the ruins to collect your share before the boss returns. Cargo limits may require several trips. Only physical return delivers goods to city storage.",
+        "site": "Industrial Colossus {{x}}, {{y}} · encounter {{generation}}",
+        "deadline": "Reach the ruins before {{time}}",
+        "expired": "Collection expired at {{time}}",
+        "allocated": "Your allocated share",
+        "awaiting": "Still awaiting collection",
+        "collected": "Your armies have collected this share. Check mission history for actual delivery.",
+        "planPickup": "Plan reward collection",
+        "dispatchPickup": "Dispatch reward collection",
+        "cooperation": "Damage persists between attacks. Coordinate successive expeditions; rewards are split by each player’s damage rather than the final blow.",
+        "health": "Last observed force health: {{current}} / {{maximum}} HP",
+        "awarded": "The boss reward pool was divided between contributing players. Your private share is on the world map; collect it with a separate physical expedition."
+      },
       "expeditionOutcomes": {
         "victory": "The army won the encounter.",
         "defeat": "The army lost the encounter.",
         "draw": "The encounter ended in a draw.",
         "destroyed": "All participating troops were lost. No cargo returned.",
         "recalled": "The army was recalled and abandoned its original destination.",
+        "reward_loaded": "Your army loaded its available boss reward share.",
+        "reward_empty": "Other collection trips already picked up this share.",
+        "reward_expired": "The boss returned before collection. No reward was loaded.",
         "target_empty": "The target was already abandoned on arrival; the army is returning without a battle."
       }
     }
@@ -916,7 +942,11 @@
         "mission_already_returning": "Ta armia już wraca albo zakończyła misję. Odśwież historię misji.",
         "mission_recall_requested": "Ta armia już oczekuje na wykonanie rozkazu powrotu.",
         "npc_inactive": "To rozpoznane miejsce jest obecnie opuszczone. Wyślij zwiad ponownie później.",
-        "npc_not_active": "Ten świat nie ma reguł spotkań NPC."
+        "npc_not_active": "Ten świat nie ma reguł spotkań NPC.",
+        "boss_reward_not_found": "Ta nagroda bossa nie jest dostępna dla Twojego miasta.",
+        "boss_reward_expired": "Boss wrócił. Tej nagrody nie można już odebrać.",
+        "boss_reward_empty": "Twoje armie odebrały już ten udział.",
+        "boss_claim_too_late": "Ta armia nie dotrze do ruin przed terminem odbioru."
       },
       "survivalUI": {
         "title": "Przetrwanie i produkcja",
@@ -1252,12 +1282,14 @@
       "missionStates": {
         "outbound": "W drodze do celu",
         "returning": "W drodze powrotnej",
-        "completed": "Powróciła"
+        "completed": "Powróciła",
+        "destroyed": "Armia utracona"
       },
       "npcKinds": {
         "raider_camp": "Obóz pustynnych łupieżców",
         "abandoned_depot": "Opuszczony skład",
-        "automaton_site": "Stanowisko automatu przemysłowego"
+        "automaton_site": "Stanowisko automatu przemysłowego",
+        "industrial_colossus": "Przemysłowy Kolos"
       },
       "npcPhases": {
         "active": "Aktywny",
@@ -1286,7 +1318,8 @@
       },
       "missionKinds": {
         "scout": "Patrol zwiadowczy",
-        "expedition": "Ekspedycja bojowa"
+        "expedition": "Ekspedycja bojowa",
+        "boss_claim": "Odbiór nagrody bossa"
       },
         "raidUI": {
           "title": "Zagrożenia NPC",
@@ -1317,12 +1350,31 @@
           "held": "Garnizon utrzymał miasto. Ocalali napastnicy wycofali się.",
           "raiders_defeated": "Garnizon pokonał napastników."
         },
+      "bossUI": {
+        "previewRules": "Kooperacyjne ekspedycje przeciw bossom — podgląd",
+        "rewards": "Twoje udziały w nagrodach bossów",
+        "collectionExplanation": "Nagrody dzielą się według rzeczywistych obrażeń zadanych przez gracza. Wyślij armię do ruin po swój udział przed powrotem bossa. Ładowność może wymagać kilku wypraw. Zasoby trafiają do miasta dopiero po fizycznym powrocie.",
+        "site": "Przemysłowy Kolos {{x}}, {{y}} · starcie {{generation}}",
+        "deadline": "Dotrzyj do ruin przed {{time}}",
+        "expired": "Odbiór wygasł: {{time}}",
+        "allocated": "Przydzielony udział",
+        "awaiting": "Nadal do odebrania",
+        "collected": "Twoje armie odebrały ten udział. Faktyczne dostawy sprawdzisz w historii misji.",
+        "planPickup": "Zaplanuj odbiór nagrody",
+        "dispatchPickup": "Wyślij wyprawę po nagrodę",
+        "cooperation": "Obrażenia pozostają między atakami. Koordynuj kolejne ekspedycje; nagrody dzielą się według obrażeń każdego gracza, a nie ostatniego ciosu.",
+        "health": "Ostatnio zaobserwowane zdrowie sił: {{current}} / {{maximum}} PŻ",
+        "awarded": "Pulę nagród bossa podzielono między uczestników według obrażeń. Twój prywatny udział znajdziesz na mapie świata; odbierz go osobną fizyczną wyprawą."
+      },
       "expeditionOutcomes": {
         "victory": "Armia wygrała starcie.",
         "defeat": "Armia przegrała starcie.",
         "draw": "Starcie zakończyło się remisem.",
         "destroyed": "Utracono wszystkie uczestniczące jednostki. Ładunek nie wrócił.",
         "recalled": "Armię odwołano. Pierwotny cel został porzucony.",
+        "reward_loaded": "Armia załadowała dostępny udział w nagrodzie bossa.",
+        "reward_empty": "Ten udział odebrano już podczas innych wypraw.",
+        "reward_expired": "Boss wrócił przed odbiorem. Nie załadowano nagrody.",
         "target_empty": "Cel był już opuszczony w chwili przybycia; armia wraca bez walki."
       }
     }

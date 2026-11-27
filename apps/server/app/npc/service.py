@@ -23,7 +23,7 @@ def camp_stacks(camp: Camp, catalog: Catalog) -> tuple[Stack, ...]:
 
 def initialize_camps(db: Session, world: World, catalog: Catalog) -> None:
     assert catalog.npc is not None
-    for site in sites(world.seed):
+    for site in sites(world.seed,cooperative="industrial_colossus" in catalog.npc.camps):
         definition = catalog.npc.camps[site.kind]
         payload = stacks_adapter.dump_python(force(definition), mode="json")
         db.add(Camp(id=uuid5(world.id,f"npc-1:{site.kind}:{site.point[0]}:{site.point[1]}"),world_id=world.id,

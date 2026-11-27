@@ -1343,6 +1343,203 @@
         }
       }
     },
+    "/api/v1/worlds/{world_id}/npc/boss-rewards": {
+      "get": {
+        "tags": [
+          "exploration"
+        ],
+        "summary": "Boss Rewards",
+        "operationId": "boss_rewards_api_v1_worlds__world_id__npc_boss_rewards_get",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 25,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BossRewardView"
+                  },
+                  "title": "Response Boss Rewards Api V1 Worlds  World Id  Npc Boss Rewards Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/worlds/{world_id}/missions/boss-claim-quote": {
+      "get": {
+        "tags": [
+          "exploration"
+        ],
+        "summary": "Preview Boss Claim",
+        "operationId": "preview_boss_claim_api_v1_worlds__world_id__missions_boss_claim_quote_get",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "army_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Army Id"
+            }
+          },
+          {
+            "name": "reward_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Reward Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MissionQuote"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/worlds/{world_id}/missions/boss-claim": {
+      "post": {
+        "tags": [
+          "exploration"
+        ],
+        "summary": "Boss Claim",
+        "operationId": "boss_claim_api_v1_worlds__world_id__missions_boss_claim_post",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DispatchBossClaim"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/worlds/{world_id}/npc/raids": {
       "get": {
         "tags": [
@@ -2451,6 +2648,11 @@
             },
             "type": "object",
             "title": "Resources Lost Milli"
+          },
+          "boss_reward_pending": {
+            "type": "boolean",
+            "title": "Boss Reward Pending",
+            "default": false
           }
         },
         "type": "object",
@@ -2538,6 +2740,66 @@
         ],
         "title": "BattleSummary"
       },
+      "BossRewardView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "camp_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Camp Id"
+          },
+          "generation": {
+            "type": "integer",
+            "title": "Generation"
+          },
+          "position": {
+            "$ref": "#/components/schemas/Position"
+          },
+          "created_us": {
+            "type": "integer",
+            "title": "Created Us"
+          },
+          "expires_us": {
+            "type": "integer",
+            "title": "Expires Us"
+          },
+          "expired": {
+            "type": "boolean",
+            "title": "Expired"
+          },
+          "original_milli": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Original Milli"
+          },
+          "remaining_milli": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Remaining Milli"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "camp_id",
+          "generation",
+          "position",
+          "created_us",
+          "expires_us",
+          "expired",
+          "original_milli",
+          "remaining_milli"
+        ],
+        "title": "BossRewardView"
+      },
       "BuildingEffect": {
         "properties": {
           "plot": {
@@ -2621,6 +2883,28 @@
               }
             ],
             "title": "Next Change Us"
+          },
+          "remaining_hp_milli": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remaining Hp Milli"
+          },
+          "maximum_hp_milli": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maximum Hp Milli"
           }
         },
         "type": "object",
@@ -3101,7 +3385,8 @@
               "military-1",
               "exploration-1",
               "frontier-1",
-              "raids-1"
+              "raids-1",
+              "expeditions-1"
             ],
             "title": "Ruleset",
             "default": "military-1"
@@ -3176,6 +3461,39 @@
           "count"
         ],
         "title": "DemobilizeUnits"
+      },
+      "DispatchBossClaim": {
+        "properties": {
+          "expected_revision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Revision"
+          },
+          "army_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Army Id"
+          },
+          "reward_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Reward Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "army_id",
+          "reward_id"
+        ],
+        "title": "DispatchBossClaim"
       },
       "DispatchExpedition": {
         "properties": {
@@ -3816,7 +4134,8 @@
             "type": "string",
             "enum": [
               "scout",
-              "expedition"
+              "expedition",
+              "boss_claim"
             ],
             "title": "Kind"
           },

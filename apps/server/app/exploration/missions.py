@@ -8,6 +8,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base
 from app.combat import models as battle_models  # noqa: F401 - register foreign-key targets in standalone workers
+from app.npc import boss_models  # noqa: F401 - register reward foreign-key targets
 
 
 class Mission(Base):
@@ -17,7 +18,8 @@ class Mission(Base):
                              ["armies.world_id", "armies.id", "armies.city_id", "armies.account_id"]),
         ForeignKeyConstraint(["world_id","camp_id"],["npc_camps.world_id","npc_camps.id"]),
         ForeignKeyConstraint(["world_id","battle_id"],["battles.world_id","battles.id"]),
-        CheckConstraint("kind IN ('scout','expedition') AND status IN ('outbound','returning','completed')", name="mission_state"),
+        ForeignKeyConstraint(["world_id","boss_reward_id"],["boss_rewards.world_id","boss_rewards.id"]),
+        CheckConstraint("kind IN ('scout','expedition','boss_claim') AND status IN ('outbound','returning','completed')", name="mission_state"),
         CheckConstraint("started_us >= 0 AND settled_us >= started_us AND due_us >= settled_us AND step >= 0", name="mission_time"),
         Index("ix_missions_due", "world_id", "status", "due_us", "id"),
         Index("ix_missions_city", "world_id", "city_id", "started_us", "id"),
@@ -30,7 +32,7 @@ class Mission(Base):
     account_id: Mapped[UUID]
     army_id: Mapped[UUID]
     catalog_id: Mapped[str] = mapped_column(String(64), ForeignKey("catalog_versions.id"))
-    kind: Mapped[Literal["scout","expedition"]] = mapped_column(String(16))
+    kind: Mapped[Literal["scout","expedition","boss_claim"]] = mapped_column(String(16))
     status: Mapped[Literal["outbound", "returning", "completed"]] = mapped_column(String(16))
     started_us: Mapped[int] = mapped_column(BigInteger)
     settled_us: Mapped[int] = mapped_column(BigInteger)
@@ -42,6 +44,7 @@ class Mission(Base):
     returned: Mapped[dict[str, int]] = mapped_column(JSONB)
     camp_id: Mapped[UUID | None]
     battle_id: Mapped[UUID | None]
+    boss_reward_id: Mapped[UUID | None]
     loot: Mapped[dict[str,int]] = mapped_column(JSONB,default=dict,server_default=text("'{}'::jsonb"))
     delivered: Mapped[dict[str,int]] = mapped_column(JSONB,default=dict,server_default=text("'{}'::jsonb"))
     provisions: Mapped[dict[str,Any]] = mapped_column(JSONB,default=dict,server_default=text("'{}'::jsonb"))

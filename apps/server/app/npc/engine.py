@@ -12,7 +12,7 @@ class CampSite:
     point: Point
 
 
-def sites(seed: int) -> tuple[CampSite, ...]:
+def sites(seed: int, *, cooperative: bool = False) -> tuple[CampSite, ...]:
     slots = spawn_slots(seed)
     result = [CampSite("raider_camp", (x+4, y+4)) for x,y in slots]
     regions: set[int] = set()
@@ -23,6 +23,8 @@ def sites(seed: int) -> tuple[CampSite, ...]:
             regions.add(number)
     for x,y in slots[:16]:
         result.append(CampSite("automaton_site",(x+4,y-4)))
+    if cooperative:
+        result.extend(CampSite("industrial_colossus",(x-4,y-4)) for x,y in slots[:16])
     return tuple(result)
 
 

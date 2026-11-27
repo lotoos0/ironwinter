@@ -57,6 +57,7 @@ function ReportDetail({ worldId, battleId, identity }: { worldId: string; battle
     })}</div>
     {Object.values(data.profiles).some(profile => profile.unit_class === 'structure') && <p className="muted">{t('battleUI.defenseEquivalent')}</p>}
     <h3>{t('battleUI.effects')}</h3><p>{t('battleUI.populationEffect', { before: data.effects.population_before, after: data.effects.population_after, lost: data.effects.population_lost })}</p>
+    {data.effects.boss_reward_pending && <p className="notice">{t('bossUI.awarded')}</p>}
     {Object.keys(data.effects.resources_lost_milli || {}).length > 0 && <><h3>{t('raidUI.losses')}</h3><ul>
       {Object.entries(data.effects.resources_lost_milli || {}).map(([resource,amount]) => <li key={resource}>{t(`resourcesNames.${resource}`)}: {format(amount / 1000)}</li>)}</ul></>}
     {Object.keys(data.effects.loot_collected_milli || {}).length > 0 && <><h3>{t('expeditionUI.carriedLoot')}</h3><p className="muted">{t('expeditionUI.lootExplanation')}</p>

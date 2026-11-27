@@ -13,17 +13,38 @@ from app.worlds.service import execute_command, member, visible_world, world_cat
 from app.worlds.schemas import Command, CommandResult
 from app.worlds.routes import Key
 from app.cities.service import world_clock
-from app.exploration.mission_schemas import DispatchExpedition, DispatchScout, MissionQuote, MissionView
-from app.exploration.mission_service import dispatch, expedition_quote, mission_view, quote
+from app.exploration.mission_schemas import DispatchBossClaim, DispatchExpedition, DispatchScout, MissionQuote, MissionView
+from app.exploration.mission_service import boss_claim_quote, dispatch, expedition_quote, mission_view, quote
 from app.exploration.missions import Mission
 from app.military.models import Army
 from app.simulation.clock import game_time
 from app.exploration.recall import request_recall
 from app.npc.raid_views import RaidHistory, history
+from app.npc.boss_views import BossRewardView, history as boss_history
 
 router = APIRouter(prefix="/api/v1/worlds", tags=["exploration"])
 Reader = Annotated[LoginSession, Depends(current_session)]
 Commander = Annotated[LoginSession, Depends(command_session)]
+
+
+@router.get("/{world_id}/npc/boss-rewards",response_model=list[BossRewardView])
+def boss_rewards(world_id: UUID,db: DB,actor: Reader,
+                 offset: Annotated[int,Query(ge=0,le=100000)]=0,limit: Annotated[int,Query(ge=1,le=50)]=25) -> list[BossRewardView]:
+    world = visible_world(db,world_id,actor.account_id,lock=False)
+    member(db,world.id,actor.account_id)
+    return boss_history(db,world,actor.account_id,game_time(world_clock(db,world),datetime.now(UTC)),offset,limit)
+
+
+@router.get("/{world_id}/missions/boss-claim-quote",response_model=MissionQuote)
+def preview_boss_claim(world_id: UUID,army_id: UUID,reward_id: UUID,db: DB,actor: Reader) -> MissionQuote:
+    rate_limit(str(actor.account_id),limit=30,namespace="mission-quote")
+    return boss_claim_quote(db,visible_world(db,world_id,actor.account_id,lock=False),actor.account_id,army_id,reward_id)
+
+
+@router.post("/{world_id}/missions/boss-claim",response_model=CommandResult)
+def boss_claim(world_id: UUID,body: DispatchBossClaim,db: DB,actor: Commander,key: Key) -> CommandResult:
+    return execute_command(db,actor.account_id,key,["boss-claim",str(world_id),body.model_dump(mode="json")],
+        lambda:dispatch(db,visible_world(db,world_id,actor.account_id,lock=True),actor.account_id,key,body))
 
 
 @router.get("/{world_id}/npc/raids",response_model=RaidHistory)

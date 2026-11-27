@@ -6,6 +6,7 @@ import { ErrorNotice, gameDate } from './common';
 import { MapCanvas } from './MapCanvas';
 import { Missions, ScoutDispatch } from './Scout';
 import { Raids } from './Raids';
+import { BossRewards } from './BossRewards';
 import type { GameCommand } from './useCommand';
 
 export function WorldMap({ city, identity, command, stale, onReport }: { city: City; identity: Identity; command: GameCommand; stale: boolean; onReport: (id: string) => void }) {
@@ -50,6 +51,7 @@ export function WorldMap({ city, identity, command, stale, onReport }: { city: C
             {tile.intel.camp && <section className="camp-intelligence"><h3>{t(`npcKinds.${tile.intel.camp.kind}`)}</h3>
               <p>{t(`npcPhases.${tile.intel.camp.phase}`)} · {t('npcUI.stage', { stage: tile.intel.camp.stage })}</p>
               <p className="muted">{t('npcUI.lastKnown')}</p>
+              {tile.intel.camp.maximum_hp_milli != null && <><p>{t('bossUI.cooperation')}</p><p>{t('bossUI.health', { current: new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 3 }).format((tile.intel.camp.remaining_hp_milli || 0) / 1000), maximum: new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 3 }).format(tile.intel.camp.maximum_hp_milli / 1000) })}</p></>}
               <ul>{Object.entries(tile.intel.camp.units).map(([unit,count]) => <li key={unit}>{t(`units.${unit}`)} ×{count}</li>)}</ul>
               {tile.intel.camp.next_change_us !== null && <p>{t('npcUI.nextChange', { time: gameDate(tile.intel.camp.next_change_us, i18n.language) })}</p>}
             </section>}
@@ -60,5 +62,6 @@ export function WorldMap({ city, identity, command, stale, onReport }: { city: C
             atHome={tile.x === data.origin.x && tile.y === data.origin.y} stale={stale || query.isError || data.catching_up}/>
         </aside>}</div></>}
     <Missions city={city} identity={identity} onReport={onReport} command={command}/>
+    <BossRewards city={city} identity={identity} command={command}/>
   </section>;
 }

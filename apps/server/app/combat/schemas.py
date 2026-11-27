@@ -68,6 +68,7 @@ class BattleEffects(BaseModel):
     npc_kind: str | None = None
     npc_stage: int | None = None
     resources_lost_milli: dict[str, int] = Field(default_factory=dict)
+    boss_reward_pending: bool = False
 
 
 class BattleDetail(BattleSummary):

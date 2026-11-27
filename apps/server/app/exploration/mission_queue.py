@@ -72,6 +72,9 @@ def apply_step(db: Session, world: World, city: City, catalog: Catalog, mission:
     if survivors and not recalling and mission.kind=="expedition" and mission.step==plan.turn_index:
         from app.npc.encounters import encounter
         survivors=encounter(db,world,city,catalog,army,mission,stock)
+    if survivors and not recalling and mission.kind=="boss_claim" and mission.step==plan.turn_index:
+        from app.npc.boss_rewards import collect
+        collect(db,world,city,catalog,mission,stock)
     if survivors:
         observe(db, world, city.account_id, circle(plan.points[mission.step], current_vision(db, world, catalog, mission)), due)
     if recalling:

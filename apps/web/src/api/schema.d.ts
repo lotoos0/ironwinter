@@ -378,6 +378,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/worlds/{world_id}/npc/boss-rewards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Boss Rewards */
+        get: operations["boss_rewards_api_v1_worlds__world_id__npc_boss_rewards_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worlds/{world_id}/missions/boss-claim-quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Preview Boss Claim */
+        get: operations["preview_boss_claim_api_v1_worlds__world_id__missions_boss_claim_quote_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worlds/{world_id}/missions/boss-claim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Boss Claim */
+        post: operations["boss_claim_api_v1_worlds__world_id__missions_boss_claim_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/worlds/{world_id}/npc/raids": {
         parameters: {
             query?: never;
@@ -765,6 +816,11 @@ export interface components {
             resources_lost_milli?: {
                 [key: string]: number;
             };
+            /**
+             * Boss Reward Pending
+             * @default false
+             */
+            boss_reward_pending: boolean;
         };
         /** BattleSummary */
         BattleSummary: {
@@ -800,6 +856,36 @@ export interface components {
             units_lost: number;
             /** Population Lost */
             population_lost: number;
+        };
+        /** BossRewardView */
+        BossRewardView: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Camp Id
+             * Format: uuid
+             */
+            camp_id: string;
+            /** Generation */
+            generation: number;
+            position: components["schemas"]["Position"];
+            /** Created Us */
+            created_us: number;
+            /** Expires Us */
+            expires_us: number;
+            /** Expired */
+            expired: boolean;
+            /** Original Milli */
+            original_milli: {
+                [key: string]: number;
+            };
+            /** Remaining Milli */
+            remaining_milli: {
+                [key: string]: number;
+            };
         };
         /** BuildingEffect */
         BuildingEffect: {
@@ -839,6 +925,10 @@ export interface components {
             };
             /** Next Change Us */
             next_change_us: number | null;
+            /** Remaining Hp Milli */
+            remaining_hp_milli?: number | null;
+            /** Maximum Hp Milli */
+            maximum_hp_milli?: number | null;
         };
         /** CityView */
         CityView: {
@@ -1018,7 +1108,7 @@ export interface components {
              * @default military-1
              * @enum {string}
              */
-            ruleset: "foundation-1" | "survival-1" | "military-1" | "exploration-1" | "frontier-1" | "raids-1";
+            ruleset: "foundation-1" | "survival-1" | "military-1" | "exploration-1" | "frontier-1" | "raids-1" | "expeditions-1";
         };
         /** Credentials */
         Credentials: {
@@ -1043,6 +1133,21 @@ export interface components {
             unit: string;
             /** Count */
             count: number;
+        };
+        /** DispatchBossClaim */
+        DispatchBossClaim: {
+            /** Expected Revision */
+            expected_revision?: number | null;
+            /**
+             * Army Id
+             * Format: uuid
+             */
+            army_id: string;
+            /**
+             * Reward Id
+             * Format: uuid
+             */
+            reward_id: string;
         };
         /** DispatchExpedition */
         DispatchExpedition: {
@@ -1312,7 +1417,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "scout" | "expedition";
+            kind: "scout" | "expedition" | "boss_claim";
             /**
              * Status
              * @enum {string}
@@ -2636,6 +2741,111 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReplayView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    boss_rewards_api_v1_worlds__world_id__npc_boss_rewards_get: {
+        parameters: {
+            query?: {
+                offset?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BossRewardView"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_boss_claim_api_v1_worlds__world_id__missions_boss_claim_quote_get: {
+        parameters: {
+            query: {
+                army_id: string;
+                reward_id: string;
+            };
+            header?: never;
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MissionQuote"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    boss_claim_api_v1_worlds__world_id__missions_boss_claim_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DispatchBossClaim"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
                 };
             };
             /** @description Validation Error */

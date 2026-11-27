@@ -12,6 +12,7 @@ class CampDefinition(BaseModel):
     growth_hours: int = Field(ge=1, le=168)
     respawn_hours: int = Field(ge=1, le=168)
     loot: dict[str, int] = Field(min_length=1, max_length=8)
+    cooperative: bool = False
 
     @model_validator(mode="after")
     def positive_quantities(self) -> "CampDefinition":
@@ -40,7 +41,12 @@ class NpcRules(BaseModel):
 
     @model_validator(mode="after")
     def camp_kinds(self) -> "NpcRules":
-        if set(self.camps) != {"raider_camp", "abandoned_depot", "automaton_site"}:
+        expected = {"raider_camp", "abandoned_depot", "automaton_site"}
+        if "industrial_colossus" in self.camps:
+            expected.add("industrial_colossus")
+            if not self.camps["industrial_colossus"].cooperative or self.camps["industrial_colossus"].maximum_stage != 1:
+                raise ValueError("Cooperative bosses require stable, nongrowing encounter forces")
+        if set(self.camps) != expected or any(c.cooperative for k,c in self.camps.items() if k!="industrial_colossus"):
             raise ValueError("Missing NPC encounter archetypes")
         if len(set(self.loot_priority)) != 8:
             raise ValueError("Loot priority must include every resource once")

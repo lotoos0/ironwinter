@@ -13,7 +13,7 @@ from app.content import Catalog
 from app.economy.engine import INVENTORY_DENOMINATOR as Q
 from app.economy.kernel import replan_city
 from app.exploration.mission_queue import decode, dispatch_plan, plan_adapter
-from app.exploration.mission_schemas import DispatchExpedition, DispatchScout, MissionQuote, MissionView
+from app.exploration.mission_schemas import DispatchBossClaim, DispatchExpedition, DispatchScout, MissionQuote, MissionView
 from app.exploration.missions import Mission
 from app.exploration.models import CityPosition, Observation
 from app.exploration.schemas import Position
@@ -21,6 +21,7 @@ from app.exploration.travel import TravelPlan, initial_supplies, plan_travel
 from app.exploration.provisions import consume_carried
 from app.exploration.mission_stock import stock_state
 from app.npc.models import Camp
+from app.npc.boss_models import BossReward
 from app.military.models import Army, UnitStack
 from app.military.service import own_army, prepare
 from app.simulation.clock import game_time
@@ -82,9 +83,35 @@ def expedition_quote(db: Session, world: World, account_id: UUID, army_id: UUID,
     return quote(db,world,account_id,DispatchScout(army_id=army_id,x=camp.x,y=camp.y))
 
 
-def dispatch(db: Session, world: World, account_id: UUID, key: UUID, body: DispatchScout | DispatchExpedition) -> CommandResult:
+def own_reward(db: Session, world: World, account_id: UUID, reward_id: UUID, at: int) -> tuple[BossReward,Camp]:
+    member(db,world.id,account_id)
+    reward = db.get(BossReward,reward_id)
+    if reward is None or reward.world_id!=world.id or reward.account_id!=account_id:
+        raise HTTPException(404,"boss_reward_not_found")
+    camp = db.get(Camp,reward.camp_id)
+    if (camp is None or camp.world_id!=world.id or camp.phase!="ruins" or camp.generation!=reward.generation
+            or reward.expires_us<=at):
+        raise HTTPException(409,"boss_reward_expired")
+    if not any(reward.remaining.values()):
+        raise HTTPException(409,"boss_reward_empty")
+    return reward,camp
+
+
+def boss_claim_quote(db: Session, world: World, account_id: UUID, army_id: UUID, reward_id: UUID) -> MissionQuote:
+    reward,camp = own_reward(db,world,account_id,reward_id,game_time(world_clock(db,world),datetime.now(UTC)))
+    result = quote(db,world,account_id,DispatchScout(army_id=army_id,x=camp.x,y=camp.y))
+    if game_time(world_clock(db,world),datetime.now(UTC))+result.outward_us>=reward.expires_us:
+        raise HTTPException(409,"boss_claim_too_late")
+    return result
+
+
+def dispatch(db: Session, world: World, account_id: UUID, key: UUID, body: DispatchScout | DispatchExpedition | DispatchBossClaim) -> CommandResult:
     city, catalog, now = prepare(db, world, account_id, body)
     camp=None
+    reward=None
+    if isinstance(body,DispatchBossClaim):
+        reward,camp = own_reward(db,world,account_id,body.reward_id,game_time(world_clock(db,world),now))
+        body=DispatchScout(army_id=body.army_id,x=camp.x,y=camp.y,expected_revision=body.expected_revision)
     if isinstance(body,DispatchExpedition):
         if catalog.npc is None:
             raise HTTPException(409,"npc_not_active")
@@ -92,6 +119,8 @@ def dispatch(db: Session, world: World, account_id: UUID, key: UUID, body: Dispa
         body=DispatchScout(army_id=body.army_id,x=camp.x,y=camp.y,expected_revision=body.expected_revision)
     started = game_time(world_clock(db, world), now)
     plan = quoted_plan(db, world, city, catalog, body, started)
+    if reward is not None and started+sum(plan.durations_us[:plan.turn_index])>=reward.expires_us:
+        raise HTTPException(409,"boss_claim_too_late")
     army = own_army(db, city, body.army_id)
     # Release unused city military buffers before reserving the carried stock;
     # civilian emergency allocations remain unavailable to this command.
@@ -105,7 +134,7 @@ def dispatch(db: Session, world: World, account_id: UUID, key: UUID, body: Dispa
     if (state.stocks["food"] - protected_food < plan.costs["food"] * Q
             or any(b is None or b.amount < plan.costs[r] for r, b in balances.items())):
         raise HTTPException(409, "mission_insufficient_supplies")
-    kind="expedition" if camp else "scout"
+    kind="boss_claim" if reward else "expedition" if camp else "scout"
     mission_id = uuid5(world.id, kind+":" + str(account_id) + ":" + str(key))
     for resource, cost in plan.costs.items():
         balance = balances[resource]
@@ -118,7 +147,7 @@ def dispatch(db: Session, world: World, account_id: UUID, key: UUID, body: Dispa
     mission = Mission(id=mission_id, world_id=world.id, city_id=city.id, account_id=account_id, army_id=army.id,
         catalog_id=world.catalog_id, kind=kind, status="outbound", started_us=started, settled_us=started,camp_id=camp.id if camp else None,
         due_us=started + plan.durations_us[0], step=0, plan=payload, plan_hash=fingerprint(payload),
-        supplies=initial_supplies(plan), returned={})
+        supplies=initial_supplies(plan), returned={},boss_reward_id=reward.id if reward else None)
     db.add(mission)
     db.flush()
     replan_city(db, world, city, catalog)

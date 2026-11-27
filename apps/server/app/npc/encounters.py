@@ -45,13 +45,17 @@ def encounter(db: Session, world: World, city: City, catalog: Catalog, army: Arm
     environment=Environment(tile(world.seed,point).terrain,weather_at(world.seed,region(point),mission.settled_us).temperature)
     snapshot=Snapshot(1,world.catalog_id,catalog.military,seed,environment,attacker,defender,"attacker",army.name,city.name,"field")
     result=simulate(catalog.military,attacker,defender,environment,seed)
+    cooperative = catalog.npc.camps[camp.kind].cooperative
+    if cooperative:
+        from app.npc.boss_rewards import contribute
+        contribute(db,world,camp,city.account_id,catalog,defender.stacks,result.defender_survivors)
     effects=apply_effects(db,world,city,army.id,battle_id,snapshot,result,mission.settled_us,[])
     camp.units=stacks_adapter.dump_python(tuple(s for s in result.defender_survivors if s.count>0),mode="json")
     camp.changed_us=mission.settled_us
     survivors=refresh_rates(db,world,catalog,mission,stock)
     effects["npc_kind"],effects["npc_stage"]=camp.kind,camp.stage
     mission.outcome="victory" if result.winner=="attacker" else "draw" if result.winner=="draw" else "defeat"
-    if result.winner=="attacker":
+    if result.winner=="attacker" and not cooperative:
         room=max(0,stock.cargo_milli*Q-sum(mission.supplies.values()))//Q
         carried={}
         for resource in catalog.npc.loot_priority:
@@ -62,6 +66,10 @@ def encounter(db: Session, world: World, city: City, catalog: Catalog, army: Arm
         mission.loot=carried
         effects["loot_collected_milli"]=carried.copy()
     if result.winner=="attacker" or not camp.units:
+        if cooperative:
+            from app.npc.boss_rewards import award
+            award(db,world,camp,mission.settled_us,mission.settled_us+catalog.npc.camps[camp.kind].respawn_hours*HOUR_US)
+            effects["boss_reward_pending"] = True
         camp.phase="ruins"
         camp.changed_us=mission.settled_us
         camp.next_us=mission.settled_us+catalog.npc.camps[camp.kind].respawn_hours*HOUR_US

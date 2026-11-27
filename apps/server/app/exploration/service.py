@@ -45,9 +45,21 @@ def camp_contacts(db: Session, world: World, points: set[Point]) -> dict[Point,C
     if not points:
         return {}
     xs,ys=[p[0] for p in points],[p[1] for p in points]
-    camps=db.scalars(select(Camp).where(Camp.world_id==world.id,Camp.x.between(min(xs),max(xs)),Camp.y.between(min(ys),max(ys))))
-    return {(c.x,c.y):CampContact(id=c.id,kind=c.kind,phase=c.phase,stage=c.stage,generation=c.generation,
-        units={s["unit"]:s["count"] for s in c.units},next_change_us=c.next_us) for c in camps if (c.x,c.y) in points}
+    camps=list(db.scalars(select(Camp).where(Camp.world_id==world.id,Camp.x.between(min(xs),max(xs)),Camp.y.between(min(ys),max(ys)))))
+    result = {}
+    for c in camps:
+        if (c.x,c.y) not in points:
+            continue
+        remaining = maximum = None
+        if c.kind=="industrial_colossus":
+            from app.worlds.service import world_catalog
+            catalog = world_catalog(db,world)
+            assert catalog.military is not None and catalog.npc is not None
+            remaining = sum(s["count"]*catalog.military.units[s["unit"]].hp*1000-s["wound_milli"] for s in c.units)
+            maximum = sum(count*catalog.military.units[unit].hp*1000 for unit,count in catalog.npc.camps[c.kind].units.items())
+        result[(c.x,c.y)] = CampContact(id=c.id,kind=c.kind,phase=c.phase,stage=c.stage,generation=c.generation,
+            units={s["unit"]:s["count"] for s in c.units},next_change_us=c.next_us,remaining_hp_milli=remaining,maximum_hp_milli=maximum)
+    return result
 
 
 def intelligence(world: World, point: Point, known_contacts: dict[Point, Contact], known_camps: dict[Point,CampContact]) -> TileIntel:

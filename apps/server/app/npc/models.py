@@ -12,7 +12,7 @@ class Camp(Base):
     __tablename__ = "npc_camps"
     __table_args__ = (
         UniqueConstraint("world_id","id"), UniqueConstraint("world_id","x","y"),
-        CheckConstraint("kind IN ('raider_camp','abandoned_depot','automaton_site') AND phase IN ('active','ruins')", name="camp_state"),
+        CheckConstraint("kind IN ('raider_camp','abandoned_depot','automaton_site','industrial_colossus') AND phase IN ('active','ruins')", name="camp_state"),
         CheckConstraint("x BETWEEN 0 AND 255 AND y BETWEEN 0 AND 255 AND stage BETWEEN 1 AND 10 AND generation >= 0", name="camp_bounds"),
         CheckConstraint("changed_us >= 0 AND (next_us IS NULL OR next_us > changed_us)", name="camp_time"),
         Index("ix_camps_world_due","world_id","next_us","id"),

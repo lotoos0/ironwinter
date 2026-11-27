@@ -18,6 +18,8 @@ class CampContact(BaseModel):
     generation: int
     units: dict[str,int]
     next_change_us: int | None
+    remaining_hp_milli: int | None = None
+    maximum_hp_milli: int | None = None
 
 
 class TileIntel(BaseModel):

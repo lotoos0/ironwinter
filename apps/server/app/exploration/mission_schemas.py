@@ -19,6 +19,11 @@ class DispatchExpedition(Command):
     confirm_losses: Literal[True]
 
 
+class DispatchBossClaim(Command):
+    army_id: UUID
+    reward_id: UUID
+
+
 class MissionQuote(BaseModel):
     army_id: UUID
     target: Position
@@ -34,7 +39,7 @@ class MissionView(BaseModel):
     id: UUID
     army_id: UUID
     army_name: str
-    kind: Literal["scout","expedition"]
+    kind: Literal["scout","expedition","boss_claim"]
     status: Literal["outbound", "returning", "completed"]
     target: Position
     position: Position
