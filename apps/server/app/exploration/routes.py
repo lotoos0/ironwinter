@@ -1,4 +1,5 @@
 from typing import Annotated
+import json
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -23,10 +24,39 @@ from app.npc.raid_views import RaidHistory, history
 from app.npc.boss_views import BossRewardView, history as boss_history
 from app.outposts.schemas import FoundOutpost, FoundQuote, OutpostKind
 from app.outposts.founding import quote as founding_quote, dispatch as dispatch_founding
+from app.outposts.schemas import OutpostHistory, OutpostOrder, OutpostOrderQuote
+from app.outposts.transfers import quote as transfer_quote, dispatch as dispatch_transfer
+from app.outposts.views import history as outpost_history
 
 router = APIRouter(prefix="/api/v1/worlds", tags=["exploration"])
 Reader = Annotated[LoginSession, Depends(current_session)]
 Commander = Annotated[LoginSession, Depends(command_session)]
+
+
+@router.get("/{world_id}/outposts", response_model=OutpostHistory)
+def own_outposts(world_id: UUID, db: DB, actor: Reader) -> OutpostHistory:
+    return outpost_history(db, visible_world(db, world_id, actor.account_id, lock=False), actor.account_id)
+
+
+@router.get("/{world_id}/outposts/order-quote", response_model=OutpostOrderQuote)
+def preview_outpost_order(world_id: UUID, army_id: UUID, outpost_id: UUID,
+                         operation: Annotated[str, Query(max_length=10)], db: DB, actor: Reader,
+                         goods: Annotated[str, Query(max_length=512)] = "{}",
+                         target_level: Annotated[int | None, Query(ge=2, le=20)] = None) -> OutpostOrderQuote:
+    rate_limit(str(actor.account_id), limit=30, namespace="mission-quote")
+    try:
+        body = OutpostOrder.model_validate({"army_id": army_id, "outpost_id": outpost_id,
+            "operation": operation, "goods": json.loads(goods), "target_level": target_level})
+    except ValueError as error:
+        raise HTTPException(422, "invalid_outpost_order") from error
+    return transfer_quote(db, visible_world(db, world_id, actor.account_id, lock=False), actor.account_id, body)
+
+
+@router.post("/{world_id}/outposts/order", response_model=CommandResult)
+def outpost_order(world_id: UUID, body: OutpostOrder, db: DB, actor: Commander, key: Key) -> CommandResult:
+    return execute_command(db, actor.account_id, key, ["outpost-order", str(world_id), body.model_dump(mode="json")],
+        lambda: dispatch_transfer(db, visible_world(db, world_id, actor.account_id, lock=True),
+                                  actor.account_id, key, body))
 
 
 @router.get("/{world_id}/outposts/founding-quote", response_model=FoundQuote)

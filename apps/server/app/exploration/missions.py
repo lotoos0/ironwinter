@@ -21,7 +21,7 @@ class Mission(Base):
         ForeignKeyConstraint(["world_id","battle_id"],["battles.world_id","battles.id"]),
         ForeignKeyConstraint(["world_id","boss_reward_id"],["boss_rewards.world_id","boss_rewards.id"]),
         ForeignKeyConstraint(["world_id","outpost_id"],["outposts.world_id","outposts.id"]),
-        CheckConstraint("kind IN ('scout','expedition','boss_claim','outpost_found') AND status IN ('outbound','returning','completed')", name="mission_state"),
+        CheckConstraint("kind IN ('scout','expedition','boss_claim','outpost_found','outpost_supply','outpost_collect','outpost_upgrade') AND status IN ('outbound','returning','completed')", name="mission_state"),
         CheckConstraint("personnel BETWEEN 0 AND 10 AND lost_personnel BETWEEN 0 AND 10", name="mission_personnel"),
         CheckConstraint("started_us >= 0 AND settled_us >= started_us AND due_us >= settled_us AND step >= 0", name="mission_time"),
         Index("ix_missions_due", "world_id", "status", "due_us", "id"),
@@ -35,7 +35,7 @@ class Mission(Base):
     account_id: Mapped[UUID]
     army_id: Mapped[UUID]
     catalog_id: Mapped[str] = mapped_column(String(64), ForeignKey("catalog_versions.id"))
-    kind: Mapped[Literal["scout","expedition","boss_claim","outpost_found"]] = mapped_column(String(16))
+    kind: Mapped[Literal["scout","expedition","boss_claim","outpost_found","outpost_supply","outpost_collect","outpost_upgrade"]] = mapped_column(String(16))
     status: Mapped[Literal["outbound", "returning", "completed"]] = mapped_column(String(16))
     started_us: Mapped[int] = mapped_column(BigInteger)
     settled_us: Mapped[int] = mapped_column(BigInteger)
@@ -51,7 +51,7 @@ class Mission(Base):
     loot: Mapped[dict[str,int]] = mapped_column(JSONB,default=dict,server_default=text("'{}'::jsonb"))
     delivered: Mapped[dict[str,int]] = mapped_column(JSONB,default=dict,server_default=text("'{}'::jsonb"))
     provisions: Mapped[dict[str,Any]] = mapped_column(JSONB,default=dict,server_default=text("'{}'::jsonb"))
-    outcome: Mapped[str] = mapped_column(String(24),default="",server_default="")
+    outcome: Mapped[str] = mapped_column(String(32),default="",server_default="")
     recall_requested_us: Mapped[int | None] = mapped_column(BigInteger)
     recalled_us: Mapped[int | None] = mapped_column(BigInteger)
     return_plan: Mapped[dict[str, Any]] = mapped_column(JSONB,default=dict,server_default=text("'{}'::jsonb"))

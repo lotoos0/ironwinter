@@ -334,6 +334,7 @@ def city_view(db: Session, world: World, account_id: UUID) -> CityView:
         survival=survival_view(projected, catalog) if projected else None,
         military_available=catalog.military is not None,
         exploration_available=catalog.exploration is not None,
+        outposts_available=catalog.outposts is not None,
     )
     db.commit()
     return response

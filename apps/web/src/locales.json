@@ -179,7 +179,9 @@
         "recruitment_reservation": "Recruitment reservation",
         "recruitment_refund": "Recruitment cancellation refund",
         "outpost_founding_reservation": "Outpost kit and supplies reserved",
-        "mission_cargo_return": "Unused mission cargo returned"
+        "mission_cargo_return": "Unused mission cargo returned",
+        "outpost_transfer_reservation": "Remote operation cargo and supplies reserved",
+        "outpost_collection": "Remote production physically delivered"
       },
       "auditActions": {
         "world_created": "Server created",
@@ -263,7 +265,11 @@
         "outpost_tile_unknown": "Explore this tile before planning an outpost.",
         "outpost_terrain_required": "This outpost requires a matching deposit or biome.",
         "outpost_tile_unavailable": "This site cannot support a new outpost.",
-        "outpost_capacity": "Upgrade the Command Center to unlock more outpost slots. Travelling founders also use a slot."
+        "outpost_capacity": "Upgrade the Command Center to unlock more outpost slots. Travelling founders also use a slot.",
+        "outpost_not_found": "This outpost does not belong to your city on this server.",
+        "outpost_upgrade_prerequisites": "The upgrade needs the next outpost level and a sufficiently upgraded Command Center.",
+        "invalid_outpost_order": "Check the operation, cargo quantities and requested level.",
+        "outpost_supply_resource": "This outpost cannot use that supply resource. Choose its food, heating fuel or production inputs."
       },
       "survivalUI": {
         "title": "Survival and production",
@@ -560,7 +566,7 @@
         "south": "South",
         "canvasLabel": "Terrain and fog map. Use the tile selector and direction buttons for keyboard navigation.",
         "rendererFallback": "The graphics renderer is unavailable. The tile selector below provides the same authorized information.",
-        "legend": "Gold dots mark resources; gold blocks mark observed cities; orange diamonds mark NPC sites. Drag to pan, or use direction buttons. Terrain symbols and tile details distinguish biomes.",
+        "legend": "Gold dots mark resources; gold blocks mark observed cities; blue flags mark outposts; orange diamonds mark NPC sites. Drag to pan, or use direction buttons. Terrain symbols and tile details distinguish biomes.",
         "selectTile": "Inspect tile",
         "coordinate": "Tile {{x}}, {{y}}",
         "unknown": "Unknown",
@@ -637,7 +643,10 @@
         "scout": "Scouting patrol",
         "expedition": "Combat expedition",
         "boss_claim": "Boss reward collection",
-        "outpost_found": "Outpost founding"
+        "outpost_found": "Outpost founding",
+        "outpost_supply": "Outpost supply",
+        "outpost_collect": "Outpost collection",
+        "outpost_upgrade": "Outpost upgrade"
       },
         "raidUI": {
           "title": "NPC threats",
@@ -696,7 +705,13 @@
         "target_empty": "The target was already abandoned on arrival; the army is returning without a battle.",
         "outpost_founded": "Outpost established. Its workers stay on site.",
         "outpost_site_unavailable": "Site unavailable on arrival; founding cancelled.",
-        "outpost_founding_failed": "Founding did not complete. See cargo and return details."
+        "outpost_founding_failed": "Founding did not complete. See cargo and return details.",
+        "outpost_supplied": "Supplies delivered to the outpost.",
+        "outpost_storage_full": "Remote storage had no available space. Cargo returns with the carrier.",
+        "outpost_collected": "Production collected; city delivery requires physical return.",
+        "outpost_nothing_collectable": "No production was available above protected reserves on arrival.",
+        "outpost_upgraded": "Delivered upgrade kit installed at the outpost.",
+        "outpost_upgrade_cancelled": "Upgrade conditions changed. Unused kit returns with the carrier."
       },
       "outpostUI": {
         "crewInTransit": "Workers travelling: {{count}}",
@@ -704,7 +719,41 @@
         "carriedMaterials": "Carried construction materials and startup stocks",
         "returnedMaterials": "Materials returned to the city",
         "level": "Level {{level}}",
-        "owner": "City: {{name}}"
+        "owner": "City: {{name}}",
+        "previewRules": "Outposts and physical logistics preview",
+        "maximumLevel": "This outpost has reached the server’s maximum level.",
+        "commandRequired": "Next upgrade requires Command Center level {{level}}.",
+        "found": "Establish outpost",
+        "foundingExplanation": "An owned field army carries existing workers, a module kit and startup stocks. A site is claimed only on arrival; if it is unavailable, survivors bring the remaining cargo home.",
+        "centerRequired": "Command Center level 2 unlocks the first outpost.",
+        "name": "Outpost name",
+        "kind": "Outpost type",
+        "carrier": "Carrier army",
+        "slots": "Outpost slots: {{used}} / {{maximum}} (including travelling founders)",
+        "crewReservation": "{{count}} existing workers assigned; transport bulk {{bulk}} cargo units.",
+        "kit": "Delivered construction kit",
+        "startup": "Remote startup stocks",
+        "travelSupplies": "Round-trip food and fuel",
+        "dispatchFounders": "Dispatch founding expedition",
+        "physicalExplanation": "Goods travel with a real army. Supplies and upgrades apply on arrival; collected production reaches your city only after return. Capacity and ownership are checked again on site.",
+        "supplyHint": "Enter resource units, up to three decimal places. Only food, heating fuel and actual recipe inputs are accepted.",
+        "enterSupply": "Enter at least one valid positive delivery amount.",
+        "supplyCargo": "Delivery cargo",
+        "dispatchOrder": "Dispatch carrier",
+        "title": "Your outposts",
+        "overviewExplanation": "Remote stores produce independently and do not teleport resources to the city. Collection protects essential crew reserves. The outpost limit grows with the Command Center.",
+        "empty": "No established outposts. Select an explored vacant tile to plan a founding expedition.",
+        "crewOnSite": "Workers assigned on site: {{count}}",
+        "capacity": "Storage capacity per resource: {{amount}}",
+        "condition": "Crew rations {{food}}% · heating {{heat}}%",
+        "remoteStocks": "Remote stocks and current net rates",
+        "stock": "Stock",
+        "net": "Net / simulation hour",
+        "reserve": "Protected target",
+        "collectable": "Available to collect",
+        "inspect": "Inspect on map",
+        "carriedProduction": "Collected production in transit",
+        "deliveredProduction": "Production delivered to the city"
       },
       "outpostKinds": {
         "mining": "Mining outpost",
@@ -713,6 +762,19 @@
         "logistics": "Logistics outpost",
         "research": "Research outpost",
         "thermal": "Thermal outpost"
+      },
+      "outpostDescriptions": {
+        "mining": "Extracts the actual coal or iron deposit. Cold and essential crew supplies constrain output.",
+        "oil": "Extracts crude oil from an actual oil deposit.",
+        "military": "Provides wider lookout coverage. Supplied crews generate patrol credits.",
+        "logistics": "Refines imported oil into fuel and provides expanded remote storage.",
+        "research": "Recovers components from imported steel at dead-city sites.",
+        "thermal": "Produces food in thermal valleys using geothermal shelter."
+      },
+      "outpostOperations": {
+        "supply": "Supply outpost",
+        "collect": "Collect production",
+        "upgrade": "Upgrade outpost"
       }
     }
   },
@@ -896,7 +958,9 @@
         "recruitment_reservation": "Rezerwa na rekrutację",
         "recruitment_refund": "Zwrot po anulowaniu rekrutacji",
         "outpost_founding_reservation": "Rezerwacja materiałów i zapasów posterunku",
-        "mission_cargo_return": "Zwrot niewykorzystanego ładunku misji"
+        "mission_cargo_return": "Zwrot niewykorzystanego ładunku misji",
+        "outpost_transfer_reservation": "Rezerwacja ładunku i zapasów operacji posterunku",
+        "outpost_collection": "Fizycznie dostarczona produkcja posterunku"
       },
       "auditActions": {
         "world_created": "Utworzono serwer",
@@ -980,7 +1044,11 @@
         "outpost_tile_unknown": "Rozpoznaj ten teren przed zaplanowaniem posterunku.",
         "outpost_terrain_required": "Ten posterunek wymaga odpowiedniego złoża lub biomu.",
         "outpost_tile_unavailable": "Nie można założyć nowego posterunku w tym miejscu.",
-        "outpost_capacity": "Rozbuduj Centrum Dowodzenia, aby odblokować kolejne posterunki. Załogi w drodze również zajmują miejsce."
+        "outpost_capacity": "Rozbuduj Centrum Dowodzenia, aby odblokować kolejne posterunki. Załogi w drodze również zajmują miejsce.",
+        "outpost_not_found": "Ten posterunek nie należy do twojego miasta na tym serwerze.",
+        "outpost_upgrade_prerequisites": "Rozbudowa wymaga kolejnego poziomu posterunku i odpowiednio rozbudowanego Centrum Dowodzenia.",
+        "invalid_outpost_order": "Sprawdź działanie, ilości ładunku i wybrany poziom.",
+        "outpost_supply_resource": "Ten posterunek nie może zużyć tego zasobu. Wybierz żywność, opał lub surowce jego produkcji."
       },
       "survivalUI": {
         "title": "Przetrwanie i produkcja",
@@ -1277,7 +1345,7 @@
         "south": "Południe",
         "canvasLabel": "Mapa terenu i mgły wojny. Wybór pola oraz przyciski kierunkowe umożliwiają obsługę klawiaturą.",
         "rendererFallback": "Renderer graficzny jest niedostępny. Wybór pola poniżej zapewnia te same dozwolone informacje.",
-        "legend": "Złote kropki oznaczają surowce, złote bloki — zaobserwowane miasta, a pomarańczowe romby — miejsca NPC. Przeciągnij mapę lub użyj przycisków kierunkowych. Symbole i szczegóły pól rozróżniają biomy.",
+        "legend": "Złote kropki oznaczają surowce, złote bloki — zaobserwowane miasta, niebieskie flagi — posterunki, a pomarańczowe romby — miejsca NPC. Przeciągnij mapę lub użyj przycisków kierunkowych. Symbole i szczegóły pól rozróżniają biomy.",
         "selectTile": "Sprawdź pole",
         "coordinate": "Pole {{x}}, {{y}}",
         "unknown": "Nieznane",
@@ -1354,7 +1422,10 @@
         "scout": "Patrol zwiadowczy",
         "expedition": "Ekspedycja bojowa",
         "boss_claim": "Odbiór nagrody bossa",
-        "outpost_found": "Zakładanie posterunku"
+        "outpost_found": "Zakładanie posterunku",
+        "outpost_supply": "Zaopatrzenie posterunku",
+        "outpost_collect": "Odbiór produkcji posterunku",
+        "outpost_upgrade": "Rozbudowa posterunku"
       },
         "raidUI": {
           "title": "Zagrożenia NPC",
@@ -1413,7 +1484,13 @@
         "target_empty": "Cel był już opuszczony w chwili przybycia; armia wraca bez walki.",
         "outpost_founded": "Posterunek założony. Jego pracownicy pozostają na miejscu.",
         "outpost_site_unavailable": "Miejsce niedostępne po dotarciu; zakładanie anulowano.",
-        "outpost_founding_failed": "Nie udało się założyć posterunku. Sprawdź materiały i szczegóły powrotu."
+        "outpost_founding_failed": "Nie udało się założyć posterunku. Sprawdź materiały i szczegóły powrotu.",
+        "outpost_supplied": "Zaopatrzenie dostarczone do posterunku.",
+        "outpost_storage_full": "W magazynie posterunku zabrakło miejsca. Ładunek wraca z transportem.",
+        "outpost_collected": "Odebrano produkcję; dostawa do miasta wymaga fizycznego powrotu.",
+        "outpost_nothing_collectable": "Po dotarciu brakowało produkcji do odebrania ponad chronione rezerwy.",
+        "outpost_upgraded": "Dostarczany zestaw rozbudowy zamontowano w posterunku.",
+        "outpost_upgrade_cancelled": "Warunki rozbudowy uległy zmianie. Niewykorzystany zestaw wraca z transportem."
       },
       "outpostUI": {
         "crewInTransit": "Pracownicy w drodze: {{count}}",
@@ -1421,7 +1498,41 @@
         "carriedMaterials": "Przewożone materiały budowlane i zapasy",
         "returnedMaterials": "Materiały zwrócone do miasta",
         "level": "Poziom {{level}}",
-        "owner": "Miasto: {{name}}"
+        "owner": "Miasto: {{name}}",
+        "previewRules": "Podgląd posterunków i fizycznej logistyki",
+        "maximumLevel": "Posterunek osiągnął maksymalny poziom na tym serwerze.",
+        "commandRequired": "Kolejna rozbudowa wymaga Centrum Dowodzenia na poziomie {{level}}.",
+        "found": "Załóż posterunek",
+        "foundingExplanation": "Własna armia polowa przewozi pracowników, zestaw budowlany i zapasy. Miejsce zostaje zajęte dopiero po dotarciu; jeśli jest niedostępne, ocalali wracają z pozostałym ładunkiem.",
+        "centerRequired": "Centrum Dowodzenia na poziomie 2 odblokowuje pierwszy posterunek.",
+        "name": "Nazwa posterunku",
+        "kind": "Typ posterunku",
+        "carrier": "Armia transportowa",
+        "slots": "Posterunki: {{used}} / {{maximum}} (w tym załogi w drodze)",
+        "crewReservation": "Przydział {{count}} istniejących pracowników; zajmują {{bulk}} jednostek ładowności.",
+        "kit": "Dostarczany zestaw budowlany",
+        "startup": "Zapasy początkowe posterunku",
+        "travelSupplies": "Żywność i paliwo na całą podróż",
+        "dispatchFounders": "Wyślij ekspedycję założycielską",
+        "physicalExplanation": "Towary przewozi rzeczywista armia. Dostawa i rozbudowa następują po dotarciu; odebrana produkcja trafia do miasta dopiero po powrocie. Pojemność i własność są ponownie sprawdzane na miejscu.",
+        "supplyHint": "Podaj ilości zasobów z maksymalnie trzema miejscami po przecinku. Można dostarczać żywność, opał i rzeczywiste surowce produkcyjne.",
+        "enterSupply": "Podaj co najmniej jedną poprawną dodatnią ilość dostawy.",
+        "supplyCargo": "Ładunek dostawy",
+        "dispatchOrder": "Wyślij transport",
+        "title": "Twoje posterunki",
+        "overviewExplanation": "Posterunki produkują niezależnie i nie teleportują zasobów do miasta. Odbiór pozostawia niezbędne zapasy załogi. Limit posterunków rośnie wraz z Centrum Dowodzenia.",
+        "empty": "Brak założonych posterunków. Wybierz rozpoznane wolne pole, aby zaplanować ekspedycję założycielską.",
+        "crewOnSite": "Pracownicy przydzieleni na miejscu: {{count}}",
+        "capacity": "Pojemność magazynu na każdy zasób: {{amount}}",
+        "condition": "Racje załogi {{food}}% · ogrzewanie {{heat}}%",
+        "remoteStocks": "Zapasy posterunku i bieżący bilans produkcji",
+        "stock": "Zapasy",
+        "net": "Bilans / godzinę symulacji",
+        "reserve": "Cel rezerwy",
+        "collectable": "Do odebrania",
+        "inspect": "Pokaż na mapie",
+        "carriedProduction": "Odebrana produkcja w transporcie",
+        "deliveredProduction": "Produkcja dostarczona do miasta"
       },
       "outpostKinds": {
         "mining": "Posterunek wydobywczy",
@@ -1430,6 +1541,19 @@
         "logistics": "Posterunek logistyczny",
         "research": "Posterunek badawczy",
         "thermal": "Posterunek termalny"
+      },
+      "outpostDescriptions": {
+        "mining": "Wydobywa rzeczywiste złoże węgla lub rudy żelaza. Mróz i niezbędne zapasy załogi ograniczają produkcję.",
+        "oil": "Wydobywa ropę z rzeczywistego złoża naftowego.",
+        "military": "Zapewnia szerszy zasięg obserwacji. Zaopatrzona załoga uzyskuje kredyty z patroli.",
+        "logistics": "Przetwarza dostarczaną ropę na paliwo i zapewnia większy magazyn posterunku.",
+        "research": "Odzyskuje komponenty z dostarczanej stali na terenie martwych miast.",
+        "thermal": "Produkuje żywność w dolinach termalnych, korzystając z osłony geotermalnej."
+      },
+      "outpostOperations": {
+        "supply": "Zaopatrz posterunek",
+        "collect": "Odbierz produkcję",
+        "upgrade": "Rozbuduj posterunek"
       }
     }
   }

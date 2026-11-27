@@ -7,6 +7,7 @@ import { MapCanvas } from './MapCanvas';
 import { Missions, ScoutDispatch } from './Scout';
 import { Raids } from './Raids';
 import { BossRewards } from './BossRewards';
+import { OutpostFounding, Outposts } from './Outposts';
 import type { GameCommand } from './useCommand';
 
 export function WorldMap({ city, identity, command, stale, onReport }: { city: City; identity: Identity; command: GameCommand; stale: boolean; onReport: (id: string) => void }) {
@@ -62,7 +63,13 @@ export function WorldMap({ city, identity, command, stale, onReport }: { city: C
           <ScoutDispatch city={city} identity={identity} command={command} x={tile.x} y={tile.y}
             campId={tile.intel?.camp?.id} campPhase={tile.intel?.camp?.phase}
             atHome={tile.x === data.origin.x && tile.y === data.origin.y} stale={stale || query.isError || data.catching_up}/>
+          {city.outposts_available && tile.intel && !tile.intel.city && !tile.intel.camp && !tile.intel.outpost && <OutpostFounding
+            key={`${city.world.id}:${tile.x}:${tile.y}`} city={city} identity={identity} command={command} x={tile.x} y={tile.y}
+            terrain={tile.intel.terrain} resource={tile.intel.resource} stale={stale || query.isError || data.catching_up}/>}
         </aside>}</div></>}
+    {city.outposts_available && <Outposts city={city} identity={identity} command={command} stale={stale} onInspect={(x,y) => {
+      setSelected(`${x},${y}`);setViewport(v=>({...v,x:Math.max(0,Math.min(256-v.size,x-v.size/2)),y:Math.max(0,Math.min(256-v.size,y-v.size/2))}));
+    }}/>}
     <Missions city={city} identity={identity} onReport={onReport} command={command}/>
     <BossRewards city={city} identity={identity} command={command}/>
   </section>;

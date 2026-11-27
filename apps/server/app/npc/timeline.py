@@ -60,6 +60,9 @@ def settle_events(db: Session, world: World, catalog: Catalog, target_us: int,
             if state.time_us<event.due_us:
                 return True
             if isinstance(mission,Mission):
+                from app.outposts.transfers import settle_destination
+                if settle_destination(db,world,catalog,mission,max_segments=max_segments):
+                    return True
                 apply_step(db,world,city,catalog,mission)
             else:
                 from app.npc.raid_service import apply_raid_event

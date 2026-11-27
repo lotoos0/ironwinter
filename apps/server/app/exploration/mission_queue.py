@@ -78,6 +78,9 @@ def apply_step(db: Session, world: World, city: City, catalog: Catalog, mission:
     if survivors and not recalling and mission.kind=="outpost_found" and mission.step==plan.turn_index:
         from app.outposts.founding import arrive
         arrive(db, world, city, catalog, mission, stock)
+    if survivors and not recalling and mission.kind in {"outpost_supply", "outpost_collect", "outpost_upgrade"} and mission.step==plan.turn_index:
+        from app.outposts.transfers import arrive as transfer_arrival
+        transfer_arrival(db, world, city, catalog, mission, stock)
     if survivors:
         observe(db, world, city.account_id, circle(plan.points[mission.step], current_vision(db, world, catalog, mission)), due)
     if recalling:

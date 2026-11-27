@@ -18,47 +18,9 @@ from app.weather.engine import HOUR_US
 
 
 def rules() -> OutpostRules:
-    definitions = {}
-    for kind in sorted(KINDS):
-        definitions[kind] = {
-            "cost": {"steel": 30, "components": 8},
-            "inputs_per_hour": {"oil": 25}
-            if kind == "logistics"
-            else {"steel": 8}
-            if kind == "research"
-            else {},
-            "outputs_per_hour": {"coal": 180, "ore": 100}
-            if kind == "mining"
-            else {"oil": 80}
-            if kind == "oil"
-            else {"credits": 4}
-            if kind == "military"
-            else {"fuel": 20}
-            if kind == "logistics"
-            else {"components": 2}
-            if kind == "research"
-            else {"food": 60},
-            "deposits": ["coal", "ore"] if kind == "mining" else ["oil"] if kind == "oil" else [],
-            "terrains": ["dead_cities"]
-            if kind == "research"
-            else ["thermal_valleys"]
-            if kind == "thermal"
-            else [],
-            "capacity": 12000 if kind == "logistics" else 4000,
-            "vision": 4 if kind == "military" else 1,
-            "heating_coal_per_hour": 0 if kind == "thermal" else 4,
-        }
-    return OutpostRules.model_validate(
-        {
-            "algorithm": "outpost-1",
-            "crew": 4,
-            "crew_bulk_milli": 10000,
-            "reserve_real_hours": 24,
-            "startup_input_hours": 4,
-            "maximum_level": 20,
-            "definitions": definitions,
-        }
-    )
+    catalog = load_catalog("outposts-1")
+    assert catalog.outposts is not None
+    return catalog.outposts
 
 
 def stocked(kind: str, *, level: int = 1, start: int = 0) -> State:

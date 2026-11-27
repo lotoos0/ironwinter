@@ -8,4 +8,16 @@ Each definition: stable ID, localization keys, asset ID, prerequisites, costs, d
 
 The explicit expeditions-1 preview adds the Industrial Colossus cooperative encounter (16 deterministic sites, three Mammoths each) alongside raider/depot/automaton archetypes. cooperative definitions require a single nongrowing stage; unit/resource references are validated normally. boss-share-1 splits a seeded generation pool by actual player damage, with physical collection before respawn. Numerical forces, rewards and the 48-simulation-hour window remain provisional pending broader progression/faction balance sweeps. This does not reduce remaining 1.0 content targets.
 
-The in-progress M4 outpost kernel validates exactly six functional type definitions, resource/geography references and integer quantities. Optional rules remain excluded from older catalog fingerprints. No outpost-enabled release/preview catalog or operator selection is enabled by the kernel/storage slice; six provisional definitions currently exist only in explicit test fixtures. Complete authored content, physical founding/supply/collection/upgrade and PL/EN acceptance remain required before activation. Existing catalog-v1 through catalog-v7 and military-1 default are unchanged.
+
+The explicit outposts-1/catalog-v8 preview adds the six validated definitions below to expeditions-1. Hash: 15eceb5d1c5ace07e7c62a3dc41519961abf74e53a1064c61388bbeb1c917e17. Older files/hashes and military-1 default remain unchanged. Every type uses actual four-person crews, physically delivered kits/startup goods, independent fixed-point remote storage/production and owned physical supply/collection/upgrade missions. Values are provisional, not a balance certification. No full civilization AI is involved.
+
+| Type | Required geography | Base gross recipe per simulation hour | Base capacity/resource | Vision |
+|---|---|---|---|---|
+| Mining | Actual coal or ore deposit | 180 coal OR 100 ore, matching the deposit | 4000 | 1 |
+| Oil | Actual oil deposit | 80 oil | 4000 | 1 |
+| Military | Vacant observed ground | 4 patrol credits | 4000 | 4 |
+| Logistics | Vacant observed ground | 25 oil → 20 fuel | 12000 | 1 |
+| Research | Dead Cities | 8 steel → 2 components | 4000 | 1 |
+| Thermal | Thermal Valleys | 60 food, geothermal shelter | 4000 | 1 |
+
+Weather/rations/input/storage constraints reduce actual throughput; displayed net rates include crew food and heating. Nonthermal posts use 4 coal/hour heating at base level. All kits cost30 steel+8 components at level1; startup essentials target24 real hours at world speed, plus4 simulation hours of recipe inputs. Staff food and transport bulk count in founding capacity. Costs scale1.55; output/input/capacity scale1.25 with explicit integer rounding. Delivered next-level kits require corresponding Command Center level; maximum20. Research progression modifiers remain part of M5; current research outposts perform real component recovery, not a dummy technology bonus. Protected capture depends on M7.

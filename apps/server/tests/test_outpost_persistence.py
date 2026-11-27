@@ -7,18 +7,17 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 
 from app.cities.models import City, Ledger
-from app.content import Catalog, catalog_id, load_catalog
+from app.content import catalog_id, load_catalog
 from app.database import sessions
 from app.economy.engine import INVENTORY_DENOMINATOR as Q
 from app.outposts.engine import advance
 from app.outposts.models import Outpost, OutpostLedger
 from app.outposts.persistence import load, settle
 from app.weather.engine import HOUR_US
-from app.worlds.models import CatalogVersion, World, WorldClock
+from app.worlds.models import World, WorldClock
 from app.worlds.service import world_catalog
 from app.worker import process_world
 from tests.test_city import admin_command, command, player
-from tests.test_outpost_engine import rules
 
 
 def scenario(operator, *, with_post=True, mode="public"):
@@ -29,24 +28,15 @@ def scenario(operator, *, with_post=True, mode="public"):
             "name": "Remote persistence fixture",
             "speed": 1,
             "mode": mode,
-            "ruleset": "expeditions-1",
+            "ruleset": "outposts-1",
             "reason": "Remote production persistence integration fixture",
         },
     )
     assert created.status_code == 201, created.text
     wid = UUID(created.json()["world_id"])
-    # No player has joined: install a fixture-only successor snapshot before city creation.
-    # This is not a production activation API or a change to an existing playable catalog.
     with sessions.begin() as db:
-        data = load_catalog("expeditions-1").model_dump(exclude_unset=True)
-        data.update(version="outposts-test-1", outposts=rules().model_dump())
-        catalog = Catalog.model_validate(data)
-        version = catalog_id(catalog)
-        if db.get(CatalogVersion, version) is None:
-            db.add(CatalogVersion(id=version, data=catalog.model_dump(exclude_unset=True)))
-            db.flush()
         world = db.get(World, wid)
-        world.catalog_id = version
+        version = world.catalog_id
         clock = db.get(WorldClock, wid)
         clock.game_us, clock.paused = 0, True  # Explicit isolated deterministic fixture.
     joined = command(operator, f"/{wid}/join", {"faction": "foundry", "city_name": "Remote Hearth"})

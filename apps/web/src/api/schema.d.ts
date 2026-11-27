@@ -378,6 +378,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/worlds/{world_id}/outposts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Own Outposts */
+        get: operations["own_outposts_api_v1_worlds__world_id__outposts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worlds/{world_id}/outposts/order-quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Preview Outpost Order */
+        get: operations["preview_outpost_order_api_v1_worlds__world_id__outposts_order_quote_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worlds/{world_id}/outposts/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Outpost Order */
+        post: operations["outpost_order_api_v1_worlds__world_id__outposts_order_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/worlds/{world_id}/outposts/founding-quote": {
         parameters: {
             query?: never;
@@ -1012,6 +1063,11 @@ export interface components {
              * @default false
              */
             exploration_available: boolean;
+            /**
+             * Outposts Available
+             * @default false
+             */
+            outposts_available: boolean;
         };
         /** ClockView */
         ClockView: {
@@ -1142,7 +1198,7 @@ export interface components {
              * @default military-1
              * @enum {string}
              */
-            ruleset: "foundation-1" | "survival-1" | "military-1" | "exploration-1" | "frontier-1" | "raids-1" | "expeditions-1";
+            ruleset: "foundation-1" | "survival-1" | "military-1" | "exploration-1" | "frontier-1" | "raids-1" | "expeditions-1" | "outposts-1";
         };
         /** Credentials */
         Credentials: {
@@ -1511,7 +1567,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "scout" | "expedition" | "boss_claim" | "outpost_found";
+            kind: "scout" | "expedition" | "boss_claim" | "outpost_found" | "outpost_supply" | "outpost_collect" | "outpost_upgrade";
             /**
              * Status
              * @enum {string}
@@ -1605,6 +1661,137 @@ export interface components {
             /** Level */
             level: number;
             owner: components["schemas"]["Contact"];
+        };
+        /** OutpostHistory */
+        OutpostHistory: {
+            /** Posts */
+            posts: components["schemas"]["OutpostView"][];
+            /** Used Slots */
+            used_slots: number;
+            /** Maximum Slots */
+            maximum_slots: number;
+        };
+        /** OutpostOrder */
+        OutpostOrder: {
+            /** Expected Revision */
+            expected_revision?: number | null;
+            /**
+             * Army Id
+             * Format: uuid
+             */
+            army_id: string;
+            /**
+             * Outpost Id
+             * Format: uuid
+             */
+            outpost_id: string;
+            /**
+             * Operation
+             * @enum {string}
+             */
+            operation: "supply" | "collect" | "upgrade";
+            /** Goods */
+            goods?: {
+                [key: string]: number;
+            };
+            /** Target Level */
+            target_level?: number | null;
+        };
+        /** OutpostOrderQuote */
+        OutpostOrderQuote: {
+            /**
+             * Army Id
+             * Format: uuid
+             */
+            army_id: string;
+            target: components["schemas"]["Position"];
+            /** Duration Us */
+            duration_us: number;
+            /** Outward Us */
+            outward_us: number;
+            /** Cost */
+            cost: {
+                [key: string]: number;
+            };
+            /** Cargo Milli */
+            cargo_milli: number;
+            /** Vision */
+            vision: number;
+            /** Speed */
+            speed: number;
+            /**
+             * Outpost Id
+             * Format: uuid
+             */
+            outpost_id: string;
+            /**
+             * Operation
+             * @enum {string}
+             */
+            operation: "supply" | "collect" | "upgrade";
+            /** Goods Milli */
+            goods_milli: {
+                [key: string]: number;
+            };
+            /** Target Level */
+            target_level: number | null;
+        };
+        /** OutpostView */
+        OutpostView: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "mining" | "oil" | "military" | "logistics" | "research" | "thermal";
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+            /** Level */
+            level: number;
+            /** Maximum Level */
+            maximum_level: number;
+            /** Crew */
+            crew: number;
+            /** Capacity Milli */
+            capacity_milli: number;
+            /** Stocks Milli */
+            stocks_milli: {
+                [key: string]: number;
+            };
+            /** Net Per Hour Milli */
+            net_per_hour_milli: {
+                [key: string]: number;
+            };
+            /** Protected Milli */
+            protected_milli: {
+                [key: string]: number;
+            };
+            /** Collectable Milli */
+            collectable_milli: {
+                [key: string]: number;
+            };
+            /** Rations Permille */
+            rations_permille: number;
+            /** Heating Permille */
+            heating_permille: number;
+            /** Observed Us */
+            observed_us: number;
+            /** Catching Up */
+            catching_up: boolean;
+            /** Upgrade Cost Milli */
+            upgrade_cost_milli: {
+                [key: string]: number;
+            } | null;
+            /** Supply Resources */
+            supply_resources: string[];
         };
         /** PlotView */
         PlotView: {
@@ -2868,6 +3055,111 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReplayView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    own_outposts_api_v1_worlds__world_id__outposts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OutpostHistory"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_outpost_order_api_v1_worlds__world_id__outposts_order_quote_get: {
+        parameters: {
+            query: {
+                army_id: string;
+                outpost_id: string;
+                operation: string;
+                goods?: string;
+                target_level?: number | null;
+            };
+            header?: never;
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OutpostOrderQuote"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    outpost_order_api_v1_worlds__world_id__outposts_order_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OutpostOrder"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
                 };
             };
             /** @description Validation Error */

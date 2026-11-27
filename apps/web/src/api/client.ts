@@ -12,6 +12,9 @@ export type BattleReplay = components['schemas']['ReplayView'];
 export type WorldMap = components['schemas']['MapView'];
 export type Mission = components['schemas']['MissionView'];
 export type MissionQuote = components['schemas']['MissionQuote'];
+export type Outpost = components['schemas']['OutpostView'];
+export type OutpostKind = components['schemas']['FoundOutpost']['kind'];
+export type OutpostOperation = components['schemas']['OutpostOrder']['operation'];
 export type CommandResult = components['schemas']['CommandResult'];
 export type Identity = { email: string; csrf: string; role: 'admin' | 'player' };
 export type Envelope = { path: string; body: object; key: string };
@@ -53,6 +56,9 @@ export const api = {
   bossClaimQuote: (world: string, army: string, reward: string) => request<MissionQuote>(`/worlds/${world}/missions/boss-claim-quote?army_id=${army}&reward_id=${reward}`),
   missionQuote: (world: string, army: string, x: number, y: number) => request<MissionQuote>(`/worlds/${world}/missions/quote?army_id=${army}&x=${x}&y=${y}`),
   expeditionQuote: (world: string, army: string, camp: string) => request<MissionQuote>(`/worlds/${world}/missions/expedition-quote?army_id=${army}&camp_id=${camp}`),
+  outposts: (world: string) => request<components['schemas']['OutpostHistory']>(`/worlds/${world}/outposts`),
+  foundingQuote: (world: string, army: string, kind: OutpostKind, x: number, y: number) => request<components['schemas']['FoundQuote']>(`/worlds/${world}/outposts/founding-quote?army_id=${army}&kind=${kind}&x=${x}&y=${y}`),
+  outpostOrderQuote: (world: string, army: string, post: string, operation: OutpostOperation, goods: Record<string, number>, target?: number) => request<components['schemas']['OutpostOrderQuote']>(`/worlds/${world}/outposts/order-quote?army_id=${army}&outpost_id=${post}&operation=${operation}&goods=${encodeURIComponent(JSON.stringify(goods))}${target == null ? '' : `&target_level=${target}`}`),
   reports: (world: string, offset: number) => request<BattleSummary[]>(`/worlds/${world}/reports?offset=${offset}&limit=25`),
   report: (world: string, battle: string) => request<BattleDetail>(`/worlds/${world}/reports/${battle}`),
   replay: (world: string, battle: string) => request<BattleReplay>(`/worlds/${world}/reports/${battle}/replay`),

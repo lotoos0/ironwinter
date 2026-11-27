@@ -1343,6 +1343,214 @@
         }
       }
     },
+    "/api/v1/worlds/{world_id}/outposts": {
+      "get": {
+        "tags": [
+          "exploration"
+        ],
+        "summary": "Own Outposts",
+        "operationId": "own_outposts_api_v1_worlds__world_id__outposts_get",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutpostHistory"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/worlds/{world_id}/outposts/order-quote": {
+      "get": {
+        "tags": [
+          "exploration"
+        ],
+        "summary": "Preview Outpost Order",
+        "operationId": "preview_outpost_order_api_v1_worlds__world_id__outposts_order_quote_get",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "army_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Army Id"
+            }
+          },
+          {
+            "name": "outpost_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Outpost Id"
+            }
+          },
+          {
+            "name": "operation",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 10,
+              "title": "Operation"
+            }
+          },
+          {
+            "name": "goods",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 512,
+              "default": "{}",
+              "title": "Goods"
+            }
+          },
+          {
+            "name": "target_level",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 20,
+                  "minimum": 2
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Target Level"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutpostOrderQuote"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/worlds/{world_id}/outposts/order": {
+      "post": {
+        "tags": [
+          "exploration"
+        ],
+        "summary": "Outpost Order",
+        "operationId": "outpost_order_api_v1_worlds__world_id__outposts_order_post",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OutpostOrder"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/worlds/{world_id}/outposts/founding-quote": {
       "get": {
         "tags": [
@@ -3167,6 +3375,11 @@
             "type": "boolean",
             "title": "Exploration Available",
             "default": false
+          },
+          "outposts_available": {
+            "type": "boolean",
+            "title": "Outposts Available",
+            "default": false
           }
         },
         "type": "object",
@@ -3541,7 +3754,8 @@
               "exploration-1",
               "frontier-1",
               "raids-1",
-              "expeditions-1"
+              "expeditions-1",
+              "outposts-1"
             ],
             "title": "Ruleset",
             "default": "military-1"
@@ -4440,7 +4654,10 @@
               "scout",
               "expedition",
               "boss_claim",
-              "outpost_found"
+              "outpost_found",
+              "outpost_supply",
+              "outpost_collect",
+              "outpost_upgrade"
             ],
             "title": "Kind"
           },
@@ -4655,6 +4872,322 @@
           "owner"
         ],
         "title": "OutpostContact"
+      },
+      "OutpostHistory": {
+        "properties": {
+          "posts": {
+            "items": {
+              "$ref": "#/components/schemas/OutpostView"
+            },
+            "type": "array",
+            "title": "Posts"
+          },
+          "used_slots": {
+            "type": "integer",
+            "title": "Used Slots"
+          },
+          "maximum_slots": {
+            "type": "integer",
+            "title": "Maximum Slots"
+          }
+        },
+        "type": "object",
+        "required": [
+          "posts",
+          "used_slots",
+          "maximum_slots"
+        ],
+        "title": "OutpostHistory"
+      },
+      "OutpostOrder": {
+        "properties": {
+          "expected_revision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Revision"
+          },
+          "army_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Army Id"
+          },
+          "outpost_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Outpost Id"
+          },
+          "operation": {
+            "type": "string",
+            "enum": [
+              "supply",
+              "collect",
+              "upgrade"
+            ],
+            "title": "Operation"
+          },
+          "goods": {
+            "additionalProperties": {
+              "type": "integer",
+              "maximum": 1000000000.0,
+              "minimum": 0.0
+            },
+            "type": "object",
+            "maxProperties": 8,
+            "title": "Goods"
+          },
+          "target_level": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 20.0,
+                "minimum": 2.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Level"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "army_id",
+          "outpost_id",
+          "operation"
+        ],
+        "title": "OutpostOrder"
+      },
+      "OutpostOrderQuote": {
+        "properties": {
+          "army_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Army Id"
+          },
+          "target": {
+            "$ref": "#/components/schemas/Position"
+          },
+          "duration_us": {
+            "type": "integer",
+            "title": "Duration Us"
+          },
+          "outward_us": {
+            "type": "integer",
+            "title": "Outward Us"
+          },
+          "cost": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Cost"
+          },
+          "cargo_milli": {
+            "type": "integer",
+            "title": "Cargo Milli"
+          },
+          "vision": {
+            "type": "integer",
+            "title": "Vision"
+          },
+          "speed": {
+            "type": "integer",
+            "title": "Speed"
+          },
+          "outpost_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Outpost Id"
+          },
+          "operation": {
+            "type": "string",
+            "enum": [
+              "supply",
+              "collect",
+              "upgrade"
+            ],
+            "title": "Operation"
+          },
+          "goods_milli": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Goods Milli"
+          },
+          "target_level": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Level"
+          }
+        },
+        "type": "object",
+        "required": [
+          "army_id",
+          "target",
+          "duration_us",
+          "outward_us",
+          "cost",
+          "cargo_milli",
+          "vision",
+          "speed",
+          "outpost_id",
+          "operation",
+          "goods_milli",
+          "target_level"
+        ],
+        "title": "OutpostOrderQuote"
+      },
+      "OutpostView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "mining",
+              "oil",
+              "military",
+              "logistics",
+              "research",
+              "thermal"
+            ],
+            "title": "Kind"
+          },
+          "x": {
+            "type": "integer",
+            "title": "X"
+          },
+          "y": {
+            "type": "integer",
+            "title": "Y"
+          },
+          "level": {
+            "type": "integer",
+            "title": "Level"
+          },
+          "maximum_level": {
+            "type": "integer",
+            "title": "Maximum Level"
+          },
+          "crew": {
+            "type": "integer",
+            "title": "Crew"
+          },
+          "capacity_milli": {
+            "type": "integer",
+            "title": "Capacity Milli"
+          },
+          "stocks_milli": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Stocks Milli"
+          },
+          "net_per_hour_milli": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Net Per Hour Milli"
+          },
+          "protected_milli": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Protected Milli"
+          },
+          "collectable_milli": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Collectable Milli"
+          },
+          "rations_permille": {
+            "type": "integer",
+            "title": "Rations Permille"
+          },
+          "heating_permille": {
+            "type": "integer",
+            "title": "Heating Permille"
+          },
+          "observed_us": {
+            "type": "integer",
+            "title": "Observed Us"
+          },
+          "catching_up": {
+            "type": "boolean",
+            "title": "Catching Up"
+          },
+          "upgrade_cost_milli": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Upgrade Cost Milli"
+          },
+          "supply_resources": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Supply Resources"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "x",
+          "y",
+          "level",
+          "maximum_level",
+          "crew",
+          "capacity_milli",
+          "stocks_milli",
+          "net_per_hour_milli",
+          "protected_milli",
+          "collectable_milli",
+          "rations_permille",
+          "heating_permille",
+          "observed_us",
+          "catching_up",
+          "upgrade_cost_milli",
+          "supply_resources"
+        ],
+        "title": "OutpostView"
       },
       "PlotView": {
         "properties": {
