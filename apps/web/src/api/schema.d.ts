@@ -685,6 +685,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/worlds/{world_id}/commanders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** View */
+        get: operations["view_api_v1_worlds__world_id__commanders_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worlds/{world_id}/commanders/acquire": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Acquire */
+        post: operations["acquire_api_v1_worlds__world_id__commanders_acquire_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worlds/{world_id}/commanders/change": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Change */
+        post: operations["change_api_v1_worlds__world_id__commanders_change_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worlds/{world_id}/equipment/craft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Craft */
+        post: operations["craft_api_v1_worlds__world_id__equipment_craft_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health/live": {
         parameters: {
             query?: never;
@@ -791,6 +859,16 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AcquireCommander */
+        AcquireCommander: {
+            /** Expected Revision */
+            expected_revision?: number | null;
+            /**
+             * Candidate Id
+             * Format: uuid
+             */
+            candidate_id: string;
+        };
         /** AdminCommand */
         AdminCommand: {
             /** Expected Revision */
@@ -941,6 +1019,7 @@ export interface components {
              * @default false
              */
             boss_reward_pending: boolean;
+            commander?: components["schemas"]["CommanderBattleEffect"] | null;
         };
         /** BattleSummary */
         BattleSummary: {
@@ -1049,6 +1128,51 @@ export interface components {
             remaining_hp_milli?: number | null;
             /** Maximum Hp Milli */
             maximum_hp_milli?: number | null;
+        };
+        /** CandidateView */
+        CandidateView: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Call Sign */
+            call_sign: string;
+            /** Rarity */
+            rarity: string;
+            /** Attributes */
+            attributes: {
+                [key: string]: number;
+            };
+            /** Credits Milli */
+            credits_milli: number;
+            /** Recruited */
+            recruited: boolean;
+        };
+        /** ChangeCommander */
+        ChangeCommander: {
+            /** Expected Revision */
+            expected_revision?: number | null;
+            /**
+             * Commander Id
+             * Format: uuid
+             */
+            commander_id: string;
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "assign" | "learn" | "equip" | "unequip";
+            /** Role */
+            role?: ("army" | "industry" | "research") | null;
+            /** Target Id */
+            target_id?: string | null;
+            /** Skill */
+            skill?: string | null;
+            /** Item */
+            item?: string | null;
+            /** Slot */
+            slot?: ("armor" | "weapon" | "helmet" | "radio" | "medal" | "equipment") | null;
         };
         /** CityView */
         CityView: {
@@ -1186,6 +1310,151 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        /** CommanderBattleEffect */
+        CommanderBattleEffect: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Call Sign */
+            call_sign: string;
+            /** Attack Permille */
+            attack_permille: number;
+            /** Attributes */
+            attributes: {
+                [key: string]: number;
+            };
+            /** Experience Gained */
+            experience_gained: number;
+            /** Level Before */
+            level_before: number;
+            /** Level After */
+            level_after: number;
+            /** Condition */
+            condition: string;
+            /** Unavailable Until Us */
+            unavailable_until_us: number;
+        };
+        /** CommanderRules */
+        CommanderRules: {
+            /**
+             * Algorithm
+             * @default commanders-1
+             * @constant
+             */
+            algorithm: "commanders-1";
+            /**
+             * Rotation Hours
+             * @default 24
+             */
+            rotation_hours: number;
+            /**
+             * Candidate Slots
+             * @default 3
+             */
+            candidate_slots: number;
+            /**
+             * Roster Limit
+             * @default 12
+             */
+            roster_limit: number;
+            /**
+             * Maximum Level
+             * @default 50
+             */
+            maximum_level: number;
+            /**
+             * Recovery Hours
+             * @default 6
+             */
+            recovery_hours: number;
+            /**
+             * Release Hours
+             * @default 24
+             */
+            release_hours: number;
+            /** Skills */
+            skills: {
+                [key: string]: components["schemas"]["Skill"];
+            };
+            /** Equipment */
+            equipment: {
+                [key: string]: components["schemas"]["Equipment"];
+            };
+        };
+        /** CommanderView */
+        CommanderView: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Call Sign */
+            call_sign: string;
+            /** Rarity */
+            rarity: string;
+            /** Level */
+            level: number;
+            /** Experience */
+            experience: number;
+            /** Skill Points */
+            skill_points: number;
+            /** Attributes */
+            attributes: {
+                [key: string]: number;
+            };
+            /** Skills */
+            skills: {
+                [key: string]: number;
+            };
+            /** Equipment */
+            equipment: {
+                [key: string]: string;
+            };
+            /** Role */
+            role: ("army" | "industry" | "research") | null;
+            /** Target Id */
+            target_id: string | null;
+            /** Condition */
+            condition: string;
+            /** Unavailable Until Us */
+            unavailable_until_us: number;
+            /** Editable */
+            editable: boolean;
+            /** Army Attack Permille */
+            army_attack_permille: number;
+        };
+        /** CommandersView */
+        CommandersView: {
+            /**
+             * City Id
+             * Format: uuid
+             */
+            city_id: string;
+            clock: components["schemas"]["ClockView"];
+            /** Simulated Us */
+            simulated_us: number;
+            /** Catching Up */
+            catching_up: boolean;
+            /** Rotation Ends Us */
+            rotation_ends_us: number;
+            rules: components["schemas"]["CommanderRules"];
+            /** Candidates */
+            candidates: components["schemas"]["CandidateView"][];
+            /** Commanders */
+            commanders: components["schemas"]["CommanderView"][];
+            /** Inventory */
+            inventory: {
+                [key: string]: number;
+            };
+            /** Balances */
+            balances: {
+                [key: string]: number;
+            };
+            /** Crafting Available */
+            crafting_available: boolean;
+        };
         /** ConstructionCommand */
         ConstructionCommand: {
             /** Expected Revision */
@@ -1206,6 +1475,13 @@ export interface components {
             name: string;
             /** Faction */
             faction: string;
+        };
+        /** CraftEquipment */
+        CraftEquipment: {
+            /** Expected Revision */
+            expected_revision?: number | null;
+            /** Item */
+            item: string;
         };
         /** CreateArmy */
         CreateArmy: {
@@ -1327,6 +1603,29 @@ export interface components {
             terrain: string;
             /** Temperature */
             temperature: number;
+        };
+        /** Equipment */
+        Equipment: {
+            /**
+             * Slot
+             * @enum {string}
+             */
+            slot: "armor" | "weapon" | "helmet" | "radio" | "medal" | "equipment";
+            /**
+             * Rarity
+             * @enum {string}
+             */
+            rarity: "common" | "uncommon" | "rare" | "epic" | "legendary" | "mythic";
+            /** Attributes */
+            attributes: {
+                [key: string]: number;
+            };
+            /** Cost */
+            cost: {
+                [key: string]: number;
+            };
+            /** Technology */
+            technology?: string | null;
         };
         /** FactionCombat */
         FactionCombat: {
@@ -2213,6 +2512,20 @@ export interface components {
              */
             commander_attack_permille: number;
             faction?: components["schemas"]["FactionCombat"] | null;
+        };
+        /** Skill */
+        Skill: {
+            /**
+             * Attribute
+             * @enum {string}
+             */
+            attribute: "warfare" | "engineering" | "logistics" | "leadership" | "survival" | "intelligence";
+            /** Required Level */
+            required_level: number;
+            /** Maximum Rank */
+            maximum_rank: number;
+            /** Points Per Rank */
+            points_per_rank: number;
         };
         /** SkirmishCommand */
         SkirmishCommand: {
@@ -4002,6 +4315,148 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["StartResearch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    view_api_v1_worlds__world_id__commanders_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandersView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    acquire_api_v1_worlds__world_id__commanders_acquire_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcquireCommander"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_api_v1_worlds__world_id__commanders_change_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeCommander"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    craft_api_v1_worlds__world_id__equipment_craft_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CraftEquipment"];
             };
         };
         responses: {

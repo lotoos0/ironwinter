@@ -63,7 +63,8 @@ def effective_catalog(military: MilitaryCatalog, state: State) -> MilitaryCatalo
 
 
 def apply_effects(db: Session, world: World, city: City, army_id: UUID, battle_id: UUID,
-                  snapshot: Snapshot, result: BattleResult, game_us: int, plots: list[Plot]) -> dict[str, Any]:
+                  snapshot: Snapshot, result: BattleResult, game_us: int, plots: list[Plot],
+                  *, reward_source: str = "development") -> dict[str, Any]:
     initial = snapshot.attacker if snapshot.source_side == "attacker" else snapshot.defender
     survivors = result.attacker_survivors if snapshot.source_side == "attacker" else result.defender_survivors
     remaining = {stack.identifier: stack for stack in survivors}
@@ -107,6 +108,11 @@ def apply_effects(db: Session, world: World, city: City, army_id: UUID, battle_i
     city.population -= manpower_lost
     effects["population_after"] = city.population
     effects["population_lost"] = manpower_lost
+    from app.commanders.combat import effects as commander_effects
+    commander = commander_effects(db, world, city, world_catalog(db, world), army_id,
+        battle_id, snapshot, result, game_us, reward_source)
+    if commander is not None:
+        effects["commander"] = commander
     db.flush()
     return effects
 
@@ -144,7 +150,9 @@ def skirmish(db: Session, actor_id: UUID, world_id: UUID, key: UUID, body: Skirm
         raise HTTPException(409, "army_empty")
     if any(unit.unit not in military.units for unit in body.enemy_units):
         raise HTTPException(422, "invalid_unit")
+    from app.commanders.combat import attack as commander_attack
     source = Side(units, morale=state.morale, supply_permille=state.plan.military_supply_permille,
+                  commander_attack_permille=commander_attack(db, world, city, catalog, army.id, state.time_us),
                   faction=catalog.faction_profile(state.faction).combat())
     enemy = Side(tuple(Stack("npc:" + unit.unit, unit.unit, unit.count) for unit in sorted(body.enemy_units, key=lambda u: u.unit)))
     attacker, defender = (source, enemy) if body.source_side == "attacker" else (enemy, source)

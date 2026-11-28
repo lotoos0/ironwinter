@@ -18,3 +18,5 @@ M1 is not final delivery. Full 1.0 remains the objective; only explicitly approv
 
 
 Current M5 next steps: implement the validated research DAG and real unlocks/modifiers, then commander acquisition/assignment/progression, skills, equipment/crafting and faction branches through authenticated application services and real PL/EN UI. Preserve immutable worlds and M4 functionality. Capture must respect the M7 protection/diplomacy dependency; no unprotected hostility shortcut. See PROGRESS.md for commands, evidence and remaining release gates.
+
+M5 commander integration status: durable ownership/equipment/reward receipts and authenticated acquire/assign/learn/craft/equip services now have PostgreSQL/HTTP/concurrency tests. Actual battle snapshots use the assigned attack multiplier; XP/wounds and replay are transactional. The standalone commander draft is not yet operator-selectable or exposed in UI; remaining attribute/mission/city consumers, special acquisition/loot, responsive PL/EN controls and balance/acceptance are still required. Preserve the existing M6/M7 dependencies and all M5 gates above.

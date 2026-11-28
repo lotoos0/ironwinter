@@ -2632,6 +2632,238 @@
         }
       }
     },
+    "/api/v1/worlds/{world_id}/commanders": {
+      "get": {
+        "tags": [
+          "commanders"
+        ],
+        "summary": "View",
+        "operationId": "view_api_v1_worlds__world_id__commanders_get",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandersView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/worlds/{world_id}/commanders/acquire": {
+      "post": {
+        "tags": [
+          "commanders"
+        ],
+        "summary": "Acquire",
+        "operationId": "acquire_api_v1_worlds__world_id__commanders_acquire_post",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcquireCommander"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/worlds/{world_id}/commanders/change": {
+      "post": {
+        "tags": [
+          "commanders"
+        ],
+        "summary": "Change",
+        "operationId": "change_api_v1_worlds__world_id__commanders_change_post",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeCommander"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/worlds/{world_id}/equipment/craft": {
+      "post": {
+        "tags": [
+          "commanders"
+        ],
+        "summary": "Craft",
+        "operationId": "craft_api_v1_worlds__world_id__equipment_craft_post",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CraftEquipment"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/health/live": {
       "get": {
         "summary": "Live",
@@ -2796,6 +3028,33 @@
   },
   "components": {
     "schemas": {
+      "AcquireCommander": {
+        "properties": {
+          "expected_revision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Revision"
+          },
+          "candidate_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Candidate Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "candidate_id"
+        ],
+        "title": "AcquireCommander"
+      },
       "AdminCommand": {
         "properties": {
           "expected_revision": {
@@ -3167,6 +3426,16 @@
             "type": "boolean",
             "title": "Boss Reward Pending",
             "default": false
+          },
+          "commander": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CommanderBattleEffect"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -3432,6 +3701,159 @@
           "next_change_us"
         ],
         "title": "CampContact"
+      },
+      "CandidateView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "call_sign": {
+            "type": "string",
+            "title": "Call Sign"
+          },
+          "rarity": {
+            "type": "string",
+            "title": "Rarity"
+          },
+          "attributes": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Attributes"
+          },
+          "credits_milli": {
+            "type": "integer",
+            "title": "Credits Milli"
+          },
+          "recruited": {
+            "type": "boolean",
+            "title": "Recruited"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "call_sign",
+          "rarity",
+          "attributes",
+          "credits_milli",
+          "recruited"
+        ],
+        "title": "CandidateView"
+      },
+      "ChangeCommander": {
+        "properties": {
+          "expected_revision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Revision"
+          },
+          "commander_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Commander Id"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "assign",
+              "learn",
+              "equip",
+              "unequip"
+            ],
+            "title": "Action"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "army",
+                  "industry",
+                  "research"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
+          },
+          "target_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Id"
+          },
+          "skill": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skill"
+          },
+          "item": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Item"
+          },
+          "slot": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "armor",
+                  "weapon",
+                  "helmet",
+                  "radio",
+                  "medal",
+                  "equipment"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slot"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "commander_id",
+          "action"
+        ],
+        "title": "ChangeCommander"
       },
       "CityView": {
         "properties": {
@@ -3777,6 +4199,323 @@
         ],
         "title": "CommandResult"
       },
+      "CommanderBattleEffect": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "call_sign": {
+            "type": "string",
+            "title": "Call Sign"
+          },
+          "attack_permille": {
+            "type": "integer",
+            "title": "Attack Permille"
+          },
+          "attributes": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Attributes"
+          },
+          "experience_gained": {
+            "type": "integer",
+            "title": "Experience Gained"
+          },
+          "level_before": {
+            "type": "integer",
+            "title": "Level Before"
+          },
+          "level_after": {
+            "type": "integer",
+            "title": "Level After"
+          },
+          "condition": {
+            "type": "string",
+            "title": "Condition"
+          },
+          "unavailable_until_us": {
+            "type": "integer",
+            "title": "Unavailable Until Us"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "call_sign",
+          "attack_permille",
+          "attributes",
+          "experience_gained",
+          "level_before",
+          "level_after",
+          "condition",
+          "unavailable_until_us"
+        ],
+        "title": "CommanderBattleEffect"
+      },
+      "CommanderRules": {
+        "properties": {
+          "algorithm": {
+            "type": "string",
+            "const": "commanders-1",
+            "title": "Algorithm",
+            "default": "commanders-1"
+          },
+          "rotation_hours": {
+            "type": "integer",
+            "maximum": 168.0,
+            "minimum": 1.0,
+            "title": "Rotation Hours",
+            "default": 24
+          },
+          "candidate_slots": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Candidate Slots",
+            "default": 3
+          },
+          "roster_limit": {
+            "type": "integer",
+            "maximum": 50.0,
+            "minimum": 1.0,
+            "title": "Roster Limit",
+            "default": 12
+          },
+          "maximum_level": {
+            "type": "integer",
+            "maximum": 50.0,
+            "minimum": 2.0,
+            "title": "Maximum Level",
+            "default": 50
+          },
+          "recovery_hours": {
+            "type": "integer",
+            "maximum": 24.0,
+            "minimum": 1.0,
+            "title": "Recovery Hours",
+            "default": 6
+          },
+          "release_hours": {
+            "type": "integer",
+            "maximum": 72.0,
+            "minimum": 1.0,
+            "title": "Release Hours",
+            "default": 24
+          },
+          "skills": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Skill"
+            },
+            "type": "object",
+            "title": "Skills"
+          },
+          "equipment": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Equipment"
+            },
+            "type": "object",
+            "title": "Equipment"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "skills",
+          "equipment"
+        ],
+        "title": "CommanderRules"
+      },
+      "CommanderView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "call_sign": {
+            "type": "string",
+            "title": "Call Sign"
+          },
+          "rarity": {
+            "type": "string",
+            "title": "Rarity"
+          },
+          "level": {
+            "type": "integer",
+            "title": "Level"
+          },
+          "experience": {
+            "type": "integer",
+            "title": "Experience"
+          },
+          "skill_points": {
+            "type": "integer",
+            "title": "Skill Points"
+          },
+          "attributes": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Attributes"
+          },
+          "skills": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Skills"
+          },
+          "equipment": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Equipment"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "army",
+                  "industry",
+                  "research"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
+          },
+          "target_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Id"
+          },
+          "condition": {
+            "type": "string",
+            "title": "Condition"
+          },
+          "unavailable_until_us": {
+            "type": "integer",
+            "title": "Unavailable Until Us"
+          },
+          "editable": {
+            "type": "boolean",
+            "title": "Editable"
+          },
+          "army_attack_permille": {
+            "type": "integer",
+            "title": "Army Attack Permille"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "call_sign",
+          "rarity",
+          "level",
+          "experience",
+          "skill_points",
+          "attributes",
+          "skills",
+          "equipment",
+          "role",
+          "target_id",
+          "condition",
+          "unavailable_until_us",
+          "editable",
+          "army_attack_permille"
+        ],
+        "title": "CommanderView"
+      },
+      "CommandersView": {
+        "properties": {
+          "city_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "City Id"
+          },
+          "clock": {
+            "$ref": "#/components/schemas/ClockView"
+          },
+          "simulated_us": {
+            "type": "integer",
+            "title": "Simulated Us"
+          },
+          "catching_up": {
+            "type": "boolean",
+            "title": "Catching Up"
+          },
+          "rotation_ends_us": {
+            "type": "integer",
+            "title": "Rotation Ends Us"
+          },
+          "rules": {
+            "$ref": "#/components/schemas/CommanderRules"
+          },
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/CandidateView"
+            },
+            "type": "array",
+            "title": "Candidates"
+          },
+          "commanders": {
+            "items": {
+              "$ref": "#/components/schemas/CommanderView"
+            },
+            "type": "array",
+            "title": "Commanders"
+          },
+          "inventory": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Inventory"
+          },
+          "balances": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Balances"
+          },
+          "crafting_available": {
+            "type": "boolean",
+            "title": "Crafting Available"
+          }
+        },
+        "type": "object",
+        "required": [
+          "city_id",
+          "clock",
+          "simulated_us",
+          "catching_up",
+          "rotation_ends_us",
+          "rules",
+          "candidates",
+          "commanders",
+          "inventory",
+          "balances",
+          "crafting_available"
+        ],
+        "title": "CommandersView"
+      },
       "ConstructionCommand": {
         "properties": {
           "expected_revision": {
@@ -3835,6 +4574,34 @@
           "faction"
         ],
         "title": "Contact"
+      },
+      "CraftEquipment": {
+        "properties": {
+          "expected_revision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Revision"
+          },
+          "item": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Item"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "item"
+        ],
+        "title": "CraftEquipment"
       },
       "CreateArmy": {
         "properties": {
@@ -4155,6 +4922,68 @@
           "temperature"
         ],
         "title": "Environment"
+      },
+      "Equipment": {
+        "properties": {
+          "slot": {
+            "type": "string",
+            "enum": [
+              "armor",
+              "weapon",
+              "helmet",
+              "radio",
+              "medal",
+              "equipment"
+            ],
+            "title": "Slot"
+          },
+          "rarity": {
+            "type": "string",
+            "enum": [
+              "common",
+              "uncommon",
+              "rare",
+              "epic",
+              "legendary",
+              "mythic"
+            ],
+            "title": "Rarity"
+          },
+          "attributes": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Attributes"
+          },
+          "cost": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Cost"
+          },
+          "technology": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Technology"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "slot",
+          "rarity",
+          "attributes",
+          "cost"
+        ],
+        "title": "Equipment"
       },
       "FactionCombat": {
         "properties": {
@@ -6301,6 +7130,49 @@
           "stacks"
         ],
         "title": "Side"
+      },
+      "Skill": {
+        "properties": {
+          "attribute": {
+            "type": "string",
+            "enum": [
+              "warfare",
+              "engineering",
+              "logistics",
+              "leadership",
+              "survival",
+              "intelligence"
+            ],
+            "title": "Attribute"
+          },
+          "required_level": {
+            "type": "integer",
+            "maximum": 50.0,
+            "minimum": 1.0,
+            "title": "Required Level"
+          },
+          "maximum_rank": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Maximum Rank"
+          },
+          "points_per_rank": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Points Per Rank"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "attribute",
+          "required_level",
+          "maximum_rank",
+          "points_per_rank"
+        ],
+        "title": "Skill"
       },
       "SkirmishCommand": {
         "properties": {

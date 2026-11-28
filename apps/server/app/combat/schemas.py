@@ -58,6 +58,18 @@ class BuildingEffect(BaseModel):
     damage_milli: int
 
 
+class CommanderBattleEffect(BaseModel):
+    id: UUID
+    call_sign: str
+    attack_permille: int
+    attributes: dict[str, int]
+    experience_gained: int
+    level_before: int
+    level_after: int
+    condition: str
+    unavailable_until_us: int
+
+
 class BattleEffects(BaseModel):
     population_before: int
     population_after: int
@@ -69,6 +81,7 @@ class BattleEffects(BaseModel):
     npc_stage: int | None = None
     resources_lost_milli: dict[str, int] = Field(default_factory=dict)
     boss_reward_pending: bool = False
+    commander: CommanderBattleEffect | None = None
 
 
 class BattleDetail(BattleSummary):

@@ -40,7 +40,10 @@ def encounter(db: Session, world: World, city: City, catalog: Catalog, army: Arm
     seed=int.from_bytes(hashlib.sha256(f"pve-1:{world.seed}:{battle_id}".encode()).digest()[:8],"big")%2**63
     point=(camp.x,camp.y)
     supply=1000 if (not stock.food_rate or mission.supplies["food"]>0) and (not stock.fuel_rate or mission.supplies["fuel"]>0) else 250
-    attacker=Side(stacks,morale=state.morale,supply_permille=supply, faction=catalog.faction_profile(state.faction).combat())
+    from app.commanders.combat import attack as commander_attack
+    attacker=Side(stacks,morale=state.morale,supply_permille=supply,
+        commander_attack_permille=commander_attack(db,world,city,catalog,army.id,mission.settled_us),
+        faction=catalog.faction_profile(state.faction).combat())
     defender=Side(camp_stacks(camp,catalog))
     environment=Environment(tile(world.seed,point).terrain,weather_at(world.seed,region(point),mission.settled_us).temperature)
     snapshot=Snapshot(1,world.catalog_id,catalog.military,seed,environment,attacker,defender,"attacker",army.name,city.name,"field")
@@ -49,7 +52,8 @@ def encounter(db: Session, world: World, city: City, catalog: Catalog, army: Arm
     if cooperative:
         from app.npc.boss_rewards import contribute
         contribute(db,world,camp,city.account_id,catalog,defender.stacks,result.defender_survivors)
-    effects=apply_effects(db,world,city,army.id,battle_id,snapshot,result,mission.settled_us,[])
+    effects=apply_effects(db,world,city,army.id,battle_id,snapshot,result,mission.settled_us,[],
+        reward_source="npc:"+camp.kind)
     camp.units=stacks_adapter.dump_python(tuple(s for s in result.defender_survivors if s.count>0),mode="json")
     camp.changed_us=mission.settled_us
     survivors=refresh_rates(db,world,catalog,mission,stock)

@@ -60,7 +60,9 @@ def fight(db: Session, world: World, city: City, catalog: Catalog, raid: Raid) -
         UnitStack.world_id==world.id,UnitStack.army_id==army.id,UnitStack.count>0).order_by(UnitStack.unit)))
     defenders += defense_stacks(plots,military)
     attacker = Side(stacks_adapter.validate_json(canonical(raid.units),strict=True))
+    from app.commanders.combat import attack as commander_attack
     defender = Side(defenders,morale=state.morale,supply_permille=state.plan.military_supply_permille,
+                    commander_attack_permille=commander_attack(db,world,city,catalog,army.id,raid.changed_us),
                     faction=catalog.faction_profile(state.faction).combat())
     battle_id = uuid5(raid.id,"arrival")
     seed = int.from_bytes(hashlib.sha256(f"npc-raid-1:{world.seed}:{battle_id}".encode()).digest()[:8],"big")%2**63
@@ -69,7 +71,8 @@ def fight(db: Session, world: World, city: City, catalog: Catalog, raid: Raid) -
     environment = Environment(tile(world.seed,(position.x,position.y)).terrain,weather_at(world.seed,city.region,raid.changed_us).temperature)
     snapshot = Snapshot(1,world.catalog_id,military,seed,environment,attacker,defender,"defender",army.name,city.name,"garrison")
     result = simulate(military,attacker,defender,environment,seed)
-    effects = apply_effects(db,world,city,army.id,battle_id,snapshot,result,raid.changed_us,plots)
+    effects = apply_effects(db,world,city,army.id,battle_id,snapshot,result,raid.changed_us,plots,
+        reward_source="npc_raid")
     raid.units = stacks_adapter.dump_python(tuple(s for s in result.attacker_survivors if s.count>0),mode="json")
     stock = carried_state(catalog,raid)
     raid.supplies,_ = fit_cargo(stock,raid.supplies,{},catalog.npc.loot_priority)

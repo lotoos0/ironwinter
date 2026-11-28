@@ -11,6 +11,7 @@ from app.npc.rules import NpcRules
 from app.outposts.rules import OutpostRules
 from app.research.rules import ResearchRules
 from app.factions.rules import FactionRules
+from app.commanders.rules import CommanderRules
 
 RESOURCE_IDS = ("coal", "oil", "ore", "steel", "fuel", "food", "components", "credits")
 SECTORS = ("heating", "food", "extraction", "industry", "civic", "construction")
@@ -96,6 +97,7 @@ class Catalog(BaseModel):
     outposts: OutpostRules | None = None
     research: ResearchRules | None = None
     faction_rules: dict[str, FactionRules] = Field(default_factory=dict)
+    commanders: CommanderRules | None = None
 
     @model_validator(mode="after")
     def validate_references(self) -> "Catalog":
@@ -205,6 +207,12 @@ class Catalog(BaseModel):
                 raise ValueError("Unknown faction production resource")
         if self.outposts and self.outposts.definitions["research"].research_speed_permille and self.research is None:
             raise ValueError("Research support requires active research rules")
+        if self.commanders is not None:
+            if self.military is None or self.research is None or "workshop" not in self.buildings:
+                raise ValueError("Commanders require military, research and physical workshop rules")
+            if any(item.technology is not None and item.technology not in self.research.technologies
+                   for item in self.commanders.equipment.values()):
+                raise ValueError("Unknown equipment research prerequisite")
         return self
 
     def faction_profile(self, faction: str | None) -> FactionRules:
