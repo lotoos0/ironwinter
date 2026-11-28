@@ -83,6 +83,9 @@ def view(
         catching_up=state.time_us < now_us,
         upgrade_cost_milli=kit,
         supply_resources=supply_resources(catalog, post),
+        research_speed_permille=min(300, catalog.outposts.definitions[state.kind].research_speed_permille
+                                      * state.level * budget.factor // 1_000_000_000),
+        research_support_per_level_permille=catalog.outposts.definitions[state.kind].research_speed_permille,
     )
 
 

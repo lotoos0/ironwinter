@@ -117,6 +117,7 @@ export function Outposts({ city, identity, command, stale, onInspect }: Props & 
     {listing.data && <p>{t('outpostUI.slots', { used: listing.data.used_slots, maximum: listing.data.maximum_slots })}</p>}
     {listing.data?.posts.length === 0 && <p className="notice">{t('outpostUI.empty')}</p>}
     <div className="mission-list">{listing.data?.posts.map(post => <article className="panel" key={post.id}>
+      {(post.research_support_per_level_permille ?? 0) > 0 && <p>{t('outpostUI.researchSupport', { percent: (post.research_speed_permille ?? 0) / 10, maximum: Math.min(300, (post.research_support_per_level_permille ?? 0) * post.level) / 10 })}</p>}
       <h3>{post.name}</h3><p>{t(`outpostKinds.${post.kind}`)} · {t('outpostUI.level', {level:post.level})} · {post.x}, {post.y}</p>
       <p>{t(`outpostDescriptions.${post.kind}`)}</p><p>{t('outpostUI.crewOnSite', {count:post.crew})}</p>
       <p>{t('outpostUI.capacity', {amount:format(post.capacity_milli)})}</p>

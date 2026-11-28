@@ -74,6 +74,8 @@ class OutpostView(BaseModel):
     catching_up: bool
     upgrade_cost_milli: dict[str, int] | None
     supply_resources: list[str]
+    research_speed_permille: int = 0
+    research_support_per_level_permille: int = 0
 
 
 class OutpostHistory(BaseModel):

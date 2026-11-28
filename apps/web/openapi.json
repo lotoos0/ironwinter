@@ -3925,7 +3925,8 @@
               "research-1",
               "research-2",
               "research-3",
-              "factions-1"
+              "factions-1",
+              "research-posts-1"
             ],
             "title": "Ruleset",
             "default": "outposts-1"
@@ -5482,6 +5483,16 @@
             },
             "type": "array",
             "title": "Supply Resources"
+          },
+          "research_speed_permille": {
+            "type": "integer",
+            "title": "Research Speed Permille",
+            "default": 0
+          },
+          "research_support_per_level_permille": {
+            "type": "integer",
+            "title": "Research Support Per Level Permille",
+            "default": 0
           }
         },
         "type": "object",
@@ -6104,6 +6115,14 @@
             "type": "object",
             "title": "Modifiers"
           },
+          "research_support_enabled": {
+            "type": "boolean",
+            "title": "Research Support Enabled"
+          },
+          "research_support_permille": {
+            "type": "integer",
+            "title": "Research Support Permille"
+          },
           "options": {
             "items": {
               "$ref": "#/components/schemas/ResearchOption"
@@ -6130,6 +6149,8 @@
           "cancel_refund_percent",
           "output_bonuses",
           "modifiers",
+          "research_support_enabled",
+          "research_support_permille",
           "options",
           "jobs"
         ],

@@ -1239,7 +1239,7 @@ export interface components {
              * @default outposts-1
              * @enum {string}
              */
-            ruleset: "foundation-1" | "survival-1" | "military-1" | "exploration-1" | "frontier-1" | "raids-1" | "expeditions-1" | "outposts-1" | "research-1" | "research-2" | "research-3" | "factions-1";
+            ruleset: "foundation-1" | "survival-1" | "military-1" | "exploration-1" | "frontier-1" | "raids-1" | "expeditions-1" | "outposts-1" | "research-1" | "research-2" | "research-3" | "factions-1" | "research-posts-1";
         };
         /** Credentials */
         Credentials: {
@@ -1924,6 +1924,16 @@ export interface components {
             } | null;
             /** Supply Resources */
             supply_resources: string[];
+            /**
+             * Research Speed Permille
+             * @default 0
+             */
+            research_speed_permille: number;
+            /**
+             * Research Support Per Level Permille
+             * @default 0
+             */
+            research_support_per_level_permille: number;
         };
         /** PlotView */
         PlotView: {
@@ -2136,6 +2146,10 @@ export interface components {
             modifiers: {
                 [key: string]: number;
             };
+            /** Research Support Enabled */
+            research_support_enabled: boolean;
+            /** Research Support Permille */
+            research_support_permille: number;
             /** Options */
             options: components["schemas"]["ResearchOption"][];
             /** Jobs */

@@ -14,6 +14,7 @@ from app.weather.persistence import save_weather
 from app.worlds.models import World, WorldClock
 from app.military.persistence import complete_recruitment
 from app.exploration.missions import Mission
+from app.research.support import enabled as support_enabled
 
 
 def replan_city(db: Session, world: World, city: City, catalog: Catalog) -> State:
@@ -58,7 +59,12 @@ def project_timeline(db: Session, world: World, city: City, catalog: Catalog, ta
         boundary_us = mission.due_us if mission else None
     pending = boundary_us is not None and boundary_us <= target_us
     projected_target = min(target_us, boundary_us) if pending and boundary_us is not None else target_us
-    result = advance_timeline(state, catalog, orders, projected_target, max_segments=max_segments)
+    if support_enabled(catalog):
+        from app.research.support_persistence import advance_city
+        result = advance_city(db, world, city, catalog, state, orders, projected_target,
+                              max_segments=max_segments, persist=False)
+    else:
+        result = advance_timeline(state, catalog, orders, projected_target, max_segments=max_segments)
     result.pending_events = pending
     return state, orders, result
 
@@ -101,7 +107,12 @@ def settle_economy_timeline(db: Session, world: World, city: City, catalog: Cata
                             *, max_segments: int = 128) -> tuple[State, TimelineTrace]:
     state = load_state(db, world, city, catalog)
     jobs, orders = work_orders(db, world, city)
-    result = advance_timeline(state, catalog, orders, target_us, max_segments=max_segments)
+    if support_enabled(catalog):
+        from app.research.support_persistence import advance_city
+        result = advance_city(db, world, city, catalog, state, orders, target_us,
+                              max_segments=max_segments, persist=True)
+    else:
+        result = advance_timeline(state, catalog, orders, target_us, max_segments=max_segments)
     by_identifier = {order.identifier: order for order in orders}
     clock = db.get(WorldClock, world.id)
     assert clock is not None and state.plan is not None

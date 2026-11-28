@@ -67,5 +67,11 @@ def settle_events(db: Session, world: World, catalog: Catalog, target_us: int,
             else:
                 from app.npc.raid_service import apply_raid_event
                 apply_raid_event(db,world,city,catalog,mission)
+            from app.research.support import enabled
+            if enabled(catalog):
+                # Supply/collection/founding/upgrade can change support at this
+                # exact boundary. Refresh research wake estimates without time
+                # advancement or recursion into the shared event queue.
+                settle_economy_timeline(db, world, city, catalog, event.due_us, max_segments=1)
     remaining=next_event(db,world)
     return remaining is not None and remaining.due_us<=target_us

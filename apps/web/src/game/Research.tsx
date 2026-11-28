@@ -22,6 +22,7 @@ export function Research({ city, identity, command, stale }: {
     {query.isPending && <p role="status">{t('waiting')}</p>}
     {state && <>
       <p>{t('researchUI.facility', { level: state.facility_level })}</p>
+      {state.research_support_enabled && <section className="notice"><p>{t('researchUI.postSupport', { percent: state.research_support_permille / 10 })}</p><p>{t('researchUI.postExplanation')}</p></section>}
       {state.catching_up && <p className="notice" role="status">{t('catchingUp')}</p>}
       <section className="panel"><h2>{t('researchUI.queue')}</h2>
         {!state.jobs.some(job => job.status === 'active') && <p>{t('researchUI.none')}</p>}

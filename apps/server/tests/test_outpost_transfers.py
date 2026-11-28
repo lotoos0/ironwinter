@@ -23,8 +23,8 @@ from tests.test_expeditions import advance_to
 from tests.test_outpost_founding import prepared, send
 
 
-def established(operator, *, recruits=1, kind="mining"):
-    wid, city_id, army_id, body = prepared(operator, recruits=recruits)
+def established(operator, *, recruits=1, kind="mining", ruleset="outposts-1"):
+    wid, city_id, army_id, body = prepared(operator, recruits=recruits, ruleset=ruleset)
     if kind != "mining":
         with sessions() as db:
             world = db.get(World, wid)

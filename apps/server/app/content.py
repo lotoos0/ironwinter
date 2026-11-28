@@ -203,6 +203,8 @@ class Catalog(BaseModel):
                 raise ValueError("Faction effects require research and all four factions")
             if any(not set(profile.output_permille) <= set(RESOURCE_IDS) for profile in self.faction_rules.values()):
                 raise ValueError("Unknown faction production resource")
+        if self.outposts and self.outposts.definitions["research"].research_speed_permille and self.research is None:
+            raise ValueError("Research support requires active research rules")
         return self
 
     def faction_profile(self, faction: str | None) -> FactionRules:
@@ -222,7 +224,7 @@ def load_catalog(version: str = "foundation-1") -> Catalog:
     filename = {"foundation-1": "catalog-v1.json", "survival-1": "catalog-v2.json",
                 "military-1": "catalog-v3.json", "exploration-1": "catalog-v4.json", "frontier-1": "catalog-v5.json",
                 "raids-1": "catalog-v6.json", "expeditions-1": "catalog-v7.json", "outposts-1": "catalog-v8.json",
-                "research-1": "catalog-v9.json", "research-2": "catalog-v10.json", "research-3": "catalog-v11.json", "factions-1": "catalog-v12.json"}.get(version)
+                "research-1": "catalog-v9.json", "research-2": "catalog-v10.json", "research-3": "catalog-v11.json", "factions-1": "catalog-v12.json", "research-posts-1": "catalog-v13.json"}.get(version)
     if filename is None:
         raise ValueError("Unsupported catalog version")
     path = Path(os.environ.get("CATALOG_PATH", "game-data/" + filename))

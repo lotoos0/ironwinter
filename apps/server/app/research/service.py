@@ -12,7 +12,8 @@ from app.content import RESOURCE_IDS
 from app.economy.engine import FACTOR, INVENTORY_DENOMINATOR as Q, ceil_div
 from app.economy.kernel import project_timeline, replan_city
 from app.economy.persistence import load_state
-from app.economy.timeline import research_factor
+from app.economy.timeline import research_factor, research_speed_bonus
+from app.research.support import enabled as support_enabled
 from app.research.rules import MODIFIER_CAPS
 from app.research.schemas import ResearchJob, ResearchOption, ResearchView, StartResearch
 from app.simulation.clock import MICROSECOND, game_time
@@ -132,4 +133,7 @@ def overview(db: Session, world: World, account_id: UUID) -> ResearchView:
         quantity_scale=catalog.quantity_scale, facility=rules.facility, facility_level=level,
         cancel_refund_percent=catalog.construction.cancel_refund_percent,
         output_bonuses={r: rules.output_bonus(state.researched, r) for r in RESOURCE_IDS},
-        modifiers={key: rules.modifier(state.researched, key) for key in MODIFIER_CAPS}, options=options, jobs=jobs)
+        modifiers={key: rules.modifier(state.researched, key) for key in MODIFIER_CAPS},
+        research_support_enabled=support_enabled(catalog),
+        research_support_permille=research_speed_bonus(state, catalog) - research_speed_bonus(state, catalog, include_support=False),
+        options=options, jobs=jobs)

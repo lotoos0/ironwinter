@@ -99,6 +99,7 @@ class State:
     military_fuel_per_hour: int = 0
     researched: list[str] = field(default_factory=list)
     faction: str | None = None
+    research_support_permille: int = 0
 
     def total(self, resource: str) -> int:
         reserved = sum(buffer.remaining for buffer in self.plan.buffers.values()

@@ -44,12 +44,19 @@ def active_orders(orders: list[WorkOrder]) -> list[WorkOrder]:
                   key=lambda order: (order.started_us, order.identifier))
 
 
+def research_speed_bonus(state: State, catalog: Catalog, *, include_support: bool = True) -> int:
+    bonus = catalog.research.modifier(state.researched, "research_speed_permille") if catalog.research else 0
+    support = state.research_support_permille if include_support else 0
+    if not 0 <= support <= 300:
+        raise ValueError("Invalid research outpost support")
+    return max(-200, min(500, bonus + catalog.faction_profile(state.faction).research_speed_permille + support))
+
+
 def research_factor(state: State, catalog: Catalog, plot: int) -> int:
     """The same current progress factor drives worker wake-ups and UI estimates."""
     assert state.plan is not None
     base = state.plan.operating_factors.get(plot, 0)
-    bonus = catalog.research.modifier(state.researched, "research_speed_permille") if catalog.research else 0
-    bonus = max(-200, min(500, bonus + catalog.faction_profile(state.faction).research_speed_permille))
+    bonus = research_speed_bonus(state, catalog)
     return base * (1000 + bonus) // 1000
 
 

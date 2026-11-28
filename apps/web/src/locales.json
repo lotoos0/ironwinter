@@ -765,7 +765,8 @@
         "collectable": "Available to collect",
         "inspect": "Inspect on map",
         "carriedProduction": "Collected production in transit",
-        "deliveredProduction": "Production delivered to the city"
+        "deliveredProduction": "Production delivered to the city",
+        "researchSupport": "Research speed support: +{{percent}}% (up to {{maximum}}% at this level)"
       },
       "outpostKinds": {
         "mining": "Mining outpost",
@@ -851,7 +852,10 @@
         "thermalPreview": "Thermal research preview (M5 in progress)",
         "missionPreview": "Research across six branches (M5 in progress)",
         "branch": "Research branch",
-        "allBranches": "All branches"
+        "allBranches": "All branches",
+        "postPreview": "Operational research posts (M5 in progress)",
+        "postSupport": "Applied outpost research speed: +{{percent}}%",
+        "postExplanation": "Research posts support the institute while operating. Crew supplies, steel inputs, weather and free component storage affect support. Total research speed bonus is capped at +50%."
       },
       "researchModifiers": {
         "generator_coal_reduction_permille": "Generator coal use −{{value}}%",
@@ -1658,7 +1662,8 @@
         "collectable": "Do odebrania",
         "inspect": "Pokaż na mapie",
         "carriedProduction": "Odebrana produkcja w transporcie",
-        "deliveredProduction": "Produkcja dostarczona do miasta"
+        "deliveredProduction": "Produkcja dostarczona do miasta",
+        "researchSupport": "Wsparcie szybkości badań: +{{percent}}% (do {{maximum}}% na tym poziomie)"
       },
       "outpostKinds": {
         "mining": "Posterunek wydobywczy",
@@ -1744,7 +1749,10 @@
         "thermalPreview": "Badania termiczne — podgląd (M5 w realizacji)",
         "missionPreview": "Badania w sześciu gałęziach (M5 w realizacji)",
         "branch": "Gałąź badań",
-        "allBranches": "Wszystkie gałęzie"
+        "allBranches": "Wszystkie gałęzie",
+        "postPreview": "Działające posterunki badawcze (M5 w realizacji)",
+        "postSupport": "Aktywna premia badań z posterunków: +{{percent}}%",
+        "postExplanation": "Posterunki badawcze wspierają działający instytut. Zaopatrzenie załogi, stal, pogoda i wolny magazyn komponentów wpływają na premię. Łączna premia szybkości badań ma limit +50%."
       },
       "researchModifiers": {
         "generator_coal_reduction_permille": "Zużycie węgla generatora −{{value}}%",

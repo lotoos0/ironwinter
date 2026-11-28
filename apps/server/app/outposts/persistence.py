@@ -85,6 +85,12 @@ def settle(
     *,
     max_segments: int = 128,
 ) -> bool:
+    from app.research.support import enabled
+    if outpost.kind == "research" and enabled(catalog):
+        from app.economy.models import EconomyCheckpoint
+        checkpoint = db.get(EconomyCheckpoint, (world.id, outpost.city_id))
+        if checkpoint is None or target_us > checkpoint.settled_us:
+            raise RuntimeError("Research outpost must advance with its owning city")
     state = load(world, catalog, outpost)
     assert catalog.outposts is not None and catalog.survival is not None
     pending = advance(
@@ -114,10 +120,13 @@ def settle_remote_world(
     if limit < 1:
         raise ValueError("Invalid remote catch-up budget")
     target = target_us // HOUR_US * HOUR_US if checkpoint_only else target_us
+    from app.research.support import enabled
+    query = select(Outpost).where(Outpost.world_id == world.id, Outpost.settled_us < target)
+    if enabled(catalog):
+        query = query.where(Outpost.kind != "research")
     rows = list(
         db.scalars(
-            select(Outpost)
-            .where(Outpost.world_id == world.id, Outpost.settled_us < target)
+            query
             .order_by(Outpost.settled_us, Outpost.id)
             .limit(limit + 1)
         )

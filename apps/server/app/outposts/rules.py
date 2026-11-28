@@ -19,6 +19,7 @@ class OutpostDefinition(BaseModel):
     capacity: int = Field(ge=1000, le=20000)
     vision: int = Field(ge=1, le=4)
     heating_coal_per_hour: int = Field(ge=0, le=20)
+    research_speed_permille: int = Field(default=0, ge=0, le=100)
 
 
 class OutpostRules(BaseModel):
@@ -55,6 +56,8 @@ class OutpostRules(BaseModel):
                 or not set(d.terrains) <= set(TERRAINS)
             ):
                 raise ValueError("Invalid outpost geography")
+        if any(d.research_speed_permille for kind, d in self.definitions.items() if kind != "research"):
+            raise ValueError("Only research posts may provide research support")
         mining = self.definitions["mining"]
         if (
             set(mining.deposits) != {"coal", "ore"}
