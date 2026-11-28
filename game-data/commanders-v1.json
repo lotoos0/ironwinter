@@ -1,0 +1,121 @@
+{
+  "algorithm": "commanders-1",
+  "rotation_hours": 24,
+  "candidate_slots": 3,
+  "roster_limit": 12,
+  "maximum_level": 50,
+  "recovery_hours": 6,
+  "release_hours": 24,
+  "skills": {
+    "warfare_training": {
+      "attribute": "warfare",
+      "required_level": 2,
+      "maximum_rank": 5,
+      "points_per_rank": 2
+    },
+    "engineering_training": {
+      "attribute": "engineering",
+      "required_level": 2,
+      "maximum_rank": 5,
+      "points_per_rank": 2
+    },
+    "logistics_training": {
+      "attribute": "logistics",
+      "required_level": 2,
+      "maximum_rank": 5,
+      "points_per_rank": 2
+    },
+    "leadership_training": {
+      "attribute": "leadership",
+      "required_level": 2,
+      "maximum_rank": 5,
+      "points_per_rank": 2
+    },
+    "survival_training": {
+      "attribute": "survival",
+      "required_level": 2,
+      "maximum_rank": 5,
+      "points_per_rank": 2
+    },
+    "intelligence_training": {
+      "attribute": "intelligence",
+      "required_level": 2,
+      "maximum_rank": 5,
+      "points_per_rank": 2
+    }
+  },
+  "equipment": {
+    "field_rifle": {
+      "slot": "weapon",
+      "rarity": "common",
+      "attributes": {
+        "warfare": 4
+      },
+      "cost": {
+        "steel": 10,
+        "components": 2,
+        "credits": 10
+      }
+    },
+    "engineers_tools": {
+      "slot": "equipment",
+      "rarity": "common",
+      "attributes": {
+        "engineering": 4
+      },
+      "cost": {
+        "steel": 10,
+        "components": 2,
+        "credits": 10
+      }
+    },
+    "supply_radio": {
+      "slot": "radio",
+      "rarity": "common",
+      "attributes": {
+        "logistics": 4
+      },
+      "cost": {
+        "steel": 10,
+        "components": 2,
+        "credits": 10
+      }
+    },
+    "command_medal": {
+      "slot": "medal",
+      "rarity": "common",
+      "attributes": {
+        "leadership": 4
+      },
+      "cost": {
+        "steel": 10,
+        "components": 2,
+        "credits": 10
+      }
+    },
+    "winter_coat": {
+      "slot": "armor",
+      "rarity": "common",
+      "attributes": {
+        "survival": 4
+      },
+      "cost": {
+        "steel": 10,
+        "components": 2,
+        "credits": 10
+      }
+    },
+    "survey_helmet": {
+      "slot": "helmet",
+      "rarity": "common",
+      "attributes": {
+        "intelligence": 4
+      },
+      "cost": {
+        "steel": 10,
+        "components": 2,
+        "credits": 10
+      }
+    }
+  }
+}
