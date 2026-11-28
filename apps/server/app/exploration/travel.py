@@ -21,7 +21,7 @@ class TravelModifiers:
     def __post_init__(self) -> None:
         caps = {"cargo_permille": 500, "fuel_reduction_permille": 300, "speed_permille": 300,
                 "vision_tiles": 2, "frost_resistance": 20}
-        if any(type(value) is not int or not 0 <= value <= caps[name] for name, value in vars(self).items()):
+        if any(type(value) is not int or not (-200 if name == "speed_permille" else 0) <= value <= caps[name] for name, value in vars(self).items()):
             raise ValueError("Invalid travel modifiers")
 
     def cargo(self, base_milli: int) -> int:

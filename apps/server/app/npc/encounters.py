@@ -40,7 +40,7 @@ def encounter(db: Session, world: World, city: City, catalog: Catalog, army: Arm
     seed=int.from_bytes(hashlib.sha256(f"pve-1:{world.seed}:{battle_id}".encode()).digest()[:8],"big")%2**63
     point=(camp.x,camp.y)
     supply=1000 if (not stock.food_rate or mission.supplies["food"]>0) and (not stock.fuel_rate or mission.supplies["fuel"]>0) else 250
-    attacker=Side(stacks,morale=state.morale,supply_permille=supply)
+    attacker=Side(stacks,morale=state.morale,supply_permille=supply, faction=catalog.faction_profile(state.faction).combat())
     defender=Side(camp_stacks(camp,catalog))
     environment=Environment(tile(world.seed,point).terrain,weather_at(world.seed,region(point),mission.settled_us).temperature)
     snapshot=Snapshot(1,world.catalog_id,catalog.military,seed,environment,attacker,defender,"attacker",army.name,city.name,"field")

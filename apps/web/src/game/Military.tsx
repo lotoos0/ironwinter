@@ -29,7 +29,7 @@ function MilitaryContent({ city, state, command, blocked }: { city: City; state:
   const definition = selected.definition;
   const plot = selected.eligible_plots.includes(plotNumber ?? -1) ? plotNumber! : selected.eligible_plots[0];
   const level = city.plots.find(item => item.number === plot)?.level || 1;
-  const costs = Object.entries(definition.cost).map(([resource, amount]) => [resource, amount * count * state.quantity_scale] as const);
+  const costs = Object.entries(selected.unit_cost).map(([resource, amount]) => [resource, amount * count] as const);
   const insufficient = costs.some(([resource, amount]) => state.balances[resource] < amount);
   const maximum = Math.min(1000, Math.floor(state.available_manpower / definition.manpower));
   const validCount = Number.isSafeInteger(count) && count >= 1 && count <= maximum;

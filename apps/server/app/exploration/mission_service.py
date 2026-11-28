@@ -50,12 +50,13 @@ def quoted_plan(db: Session, world: World, city: City, catalog: Catalog, body: D
         if catalog.research is not None:
             state, _, _ = project_timeline(db, world, city, catalog, now_us)
             rules = catalog.research
+            faction = catalog.faction_profile(state.faction)
             modifiers = TravelModifiers(
-                cargo_permille=rules.modifier(state.researched, "mission_cargo_permille"),
-                fuel_reduction_permille=rules.modifier(state.researched, "mission_fuel_reduction_permille"),
-                speed_permille=rules.modifier(state.researched, "mission_speed_permille"),
+                cargo_permille=min(500, rules.modifier(state.researched, "mission_cargo_permille") + faction.mission_cargo_permille),
+                fuel_reduction_permille=min(300, rules.modifier(state.researched, "mission_fuel_reduction_permille") + faction.mission_fuel_reduction_permille),
+                speed_permille=max(-200, min(300, rules.modifier(state.researched, "mission_speed_permille") + faction.mission_speed_permille)),
                 vision_tiles=rules.modifier(state.researched, "mission_vision_tiles"),
-                frost_resistance=rules.modifier(state.researched, "mission_frost_resistance"))
+                frost_resistance=min(20, rules.modifier(state.researched, "mission_frost_resistance") + faction.frost_resistance))
         plan = plan_travel(world.seed, catalog.exploration, catalog.military, stacks,
                            (position.x, position.y), (body.x, body.y), now_us, modifiers=modifiers)
         initial_supplies(plan)

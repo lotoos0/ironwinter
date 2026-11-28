@@ -83,7 +83,7 @@ function RoundDetails({ round, report }: { round: BattleDetail['round_details'][
   const name = (identifier: string) => { const unit = stacks.find(stack => stack.identifier === identifier)!.unit;
     return t(report.profiles[unit].unit_class === 'structure' ? `buildings.${unit}` : `units.${unit}`); };
   const format = (amount: number) => new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 3 }).format(amount);
-  const modifiers = ['counter', 'terrain', 'cover', 'weather', 'supply', 'commander', 'armor', 'variance', 'recon'] as const;
+  const modifiers = ['counter', 'terrain', 'cover', 'weather', 'supply', 'commander', 'armor', 'variance', 'recon', 'faction'] as const;
   return <details className="battle-round" onToggle={event => setOpen(event.currentTarget.open)}><summary>
     {t(round.phase === 'ranged' ? 'battleUI.rangedPhase' : 'battleUI.mainRound', { number: round.number })} · {t('battleUI.roundMorale', { attacker: format(round.attacker_morale / 10), defender: format(round.defender_morale / 10) })}
   </summary>{open && <>{(['attacker', 'defender'] as const).map(side => {
@@ -94,7 +94,7 @@ function RoundDetails({ round, report }: { round: BattleDetail['round_details'][
       {hits.length > 0 && <div className="table-scroll"><table><thead><tr><th>{t('battleUI.firingUnit')}</th><th>{t('battleUI.target')}</th><th>{t('battleUI.damage')}</th><th>{t('battleUI.attackStat')}</th>
         {modifiers.map(modifier => <th key={modifier}>{t(`battleModifiers.${modifier}`)}</th>)}</tr></thead>
         <tbody>{hits.map((hit, index) => <tr key={index}><td>{name(hit.attacker)}</td><td>{name(hit.target)}</td><td>{format(hit.damage_milli / 1000)}</td><td>{hit.attack_stat}</td>
-          {modifiers.map(modifier => <td key={modifier}>×{format(hit[modifier] / 1000)}</td>)}</tr>)}</tbody></table></div>}
+          {modifiers.map(modifier => <td key={modifier}>×{format((hit[modifier] ?? 1000) / 1000)}</td>)}</tr>)}</tbody></table></div>}
     </section>;
   })}</>}</details>;
 }

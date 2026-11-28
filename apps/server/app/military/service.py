@@ -72,7 +72,7 @@ def recruit(db: Session, world: World, account_id: UUID, body: RecruitCommand) -
     manpower = body.count * unit.manpower
     if manpower > city.workforce or manpower > city.population - catalog.survival.minimum_population:
         raise HTTPException(409, "insufficient_manpower")
-    cost = {resource: amount * catalog.quantity_scale * body.count for resource, amount in unit.cost.items()}
+    cost = {resource: catalog.faction_profile(membership.faction).unit_cost(amount * catalog.quantity_scale) * body.count for resource, amount in unit.cost.items()}
     balances = {resource: db.get(Balance, (world.id, city.id, resource)) for resource in cost}
     if any(balance is None or balance.amount < cost[resource] for resource, balance in balances.items()):
         raise HTTPException(409, "insufficient_resources")
@@ -232,6 +232,7 @@ def overview(db: Session, world: World, account_id: UUID) -> MilitaryView:
     levels = {name: max((b.level for b in state.buildings if b.kind == name), default=0) for name in catalog.buildings}
     busy = {order.plot for order in orders if order.kind == "recruitment" and order.completed_us is None}
     options = [RecruitOption(unit=name, definition=unit,
+                            unit_cost={r: catalog.faction_profile(faction).unit_cost(v * catalog.quantity_scale) for r, v in unit.cost.items()},
                             research_requirement=catalog.research.unit_requirement(name) if catalog.research else None,
                             research_unlocked=(catalog.research is None or catalog.research.unit_requirement(name) is None
                                                or catalog.research.unit_requirement(name) in state.researched),

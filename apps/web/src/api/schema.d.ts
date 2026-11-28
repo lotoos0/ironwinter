@@ -21,6 +21,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/worlds/{world_id}/factions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Faction Profiles */
+        get: operations["faction_profiles_api_v1_worlds__world_id__factions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/worlds/{world_id}/join": {
         parameters: {
             query?: never;
@@ -1046,6 +1063,7 @@ export interface components {
             clock: components["schemas"]["ClockView"];
             /** Faction */
             faction: string;
+            faction_effects?: components["schemas"]["FactionRules"] | null;
             /** Population */
             population: number;
             /** Workforce */
@@ -1221,7 +1239,7 @@ export interface components {
              * @default outposts-1
              * @enum {string}
              */
-            ruleset: "foundation-1" | "survival-1" | "military-1" | "exploration-1" | "frontier-1" | "raids-1" | "expeditions-1" | "outposts-1" | "research-1" | "research-2" | "research-3";
+            ruleset: "foundation-1" | "survival-1" | "military-1" | "exploration-1" | "frontier-1" | "raids-1" | "expeditions-1" | "outposts-1" | "research-1" | "research-2" | "research-3" | "factions-1";
         };
         /** Credentials */
         Credentials: {
@@ -1309,6 +1327,91 @@ export interface components {
             terrain: string;
             /** Temperature */
             temperature: number;
+        };
+        /** FactionCombat */
+        FactionCombat: {
+            /**
+             * Armor Permille
+             * @default 1000
+             */
+            armor_permille: number;
+            /**
+             * Infantry Attack Permille
+             * @default 1000
+             */
+            infantry_attack_permille: number;
+            /**
+             * Morale Loss Permille
+             * @default 1000
+             */
+            morale_loss_permille: number;
+            /**
+             * Frost Resistance
+             * @default 0
+             */
+            frost_resistance: number;
+        };
+        /** FactionRules */
+        FactionRules: {
+            /**
+             * Armor Permille
+             * @default 1000
+             */
+            armor_permille: number;
+            /**
+             * Infantry Attack Permille
+             * @default 1000
+             */
+            infantry_attack_permille: number;
+            /**
+             * Morale Loss Permille
+             * @default 1000
+             */
+            morale_loss_permille: number;
+            /**
+             * Frost Resistance
+             * @default 0
+             */
+            frost_resistance: number;
+            /** Output Permille */
+            output_permille?: {
+                [key: string]: number;
+            };
+            /**
+             * Insulation Centi
+             * @default 0
+             */
+            insulation_centi: number;
+            /**
+             * Research Speed Permille
+             * @default 0
+             */
+            research_speed_permille: number;
+            /**
+             * Recruitment Cost Permille
+             * @default 0
+             */
+            recruitment_cost_permille: number;
+            /**
+             * Stationed Fuel Reduction Permille
+             * @default 0
+             */
+            stationed_fuel_reduction_permille: number;
+            /**
+             * Mission Cargo Permille
+             * @default 0
+             */
+            mission_cargo_permille: number;
+            /**
+             * Mission Speed Permille
+             * @default 0
+             */
+            mission_speed_permille: number;
+            /**
+             * Mission Fuel Reduction Permille
+             * @default 0
+             */
+            mission_fuel_reduction_permille: number;
         };
         /** ForecastView */
         ForecastView: {
@@ -1429,6 +1532,8 @@ export interface components {
             recon: number;
             /** Damage Milli */
             damage_milli: number;
+            /** Faction */
+            faction?: number | null;
         };
         /** JobView */
         JobView: {
@@ -1942,6 +2047,10 @@ export interface components {
              * @default true
              */
             research_unlocked: boolean;
+            /** Unit Cost */
+            unit_cost: {
+                [key: string]: number;
+            };
             /** Faction Unlocked */
             faction_unlocked: boolean;
             /** Eligible Plots */
@@ -2089,6 +2198,7 @@ export interface components {
              * @default 1000
              */
             commander_attack_permille: number;
+            faction?: components["schemas"]["FactionCombat"] | null;
         };
         /** SkirmishCommand */
         SkirmishCommand: {
@@ -2476,6 +2586,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WorldView"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    faction_profiles_api_v1_worlds__world_id__factions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: components["schemas"]["FactionRules"];
+                    };
                 };
             };
             /** @description Validation Error */

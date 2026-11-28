@@ -66,6 +66,53 @@
         }
       }
     },
+    "/api/v1/worlds/{world_id}/factions": {
+      "get": {
+        "tags": [
+          "worlds and cities"
+        ],
+        "summary": "Faction Profiles",
+        "operationId": "faction_profiles_api_v1_worlds__world_id__factions_get",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "$ref": "#/components/schemas/FactionRules"
+                  },
+                  "title": "Response Faction Profiles Api V1 Worlds  World Id  Factions Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/worlds/{world_id}/join": {
       "post": {
         "tags": [
@@ -3407,6 +3454,16 @@
             "type": "string",
             "title": "Faction"
           },
+          "faction_effects": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FactionRules"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "population": {
             "type": "integer",
             "title": "Population"
@@ -3867,7 +3924,8 @@
               "outposts-1",
               "research-1",
               "research-2",
-              "research-3"
+              "research-3",
+              "factions-1"
             ],
             "title": "Ruleset",
             "default": "outposts-1"
@@ -4096,6 +4154,132 @@
           "temperature"
         ],
         "title": "Environment"
+      },
+      "FactionCombat": {
+        "properties": {
+          "armor_permille": {
+            "type": "integer",
+            "maximum": 1200.0,
+            "minimum": 1000.0,
+            "title": "Armor Permille",
+            "default": 1000
+          },
+          "infantry_attack_permille": {
+            "type": "integer",
+            "maximum": 1200.0,
+            "minimum": 1000.0,
+            "title": "Infantry Attack Permille",
+            "default": 1000
+          },
+          "morale_loss_permille": {
+            "type": "integer",
+            "maximum": 1000.0,
+            "minimum": 800.0,
+            "title": "Morale Loss Permille",
+            "default": 1000
+          },
+          "frost_resistance": {
+            "type": "integer",
+            "maximum": 20.0,
+            "minimum": 0.0,
+            "title": "Frost Resistance",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "FactionCombat"
+      },
+      "FactionRules": {
+        "properties": {
+          "armor_permille": {
+            "type": "integer",
+            "maximum": 1200.0,
+            "minimum": 1000.0,
+            "title": "Armor Permille",
+            "default": 1000
+          },
+          "infantry_attack_permille": {
+            "type": "integer",
+            "maximum": 1200.0,
+            "minimum": 1000.0,
+            "title": "Infantry Attack Permille",
+            "default": 1000
+          },
+          "morale_loss_permille": {
+            "type": "integer",
+            "maximum": 1000.0,
+            "minimum": 800.0,
+            "title": "Morale Loss Permille",
+            "default": 1000
+          },
+          "frost_resistance": {
+            "type": "integer",
+            "maximum": 20.0,
+            "minimum": 0.0,
+            "title": "Frost Resistance",
+            "default": 0
+          },
+          "output_permille": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Output Permille"
+          },
+          "insulation_centi": {
+            "type": "integer",
+            "maximum": 300.0,
+            "minimum": -300.0,
+            "title": "Insulation Centi",
+            "default": 0
+          },
+          "research_speed_permille": {
+            "type": "integer",
+            "maximum": 200.0,
+            "minimum": -200.0,
+            "title": "Research Speed Permille",
+            "default": 0
+          },
+          "recruitment_cost_permille": {
+            "type": "integer",
+            "maximum": 200.0,
+            "minimum": 0.0,
+            "title": "Recruitment Cost Permille",
+            "default": 0
+          },
+          "stationed_fuel_reduction_permille": {
+            "type": "integer",
+            "maximum": 200.0,
+            "minimum": 0.0,
+            "title": "Stationed Fuel Reduction Permille",
+            "default": 0
+          },
+          "mission_cargo_permille": {
+            "type": "integer",
+            "maximum": 250.0,
+            "minimum": 0.0,
+            "title": "Mission Cargo Permille",
+            "default": 0
+          },
+          "mission_speed_permille": {
+            "type": "integer",
+            "maximum": 200.0,
+            "minimum": -200.0,
+            "title": "Mission Speed Permille",
+            "default": 0
+          },
+          "mission_fuel_reduction_permille": {
+            "type": "integer",
+            "maximum": 200.0,
+            "minimum": 0.0,
+            "title": "Mission Fuel Reduction Permille",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "FactionRules"
       },
       "ForecastView": {
         "properties": {
@@ -4382,6 +4566,17 @@
           "damage_milli": {
             "type": "integer",
             "title": "Damage Milli"
+          },
+          "faction": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Faction"
           }
         },
         "type": "object",
@@ -5673,6 +5868,13 @@
             "title": "Research Unlocked",
             "default": true
           },
+          "unit_cost": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Unit Cost"
+          },
           "faction_unlocked": {
             "type": "boolean",
             "title": "Faction Unlocked"
@@ -5689,6 +5891,7 @@
         "required": [
           "unit",
           "definition",
+          "unit_cost",
           "faction_unlocked",
           "eligible_plots"
         ],
@@ -6060,6 +6263,16 @@
             "type": "integer",
             "title": "Commander Attack Permille",
             "default": 1000
+          },
+          "faction": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FactionCombat"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",

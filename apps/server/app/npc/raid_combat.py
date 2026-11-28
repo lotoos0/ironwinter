@@ -60,7 +60,8 @@ def fight(db: Session, world: World, city: City, catalog: Catalog, raid: Raid) -
         UnitStack.world_id==world.id,UnitStack.army_id==army.id,UnitStack.count>0).order_by(UnitStack.unit)))
     defenders += defense_stacks(plots,military)
     attacker = Side(stacks_adapter.validate_json(canonical(raid.units),strict=True))
-    defender = Side(defenders,morale=state.morale,supply_permille=state.plan.military_supply_permille)
+    defender = Side(defenders,morale=state.morale,supply_permille=state.plan.military_supply_permille,
+                    faction=catalog.faction_profile(state.faction).combat())
     battle_id = uuid5(raid.id,"arrival")
     seed = int.from_bytes(hashlib.sha256(f"npc-raid-1:{world.seed}:{battle_id}".encode()).digest()[:8],"big")%2**63
     position = db.get(CityPosition,(world.id,city.id))

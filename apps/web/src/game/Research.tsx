@@ -38,7 +38,7 @@ export function Research({ city, identity, command, stale }: {
         <ul>{Object.entries(state.output_bonuses).filter(([, bonus]) => bonus > 0).map(([resource, bonus]) =>
           <li key={resource}>{t('researchUI.output', { resource: t(`resourcesNames.${resource}`), percent: bonus / 10 })}</li>)}</ul>
         <ul>{Object.entries(state.modifiers).filter(([, bonus]) => bonus > 0).map(([key, bonus]) =>
-          <li key={key}>{t(`researchModifiers.${key}`, { value: bonus / (key === 'insulation_centi' ? 100 : key.endsWith('_permille') ? 10 : 1) })}</li>)}</ul>
+          <li key={key}>{t(`researchModifiers.${key}`, { value: key === 'mission_speed_permille' ? new Intl.NumberFormat(i18n.language, { signDisplay: 'always' }).format(bonus / 10) : bonus / (key === 'insulation_centi' ? 100 : key.endsWith('_permille') ? 10 : 1) })}</li>)}</ul>
       </section>
       <label>{t('researchUI.branch')}<select value={branch} onChange={event => setBranch(event.target.value)}>
         <option value="all">{t('researchUI.allBranches')}</option>
@@ -53,7 +53,7 @@ export function Research({ city, identity, command, stale }: {
           <li key={resource}>{t('researchUI.output', { resource: t(`resourcesNames.${resource}`), percent: bonus / 10 })}</li>)}
           {(option.definition.unlock_units ?? []).map(unit => <li key={unit}>{t('researchUI.unlock', { unit: t(`units.${unit}`) })}</li>)}</ul>
         <ul>{Object.entries(option.definition.modifiers ?? {}).map(([key, bonus]) =>
-          <li key={key}>{t(`researchModifiers.${key}`, { value: bonus / (key === 'insulation_centi' ? 100 : key.endsWith('_permille') ? 10 : 1) })}</li>)}</ul>
+          <li key={key}>{t(`researchModifiers.${key}`, { value: key === 'mission_speed_permille' ? new Intl.NumberFormat(i18n.language, { signDisplay: 'always' }).format(bonus / 10) : bonus / (key === 'insulation_centi' ? 100 : key.endsWith('_permille') ? 10 : 1) })}</li>)}</ul>
         <dl className="cost-list">{Object.entries(option.cost).map(([resource, amount]) =>
           <div key={resource}><dt>{t(`resourcesNames.${resource}`)}</dt><dd>{format(amount)}</dd></div>)}</dl>
         <p>{t('researchUI.work', { duration: duration(option.duration_us) })}</p>

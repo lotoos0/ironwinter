@@ -9,6 +9,7 @@ from app.cities.models import City
 from app.content import Catalog
 from app.military.models import Army, UnitLedger, UnitStack
 from app.simulation.models import Job
+from app.worlds.models import Membership
 
 
 @dataclass
@@ -32,6 +33,9 @@ def garrison(db: Session, city: City) -> Army:
 
 def totals(db: Session, city: City, catalog: Catalog) -> MilitaryTotals:
     assert catalog.military is not None
+    membership = db.get(Membership, (city.world_id, city.account_id))
+    assert membership is not None
+    faction = catalog.faction_profile(membership.faction)
     result = MilitaryTotals()
     rows = db.execute(select(UnitStack, Army.status).join(
         Army, (Army.world_id == UnitStack.world_id) & (Army.id == UnitStack.army_id)).where(
@@ -43,7 +47,7 @@ def totals(db: Session, city: City, catalog: Catalog) -> MilitaryTotals:
         result.mobilized += stack.count * definition.manpower
         if status == "stationed":
             result.food_per_hour += stack.count * definition.food_per_hour
-            result.fuel_per_hour += stack.count * definition.fuel_per_hour
+            result.fuel_per_hour += stack.count * faction.stationed_fuel(definition.fuel_per_hour)
     for job in db.scalars(select(Job).where(Job.world_id == city.world_id, Job.city_id == city.id,
                                              Job.status == "active", Job.kind == "recruitment")):
         definition = catalog.military.units.get(job.unit or "")

@@ -2,6 +2,7 @@ from typing import Any, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
+from app.factions.rules import FactionRules
 
 
 class Command(BaseModel):
@@ -14,7 +15,7 @@ class CreateWorld(Command):
     speed: Literal[1, 5, 10] = 1
     mode: Literal["public", "development"] = "public"
     reason: str = Field(min_length=8, max_length=300)
-    ruleset: Literal["foundation-1", "survival-1", "military-1", "exploration-1", "frontier-1", "raids-1", "expeditions-1", "outposts-1", "research-1", "research-2", "research-3"] = "outposts-1"
+    ruleset: Literal["foundation-1", "survival-1", "military-1", "exploration-1", "frontier-1", "raids-1", "expeditions-1", "outposts-1", "research-1", "research-2", "research-3", "factions-1"] = "outposts-1"
 
 
 class JoinWorld(Command):
@@ -126,6 +127,7 @@ class CityView(BaseModel):
     world: WorldView
     clock: ClockView
     faction: str
+    faction_effects: FactionRules | None = None
     population: int
     workforce: int
     construction_workers: int

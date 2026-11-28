@@ -47,6 +47,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 
 export const api = {
   worlds: (offset = 0) => request<World[]>(`/worlds?offset=${offset}&limit=50`),
+  factions: (world: string) => request<Record<string, components['schemas']['FactionRules']>>(`/worlds/${world}/factions`),
   city: (world: string) => request<City>(`/worlds/${world}/city`),
   research: (world: string) => request<components['schemas']['ResearchView']>(`/worlds/${world}/research`),
   military: (world: string) => request<MilitaryState>(`/worlds/${world}/military`),

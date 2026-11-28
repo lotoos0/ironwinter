@@ -16,7 +16,8 @@ from app.worlds.schemas import (
     CityView, Command, CommandResult, ConstructionCommand, JoinWorld,
     LedgerView, WorldView,
 )
-from app.worlds.service import execute_command, visible_world, world_view
+from app.worlds.service import execute_command, visible_world, world_view, world_catalog
+from app.factions.rules import FactionRules
 
 router = APIRouter(prefix="/api/v1/worlds", tags=["worlds and cities"])
 Reader = Annotated[LoginSession, Depends(current_session)]
@@ -36,6 +37,11 @@ def list_worlds(
     ).where(World.mode.in_(["public", "development"] if account and account.is_admin else ["public"]))
         .order_by(World.created_at.desc(), World.id).offset(offset).limit(limit))
     return [world_view(world, account_id is not None, speed) for world, account_id, speed in rows]
+
+
+@router.get("/{world_id}/factions", response_model=dict[str, FactionRules])
+def faction_profiles(world_id: UUID, db: DB, actor: Reader) -> dict[str, FactionRules]:
+    return world_catalog(db, visible_world(db, world_id, actor.account_id, lock=False)).faction_rules
 
 
 @router.post("/{world_id}/join", response_model=CommandResult)

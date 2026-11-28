@@ -562,7 +562,8 @@
         "commander": "Commander",
         "armor": "Armor",
         "variance": "Variance",
-        "recon": "Recon"
+        "recon": "Recon",
+        "faction": "Faction"
       },
       "mapUI": {
         "title": "World map",
@@ -611,7 +612,7 @@
         "recallConfirm": "Cancel this mission at the next tile arrival and return home? The current travel segment and supply consumption will continue.",
         "recallPending": "Recall ordered. The army will turn home at its next tile arrival; its original destination will be abandoned.",
         "away": "Your field armies are on missions. Wait for their return or prepare another populated field army.",
-        "frozenEffects": "Technology effects fixed at dispatch"
+        "frozenEffects": "Bonuses and costs fixed at dispatch"
       },
       "missionStates": {
         "outbound": "Outbound",
@@ -859,7 +860,7 @@
         "research_speed_permille": "Research work speed +{{value}}%",
         "mission_cargo_permille": "Mission cargo capacity +{{value}}%",
         "mission_fuel_reduction_permille": "Mission fuel use −{{value}}%",
-        "mission_speed_permille": "Mission travel speed +{{value}}%",
+        "mission_speed_permille": "Mission travel speed {{value}}%",
         "mission_vision_tiles": "Mission vision bonus (tiles): +{{value}}",
         "mission_frost_resistance": "Mission frost resistance +{{value}} °C"
       },
@@ -870,6 +871,24 @@
         "logistics": "Logistics",
         "science": "Science",
         "intelligence": "Intelligence"
+      },
+      "factionUI": {
+        "effects": "Faction strengths and costs",
+        "output": "{{resource}} production {{value}}%",
+        "preview": "Faction mechanics preview (M5 in progress)"
+      },
+      "factionEffects": {
+        "insulation_centi": "Building insulation {{value}} °C",
+        "research_speed_permille": "Research speed {{value}}%",
+        "recruitment_cost_permille": "Recruitment cost {{value}}%",
+        "stationed_fuel_reduction_permille": "Stationed army fuel {{value}}%",
+        "mission_cargo_permille": "Mission cargo capacity {{value}}%",
+        "mission_speed_permille": "Off-rail travel speed {{value}}%",
+        "mission_fuel_reduction_permille": "Mission fuel use {{value}}%",
+        "frost_resistance": "Army frost resistance {{value}} °C",
+        "armor_permille": "Unit armor {{value}}%",
+        "infantry_attack_permille": "Infantry attack {{value}}%",
+        "morale_loss_permille": "Combat morale loss {{value}}%"
       }
     }
   },
@@ -1436,7 +1455,8 @@
         "commander": "Dowódca",
         "armor": "Pancerz",
         "variance": "Odchylenie",
-        "recon": "Zwiad"
+        "recon": "Zwiad",
+        "faction": "Frakcja"
       },
       "mapUI": {
         "title": "Mapa świata",
@@ -1485,7 +1505,7 @@
         "recallConfirm": "Przerwać misję przy dotarciu do następnego pola i wrócić do domu? Bieżący odcinek podróży i zużycie zapasów będą kontynuowane.",
         "recallPending": "Wydano rozkaz powrotu. Armia zawróci przy dotarciu do następnego pola i porzuci pierwotny cel.",
         "away": "Twoje armie polowe wykonują misje. Poczekaj na powrót lub przygotuj kolejną armię polową z jednostkami.",
-        "frozenEffects": "Efekty technologii zapisane przy wysłaniu"
+        "frozenEffects": "Premie i koszty zapisane przy wysłaniu"
       },
       "missionStates": {
         "outbound": "W drodze do celu",
@@ -1733,7 +1753,7 @@
         "research_speed_permille": "Szybkość badań +{{value}}%",
         "mission_cargo_permille": "Ładowność wypraw +{{value}}%",
         "mission_fuel_reduction_permille": "Zużycie paliwa wypraw −{{value}}%",
-        "mission_speed_permille": "Szybkość podróży wypraw +{{value}}%",
+        "mission_speed_permille": "Szybkość podróży wypraw {{value}}%",
         "mission_vision_tiles": "Premia widoczności wypraw (pola): +{{value}}",
         "mission_frost_resistance": "Odporność wypraw na mróz +{{value}} °C"
       },
@@ -1744,6 +1764,24 @@
         "logistics": "Logistyka",
         "science": "Nauka",
         "intelligence": "Wywiad"
+      },
+      "factionUI": {
+        "effects": "Atuty i koszty frakcji",
+        "output": "Produkcja: {{resource}} {{value}}%",
+        "preview": "Mechaniki frakcji — podgląd (M5 w realizacji)"
+      },
+      "factionEffects": {
+        "insulation_centi": "Izolacja budynków {{value}} °C",
+        "research_speed_permille": "Szybkość badań {{value}}%",
+        "recruitment_cost_permille": "Koszt rekrutacji {{value}}%",
+        "stationed_fuel_reduction_permille": "Paliwo stacjonujących armii {{value}}%",
+        "mission_cargo_permille": "Ładowność wypraw {{value}}%",
+        "mission_speed_permille": "Szybkość podróży poza koleją {{value}}%",
+        "mission_fuel_reduction_permille": "Zużycie paliwa wypraw {{value}}%",
+        "frost_resistance": "Odporność armii na mróz {{value}} °C",
+        "armor_permille": "Pancerz jednostek {{value}}%",
+        "infantry_attack_permille": "Atak piechoty {{value}}%",
+        "morale_loss_permille": "Spadek morale w walce {{value}}%"
       }
     }
   }

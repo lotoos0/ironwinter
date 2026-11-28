@@ -61,6 +61,7 @@ class RecruitOption(BaseModel):
     definition: UnitDefinition
     research_requirement: str | None = None
     research_unlocked: bool = True
+    unit_cost: dict[str, int]
     faction_unlocked: bool
     eligible_plots: list[int]
 

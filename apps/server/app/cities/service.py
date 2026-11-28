@@ -311,6 +311,7 @@ def city_view(db: Session, world: World, account_id: UUID) -> CityView:
     response = CityView(
         id=city.id, name=city.name, world=world_view(world, True, clock.speed), clock=clock_view(clock, now),
         faction=membership.faction, population=projected.population if projected else city.population,
+        faction_effects=catalog.faction_profile(membership.faction) if catalog.faction_rules else None,
         workforce=(max(0, projected.population * catalog.survival.workforce_percent // 100 - projected.mobilized)
                    if projected and catalog.survival else city.workforce),
         research_available=catalog.research is not None,

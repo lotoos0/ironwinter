@@ -1,3 +1,4 @@
+import { FactionEffects } from './FactionEffects';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -40,6 +41,7 @@ export function City({ city, identity, command, stale }: {
           {t('survivalUI.perHour', { value: format(city.survival.resources[resource].net_per_hour) })}</small>}</div>)}</div>
     <div className="section-heading city-heading"><div><p className="eyebrow">{city.world.name} · ×{city.clock.speed} · {t(`factions.${city.faction}`)}</p>
       <h1>{city.name}</h1></div><div className="city-clock"><span>{t('worldTime')}</span><time>{gameDate(gameUs, i18n.language)}</time></div></div>
+    <FactionEffects profile={city.faction_effects}/>
     <div className="city-metrics"><span>{t('population')}: <strong>{city.population}</strong></span><span>{t('workforce')}: <strong>{city.workforce}</strong></span>
       <span>{t('constructionWorkers')}: <strong>{city.construction_workers}</strong></span><span>{t('storagePerResource')}: <strong>{format(city.capacity)}</strong></span></div>
     {city.catching_up && <p className="notice" role="status">{t('catchingUp')}</p>}

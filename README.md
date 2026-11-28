@@ -114,3 +114,6 @@ Select research-1 explicitly when creating a new operator world. Build Command C
 
 
 Research-3 is an explicit M5 preview with40 functional technologies across six branches. Use the Research branch selector to browse them. Logistics/intelligence can improve actual mission cargo, fuel economy, travel time, frost resistance and scouting radius; bonuses are frozen when troops depart, persist through recall and scale down with casualties. Mission quotes/history explain the recorded effects in PL/EN. Old worlds/default outposts-1 remain unchanged. Full faction balance, research-post integration and commander/equipment systems still belong to unfinished M5.
+
+
+The explicit factions-1 preview adds actual faction strengths and costs to research-3. Review them in the settlement form before choosing permanently. City/research/recruitment/fuel/mission and per-side combat effects use server rules, with exact prices and signed travel penalties visible in PL/EN. Old worlds and default outposts-1 remain unchanged. These provisional values are tested behavior, not final faction balance; rail/trade integration, research posts and commander/gear systems still have their remaining milestone gates.

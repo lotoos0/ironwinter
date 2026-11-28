@@ -1,3 +1,4 @@
+import { FactionEffects } from './FactionEffects';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -13,6 +14,9 @@ export function Worlds({ identity, command, enter }: {
   const { t } = useTranslation();
   const [offset, setOffset] = useState(0);
   const [joining, setJoining] = useState<World | null>(null);
+  const [chosenFaction, setChosenFaction] = useState<typeof factions[number]>('black_oil');
+  const profiles = useQuery({ queryKey: ['game', identity.email, 'faction-rules', joining?.id],
+    queryFn: () => api.factions(joining!.id), enabled: joining !== null, retry: false });
   const worlds = useQuery({ queryKey: ['game', identity.email, 'worlds', offset],
     queryFn: () => api.worlds(offset), refetchInterval: 15000 });
   return <section className="server-lobby">
@@ -35,8 +39,10 @@ export function Worlds({ identity, command, enter }: {
           faction: String(data.get('faction')) as typeof factions[number] };
         command.run(`/worlds/${joining.id}/join`, body, () => enter(joining.id));
       }}><label>{t('cityName')}<input name="name" minLength={3} maxLength={64} required autoComplete="off"/></label>
-        <label>{t('faction')}<select name="faction">{factions.map(faction => <option value={faction} key={faction}>{t(`factions.${faction}`)}</option>)}</select></label>
-        <p>{t('factionPermanent')}</p><button disabled={command.busy}>{t('confirmFoundCity')}</button>
+        <label>{t('faction')}<select name="faction" value={chosenFaction} onChange={event => setChosenFaction(event.target.value as typeof factions[number])}>{factions.map(faction => <option value={faction} key={faction}>{t(`factions.${faction}`)}</option>)}</select></label>
+        <ErrorNotice error={profiles.error} retry={() => void profiles.refetch()}/>
+        <FactionEffects profile={profiles.data?.[chosenFaction]}/>
+        <p>{t('factionPermanent')}</p><button disabled={command.busy || profiles.isPending || profiles.isError}>{t('confirmFoundCity')}</button>
         <button className="secondary" type="button" disabled={command.busy} onClick={() => setJoining(null)}>{t('close')}</button>
       </form></section>}
   </section>;

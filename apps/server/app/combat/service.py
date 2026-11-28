@@ -144,7 +144,8 @@ def skirmish(db: Session, actor_id: UUID, world_id: UUID, key: UUID, body: Skirm
         raise HTTPException(409, "army_empty")
     if any(unit.unit not in military.units for unit in body.enemy_units):
         raise HTTPException(422, "invalid_unit")
-    source = Side(units, morale=state.morale, supply_permille=state.plan.military_supply_permille)
+    source = Side(units, morale=state.morale, supply_permille=state.plan.military_supply_permille,
+                  faction=catalog.faction_profile(state.faction).combat())
     enemy = Side(tuple(Stack("npc:" + unit.unit, unit.unit, unit.count) for unit in sorted(body.enemy_units, key=lambda u: u.unit)))
     attacker, defender = (source, enemy) if body.source_side == "attacker" else (enemy, source)
     seed = body.seed if body.seed is not None else int.from_bytes(hashlib.sha256(
@@ -207,6 +208,6 @@ def detail(db: Session, battle: Battle) -> BattleDetail:
 def replay(db: Session, battle: Battle) -> ReplayView:
     snapshot, stored = decoded(db, battle)
     replayed = simulate(snapshot.military, snapshot.attacker, snapshot.defender, snapshot.environment, snapshot.seed)
-    replay_hash = fingerprint({"result": result_adapter.dump_python(replayed, mode="json"), "effects": battle.effects})
+    replay_hash = fingerprint({"result": result_adapter.dump_python(replayed, mode="json", exclude_none=True), "effects": battle.effects})
     return ReplayView(battle_id=battle.id, matches=replayed == stored and replay_hash == battle.result_hash,
                         stored_hash=battle.result_hash, replay_hash=replay_hash)

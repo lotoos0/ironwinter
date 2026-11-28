@@ -2,9 +2,10 @@
 import hashlib
 import json
 from collections.abc import Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from app.combat.rules import CombatProfile, MilitaryCatalog
+from app.factions.rules import FactionCombat
 
 HP_SCALE = 1000
 
@@ -23,6 +24,7 @@ class Side:
     morale: int = 1000
     supply_permille: int = 1000
     commander_attack_permille: int = 1000
+    faction: FactionCombat | None = None
 
 
 @dataclass(frozen=True)
@@ -46,6 +48,7 @@ class Hit:
     variance: int
     recon: int
     damage_milli: int
+    faction: int | None = None
 
 
 @dataclass(frozen=True)
@@ -92,6 +95,10 @@ def variant(seed: int, phase: str, number: int, side: str, source: str, target: 
 
 
 def prepare(side: Side, profiles: Mapping[str, CombatProfile]) -> Force:
+    if side.faction is not None:
+        if not isinstance(side.faction, FactionCombat):
+            raise ValueError("Invalid faction combat profile")
+        FactionCombat.model_validate(side.faction.model_dump())
     if (not isinstance(side.stacks, tuple)
             or any(type(value) is not int for value in (side.morale, side.supply_permille, side.commander_attack_permille))
             or any(not isinstance(stack.identifier, str) or not isinstance(stack.unit, str)
@@ -110,7 +117,7 @@ def prepare(side: Side, profiles: Mapping[str, CombatProfile]) -> Force:
             raise ValueError("Invalid battle stack")
     ordered = sorted(side.stacks, key=lambda stack: stack.identifier)
     initial_hp = sum(stack.count * profiles[stack.unit].hp * HP_SCALE - stack.wound_milli for stack in ordered)
-    canonical = Side(tuple(ordered), side.morale, side.supply_permille, side.commander_attack_permille)
+    canonical = replace(side, stacks=tuple(ordered))
     return Force(canonical, ordered, initial_hp, side.morale)
 
 
@@ -139,20 +146,27 @@ def attacks(force: Force, enemy: Force, profiles: dict[str, CombatProfile], cata
             damage = attack_stat * source.count * HP_SCALE * weight // total_weight
             counter = profile.counters.get(defense.role, 1000)
             cover = terrain.incoming_by_class[defense.unit_class]
-            temperature_deficit = max(0, -environment.temperature - profile.frost_resistance)
+            frost = force.original.faction.frost_resistance if force.original.faction else 0
+            temperature_deficit = max(0, -environment.temperature - profile.frost_resistance - frost)
             weather = max(250, 1000 - temperature_deficit * 10)
             supply = max(250, force.original.supply_permille)
-            armor = (1000 if defense.armor == 0 else
-                     max(catalog.combat.armor_floor_permille, min(1000, profile.penetration * 1000 // defense.armor)))
+            armor_bonus = enemy.original.faction.armor_permille if enemy.original.faction and defense.unit_class != "structure" else 1000
+            defense_armor = (defense.armor * armor_bonus + 999) // 1000
+            armor = (1000 if defense_armor == 0 else
+                     max(catalog.combat.armor_floor_permille, min(1000, profile.penetration * 1000 // defense_armor)))
+            faction_attack = force.original.faction.infantry_attack_permille if force.original.faction and profile.role == "infantry" else 1000
             variance = variant(seed, phase, number, side, source.identifier, target.identifier, catalog.combat.variance_permille)
             for modifier in (counter, terrain.attack_by_role[profile.role], cover, weather, supply,
                              force.original.commander_attack_permille, armor, variance, recon):
                 damage = damage * modifier // 1000
+            if faction_attack != 1000:
+                damage = damage * faction_attack // 1000
             if phase == "ranged":
                 damage = damage * catalog.combat.ranged_volley_permille // 1000
             hits.append(Hit(source.identifier, target.identifier, attack_stat, counter,
                             terrain.attack_by_role[profile.role], cover, weather, supply,
-                            force.original.commander_attack_permille, armor, variance, recon, damage))
+                            force.original.commander_attack_permille, armor, variance, recon, damage,
+                            faction_attack if force.original.faction else None))
     return tuple(hits)
 
 
@@ -170,7 +184,8 @@ def apply_damage(force: Force, hits: tuple[Hit, ...], profiles: dict[str, Combat
         force.stacks[index] = Stack(stack.identifier, stack.unit, remaining, wound)
         force.damage_received += damage
         losses[stack.identifier] = casualties
-    force.morale = max(0, force.original.morale - force.damage_received * 2000 // max(1, force.initial_hp))
+    morale_factor = force.original.faction.morale_loss_permille if force.original.faction else 1000
+    force.morale = max(0, force.original.morale - force.damage_received * 2000 * morale_factor // (max(1, force.initial_hp) * 1000))
     return losses
 
 

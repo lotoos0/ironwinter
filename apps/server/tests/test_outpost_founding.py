@@ -24,9 +24,9 @@ from tests.test_expeditions import advance_to
 from tests.test_outpost_persistence import scenario
 
 
-def prepared(operator, *, recruits=1, world_id=None, ruleset="outposts-1"):
+def prepared(operator, *, recruits=1, world_id=None, ruleset="outposts-1", faction="foundry"):
     if world_id is None:
-        wid, _ = scenario(operator, with_post=False, mode="development", ruleset=ruleset)
+        wid, _ = scenario(operator, with_post=False, mode="development", ruleset=ruleset, faction=faction)
     else:
         wid = world_id
         joined = command(
