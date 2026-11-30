@@ -22,7 +22,7 @@ from tests.test_market_api import tick
 from tests.test_rail_work import catalog
 
 
-def setup(owner, peer, stranger=None, *, grants=32):
+def setup(owner, peer, stranger=None, *, grants=32, faction='foundry'):
     rules = catalog()
     rules = rules.model_copy(update={'rail': rules.rail.model_copy(update={'maximum_grants': grants})})
     with player(admin=True) as operator, patch('app.worlds.service.load_catalog', return_value=rules):
@@ -37,7 +37,7 @@ def setup(owner, peer, stranger=None, *, grants=32):
     for client, name in [(owner, 'Network Owner'), (peer, 'Rail Guest'), (stranger, 'Unrelated Observer')]:
         if client is None:
             continue
-        joined = command(client, f'/{wid}/join', {'city_name': name, 'faction': 'foundry'})
+        joined = command(client, f'/{wid}/join', {'city_name': name, 'faction': faction})
         assert joined.status_code == 200, joined.text
         ids.append(UUID(joined.json()['result']['city_id']))
         built = command(client, f'/{wid}/city/construction', {'plot': 2, 'building': 'railway_station'})

@@ -184,6 +184,8 @@ def dispatch(
         if body.operation == "collect"
         else "mission_cargo_return",
     )
+    from app.logistics.routing import stamp
+    mission.operation = {**mission.operation, **stamp(db, world, city, catalog, plan, mission.plan_hash, started)}
     db.add(mission)
     db.flush()
     replan_city(db, world, city, catalog)

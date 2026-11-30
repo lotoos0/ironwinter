@@ -11,9 +11,10 @@ from app.economy.engine import INVENTORY_DENOMINATOR as Q, Trace, ceil_div, chan
 from app.economy.kernel import replan_city
 from app.economy.persistence import load_state, save_state
 from app.exploration.models import CityPosition, Observation
+from app.exploration.geography import Point
 from app.logistics.models import RailTrack
 from app.logistics import history, permissions
-from app.logistics.rail import Point, RailEdge, connected_route, validate_path
+from app.logistics.rail import RailEdge, connected_route, validate_path
 from app.outposts.models import Outpost
 from app.simulation.models import Job, ScheduledEvent
 from app.worlds.models import World

@@ -26,7 +26,11 @@ plan_adapter: TypeAdapter[TravelPlan] = TypeAdapter(TravelPlan)
 def dispatch_plan(mission: Mission) -> TravelPlan:
     if fingerprint(mission.plan) != mission.plan_hash:
         raise RuntimeError("Mission plan integrity failure")
-    return plan_adapter.validate_json(canonical(mission.plan), strict=True)
+    plan = plan_adapter.validate_json(canonical(mission.plan), strict=True)
+    if plan.algorithm == 'rail-travel-1':
+        from app.logistics.routing import verify
+        verify(mission)
+    return plan
 
 
 def decode(mission: Mission) -> TravelPlan:
@@ -36,10 +40,16 @@ def decode(mission: Mission) -> TravelPlan:
     if fingerprint(payload) != expected:
         raise RuntimeError("Mission plan integrity failure")
     plan = plan_adapter.validate_json(canonical(payload), strict=True)
-    if (plan.algorithm != "travel-1" or len(plan.points) != len(plan.durations_us) + 1
+    if (plan.algorithm not in {"travel-1", "rail-travel-1"} or len(plan.points) != len(plan.durations_us) + 1
             or not (plan.turn_index == 0 if mission.return_plan else 0 < plan.turn_index < len(plan.points) - 1)
             or not 0 <= mission.step < len(plan.points) or any(d <= 0 for d in plan.durations_us)):
         raise RuntimeError("Invalid mission plan")
+    if plan.algorithm == 'rail-travel-1':
+        from app.logistics.rail import validate_path
+        outward = plan.points if mission.return_plan else plan.points[:plan.turn_index + 1]
+        validate_path(outward, outward[0], outward[-1])
+        if not mission.return_plan and plan.points != (*outward, *reversed(outward[:-1])):
+            raise RuntimeError('Invalid physical train return route')
     return plan
 
 
@@ -53,6 +63,8 @@ def apply_step(db: Session, world: World, city: City, catalog: Catalog, mission:
     if mission.world_id != world.id or mission.city_id != city.id or mission.catalog_id != world.catalog_id:
         raise RuntimeError("Cross-world mission settlement")
     plan = decode(mission)
+    if plan.algorithm == 'rail-travel-1' and catalog.rail is None:
+        raise RuntimeError('Train mission requires its immutable rail world rules')
     army = db.get(Army, mission.army_id)
     if army is None or army.status != "deployed" or army.account_id != city.account_id:
         raise RuntimeError("Mission army state changed")

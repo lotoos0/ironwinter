@@ -45,6 +45,9 @@ def quoted_plan(db: Session, world: World, city: City, catalog: Catalog, body: D
         UnitStack.world_id == world.id, UnitStack.army_id == army.id, UnitStack.count > 0).order_by(UnitStack.unit)))
     if not stacks:
         raise HTTPException(409, "army_empty")
+    rail = catalog.rail is not None and any(catalog.military.units[s.unit].movement == 'rail' for s in stacks)
+    if rail and any(catalog.military.units[s.unit].movement != 'rail' for s in stacks):
+        raise HTTPException(409, 'rail_only_army_required')
     try:
         modifiers = TravelModifiers()
         if catalog.research is not None:
@@ -54,13 +57,18 @@ def quoted_plan(db: Session, world: World, city: City, catalog: Catalog, body: D
             modifiers = TravelModifiers(
                 cargo_permille=min(500, rules.modifier(state.researched, "mission_cargo_permille") + faction.mission_cargo_permille),
                 fuel_reduction_permille=min(300, rules.modifier(state.researched, "mission_fuel_reduction_permille") + faction.mission_fuel_reduction_permille),
-                speed_permille=max(-200, min(300, rules.modifier(state.researched, "mission_speed_permille") + faction.mission_speed_permille)),
+                speed_permille=max(-200, min(300, rules.modifier(state.researched, "mission_speed_permille")
+                    + (0 if rail else faction.mission_speed_permille))),
                 vision_tiles=rules.modifier(state.researched, "mission_vision_tiles"),
                 frost_resistance=min(20, rules.modifier(state.researched, "mission_frost_resistance") + faction.frost_resistance))
         from app.commanders.missions import modifiers as commander_modifiers
         modifiers = commander_modifiers(db, world, city, catalog, army.id, now_us, modifiers)
+        rail_path = None
+        if rail:
+            from app.logistics.routing import path
+            rail_path = path(db, world, city, catalog, (position.x, position.y), (body.x, body.y), now_us)
         plan = plan_travel(world.seed, catalog.exploration, catalog.military, stacks,
-                           (position.x, position.y), (body.x, body.y), now_us, modifiers=modifiers)
+                           (position.x, position.y), (body.x, body.y), now_us, modifiers=modifiers, rail_path=rail_path)
         initial_supplies(plan)
     except ValueError as error:
         if str(error) in {"rail_requires_tracks", "mission_cargo_capacity"}:
@@ -161,6 +169,8 @@ def dispatch(db: Session, world: World, account_id: UUID, key: UUID, body: Dispa
         catalog_id=world.catalog_id, kind=kind, status="outbound", started_us=started, settled_us=started,camp_id=camp.id if camp else None,
         due_us=started + plan.durations_us[0], step=0, plan=payload, plan_hash=fingerprint(payload),
         supplies=initial_supplies(plan), returned={},boss_reward_id=reward.id if reward else None)
+    from app.logistics.routing import stamp
+    mission.operation = stamp(db, world, city, catalog, plan, mission.plan_hash, started)
     db.add(mission)
     db.flush()
     replan_city(db, world, city, catalog)

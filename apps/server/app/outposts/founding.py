@@ -206,6 +206,8 @@ def dispatch(
         cargo_reason="mission_cargo_return",
         operation={"kind": body.kind, "name": body.name, "kit": kit, "startup": startup},
     )
+    from app.logistics.routing import stamp
+    mission.operation = {**mission.operation, **stamp(db, world, city, catalog, plan, mission.plan_hash, started)}
     db.add(mission)
     db.flush()
     state = replan_city(db, world, city, catalog)

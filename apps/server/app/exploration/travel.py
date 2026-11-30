@@ -82,7 +82,7 @@ def plan_travel(seed: int, rules: ExplorationRules, military: MilitaryCatalog, s
     durations = segment_durations(seed, rules, points, speed, frost + modifiers.frost_resistance,
                                    air, started_us, speed_permille=modifiers.speed_permille, rail=rail)
     recon = max(d.recon for d in definitions)
-    return TravelPlan("travel-1", tuple(points), durations, len(outward) - 1,
+    return TravelPlan("rail-travel-1" if rail else "travel-1", tuple(points), durations, len(outward) - 1,
                       sum(s.count * military.units[s.unit].food_per_hour for s in stacks),
                       modifiers.fuel(sum(s.count * military.units[s.unit].fuel_per_hour for s in stacks)),
                       modifiers.cargo(sum(s.count * military.units[s.unit].cargo * 1000 for s in stacks)),

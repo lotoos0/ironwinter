@@ -116,6 +116,8 @@ def dispatch_prepared(db: Session, world: World, seller: City, catalog: Catalog,
         started_us=started, settled_us=started, due_us=started + plan.durations_us[0], step=0,
         plan=payload, plan_hash=fingerprint(payload), supplies=initial_supplies(plan), returned={},
         loot={order.resource: order.quantity_milli}, cargo_reason='market_cargo_return')
+    from app.logistics.routing import stamp
+    mission.operation = stamp(db, world, seller, catalog, plan, mission.plan_hash, started)
     db.add(mission)
     db.flush()
     persistence.attach_shipment(db, order, mission, started)
