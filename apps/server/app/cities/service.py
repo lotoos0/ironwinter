@@ -315,6 +315,7 @@ def city_view(db: Session, world: World, account_id: UUID) -> CityView:
         workforce=(max(0, projected.population * catalog.survival.workforce_percent // 100 - projected.mobilized)
                    if projected and catalog.survival else city.workforce),
         research_available=catalog.research is not None,
+        commanders_available=catalog.commanders is not None,
         construction_workers=(projected.plan.workers["construction"] if projected and projected.plan else
                               sum(j.status == "active" for j in jobs) * catalog.construction.workers_per_job),
         construction_capacity=construction_capacity(catalog, city, plots),

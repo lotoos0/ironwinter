@@ -50,6 +50,7 @@ export const api = {
   factions: (world: string) => request<Record<string, components['schemas']['FactionRules']>>(`/worlds/${world}/factions`),
   city: (world: string) => request<City>(`/worlds/${world}/city`),
   research: (world: string) => request<components['schemas']['ResearchView']>(`/worlds/${world}/research`),
+  commanders: (world: string) => request<components['schemas']['CommandersView']>(`/worlds/${world}/commanders`),
   military: (world: string) => request<MilitaryState>(`/worlds/${world}/military`),
   map: (world: string, size: number, x: number | null, y: number | null) => request<WorldMap>(`/worlds/${world}/map?width=${size}&height=${size}${x === null ? '' : `&x=${x}`}${y === null ? '' : `&y=${y}`}`),
   missions: (world: string, offset: number) => request<Mission[]>(`/worlds/${world}/missions?offset=${offset}&limit=25`),

@@ -57,6 +57,8 @@ def quoted_plan(db: Session, world: World, city: City, catalog: Catalog, body: D
                 speed_permille=max(-200, min(300, rules.modifier(state.researched, "mission_speed_permille") + faction.mission_speed_permille)),
                 vision_tiles=rules.modifier(state.researched, "mission_vision_tiles"),
                 frost_resistance=min(20, rules.modifier(state.researched, "mission_frost_resistance") + faction.frost_resistance))
+        from app.commanders.missions import modifiers as commander_modifiers
+        modifiers = commander_modifiers(db, world, city, catalog, army.id, now_us, modifiers)
         plan = plan_travel(world.seed, catalog.exploration, catalog.military, stacks,
                            (position.x, position.y), (body.x, body.y), now_us, modifiers=modifiers)
         initial_supplies(plan)

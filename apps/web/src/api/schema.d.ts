@@ -1219,6 +1219,11 @@ export interface components {
              */
             research_available: boolean;
             /**
+             * Commanders Available
+             * @default false
+             */
+            commanders_available: boolean;
+            /**
              * Military Available
              * @default false
              */
@@ -1424,6 +1429,11 @@ export interface components {
             editable: boolean;
             /** Army Attack Permille */
             army_attack_permille: number;
+            travel_modifiers: components["schemas"]["TravelModifiers"];
+            /** Civic Effects */
+            civic_effects: {
+                [key: string]: number;
+            };
         };
         /** CommandersView */
         CommandersView: {
@@ -1515,7 +1525,7 @@ export interface components {
              * @default outposts-1
              * @enum {string}
              */
-            ruleset: "foundation-1" | "survival-1" | "military-1" | "exploration-1" | "frontier-1" | "raids-1" | "expeditions-1" | "outposts-1" | "research-1" | "research-2" | "research-3" | "factions-1" | "research-posts-1";
+            ruleset: "foundation-1" | "survival-1" | "military-1" | "exploration-1" | "frontier-1" | "raids-1" | "expeditions-1" | "outposts-1" | "research-1" | "research-2" | "research-3" | "factions-1" | "research-posts-1" | "commanders-1";
         };
         /** Credentials */
         Credentials: {

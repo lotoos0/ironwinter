@@ -67,6 +67,9 @@ def load_state(db: Session, world: World, city: City, catalog: Catalog) -> State
     clock = db.get(WorldClock, world.id)
     if state.time_us != checkpoint.settled_us or state.seed != world.seed or clock is None or state.speed != clock.speed:
         raise RuntimeError("Invalid checkpoint clock/seed")
+    if catalog.commanders is not None:
+        from app.commanders.civic import attach as attach_commanders
+        attach_commanders(db, world, city, catalog, state)
     from app.research.support import enabled
     if enabled(catalog):
         from app.research.support_persistence import attach
@@ -93,7 +96,7 @@ def save_state(db: Session, world: World, city: City, catalog: Catalog, state: S
     assert catalog.survival is not None
     city.workforce = max(0, state.population * catalog.survival.workforce_percent // 100 - state.mobilized)
     payload = export_snapshot(state, catalog)
-    for derived in ("stocks", "buildings", "population", "region", "priorities", "construction_jobs", "faction", "research_support_permille"):
+    for derived in ("stocks", "buildings", "population", "region", "priorities", "construction_jobs", "faction", "research_support_permille", "commander_industry_permille", "commander_research_permille"):
         payload["state"].pop(derived)
     if catalog.research is not None:
         payload["state"].pop("researched")

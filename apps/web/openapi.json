@@ -3954,6 +3954,11 @@
             "title": "Research Available",
             "default": false
           },
+          "commanders_available": {
+            "type": "boolean",
+            "title": "Commanders Available",
+            "default": false
+          },
           "military_available": {
             "type": "boolean",
             "title": "Military Available",
@@ -4420,6 +4425,16 @@
           "army_attack_permille": {
             "type": "integer",
             "title": "Army Attack Permille"
+          },
+          "travel_modifiers": {
+            "$ref": "#/components/schemas/TravelModifiers"
+          },
+          "civic_effects": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Civic Effects"
           }
         },
         "type": "object",
@@ -4438,7 +4453,9 @@
           "condition",
           "unavailable_until_us",
           "editable",
-          "army_attack_permille"
+          "army_attack_permille",
+          "travel_modifiers",
+          "civic_effects"
         ],
         "title": "CommanderView"
       },
@@ -4693,7 +4710,8 @@
               "research-2",
               "research-3",
               "factions-1",
-              "research-posts-1"
+              "research-posts-1",
+              "commanders-1"
             ],
             "title": "Ruleset",
             "default": "outposts-1"

@@ -100,6 +100,8 @@ class State:
     researched: list[str] = field(default_factory=list)
     faction: str | None = None
     research_support_permille: int = 0
+    commander_industry_permille: int = 0
+    commander_research_permille: int = 0
 
     def total(self, resource: str) -> int:
         reserved = sum(buffer.remaining for buffer in self.plan.buffers.values()
@@ -311,8 +313,11 @@ def make_plan(state: State, catalog: Catalog, trace: Trace) -> Plan:
         inputs = {r: scaled(v, building.level, 125) for r, v in economy.recipe.inputs_per_hour.items()}
         outputs = {r: scaled(v, building.level, 125) for r, v in economy.recipe.outputs_per_hour.items()}
         if catalog.research is not None:
+            civic_bonus = state.commander_industry_permille if economy.sector == "industry" else 0
+            if type(civic_bonus) is not int or not 0 <= civic_bonus <= 200:
+                raise ValueError("Invalid commander industrial output")
             outputs = {r: v * (1000 + min(700, catalog.research.output_bonus(state.researched, r)
-                                          + faction.output_permille.get(r, 0))) // 1000
+                                          + faction.output_permille.get(r, 0) + civic_bonus)) // 1000
                        for r, v in outputs.items()}
         if building.kind == "command_center":
             outputs = {r: v * state.population // rules.tax_population_basis for r, v in outputs.items()}

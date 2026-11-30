@@ -5,6 +5,7 @@ from pydantic import BaseModel, Field, model_validator
 
 from app.commanders.rules import CommanderRules, Role, Slot
 from app.worlds.schemas import ClockView, Command
+from app.exploration.travel import TravelModifiers
 
 
 class AcquireCommander(Command):
@@ -63,6 +64,8 @@ class CommanderView(BaseModel):
     unavailable_until_us: int
     editable: bool
     army_attack_permille: int
+    travel_modifiers: TravelModifiers
+    civic_effects: dict[str, int]
 
 
 class CommandersView(BaseModel):

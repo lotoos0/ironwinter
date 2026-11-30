@@ -117,3 +117,6 @@ Research-3 is an explicit M5 preview with40 functional technologies across six b
 
 
 The explicit factions-1 preview adds actual faction strengths and costs to research-3. Review them in the settlement form before choosing permanently. City/research/recruitment/fuel/mission and per-side combat effects use server rules, with exact prices and signed travel penalties visible in PL/EN. Old worlds and default outposts-1 remain unchanged. These provisional values are tested behavior, not final faction balance; rail/trade integration, research posts and commander/gear systems still have their remaining milestone gates.
+
+
+The explicit commanders-1 preview adds a real Commanders screen in Polish and English. Recruit candidates with credits, assign one role, earn battle XP, learn skills, and craft/equip six physical item slots at an operating workshop. Army attributes affect actual attack and frozen mission capabilities; city roles affect operating industry/research. Deployed armies lock commander changes, defeat causes bounded recovery, and private reports preserve recorded effects/replay. Old worlds and default outposts-1 remain unchanged. Special commanders, gear loot/rewards and remaining M5–M10 gates are still required; this is not IRONWINTER1.0 acceptance.

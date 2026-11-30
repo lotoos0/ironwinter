@@ -16,8 +16,9 @@ from app.commanders.schemas import (
 )
 from app.content import Catalog
 from app.economy.engine import INVENTORY_DENOMINATOR as Q
-from app.economy.kernel import project_timeline, replan_city
+from app.economy.kernel import project_timeline, replan_city, settle_economy_timeline
 from app.economy.persistence import load_state
+from app.exploration.travel import TravelModifiers
 from app.military.models import Army
 from app.military.service import city_catalog, own_army, prepare
 from app.simulation.clock import game_time
@@ -35,7 +36,8 @@ def active(catalog: Catalog) -> CommanderRules:
 def finish(db: Session, world: World, city: City, catalog: Catalog,
            now: datetime, identifier: UUID, kind: str) -> CommandResult:
     db.flush()
-    replan_city(db, world, city, catalog)
+    state = replan_city(db, world, city, catalog)
+    settle_economy_timeline(db, world, city, catalog, state.time_us, max_segments=1)
     clock = world_clock(db, world)
     clock.revision += 1
     notify(db, city, clock, kind, identifier)
@@ -91,11 +93,14 @@ def change(db: Session, world: World, owner: UUID, body: ChangeCommander) -> Com
             if body.role == "army":
                 assert body.target_id is not None
                 own_army(db, city, body.target_id)
-            elif body.role is not None:
-                # Civic consumers must be implemented before these roles are exposed.
-                raise HTTPException(409, "commander_role_not_active")
-            conflict = db.scalar(select(Commander.id).where(Commander.world_id == world.id,
-                Commander.id != row.id, Commander.army_id == body.target_id)) if body.role == "army" else None
+            elif body.role is not None and body.target_id != city.id:
+                raise HTTPException(404, "city_not_found")
+            conflict_query = select(Commander.id).where(Commander.world_id == world.id, Commander.id != row.id)
+            if body.role == "army":
+                conflict_query = conflict_query.where(Commander.army_id == body.target_id)
+            else:
+                conflict_query = conflict_query.where(Commander.city_id == city.id, Commander.role == body.role)
+            conflict = db.scalar(conflict_query) if body.role is not None else None
             if conflict is not None:
                 raise HTTPException(409, "commander_role_occupied")
             engine.assign(state, rules, body.role, body.target_id, instant)
@@ -158,7 +163,9 @@ def overview(db: Session, world: World, owner: UUID) -> CommandersView:
             equipment=projected.equipment, role=projected.role, target_id=projected.target,
             condition=projected.condition, unavailable_until_us=projected.unavailable_until_us,
             editable=row.army_id is None or armies[row.army_id].status == "stationed",
-            army_attack_permille=engine.army_attack(projected, rules, state.time_us)))
+            army_attack_permille=engine.army_attack(projected, rules, state.time_us),
+            travel_modifiers=TravelModifiers(**engine.army_travel(projected, rules, state.time_us)),
+            civic_effects=engine.civic_effects(projected, rules, state.time_us)))
     recruited = {row.id for row in roster}
     options = [CandidateView(id=c.identifier, call_sign=c.call_sign, rarity=c.rarity,
         attributes=c.attributes, credits_milli=c.credits_milli, recruited=c.identifier in recruited)

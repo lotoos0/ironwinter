@@ -1,0 +1,3009 @@
+{
+  "version": "commanders-1",
+  "quantity_scale": 1000,
+  "starting_resources": {
+    "coal": 5000,
+    "oil": 500,
+    "ore": 1000,
+    "steel": 3000,
+    "fuel": 1000,
+    "food": 2000,
+    "components": 200,
+    "credits": 500
+  },
+  "factions": [
+    "black_oil",
+    "iron_rail",
+    "eternal_flame",
+    "foundry"
+  ],
+  "buildings": {
+    "generator": {
+      "cost": {
+        "steel": 500,
+        "components": 20
+      },
+      "seconds": 300,
+      "max_level": 20,
+      "workforce": 5,
+      "requires": {},
+      "unique": true,
+      "economy": {
+        "sector": "heating"
+      }
+    },
+    "command_center": {
+      "cost": {
+        "steel": 600,
+        "components": 25
+      },
+      "seconds": 300,
+      "max_level": 20,
+      "workforce": 5,
+      "requires": {},
+      "unique": true,
+      "economy": {
+        "sector": "civic",
+        "power_demand": 2,
+        "recipe": {
+          "outputs_per_hour": {
+            "credits": 5000
+          }
+        }
+      }
+    },
+    "coal_mine": {
+      "cost": {
+        "steel": 150,
+        "components": 5
+      },
+      "seconds": 60,
+      "max_level": 20,
+      "workforce": 10,
+      "requires": {
+        "command_center": 1
+      },
+      "unique": false,
+      "economy": {
+        "sector": "extraction",
+        "power_demand": 5,
+        "cold_floor_permille": 100,
+        "recipe": {
+          "outputs_per_hour": {
+            "coal": 250000
+          }
+        },
+        "power_floor_permille": 250
+      }
+    },
+    "iron_mine": {
+      "cost": {
+        "steel": 200,
+        "components": 5
+      },
+      "seconds": 90,
+      "max_level": 20,
+      "workforce": 10,
+      "requires": {
+        "command_center": 1
+      },
+      "unique": false,
+      "economy": {
+        "sector": "extraction",
+        "power_demand": 5,
+        "cold_floor_permille": 100,
+        "recipe": {
+          "outputs_per_hour": {
+            "ore": 120000
+          }
+        },
+        "power_floor_permille": 250
+      }
+    },
+    "greenhouse": {
+      "cost": {
+        "steel": 150,
+        "components": 5
+      },
+      "seconds": 60,
+      "max_level": 20,
+      "workforce": 10,
+      "requires": {
+        "command_center": 1
+      },
+      "unique": false,
+      "economy": {
+        "sector": "food",
+        "power_demand": 5,
+        "insulation_centi": 1000,
+        "recipe": {
+          "outputs_per_hour": {
+            "food": 100000
+          }
+        }
+      }
+    },
+    "warehouse": {
+      "cost": {
+        "steel": 250,
+        "components": 10
+      },
+      "seconds": 120,
+      "max_level": 20,
+      "workforce": 0,
+      "requires": {
+        "command_center": 1
+      },
+      "unique": false,
+      "economy": {
+        "sector": "civic",
+        "power_demand": 0,
+        "storage_units": 5000
+      }
+    },
+    "oil_derrick": {
+      "cost": {
+        "steel": 200,
+        "components": 8
+      },
+      "seconds": 90,
+      "max_level": 20,
+      "workforce": 10,
+      "requires": {
+        "command_center": 1
+      },
+      "unique": false,
+      "economy": {
+        "sector": "extraction",
+        "power_demand": 5,
+        "cold_floor_permille": 100,
+        "recipe": {
+          "outputs_per_hour": {
+            "oil": 100000
+          }
+        },
+        "power_floor_permille": 100
+      }
+    },
+    "steelworks": {
+      "cost": {
+        "steel": 300,
+        "components": 10
+      },
+      "seconds": 120,
+      "max_level": 20,
+      "workforce": 10,
+      "requires": {
+        "command_center": 2,
+        "iron_mine": 1
+      },
+      "unique": false,
+      "economy": {
+        "sector": "industry",
+        "power_demand": 10,
+        "recipe": {
+          "inputs_per_hour": {
+            "ore": 100000,
+            "coal": 50000
+          },
+          "outputs_per_hour": {
+            "steel": 80000
+          }
+        }
+      }
+    },
+    "refinery": {
+      "cost": {
+        "steel": 250,
+        "components": 10
+      },
+      "seconds": 120,
+      "max_level": 20,
+      "workforce": 10,
+      "requires": {
+        "command_center": 2,
+        "oil_derrick": 1
+      },
+      "unique": false,
+      "economy": {
+        "sector": "industry",
+        "power_demand": 10,
+        "recipe": {
+          "inputs_per_hour": {
+            "oil": 100000
+          },
+          "outputs_per_hour": {
+            "fuel": 80000
+          }
+        }
+      }
+    },
+    "workshop": {
+      "cost": {
+        "steel": 300,
+        "components": 10
+      },
+      "seconds": 120,
+      "max_level": 20,
+      "workforce": 10,
+      "requires": {
+        "command_center": 2,
+        "steelworks": 1
+      },
+      "unique": false,
+      "economy": {
+        "sector": "industry",
+        "power_demand": 15,
+        "recipe": {
+          "inputs_per_hour": {
+            "steel": 40000
+          },
+          "outputs_per_hour": {
+            "components": 10000
+          }
+        }
+      }
+    },
+    "power_plant": {
+      "cost": {
+        "steel": 300,
+        "components": 12
+      },
+      "seconds": 120,
+      "max_level": 20,
+      "workforce": 5,
+      "requires": {
+        "command_center": 2
+      },
+      "unique": false,
+      "economy": {
+        "sector": "heating",
+        "power_supply": 50,
+        "utility_coal_per_hour": 40000
+      }
+    },
+    "heating_station": {
+      "cost": {
+        "steel": 200,
+        "components": 8
+      },
+      "seconds": 90,
+      "max_level": 20,
+      "workforce": 5,
+      "requires": {
+        "command_center": 1
+      },
+      "unique": false,
+      "economy": {
+        "sector": "heating",
+        "power_demand": 10,
+        "heating_bonus_centi": 1500
+      }
+    },
+    "housing": {
+      "cost": {
+        "steel": 150,
+        "components": 5
+      },
+      "seconds": 60,
+      "max_level": 20,
+      "workforce": 0,
+      "requires": {
+        "command_center": 1
+      },
+      "unique": false,
+      "economy": {
+        "sector": "civic",
+        "power_demand": 1,
+        "housing_capacity": 20,
+        "insulation_centi": 100
+      }
+    },
+    "barracks": {
+      "cost": {
+        "steel": 250,
+        "components": 15
+      },
+      "seconds": 180,
+      "max_level": 20,
+      "workforce": 5,
+      "requires": {
+        "command_center": 1
+      },
+      "unique": false,
+      "economy": {
+        "sector": "industry",
+        "power_demand": 3,
+        "cold_floor_permille": 100
+      }
+    },
+    "vehicle_factory": {
+      "cost": {
+        "steel": 700,
+        "components": 45
+      },
+      "seconds": 600,
+      "max_level": 20,
+      "workforce": 8,
+      "requires": {
+        "command_center": 2,
+        "steelworks": 1
+      },
+      "unique": false,
+      "economy": {
+        "sector": "industry",
+        "power_demand": 12,
+        "cold_floor_permille": 100
+      }
+    },
+    "artillery_foundry": {
+      "cost": {
+        "steel": 600,
+        "components": 40
+      },
+      "seconds": 480,
+      "max_level": 20,
+      "workforce": 6,
+      "requires": {
+        "command_center": 2,
+        "steelworks": 1
+      },
+      "unique": false,
+      "economy": {
+        "sector": "industry",
+        "power_demand": 10,
+        "cold_floor_permille": 100
+      }
+    },
+    "airfield": {
+      "cost": {
+        "steel": 1000,
+        "components": 70
+      },
+      "seconds": 900,
+      "max_level": 20,
+      "workforce": 8,
+      "requires": {
+        "command_center": 3,
+        "refinery": 1
+      },
+      "unique": false,
+      "economy": {
+        "sector": "industry",
+        "power_demand": 15,
+        "cold_floor_permille": 100
+      }
+    },
+    "fortification": {
+      "cost": {
+        "steel": 350,
+        "components": 10
+      },
+      "seconds": 300,
+      "max_level": 20,
+      "workforce": 0,
+      "requires": {
+        "command_center": 1
+      },
+      "unique": false,
+      "economy": {
+        "sector": "civic",
+        "power_demand": 0,
+        "cold_floor_permille": 100
+      }
+    },
+    "guard_tower": {
+      "cost": {
+        "steel": 250,
+        "components": 15
+      },
+      "seconds": 240,
+      "max_level": 20,
+      "workforce": 3,
+      "requires": {
+        "command_center": 1
+      },
+      "unique": false,
+      "economy": {
+        "sector": "civic",
+        "power_demand": 2,
+        "cold_floor_permille": 100
+      }
+    },
+    "anti_air_battery": {
+      "cost": {
+        "steel": 650,
+        "components": 40
+      },
+      "seconds": 480,
+      "max_level": 20,
+      "workforce": 4,
+      "requires": {
+        "command_center": 2
+      },
+      "unique": false,
+      "economy": {
+        "sector": "civic",
+        "power_demand": 5,
+        "cold_floor_permille": 100
+      }
+    },
+    "bunker": {
+      "cost": {
+        "steel": 800,
+        "components": 30
+      },
+      "seconds": 600,
+      "max_level": 20,
+      "workforce": 2,
+      "requires": {
+        "command_center": 2
+      },
+      "unique": false,
+      "economy": {
+        "sector": "civic",
+        "power_demand": 2,
+        "cold_floor_permille": 100
+      }
+    },
+    "research_institute": {
+      "cost": {
+        "steel": 40,
+        "components": 8,
+        "credits": 50
+      },
+      "seconds": 600,
+      "max_level": 20,
+      "workforce": 6,
+      "requires": {
+        "command_center": 2
+      },
+      "unique": true,
+      "economy": {
+        "sector": "civic",
+        "power_demand": 3,
+        "cold_floor_permille": 250
+      }
+    }
+  },
+  "construction": {
+    "parallel_per_command_level": 2,
+    "workers_per_job": 5,
+    "cancel_refund_percent": 75
+  },
+  "base_capacity": 20000,
+  "survival": {
+    "algorithm": "survival-1",
+    "weather_algorithm": "weather-1",
+    "food_per_person_hour": 200,
+    "tax_population_basis": 100,
+    "workforce_percent": 60,
+    "reserve_real_hours": 24,
+    "generator_coal_base": 60000,
+    "generator_power_supply": 100,
+    "generator_multipliers": [
+      1000,
+      2549,
+      4407,
+      6498,
+      8782
+    ],
+    "heating_per_setting_centi": 2000,
+    "ring_loss_centi": 1500,
+    "maximum_local_heat_bonus_centi": 3000,
+    "emergency_shelter_centi": 7000,
+    "minimum_population": 20,
+    "base_population_capacity": 100,
+    "growth_people_milli_per_hour": 200,
+    "loss_people_milli_per_hour": 200,
+    "minimum_condition": 500,
+    "cold_wear_cap": 1,
+    "thermal_refuge_on_cold": true,
+    "emergency_refuge_target_centi": 1000
+  },
+  "military": {
+    "version": "military-1",
+    "units": {
+      "frost_riflemen": {
+        "unit_class": "soft",
+        "role": "infantry",
+        "hp": 100,
+        "soft_attack": 18,
+        "hard_attack": 3,
+        "air_attack": 0,
+        "siege_attack": 2,
+        "armor": 5,
+        "penetration": 8,
+        "speed": 36,
+        "range": 1,
+        "recon": 8,
+        "frost_resistance": 45,
+        "cargo": 5,
+        "counters": {},
+        "target_weights": {
+          "soft": 1000,
+          "hard": 1000,
+          "air": 1000,
+          "structure": 1000
+        },
+        "cost": {
+          "steel": 20,
+          "credits": 5
+        },
+        "seconds": 120,
+        "manpower": 1,
+        "training_workers": 5,
+        "food_per_hour": 300,
+        "fuel_per_hour": 0,
+        "tier": 1,
+        "facility": "barracks",
+        "requires": {
+          "barracks": 1,
+          "command_center": 1
+        },
+        "faction": null,
+        "movement": "land"
+      },
+      "heavy_gunners": {
+        "unit_class": "soft",
+        "role": "infantry",
+        "hp": 150,
+        "soft_attack": 30,
+        "hard_attack": 8,
+        "air_attack": 12,
+        "siege_attack": 3,
+        "armor": 12,
+        "penetration": 15,
+        "speed": 24,
+        "range": 2,
+        "recon": 5,
+        "frost_resistance": 40,
+        "cargo": 3,
+        "counters": {
+          "infantry": 1200,
+          "vehicle": 750
+        },
+        "target_weights": {
+          "soft": 1000,
+          "hard": 1000,
+          "air": 1000,
+          "structure": 1000
+        },
+        "cost": {
+          "steel": 45,
+          "components": 2,
+          "credits": 10
+        },
+        "seconds": 240,
+        "manpower": 2,
+        "training_workers": 5,
+        "food_per_hour": 500,
+        "fuel_per_hour": 0,
+        "tier": 1,
+        "facility": "barracks",
+        "requires": {
+          "barracks": 1,
+          "command_center": 1
+        },
+        "faction": null,
+        "movement": "land"
+      },
+      "ember_troopers": {
+        "unit_class": "soft",
+        "role": "infantry",
+        "hp": 130,
+        "soft_attack": 42,
+        "hard_attack": 5,
+        "air_attack": 0,
+        "siege_attack": 16,
+        "armor": 10,
+        "penetration": 12,
+        "speed": 30,
+        "range": 1,
+        "recon": 6,
+        "frost_resistance": 75,
+        "cargo": 3,
+        "counters": {
+          "infantry": 1200,
+          "vehicle": 750
+        },
+        "target_weights": {
+          "soft": 1000,
+          "hard": 1000,
+          "air": 1000,
+          "structure": 1000
+        },
+        "cost": {
+          "steel": 50,
+          "fuel": 10,
+          "components": 3,
+          "credits": 15
+        },
+        "seconds": 240,
+        "manpower": 1,
+        "training_workers": 5,
+        "food_per_hour": 400,
+        "fuel_per_hour": 200,
+        "tier": 2,
+        "facility": "barracks",
+        "requires": {
+          "barracks": 2,
+          "command_center": 2
+        },
+        "faction": null,
+        "movement": "land"
+      },
+      "iron_grenadiers": {
+        "unit_class": "soft",
+        "role": "infantry",
+        "hp": 160,
+        "soft_attack": 24,
+        "hard_attack": 44,
+        "air_attack": 0,
+        "siege_attack": 30,
+        "armor": 18,
+        "penetration": 60,
+        "speed": 28,
+        "range": 1,
+        "recon": 7,
+        "frost_resistance": 50,
+        "cargo": 4,
+        "counters": {
+          "vehicle": 1250,
+          "rail": 1200
+        },
+        "target_weights": {
+          "soft": 1000,
+          "hard": 1000,
+          "air": 1000,
+          "structure": 1000
+        },
+        "cost": {
+          "steel": 65,
+          "components": 5,
+          "credits": 20
+        },
+        "seconds": 360,
+        "manpower": 2,
+        "training_workers": 5,
+        "food_per_hour": 600,
+        "fuel_per_hour": 0,
+        "tier": 2,
+        "facility": "barracks",
+        "requires": {
+          "barracks": 2,
+          "command_center": 2
+        },
+        "faction": null,
+        "movement": "land"
+      },
+      "whiteguard": {
+        "unit_class": "soft",
+        "role": "infantry",
+        "hp": 220,
+        "soft_attack": 45,
+        "hard_attack": 24,
+        "air_attack": 8,
+        "siege_attack": 10,
+        "armor": 30,
+        "penetration": 40,
+        "speed": 32,
+        "range": 1,
+        "recon": 12,
+        "frost_resistance": 85,
+        "cargo": 6,
+        "counters": {},
+        "target_weights": {
+          "soft": 1000,
+          "hard": 1000,
+          "air": 1000,
+          "structure": 1000
+        },
+        "cost": {
+          "steel": 110,
+          "components": 10,
+          "credits": 35
+        },
+        "seconds": 600,
+        "manpower": 2,
+        "training_workers": 5,
+        "food_per_hour": 650,
+        "fuel_per_hour": 0,
+        "tier": 3,
+        "facility": "barracks",
+        "requires": {
+          "barracks": 3,
+          "command_center": 3
+        },
+        "faction": null,
+        "movement": "land"
+      },
+      "snowcrawler": {
+        "unit_class": "hard",
+        "role": "vehicle",
+        "hp": 220,
+        "soft_attack": 32,
+        "hard_attack": 20,
+        "air_attack": 0,
+        "siege_attack": 12,
+        "armor": 30,
+        "penetration": 35,
+        "speed": 48,
+        "range": 1,
+        "recon": 18,
+        "frost_resistance": 50,
+        "cargo": 20,
+        "counters": {},
+        "target_weights": {
+          "soft": 1000,
+          "hard": 1000,
+          "air": 1000,
+          "structure": 1000
+        },
+        "cost": {
+          "steel": 180,
+          "fuel": 35,
+          "components": 8,
+          "credits": 25
+        },
+        "seconds": 600,
+        "manpower": 2,
+        "training_workers": 8,
+        "food_per_hour": 600,
+        "fuel_per_hour": 2000,
+        "tier": 1,
+        "facility": "vehicle_factory",
+        "requires": {
+          "vehicle_factory": 1,
+          "command_center": 1
+        },
+        "faction": null,
+        "movement": "land"
+      },
+      "iron_carrier": {
+        "unit_class": "hard",
+        "role": "vehicle",
+        "hp": 300,
+        "soft_attack": 25,
+        "hard_attack": 12,
+        "air_attack": 8,
+        "siege_attack": 8,
+        "armor": 50,
+        "penetration": 20,
+        "speed": 36,
+        "range": 1,
+        "recon": 10,
+        "frost_resistance": 55,
+        "cargo": 100,
+        "counters": {},
+        "target_weights": {
+          "soft": 1000,
+          "hard": 1000,
+          "air": 1000,
+          "structure": 1000
+        },
+        "cost": {
+          "steel": 280,
+          "fuel": 50,
+          "components": 12,
+          "credits": 35
+        },
+        "seconds": 900,
+        "manpower": 3,
+        "training_workers": 8,
+        "food_per_hour": 800,
+        "fuel_per_hour": 3000,
+        "tier": 1,
+        "facility": "vehicle_factory",
+        "requires": {
+          "vehicle_factory": 1,
+          "command_center": 1
+        },
+        "faction": null,
+        "movement": "land"
+      },
+      "bulwark": {
+        "unit_class": "hard",
+        "role": "vehicle",
+        "hp": 420,
+        "soft_attack": 65,
+        "hard_attack": 110,
+        "air_attack": 0,
+        "siege_attack": 55,
+        "armor": 80,
+        "penetration": 90,
+        "speed": 24,
+        "range": 1,
+        "recon": 8,
+        "frost_resistance": 55,
+        "cargo": 25,
+        "counters": {},
+        "target_weights": {
+          "soft": 1000,
+          "hard": 1000,
+          "air": 1000,
+          "structure": 1000
+        },
+        "cost": {
+          "steel": 850,
+          "fuel": 120,
+          "components": 45,
+          "credits": 60
+        },
+        "seconds": 1800,
+        "manpower": 4,
+        "training_workers": 8,
+        "food_per_hour": 1000,
+        "fuel_per_hour": 8000,
+        "tier": 2,
+        "facility": "vehicle_factory",
+        "requires": {
+          "vehicle_factory": 2,
+          "command_center": 2
+        },
+        "faction": null,
+        "movement": "land"
+      },
+      "mammoth": {
+        "unit_class": "hard",
+        "role": "vehicle",
+        "hp": 720,
+        "soft_attack": 100,
+        "hard_attack": 155,
+        "air_attack": 12,
+        "siege_attack": 90,
+        "armor": 120,
+        "penetration": 110,
+        "speed": 16,
+        "range": 1,
+        "recon": 6,
+        "frost_resistance": 65,
+        "cargo": 50,
+        "counters": {},
+        "target_weights": {
+          "soft": 1000,
+          "hard": 1000,
+          "air": 1000,
+          "structure": 1000
+        },
+        "cost": {
+          "steel": 1500,
+          "fuel": 220,
+          "components": 80,
+          "credits": 100
+        },
+        "seconds": 3000,
+        "manpower": 6,
+        "training_workers": 8,
+        "food_per_hour": 1500,
+        "fuel_per_hour": 14000,
+        "tier": 3,
+        "facility": "vehicle_factory",
+        "requires": {
+          "vehicle_factory": 3,
+          "command_center": 3
+        },
+        "faction": null,
+        "movement": "land"
+      },
+      "field_howitzer": {
+        "unit_class": "hard",
+        "role": "artillery",
+        "hp": 160,
+        "soft_attack": 50,
+        "hard_attack": 28,
+        "air_attack": 0,
+        "siege_attack": 70,
+        "armor": 10,
+        "penetration": 35,
+        "speed": 20,
+        "range": 3,
+        "recon": 4,
+        "frost_resistance": 35,
+        "cargo": 5,
+        "counters": {
+          "fortification": 1300,
+          "infantry": 850
+        },
+        "target_weights": {
+          "soft": 1000,
+          "hard": 1000,
+          "air": 1000,
+          "structure": 1000
+        },
+        "cost": {
+          "steel": 220,
+          "fuel": 10,
+          "components": 12,
+          "credits": 25
+        },
+        "seconds": 900,
+        "manpower": 3,
+        "training_workers": 8,
+        "food_per_hour": 750,
+        "fuel_per_hour": 500,
+        "tier": 1,
+        "facility": "artillery_foundry",
+        "requires": {
+          "artillery_foundry": 1,
+          "command_center": 1
+        },
+        "faction": null,
+        "movement": "land"
+      },
+      "siege_mortar": {
+        "unit_class": "hard",
+        "role": "artillery",
+        "hp": 200,
+        "soft_attack": 38,
+        "hard_attack": 60,
+        "air_attack": 0,
+        "siege_attack": 150,
+        "armor": 18,
+        "penetration": 65,
+        "speed": 16,
+        "range": 3,
+        "recon": 3,
+        "frost_resistance": 40,
+        "cargo": 5,
+        "counters": {
+          "fortification": 1300,
+          "infantry": 850
+        },
+        "target_weights": {
+          "soft": 1000,
+          "hard": 1000,
+          "air": 1000,
+          "structure": 1000
+        },
+        "cost": {
+          "steel": 450,
+          "fuel": 20,
+          "components": 25,
+          "credits": 40
+        },
+        "seconds": 1500,
+        "manpower": 4,
+        "training_workers": 8,
+        "food_per_hour": 1000,
+        "fuel_per_hour": 1000,
+        "tier": 2,
+        "facility": "artillery_foundry",
+        "requires": {
+          "artillery_foundry": 2,
+          "command_center": 2
+        },
+        "faction": null,
+        "movement": "land"
+      },
+      "thunder_battery": {
+        "unit_class": "hard",
+        "role": "artillery",
+        "hp": 240,
+        "soft_attack": 65,
+        "hard_attack": 90,
+        "air_attack": 20,
+        "siege_attack": 100,
+        "armor": 25,
+        "penetration": 85,
+        "speed": 22,
+        "range": 4,
+        "recon": 6,
+        "frost_resistance": 45,
+        "cargo": 8,
+        "counters": {
+          "fortification": 1300,
+          "infantry": 850
+        },
+        "target_weights": {
+          "soft": 1000,
+          "hard": 1000,
+          "air": 1000,
+          "structure": 1000
+        },
+        "cost": {
+          "steel": 650,
+          "fuel": 60,
+          "components": 35,
+          "credits": 55
+        },
+        "seconds": 1800,
+        "manpower": 4,
+        "training_workers": 8,
+        "food_per_hour": 1000,
+        "fuel_per_hour": 3000,
+        "tier": 2,
+        "facility": "artillery_foundry",
+        "requires": {
+          "artillery_foundry": 2,
+          "command_center": 2
+        },
+        "faction": null,
+        "movement": "land"
+      },
+      "colossus": {
+        "unit_class": "hard",
+        "role": "artillery",
+        "hp": 450,
+        "soft_attack": 100,
+        "hard_attack": 150,
+        "air_attack": 0,
+        "siege_attack": 250,
+        "armor": 65,
+        "penetration": 130,
+        "speed": 12,
+        "range": 5,
+        "recon": 3,
+        "frost_resistance": 55,
+        "cargo": 10,
+        "counters": {
+          "fortification": 1300,
+          "infantry": 850
+        },
+        "target_weights": {
+          "soft": 1000,
+          "hard": 1000,
+          "air": 1000,
+          "structure": 1000
+        },
+        "cost": {
+          "steel": 1300,
+          "fuel": 100,
+          "components": 70,
+          "credits": 100
+        },
+        "seconds": 3600,
+        "manpower": 6,
+        "training_workers": 8,
+        "food_per_hour": 1500,
+        "fuel_per_hour": 5000,
+        "tier": 3,
+        "facility": "artillery_foundry",
+        "requires": {
+          "artillery_foundry": 3,
+          "command_center": 3
+        },
+        "faction": null,
+        "movement": "land"
+      },
+      "scout_balloon": {
+        "unit_class": "air",
+        "role": "aircraft",
+        "hp": 90,
+        "soft_attack": 0,
+        "hard_attack": 0,
+        "air_attack": 0,
+        "siege_attack": 0,
+        "armor": 0,
+        "penetration": 0,
+        "speed": 50,
+        "range": 2,
+        "recon": 80,
+        "frost_resistance": 30,
+        "cargo": 15,
+        "counters": {},
+        "target_weights": {
+          "soft": 1000,
+          "hard": 1000,
+          "air": 1000,
+          "structure": 1000
+        },
+        "cost": {
+          "steel": 90,
+          "fuel": 15,
+          "components": 8,
+          "credits": 15
+        },
+        "seconds": 360,
+        "manpower": 1,
+        "training_workers": 8,
+        "food_per_hour": 300,
+        "fuel_per_hour": 1000,
+        "tier": 1,
+        "facility": "airfield",
+        "requires": {
+          "airfield": 1,
+          "command_center": 1
+        },
+        "faction": null,
+        "movement": "air"
+      },
+      "frosthawk": {
+        "unit_class": "air",
+        "role": "aircraft",
+        "hp": 150,
+        "soft_attack": 35,
+        "hard_attack": 25,
+        "air_attack": 55,
+        "siege_attack": 5,
+        "armor": 12,
+        "penetration": 35,
+        "speed": 120,
+        "range": 2,
+        "recon": 30,
+        "frost_resistance": 45,
+        "cargo": 5,
+        "counters": {
+          "aircraft": 1300
+        },
+        "target_weights": {
+          "soft": 1000,
+          "hard": 1000,
+          "air": 1000,
+          "structure": 1000
+        },
+        "cost": {
+          "steel": 380,
+          "fuel": 80,
+          "components": 25,
+          "credits": 40
+        },
+        "seconds": 1200,
+        "manpower": 2,
+        "training_workers": 8,
+        "food_per_hour": 500,
+        "fuel_per_hour": 6000,
+        "tier": 2,
+        "facility": "airfield",
+        "requires": {
+          "airfield": 2,
+          "command_center": 2
+        },
+        "faction": null,
+        "movement": "air"
+      },
+      "storm_bomber": {
+        "unit_class": "air",
+        "role": "aircraft",
+        "hp": 220,
+        "soft_attack": 80,
+        "hard_attack": 100,
+        "air_attack": 12,
+        "siege_attack": 130,
+        "armor": 20,
+        "penetration": 75,
+        "speed": 85,
+        "range": 3,
+        "recon": 15,
+        "frost_resistance": 35,
+        "cargo": 10,
+        "counters": {},
+        "target_weights": {
+          "soft": 1000,
+          "hard": 1000,
+          "air": 1000,
+          "structure": 1000
+        },
+        "cost": {
+          "steel": 650,
+          "fuel": 150,
+          "components": 40,
+          "credits": 65
+        },
+        "seconds": 1800,
+        "manpower": 3,
+        "training_workers": 8,
+        "food_per_hour": 750,
+        "fuel_per_hour": 10000,
+        "tier": 2,
+        "facility": "airfield",
+        "requires": {
+          "airfield": 2,
+          "command_center": 2
+        },
+        "faction": null,
+        "movement": "air"
+      },
+      "iron_zeppelin": {
+        "unit_class": "air",
+        "role": "aircraft",
+        "hp": 600,
+        "soft_attack": 90,
+        "hard_attack": 75,
+        "air_attack": 45,
+        "siege_attack": 110,
+        "armor": 45,
+        "penetration": 55,
+        "speed": 40,
+        "range": 3,
+        "recon": 60,
+        "frost_resistance": 60,
+        "cargo": 200,
+        "counters": {},
+        "target_weights": {
+          "soft": 1000,
+          "hard": 1000,
+          "air": 1000,
+          "structure": 1000
+        },
+        "cost": {
+          "steel": 1400,
+          "fuel": 220,
+          "components": 85,
+          "credits": 100
+        },
+        "seconds": 3600,
+        "manpower": 6,
+        "training_workers": 8,
+        "food_per_hour": 1500,
+        "fuel_per_hour": 12000,
+        "tier": 3,
+        "facility": "airfield",
+        "requires": {
+          "airfield": 3,
+          "command_center": 3
+        },
+        "faction": null,
+        "movement": "air"
+      },
+      "supply_crawler": {
+        "unit_class": "hard",
+        "role": "support",
+        "hp": 180,
+        "soft_attack": 4,
+        "hard_attack": 0,
+        "air_attack": 0,
+        "siege_attack": 0,
+        "armor": 15,
+        "penetration": 5,
+        "speed": 32,
+        "range": 1,
+        "recon": 5,
+        "frost_resistance": 50,
+        "cargo": 350,
+        "counters": {},
+        "target_weights": {
+          "soft": 1000,
+          "hard": 1000,
+          "air": 1000,
+          "structure": 1000
+        },
+        "cost": {
+          "steel": 130,
+          "fuel": 20,
+          "components": 5,
+          "credits": 15
+        },
+        "seconds": 480,
+        "manpower": 2,
+        "training_workers": 8,
+        "food_per_hour": 500,
+        "fuel_per_hour": 1500,
+        "tier": 1,
+        "facility": "vehicle_factory",
+        "requires": {
+          "vehicle_factory": 1,
+          "command_center": 1
+        },
+        "faction": null,
+        "movement": "land"
+      },
+      "fuel_carrier": {
+        "unit_class": "hard",
+        "role": "support",
+        "hp": 170,
+        "soft_attack": 4,
+        "hard_attack": 0,
+        "air_attack": 0,
+        "siege_attack": 0,
+        "armor": 12,
+        "penetration": 5,
+        "speed": 30,
+        "range": 1,
+        "recon": 5,
+        "frost_resistance": 45,
+        "cargo": 500,
+        "counters": {},
+        "target_weights": {
+          "soft": 1000,
+          "hard": 1000,
+          "air": 1000,
+          "structure": 1000
+        },
+        "cost": {
+          "steel": 160,
+          "fuel": 30,
+          "components": 6,
+          "credits": 15
+        },
+        "seconds": 540,
+        "manpower": 2,
+        "training_workers": 8,
+        "food_per_hour": 500,
+        "fuel_per_hour": 2000,
+        "tier": 1,
+        "facility": "vehicle_factory",
+        "requires": {
+          "vehicle_factory": 1,
+          "command_center": 1
+        },
+        "faction": null,
+        "movement": "land"
+      },
+      "mobile_workshop": {
+        "unit_class": "hard",
+        "role": "support",
+        "hp": 240,
+        "soft_attack": 8,
+        "hard_attack": 3,
+        "air_attack": 0,
+        "siege_attack": 0,
+        "armor": 30,
+        "penetration": 10,
+        "speed": 25,
+        "range": 1,
+        "recon": 8,
+        "frost_resistance": 50,
+        "cargo": 220,
+        "counters": {},
+        "target_weights": {
+          "soft": 1000,
+          "hard": 1000,
+          "air": 1000,
+          "structure": 1000
+        },
+        "cost": {
+          "steel": 320,
+          "fuel": 40,
+          "components": 20,
+          "credits": 30
+        },
+        "seconds": 900,
+        "manpower": 3,
+        "training_workers": 8,
+        "food_per_hour": 750,
+        "fuel_per_hour": 2500,
+        "tier": 2,
+        "facility": "vehicle_factory",
+        "requires": {
+          "vehicle_factory": 2,
+          "command_center": 2
+        },
+        "faction": null,
+        "movement": "land"
+      },
+      "thermal_carrier": {
+        "unit_class": "hard",
+        "role": "support",
+        "hp": 260,
+        "soft_attack": 8,
+        "hard_attack": 3,
+        "air_attack": 0,
+        "siege_attack": 0,
+        "armor": 35,
+        "penetration": 10,
+        "speed": 28,
+        "range": 1,
+        "recon": 8,
+        "frost_resistance": 90,
+        "cargo": 250,
+        "counters": {},
+        "target_weights": {
+          "soft": 1000,
+          "hard": 1000,
+          "air": 1000,
+          "structure": 1000
+        },
+        "cost": {
+          "steel": 350,
+          "fuel": 50,
+          "components": 18,
+          "credits": 30
+        },
+        "seconds": 900,
+        "manpower": 3,
+        "training_workers": 8,
+        "food_per_hour": 750,
+        "fuel_per_hour": 3000,
+        "tier": 2,
+        "facility": "vehicle_factory",
+        "requires": {
+          "vehicle_factory": 2,
+          "command_center": 2
+        },
+        "faction": null,
+        "movement": "land"
+      },
+      "freight_train": {
+        "unit_class": "hard",
+        "role": "rail",
+        "hp": 500,
+        "soft_attack": 5,
+        "hard_attack": 0,
+        "air_attack": 0,
+        "siege_attack": 0,
+        "armor": 25,
+        "penetration": 5,
+        "speed": 70,
+        "range": 1,
+        "recon": 8,
+        "frost_resistance": 50,
+        "cargo": 1500,
+        "counters": {},
+        "target_weights": {
+          "soft": 1000,
+          "hard": 1000,
+          "air": 1000,
+          "structure": 1000
+        },
+        "cost": {
+          "steel": 400,
+          "fuel": 60,
+          "components": 15,
+          "credits": 30
+        },
+        "seconds": 900,
+        "manpower": 4,
+        "training_workers": 8,
+        "food_per_hour": 1000,
+        "fuel_per_hour": 4000,
+        "tier": 1,
+        "facility": "vehicle_factory",
+        "requires": {
+          "vehicle_factory": 1,
+          "command_center": 1
+        },
+        "faction": null,
+        "movement": "rail"
+      },
+      "armored_train": {
+        "unit_class": "hard",
+        "role": "rail",
+        "hp": 750,
+        "soft_attack": 80,
+        "hard_attack": 60,
+        "air_attack": 25,
+        "siege_attack": 40,
+        "armor": 90,
+        "penetration": 70,
+        "speed": 60,
+        "range": 2,
+        "recon": 15,
+        "frost_resistance": 60,
+        "cargo": 700,
+        "counters": {},
+        "target_weights": {
+          "soft": 1000,
+          "hard": 1000,
+          "air": 1000,
+          "structure": 1000
+        },
+        "cost": {
+          "steel": 1000,
+          "fuel": 120,
+          "components": 50,
+          "credits": 70
+        },
+        "seconds": 1800,
+        "manpower": 6,
+        "training_workers": 8,
+        "food_per_hour": 1500,
+        "fuel_per_hour": 8000,
+        "tier": 2,
+        "facility": "vehicle_factory",
+        "requires": {
+          "vehicle_factory": 2,
+          "command_center": 2
+        },
+        "faction": null,
+        "movement": "rail"
+      },
+      "rail_artillery": {
+        "unit_class": "hard",
+        "role": "rail",
+        "hp": 600,
+        "soft_attack": 100,
+        "hard_attack": 130,
+        "air_attack": 8,
+        "siege_attack": 200,
+        "armor": 50,
+        "penetration": 100,
+        "speed": 45,
+        "range": 5,
+        "recon": 10,
+        "frost_resistance": 55,
+        "cargo": 100,
+        "counters": {},
+        "target_weights": {
+          "soft": 1000,
+          "hard": 1000,
+          "air": 1000,
+          "structure": 1000
+        },
+        "cost": {
+          "steel": 1100,
+          "fuel": 100,
+          "components": 55,
+          "credits": 80
+        },
+        "seconds": 2400,
+        "manpower": 6,
+        "training_workers": 8,
+        "food_per_hour": 1500,
+        "fuel_per_hour": 7000,
+        "tier": 2,
+        "facility": "vehicle_factory",
+        "requires": {
+          "vehicle_factory": 2,
+          "command_center": 2
+        },
+        "faction": null,
+        "movement": "rail"
+      },
+      "iron_fortress": {
+        "unit_class": "hard",
+        "role": "rail",
+        "hp": 1200,
+        "soft_attack": 120,
+        "hard_attack": 165,
+        "air_attack": 65,
+        "siege_attack": 180,
+        "armor": 140,
+        "penetration": 120,
+        "speed": 35,
+        "range": 3,
+        "recon": 20,
+        "frost_resistance": 70,
+        "cargo": 500,
+        "counters": {},
+        "target_weights": {
+          "soft": 1000,
+          "hard": 1000,
+          "air": 1000,
+          "structure": 1000
+        },
+        "cost": {
+          "steel": 2200,
+          "fuel": 220,
+          "components": 110,
+          "credits": 150
+        },
+        "seconds": 4200,
+        "manpower": 10,
+        "training_workers": 8,
+        "food_per_hour": 2500,
+        "fuel_per_hour": 15000,
+        "tier": 3,
+        "facility": "vehicle_factory",
+        "requires": {
+          "vehicle_factory": 3,
+          "command_center": 3
+        },
+        "faction": null,
+        "movement": "rail"
+      },
+      "leviathan": {
+        "unit_class": "hard",
+        "role": "vehicle",
+        "hp": 850,
+        "soft_attack": 110,
+        "hard_attack": 170,
+        "air_attack": 10,
+        "siege_attack": 100,
+        "armor": 110,
+        "penetration": 120,
+        "speed": 18,
+        "range": 1,
+        "recon": 10,
+        "frost_resistance": 45,
+        "cargo": 50,
+        "counters": {},
+        "target_weights": {
+          "soft": 1000,
+          "hard": 1000,
+          "air": 1000,
+          "structure": 1000
+        },
+        "cost": {
+          "steel": 1800,
+          "fuel": 250,
+          "components": 90,
+          "credits": 100
+        },
+        "seconds": 3000,
+        "manpower": 6,
+        "training_workers": 8,
+        "food_per_hour": 1500,
+        "fuel_per_hour": 15000,
+        "tier": 3,
+        "facility": "vehicle_factory",
+        "requires": {
+          "vehicle_factory": 3,
+          "command_center": 3
+        },
+        "faction": "black_oil",
+        "movement": "land"
+      },
+      "dreadnought_train": {
+        "unit_class": "hard",
+        "role": "rail",
+        "hp": 1400,
+        "soft_attack": 130,
+        "hard_attack": 185,
+        "air_attack": 70,
+        "siege_attack": 220,
+        "armor": 150,
+        "penetration": 135,
+        "speed": 40,
+        "range": 4,
+        "recon": 25,
+        "frost_resistance": 75,
+        "cargo": 650,
+        "counters": {},
+        "target_weights": {
+          "soft": 1000,
+          "hard": 1000,
+          "air": 1000,
+          "structure": 1000
+        },
+        "cost": {
+          "steel": 2400,
+          "fuel": 250,
+          "components": 120,
+          "credits": 160
+        },
+        "seconds": 4500,
+        "manpower": 10,
+        "training_workers": 8,
+        "food_per_hour": 2500,
+        "fuel_per_hour": 16000,
+        "tier": 3,
+        "facility": "vehicle_factory",
+        "requires": {
+          "vehicle_factory": 3,
+          "command_center": 3
+        },
+        "faction": "iron_rail",
+        "movement": "rail"
+      },
+      "flame_sentinel": {
+        "unit_class": "soft",
+        "role": "infantry",
+        "hp": 280,
+        "soft_attack": 65,
+        "hard_attack": 35,
+        "air_attack": 10,
+        "siege_attack": 25,
+        "armor": 40,
+        "penetration": 55,
+        "speed": 28,
+        "range": 1,
+        "recon": 15,
+        "frost_resistance": 100,
+        "cargo": 8,
+        "counters": {},
+        "target_weights": {
+          "soft": 1000,
+          "hard": 1000,
+          "air": 1000,
+          "structure": 1000
+        },
+        "cost": {
+          "steel": 140,
+          "fuel": 20,
+          "components": 15,
+          "credits": 40
+        },
+        "seconds": 720,
+        "manpower": 2,
+        "training_workers": 5,
+        "food_per_hour": 650,
+        "fuel_per_hour": 300,
+        "tier": 3,
+        "facility": "barracks",
+        "requires": {
+          "barracks": 3,
+          "command_center": 3
+        },
+        "faction": "eternal_flame",
+        "movement": "land"
+      },
+      "atlas_automaton": {
+        "unit_class": "hard",
+        "role": "vehicle",
+        "hp": 700,
+        "soft_attack": 100,
+        "hard_attack": 145,
+        "air_attack": 25,
+        "siege_attack": 85,
+        "armor": 100,
+        "penetration": 115,
+        "speed": 22,
+        "range": 2,
+        "recon": 20,
+        "frost_resistance": 80,
+        "cargo": 80,
+        "counters": {},
+        "target_weights": {
+          "soft": 1000,
+          "hard": 1000,
+          "air": 1000,
+          "structure": 1000
+        },
+        "cost": {
+          "steel": 1600,
+          "fuel": 180,
+          "components": 110,
+          "credits": 120
+        },
+        "seconds": 3300,
+        "manpower": 4,
+        "training_workers": 8,
+        "food_per_hour": 1000,
+        "fuel_per_hour": 11000,
+        "tier": 3,
+        "facility": "vehicle_factory",
+        "requires": {
+          "vehicle_factory": 3,
+          "command_center": 3
+        },
+        "faction": "foundry",
+        "movement": "land"
+      }
+    },
+    "defenses": {
+      "fortification": {
+        "unit_class": "structure",
+        "role": "fortification",
+        "hp": 2000,
+        "soft_attack": 0,
+        "hard_attack": 0,
+        "air_attack": 0,
+        "siege_attack": 0,
+        "armor": 100,
+        "penetration": 0,
+        "speed": 1,
+        "range": 1,
+        "recon": 0,
+        "frost_resistance": 80,
+        "cargo": 0,
+        "counters": {},
+        "target_weights": {
+          "soft": 1000,
+          "hard": 1000,
+          "air": 1000,
+          "structure": 1000
+        }
+      },
+      "guard_tower": {
+        "unit_class": "structure",
+        "role": "fortification",
+        "hp": 600,
+        "soft_attack": 70,
+        "hard_attack": 20,
+        "air_attack": 10,
+        "siege_attack": 0,
+        "armor": 45,
+        "penetration": 25,
+        "speed": 1,
+        "range": 3,
+        "recon": 50,
+        "frost_resistance": 80,
+        "cargo": 0,
+        "counters": {},
+        "target_weights": {
+          "soft": 1000,
+          "hard": 1000,
+          "air": 1000,
+          "structure": 1000
+        }
+      },
+      "anti_air_battery": {
+        "unit_class": "structure",
+        "role": "fortification",
+        "hp": 500,
+        "soft_attack": 10,
+        "hard_attack": 5,
+        "air_attack": 120,
+        "siege_attack": 0,
+        "armor": 50,
+        "penetration": 70,
+        "speed": 1,
+        "range": 4,
+        "recon": 35,
+        "frost_resistance": 80,
+        "cargo": 0,
+        "counters": {},
+        "target_weights": {
+          "soft": 1000,
+          "hard": 1000,
+          "air": 1000,
+          "structure": 1000
+        }
+      },
+      "bunker": {
+        "unit_class": "structure",
+        "role": "fortification",
+        "hp": 1500,
+        "soft_attack": 90,
+        "hard_attack": 45,
+        "air_attack": 0,
+        "siege_attack": 0,
+        "armor": 130,
+        "penetration": 50,
+        "speed": 1,
+        "range": 2,
+        "recon": 20,
+        "frost_resistance": 80,
+        "cargo": 0,
+        "counters": {},
+        "target_weights": {
+          "soft": 1000,
+          "hard": 1000,
+          "air": 1000,
+          "structure": 1000
+        }
+      }
+    },
+    "combat": {
+      "algorithm": "combat-1",
+      "maximum_rounds": 12,
+      "retreat_morale": 250,
+      "variance_permille": 50,
+      "armor_floor_permille": 150,
+      "ranged_volley_permille": 500,
+      "terrains": {
+        "frozen_plains": {
+          "attack_by_role": {
+            "infantry": 1000,
+            "vehicle": 1000,
+            "artillery": 1000,
+            "aircraft": 1000,
+            "support": 1000,
+            "rail": 1000,
+            "fortification": 1000
+          },
+          "incoming_by_class": {
+            "soft": 1000,
+            "hard": 1000,
+            "air": 1000,
+            "structure": 1000
+          }
+        },
+        "iron_mountains": {
+          "attack_by_role": {
+            "infantry": 1050,
+            "vehicle": 750,
+            "artillery": 1100,
+            "aircraft": 900,
+            "support": 1000,
+            "rail": 1000,
+            "fortification": 1000
+          },
+          "incoming_by_class": {
+            "soft": 800,
+            "hard": 900,
+            "air": 1000,
+            "structure": 1000
+          }
+        },
+        "dead_cities": {
+          "attack_by_role": {
+            "infantry": 1150,
+            "vehicle": 850,
+            "artillery": 1000,
+            "aircraft": 900,
+            "support": 1000,
+            "rail": 1000,
+            "fortification": 1000
+          },
+          "incoming_by_class": {
+            "soft": 750,
+            "hard": 900,
+            "air": 1000,
+            "structure": 1000
+          }
+        },
+        "black_forest": {
+          "attack_by_role": {
+            "infantry": 1150,
+            "vehicle": 750,
+            "artillery": 800,
+            "aircraft": 800,
+            "support": 1000,
+            "rail": 1000,
+            "fortification": 1000
+          },
+          "incoming_by_class": {
+            "soft": 800,
+            "hard": 900,
+            "air": 1000,
+            "structure": 1000
+          }
+        },
+        "frozen_lakes": {
+          "attack_by_role": {
+            "infantry": 1000,
+            "vehicle": 850,
+            "artillery": 900,
+            "aircraft": 1000,
+            "support": 1000,
+            "rail": 900,
+            "fortification": 1000
+          },
+          "incoming_by_class": {
+            "soft": 1100,
+            "hard": 1100,
+            "air": 1000,
+            "structure": 1000
+          }
+        },
+        "thermal_valleys": {
+          "attack_by_role": {
+            "infantry": 1050,
+            "vehicle": 1050,
+            "artillery": 1000,
+            "aircraft": 1000,
+            "support": 1000,
+            "rail": 1000,
+            "fortification": 1000
+          },
+          "incoming_by_class": {
+            "soft": 950,
+            "hard": 950,
+            "air": 1000,
+            "structure": 1000
+          }
+        }
+      }
+    }
+  },
+  "exploration": {
+    "algorithm": "map-1",
+    "size": 256,
+    "region_size": 32,
+    "spawn_spacing": 10,
+    "city_vision": 3,
+    "tile_meters": 1000,
+    "travel_permille": {
+      "frozen_plains": 1000,
+      "iron_mountains": 1800,
+      "dead_cities": 1400,
+      "black_forest": 1500,
+      "frozen_lakes": 1200,
+      "thermal_valleys": 1100
+    }
+  },
+  "npc": {
+    "algorithm": "npc-1",
+    "loot_priority": [
+      "components",
+      "credits",
+      "steel",
+      "fuel",
+      "food",
+      "coal",
+      "ore",
+      "oil"
+    ],
+    "camps": {
+      "raider_camp": {
+        "units": {
+          "frost_riflemen": 1
+        },
+        "growth_units": {
+          "frost_riflemen": 1
+        },
+        "maximum_stage": 4,
+        "growth_hours": 6,
+        "respawn_hours": 12,
+        "loot": {
+          "steel": 15,
+          "food": 10,
+          "credits": 5
+        }
+      },
+      "abandoned_depot": {
+        "units": {
+          "heavy_gunners": 1
+        },
+        "growth_units": {
+          "heavy_gunners": 1
+        },
+        "maximum_stage": 3,
+        "growth_hours": 12,
+        "respawn_hours": 18,
+        "loot": {
+          "components": 5,
+          "steel": 30,
+          "fuel": 20
+        }
+      },
+      "automaton_site": {
+        "units": {
+          "snowcrawler": 1
+        },
+        "growth_units": {
+          "snowcrawler": 1
+        },
+        "maximum_stage": 3,
+        "growth_hours": 18,
+        "respawn_hours": 24,
+        "loot": {
+          "components": 12,
+          "steel": 60,
+          "oil": 40
+        }
+      },
+      "industrial_colossus": {
+        "units": {
+          "mammoth": 3
+        },
+        "growth_units": {
+          "mammoth": 1
+        },
+        "maximum_stage": 1,
+        "growth_hours": 24,
+        "respawn_hours": 48,
+        "loot": {
+          "components": 60,
+          "steel": 300,
+          "credits": 120,
+          "food": 100
+        },
+        "cooperative": true
+      }
+    },
+    "raids": {
+      "grace_real_hours": 72,
+      "warning_real_hours": 6,
+      "interval_real_hours": 48,
+      "search_radius": 8,
+      "loot_permille": 100
+    }
+  },
+  "outposts": {
+    "algorithm": "outpost-1",
+    "crew": 4,
+    "crew_bulk_milli": 10000,
+    "reserve_real_hours": 24,
+    "startup_input_hours": 4,
+    "maximum_level": 20,
+    "definitions": {
+      "logistics": {
+        "cost": {
+          "steel": 30,
+          "components": 8
+        },
+        "inputs_per_hour": {
+          "oil": 25
+        },
+        "outputs_per_hour": {
+          "fuel": 20
+        },
+        "deposits": [],
+        "terrains": [],
+        "capacity": 12000,
+        "vision": 1,
+        "heating_coal_per_hour": 4
+      },
+      "military": {
+        "cost": {
+          "steel": 30,
+          "components": 8
+        },
+        "inputs_per_hour": {},
+        "outputs_per_hour": {
+          "credits": 4
+        },
+        "deposits": [],
+        "terrains": [],
+        "capacity": 4000,
+        "vision": 4,
+        "heating_coal_per_hour": 4
+      },
+      "mining": {
+        "cost": {
+          "steel": 30,
+          "components": 8
+        },
+        "inputs_per_hour": {},
+        "outputs_per_hour": {
+          "coal": 180,
+          "ore": 100
+        },
+        "deposits": [
+          "coal",
+          "ore"
+        ],
+        "terrains": [],
+        "capacity": 4000,
+        "vision": 1,
+        "heating_coal_per_hour": 4
+      },
+      "oil": {
+        "cost": {
+          "steel": 30,
+          "components": 8
+        },
+        "inputs_per_hour": {},
+        "outputs_per_hour": {
+          "oil": 80
+        },
+        "deposits": [
+          "oil"
+        ],
+        "terrains": [],
+        "capacity": 4000,
+        "vision": 1,
+        "heating_coal_per_hour": 4
+      },
+      "research": {
+        "cost": {
+          "steel": 30,
+          "components": 8
+        },
+        "inputs_per_hour": {
+          "steel": 8
+        },
+        "outputs_per_hour": {
+          "components": 2
+        },
+        "deposits": [],
+        "terrains": [
+          "dead_cities"
+        ],
+        "capacity": 4000,
+        "vision": 1,
+        "heating_coal_per_hour": 4,
+        "research_speed_permille": 100
+      },
+      "thermal": {
+        "cost": {
+          "steel": 30,
+          "components": 8
+        },
+        "inputs_per_hour": {},
+        "outputs_per_hour": {
+          "food": 60
+        },
+        "deposits": [],
+        "terrains": [
+          "thermal_valleys"
+        ],
+        "capacity": 4000,
+        "vision": 1,
+        "heating_coal_per_hour": 0
+      }
+    }
+  },
+  "research": {
+    "algorithm": "research-1",
+    "facility": "research_institute",
+    "output_cap_permille": 500,
+    "technologies": {
+      "coal_processing": {
+        "branch": "industrial",
+        "requires": [],
+        "facility_level": 1,
+        "cost": {
+          "steel": 10,
+          "components": 2,
+          "credits": 30
+        },
+        "seconds": 1200,
+        "faction": null,
+        "output_permille": {
+          "coal": 100
+        },
+        "unlock_units": []
+      },
+      "ore_sorting": {
+        "branch": "industrial",
+        "requires": [
+          "coal_processing"
+        ],
+        "facility_level": 1,
+        "cost": {
+          "steel": 10,
+          "components": 2,
+          "credits": 30
+        },
+        "seconds": 1200,
+        "faction": null,
+        "output_permille": {
+          "ore": 100
+        },
+        "unlock_units": []
+      },
+      "steel_alloys": {
+        "branch": "industrial",
+        "requires": [
+          "ore_sorting"
+        ],
+        "facility_level": 2,
+        "cost": {
+          "steel": 20,
+          "components": 4,
+          "credits": 60
+        },
+        "seconds": 2400,
+        "faction": null,
+        "output_permille": {
+          "steel": 100
+        },
+        "unlock_units": []
+      },
+      "precision_tools": {
+        "branch": "science",
+        "requires": [
+          "steel_alloys"
+        ],
+        "facility_level": 2,
+        "cost": {
+          "steel": 20,
+          "components": 4,
+          "credits": 60
+        },
+        "seconds": 2400,
+        "faction": null,
+        "output_permille": {
+          "components": 100
+        },
+        "unlock_units": []
+      },
+      "oil_distillation": {
+        "branch": "industrial",
+        "requires": [],
+        "facility_level": 1,
+        "cost": {
+          "steel": 10,
+          "components": 2,
+          "credits": 30
+        },
+        "seconds": 1200,
+        "faction": null,
+        "output_permille": {
+          "oil": 100
+        },
+        "unlock_units": []
+      },
+      "synthetic_fuel": {
+        "branch": "industrial",
+        "requires": [
+          "oil_distillation"
+        ],
+        "facility_level": 2,
+        "cost": {
+          "steel": 20,
+          "components": 4,
+          "credits": 60
+        },
+        "seconds": 2400,
+        "faction": null,
+        "output_permille": {
+          "fuel": 100
+        },
+        "unlock_units": []
+      },
+      "hydroponics": {
+        "branch": "science",
+        "requires": [],
+        "facility_level": 1,
+        "cost": {
+          "steel": 10,
+          "components": 2,
+          "credits": 30
+        },
+        "seconds": 1200,
+        "faction": null,
+        "output_permille": {
+          "food": 100
+        },
+        "unlock_units": []
+      },
+      "food_preservation": {
+        "branch": "science",
+        "requires": [
+          "hydroponics"
+        ],
+        "facility_level": 2,
+        "cost": {
+          "steel": 20,
+          "components": 4,
+          "credits": 60
+        },
+        "seconds": 2400,
+        "faction": null,
+        "output_permille": {
+          "food": 100
+        },
+        "unlock_units": []
+      },
+      "industrial_taxation": {
+        "branch": "science",
+        "requires": [
+          "precision_tools"
+        ],
+        "facility_level": 3,
+        "cost": {
+          "steel": 30,
+          "components": 6,
+          "credits": 90
+        },
+        "seconds": 3600,
+        "faction": null,
+        "output_permille": {
+          "credits": 100
+        },
+        "unlock_units": []
+      },
+      "armored_chassis": {
+        "branch": "military",
+        "requires": [
+          "steel_alloys"
+        ],
+        "facility_level": 2,
+        "cost": {
+          "steel": 20,
+          "components": 4,
+          "credits": 60
+        },
+        "seconds": 2400,
+        "faction": null,
+        "output_permille": {},
+        "unlock_units": [
+          "mammoth"
+        ]
+      },
+      "advanced_gunnery": {
+        "branch": "military",
+        "requires": [
+          "armored_chassis"
+        ],
+        "facility_level": 3,
+        "cost": {
+          "steel": 30,
+          "components": 6,
+          "credits": 90
+        },
+        "seconds": 3600,
+        "faction": null,
+        "output_permille": {},
+        "unlock_units": [
+          "colossus"
+        ]
+      },
+      "heavy_aviation": {
+        "branch": "military",
+        "requires": [
+          "precision_tools"
+        ],
+        "facility_level": 3,
+        "cost": {
+          "steel": 30,
+          "components": 6,
+          "credits": 90
+        },
+        "seconds": 3600,
+        "faction": null,
+        "output_permille": {},
+        "unlock_units": [
+          "iron_zeppelin"
+        ]
+      },
+      "consortium_engineering": {
+        "branch": "industrial",
+        "requires": [
+          "synthetic_fuel"
+        ],
+        "facility_level": 3,
+        "cost": {
+          "steel": 30,
+          "components": 6,
+          "credits": 90
+        },
+        "seconds": 3600,
+        "faction": "black_oil",
+        "output_permille": {
+          "fuel": 150
+        },
+        "unlock_units": [
+          "leviathan"
+        ]
+      },
+      "federation_arsenal": {
+        "branch": "military",
+        "requires": [
+          "armored_chassis"
+        ],
+        "facility_level": 3,
+        "cost": {
+          "steel": 30,
+          "components": 6,
+          "credits": 90
+        },
+        "seconds": 3600,
+        "faction": "iron_rail",
+        "output_permille": {},
+        "unlock_units": [
+          "dreadnought_train"
+        ]
+      },
+      "eternal_forge": {
+        "branch": "military",
+        "requires": [
+          "armored_chassis"
+        ],
+        "facility_level": 3,
+        "cost": {
+          "steel": 30,
+          "components": 6,
+          "credits": 90
+        },
+        "seconds": 3600,
+        "faction": "eternal_flame",
+        "output_permille": {},
+        "unlock_units": [
+          "flame_sentinel"
+        ]
+      },
+      "directorate_automation": {
+        "branch": "science",
+        "requires": [
+          "precision_tools"
+        ],
+        "facility_level": 3,
+        "cost": {
+          "steel": 30,
+          "components": 6,
+          "credits": 90
+        },
+        "seconds": 3600,
+        "faction": "foundry",
+        "output_permille": {
+          "components": 150
+        },
+        "unlock_units": [
+          "atlas_automaton"
+        ]
+      },
+      "layered_insulation": {
+        "branch": "thermal",
+        "requires": [],
+        "facility_level": 1,
+        "cost": {
+          "steel": 10,
+          "components": 2,
+          "credits": 30
+        },
+        "seconds": 1200,
+        "modifiers": {
+          "insulation_centi": 100
+        }
+      },
+      "generator_calibration": {
+        "branch": "thermal",
+        "requires": [],
+        "facility_level": 1,
+        "cost": {
+          "steel": 10,
+          "components": 2,
+          "credits": 30
+        },
+        "seconds": 1200,
+        "modifiers": {
+          "generator_coal_reduction_permille": 50
+        }
+      },
+      "sealed_mains": {
+        "branch": "thermal",
+        "requires": [
+          "layered_insulation"
+        ],
+        "facility_level": 1,
+        "cost": {
+          "steel": 10,
+          "components": 2,
+          "credits": 30
+        },
+        "seconds": 1200,
+        "modifiers": {
+          "utility_coal_reduction_permille": 100
+        }
+      },
+      "heat_recovery": {
+        "branch": "thermal",
+        "requires": [
+          "generator_calibration"
+        ],
+        "facility_level": 2,
+        "cost": {
+          "steel": 20,
+          "components": 4,
+          "credits": 60
+        },
+        "seconds": 2400,
+        "modifiers": {
+          "generator_coal_reduction_permille": 100
+        }
+      },
+      "thermal_mass": {
+        "branch": "thermal",
+        "requires": [
+          "layered_insulation"
+        ],
+        "facility_level": 2,
+        "cost": {
+          "steel": 20,
+          "components": 4,
+          "credits": 60
+        },
+        "seconds": 2400,
+        "modifiers": {
+          "insulation_centi": 200
+        }
+      },
+      "closed_cycle_heating": {
+        "branch": "thermal",
+        "requires": [
+          "heat_recovery",
+          "sealed_mains"
+        ],
+        "facility_level": 3,
+        "cost": {
+          "steel": 30,
+          "components": 6,
+          "credits": 90
+        },
+        "seconds": 3600,
+        "modifiers": {
+          "generator_coal_reduction_permille": 50,
+          "utility_coal_reduction_permille": 50
+        }
+      },
+      "scientific_method": {
+        "branch": "science",
+        "requires": [],
+        "facility_level": 1,
+        "cost": {
+          "steel": 10,
+          "components": 2,
+          "credits": 30
+        },
+        "seconds": 1200,
+        "modifiers": {
+          "research_speed_permille": 100
+        }
+      },
+      "parallel_analysis": {
+        "branch": "science",
+        "requires": [
+          "scientific_method",
+          "precision_tools"
+        ],
+        "facility_level": 2,
+        "cost": {
+          "steel": 20,
+          "components": 4,
+          "credits": 60
+        },
+        "seconds": 2400,
+        "modifiers": {
+          "research_speed_permille": 100
+        }
+      },
+      "cargo_packing": {
+        "branch": "logistics",
+        "requires": [],
+        "facility_level": 1,
+        "cost": {
+          "steel": 10,
+          "components": 2,
+          "credits": 30
+        },
+        "seconds": 1200,
+        "modifiers": {
+          "mission_cargo_permille": 100
+        },
+        "unlock_units": []
+      },
+      "reinforced_frames": {
+        "branch": "logistics",
+        "requires": [
+          "cargo_packing"
+        ],
+        "facility_level": 2,
+        "cost": {
+          "steel": 20,
+          "components": 4,
+          "credits": 60
+        },
+        "seconds": 2400,
+        "modifiers": {
+          "mission_cargo_permille": 100
+        },
+        "unlock_units": []
+      },
+      "expedition_engines": {
+        "branch": "logistics",
+        "requires": [],
+        "facility_level": 1,
+        "cost": {
+          "steel": 10,
+          "components": 2,
+          "credits": 30
+        },
+        "seconds": 1200,
+        "modifiers": {
+          "mission_speed_permille": 100
+        },
+        "unlock_units": []
+      },
+      "winter_lubricants": {
+        "branch": "logistics",
+        "requires": [
+          "expedition_engines"
+        ],
+        "facility_level": 2,
+        "cost": {
+          "steel": 20,
+          "components": 4,
+          "credits": 60
+        },
+        "seconds": 2400,
+        "modifiers": {
+          "mission_speed_permille": 50
+        },
+        "unlock_units": []
+      },
+      "fuel_injection": {
+        "branch": "logistics",
+        "requires": [
+          "oil_distillation"
+        ],
+        "facility_level": 1,
+        "cost": {
+          "steel": 10,
+          "components": 2,
+          "credits": 30
+        },
+        "seconds": 1200,
+        "modifiers": {
+          "mission_fuel_reduction_permille": 50
+        },
+        "unlock_units": []
+      },
+      "expedition_refining": {
+        "branch": "logistics",
+        "requires": [
+          "synthetic_fuel"
+        ],
+        "facility_level": 2,
+        "cost": {
+          "steel": 20,
+          "components": 4,
+          "credits": 60
+        },
+        "seconds": 2400,
+        "modifiers": {
+          "mission_fuel_reduction_permille": 50
+        },
+        "unlock_units": []
+      },
+      "heated_transmissions": {
+        "branch": "logistics",
+        "requires": [
+          "winter_lubricants"
+        ],
+        "facility_level": 2,
+        "cost": {
+          "steel": 20,
+          "components": 4,
+          "credits": 60
+        },
+        "seconds": 2400,
+        "modifiers": {
+          "mission_frost_resistance": 10
+        },
+        "unlock_units": []
+      },
+      "supply_doctrine": {
+        "branch": "logistics",
+        "requires": [
+          "reinforced_frames",
+          "expedition_refining"
+        ],
+        "facility_level": 3,
+        "cost": {
+          "steel": 30,
+          "components": 6,
+          "credits": 90
+        },
+        "seconds": 3600,
+        "modifiers": {
+          "mission_cargo_permille": 50,
+          "mission_fuel_reduction_permille": 50
+        },
+        "unlock_units": []
+      },
+      "field_optics": {
+        "branch": "intelligence",
+        "requires": [],
+        "facility_level": 1,
+        "cost": {
+          "steel": 10,
+          "components": 2,
+          "credits": 30
+        },
+        "seconds": 1200,
+        "modifiers": {
+          "mission_vision_tiles": 1
+        },
+        "unlock_units": []
+      },
+      "recon_aeronautics": {
+        "branch": "intelligence",
+        "requires": [
+          "field_optics"
+        ],
+        "facility_level": 1,
+        "cost": {
+          "steel": 10,
+          "components": 2,
+          "credits": 30
+        },
+        "seconds": 1200,
+        "modifiers": {},
+        "unlock_units": [
+          "scout_balloon"
+        ]
+      },
+      "interceptor_radar": {
+        "branch": "intelligence",
+        "requires": [
+          "recon_aeronautics",
+          "precision_tools"
+        ],
+        "facility_level": 2,
+        "cost": {
+          "steel": 20,
+          "components": 4,
+          "credits": 60
+        },
+        "seconds": 2400,
+        "modifiers": {},
+        "unlock_units": [
+          "frosthawk"
+        ]
+      },
+      "weather_recon": {
+        "branch": "intelligence",
+        "requires": [
+          "field_optics"
+        ],
+        "facility_level": 1,
+        "cost": {
+          "steel": 10,
+          "components": 2,
+          "credits": 30
+        },
+        "seconds": 1200,
+        "modifiers": {
+          "mission_frost_resistance": 5
+        },
+        "unlock_units": []
+      },
+      "storm_navigation": {
+        "branch": "intelligence",
+        "requires": [
+          "weather_recon"
+        ],
+        "facility_level": 2,
+        "cost": {
+          "steel": 20,
+          "components": 4,
+          "credits": 60
+        },
+        "seconds": 2400,
+        "modifiers": {
+          "mission_frost_resistance": 5
+        },
+        "unlock_units": []
+      },
+      "field_encryption": {
+        "branch": "intelligence",
+        "requires": [
+          "scientific_method"
+        ],
+        "facility_level": 2,
+        "cost": {
+          "steel": 20,
+          "components": 4,
+          "credits": 60
+        },
+        "seconds": 2400,
+        "modifiers": {
+          "mission_speed_permille": 50
+        },
+        "unlock_units": []
+      },
+      "long_range_radio": {
+        "branch": "intelligence",
+        "requires": [
+          "field_optics"
+        ],
+        "facility_level": 2,
+        "cost": {
+          "steel": 20,
+          "components": 4,
+          "credits": 60
+        },
+        "seconds": 2400,
+        "modifiers": {
+          "mission_vision_tiles": 1
+        },
+        "unlock_units": []
+      },
+      "telemetry_analysis": {
+        "branch": "intelligence",
+        "requires": [
+          "long_range_radio",
+          "parallel_analysis"
+        ],
+        "facility_level": 3,
+        "cost": {
+          "steel": 30,
+          "components": 6,
+          "credits": 90
+        },
+        "seconds": 3600,
+        "modifiers": {
+          "research_speed_permille": 50
+        },
+        "unlock_units": []
+      }
+    }
+  },
+  "faction_rules": {
+    "black_oil": {
+      "output_permille": {
+        "fuel": 100
+      },
+      "insulation_centi": -200,
+      "stationed_fuel_reduction_permille": 100,
+      "mission_fuel_reduction_permille": 100,
+      "armor_permille": 1100
+    },
+    "iron_rail": {
+      "mission_cargo_permille": 150,
+      "mission_speed_permille": -100
+    },
+    "eternal_flame": {
+      "frost_resistance": 10,
+      "infantry_attack_permille": 1100,
+      "morale_loss_permille": 900,
+      "research_speed_permille": -100
+    },
+    "foundry": {
+      "output_permille": {
+        "ore": 100,
+        "steel": 100,
+        "components": 100
+      },
+      "research_speed_permille": 100,
+      "recruitment_cost_permille": 100
+    }
+  },
+  "commanders": {
+    "algorithm": "commanders-1",
+    "rotation_hours": 24,
+    "candidate_slots": 3,
+    "roster_limit": 12,
+    "maximum_level": 50,
+    "recovery_hours": 6,
+    "release_hours": 24,
+    "skills": {
+      "warfare_training": {
+        "attribute": "warfare",
+        "required_level": 2,
+        "maximum_rank": 5,
+        "points_per_rank": 2
+      },
+      "engineering_training": {
+        "attribute": "engineering",
+        "required_level": 2,
+        "maximum_rank": 5,
+        "points_per_rank": 2
+      },
+      "logistics_training": {
+        "attribute": "logistics",
+        "required_level": 2,
+        "maximum_rank": 5,
+        "points_per_rank": 2
+      },
+      "leadership_training": {
+        "attribute": "leadership",
+        "required_level": 2,
+        "maximum_rank": 5,
+        "points_per_rank": 2
+      },
+      "survival_training": {
+        "attribute": "survival",
+        "required_level": 2,
+        "maximum_rank": 5,
+        "points_per_rank": 2
+      },
+      "intelligence_training": {
+        "attribute": "intelligence",
+        "required_level": 2,
+        "maximum_rank": 5,
+        "points_per_rank": 2
+      }
+    },
+    "equipment": {
+      "field_rifle": {
+        "slot": "weapon",
+        "rarity": "common",
+        "attributes": {
+          "warfare": 4
+        },
+        "cost": {
+          "steel": 10,
+          "components": 2,
+          "credits": 10
+        }
+      },
+      "engineers_tools": {
+        "slot": "equipment",
+        "rarity": "common",
+        "attributes": {
+          "engineering": 4
+        },
+        "cost": {
+          "steel": 10,
+          "components": 2,
+          "credits": 10
+        }
+      },
+      "supply_radio": {
+        "slot": "radio",
+        "rarity": "common",
+        "attributes": {
+          "logistics": 4
+        },
+        "cost": {
+          "steel": 10,
+          "components": 2,
+          "credits": 10
+        }
+      },
+      "command_medal": {
+        "slot": "medal",
+        "rarity": "common",
+        "attributes": {
+          "leadership": 4
+        },
+        "cost": {
+          "steel": 10,
+          "components": 2,
+          "credits": 10
+        }
+      },
+      "winter_coat": {
+        "slot": "armor",
+        "rarity": "common",
+        "attributes": {
+          "survival": 4
+        },
+        "cost": {
+          "steel": 10,
+          "components": 2,
+          "credits": 10
+        }
+      },
+      "survey_helmet": {
+        "slot": "helmet",
+        "rarity": "common",
+        "attributes": {
+          "intelligence": 4
+        },
+        "cost": {
+          "steel": 10,
+          "components": 2,
+          "credits": 10
+        }
+      }
+    }
+  }
+}

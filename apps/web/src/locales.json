@@ -279,7 +279,17 @@
         "research_capacity": "Finish or cancel the active research first.",
         "research_prerequisites": "Complete the required technologies and institute level.",
         "research_facility_unavailable": "The research institute cannot operate. Check workforce, heat, power and condition.",
-        "unit_research_locked": "Complete the required technology before recruiting this unit."
+        "unit_research_locked": "Complete the required technology before recruiting this unit.",
+        "commanders_not_active": "Commanders are not enabled in this server’s rules.",
+        "commander_not_found": "Commander not found.",
+        "commander_candidate_expired": "The candidate is no longer available. Refresh the list.",
+        "commander_already_recruited": "This candidate has already joined your roster.",
+        "commander_roster_full": "Your commander roster is full.",
+        "commander_army_deployed": "Wait for the assigned army to return before changing this commander.",
+        "commander_role_occupied": "Another commander already holds this assignment.",
+        "commander_action_unavailable": "Check the commander’s condition, skill points and free equipment.",
+        "commander_workshop_required": "An operating city workshop is required.",
+        "commander_crafting_unavailable": "Check recipe prerequisites, resource stocks and item capacity."
       },
       "survivalUI": {
         "title": "Survival and production",
@@ -893,6 +903,109 @@
         "armor_permille": "Unit armor {{value}}%",
         "infantry_attack_permille": "Infantry attack {{value}}%",
         "morale_loss_permille": "Combat morale loss {{value}}%"
+      },
+      "commanderUI": {
+        "title": "Commanders",
+        "explanation": "Recruit rotating candidates with real credits. A commander serves one role at a time. Skills and equipped items improve bounded attributes; defeat causes temporary recovery, never permanent death. Army travel capabilities are fixed at dispatch.",
+        "level": "Level {{level}} · XP {{xp}}",
+        "recovery": "Recovery remaining (real time): {{time}}",
+        "deployed": "This commander is travelling with an army. Assignment, skills and equipment are locked until the army returns.",
+        "attack": "Army attack +{{percent}}%",
+        "industryBonus": "Industrial output +{{percent}}% while the assigned buildings operate.",
+        "researchBonus": "Research speed +{{percent}}% while the institute operates; the total speed cap still applies.",
+        "assignment": "Commander assignment",
+        "unassigned": "No assignment",
+        "assign": "Apply assignment",
+        "points": "Unspent skill points: {{count}}",
+        "skillRank": "Rank {{rank}} / {{max}} · requires level {{level}}",
+        "skillEffect": "{{attribute}} +{{points}} per rank",
+        "learn": "Learn skill",
+        "equipment": "Equipped items",
+        "empty": "Empty slot",
+        "chooseItem": "Item for {{slot}}",
+        "choose": "Choose an item",
+        "equip": "Equip item",
+        "unequip": "Return to inventory",
+        "candidates": "Current candidates",
+        "rotation": "Next candidate rotation (real time): {{time}}",
+        "recruited": "Already recruited",
+        "acquire": "Recruit commander",
+        "roster": "Your commanders: {{count}} / {{max}}",
+        "noCommanders": "Recruit a candidate to begin building your roster.",
+        "crafting": "Equipment workshop",
+        "craftingExplanation": "An operating city workshop crafts one item immediately using the listed resources. Equipping removes an item from free inventory; replacements and unequipping return the old item.",
+        "workshopRequired": "Build and supply an operating workshop before crafting equipment.",
+        "inStock": "Free inventory: {{count}}",
+        "craft": "Craft one item",
+        "preview": "Commander progression preview",
+        "battleRecord": "Commander at this battle",
+        "battleProgress": "XP gained: {{xp}} · level {{before}} → {{after}}",
+        "availableResources": "Resources available for orders",
+        "currentRole": "Current assignment: {{role}}",
+        "travelEffects": "This commander’s travel bonuses for new missions"
+      },
+      "commanderAttributes": {
+        "warfare": "Warfare",
+        "engineering": "Engineering",
+        "logistics": "Logistics",
+        "leadership": "Leadership",
+        "survival": "Survival",
+        "intelligence": "Intelligence"
+      },
+      "commanderSkills": {
+        "warfare_training": "Training: Warfare",
+        "engineering_training": "Training: Engineering",
+        "logistics_training": "Training: Logistics",
+        "leadership_training": "Training: Leadership",
+        "survival_training": "Training: Survival",
+        "intelligence_training": "Training: Intelligence"
+      },
+      "commanderRarities": {
+        "common": "Common",
+        "uncommon": "Uncommon",
+        "rare": "Rare",
+        "epic": "Epic",
+        "legendary": "Legendary",
+        "mythic": "Mythic"
+      },
+      "commanderSlots": {
+        "armor": "Armor",
+        "weapon": "Weapon",
+        "helmet": "Helmet",
+        "radio": "Radio",
+        "medal": "Medal",
+        "equipment": "Equipment"
+      },
+      "commanderItems": {
+        "field_rifle": "Field rifle",
+        "engineers_tools": "Engineer’s tools",
+        "supply_radio": "Supply radio",
+        "command_medal": "Command medal",
+        "winter_coat": "Winter coat",
+        "survey_helmet": "Survey helmet"
+      },
+      "commanderNames": {
+        "candidate_0": "Ash",
+        "candidate_1": "Beacon",
+        "candidate_2": "Cinder",
+        "candidate_3": "Drift",
+        "candidate_4": "Ember",
+        "candidate_5": "Flint",
+        "candidate_6": "Gauge",
+        "candidate_7": "Hearth",
+        "candidate_8": "Kestrel",
+        "candidate_9": "Lantern",
+        "candidate_10": "Rivet",
+        "candidate_11": "Warden"
+      },
+      "commanderConditions": {
+        "ready": "Ready for duty",
+        "wounded": "Wounded",
+        "captured": "Captured"
+      },
+      "commanderRoles": {
+        "industry": "Industrial supervisor",
+        "research": "Research director"
       }
     }
   },
@@ -1176,7 +1289,17 @@
         "research_capacity": "Najpierw ukończ lub anuluj aktywne badania.",
         "research_prerequisites": "Ukończ wymagane technologie i rozbuduj instytut.",
         "research_facility_unavailable": "Instytut nie działa. Sprawdź pracowników, ciepło, energię i stan.",
-        "unit_research_locked": "Zbadaj wymaganą technologię przed rekrutacją tej jednostki."
+        "unit_research_locked": "Zbadaj wymaganą technologię przed rekrutacją tej jednostki.",
+        "commanders_not_active": "Dowódcy nie są aktywni w zasadach tego serwera.",
+        "commander_not_found": "Nie znaleziono dowódcy.",
+        "commander_candidate_expired": "Kandydat nie jest już dostępny. Odśwież listę.",
+        "commander_already_recruited": "Ten kandydat jest już w twojej kadrze.",
+        "commander_roster_full": "Osiągnięto limit dowódców.",
+        "commander_army_deployed": "Przed zmianą dowódcy poczekaj na powrót przydzielonej armii.",
+        "commander_role_occupied": "Ten przydział zajmuje już inny dowódca.",
+        "commander_action_unavailable": "Sprawdź stan dowódcy, punkty umiejętności i wolne wyposażenie.",
+        "commander_workshop_required": "Wymagany jest działający warsztat miejski.",
+        "commander_crafting_unavailable": "Sprawdź wymagania receptury, zasoby i pojemność ekwipunku."
       },
       "survivalUI": {
         "title": "Przetrwanie i produkcja",
@@ -1790,6 +1913,109 @@
         "armor_permille": "Pancerz jednostek {{value}}%",
         "infantry_attack_permille": "Atak piechoty {{value}}%",
         "morale_loss_permille": "Spadek morale w walce {{value}}%"
+      },
+      "commanderUI": {
+        "title": "Dowódcy",
+        "explanation": "Pozyskuj rotujących kandydatów za rzeczywiste kredyty. Dowódca pełni jedną rolę naraz. Umiejętności i wyposażenie rozwijają ograniczone atrybuty; porażka oznacza czasowe leczenie, nigdy trwałą śmierć. Zdolności podróży armii są zapisywane przy wysłaniu.",
+        "level": "Poziom {{level}} · PD {{xp}}",
+        "recovery": "Pozostały czas powrotu do służby (rzeczywisty): {{time}}",
+        "deployed": "Dowódca podróżuje z armią. Przydział, umiejętności i wyposażenie pozostają zablokowane do jej powrotu.",
+        "attack": "Atak armii +{{percent}}%",
+        "industryBonus": "Produkcja przemysłowa +{{percent}}% podczas działania przydzielonych budynków.",
+        "researchBonus": "Szybkość badań +{{percent}}% podczas działania instytutu; łączny limit premii nadal obowiązuje.",
+        "assignment": "Przydział dowódcy",
+        "unassigned": "Bez przydziału",
+        "assign": "Zastosuj przydział",
+        "points": "Niewydane punkty umiejętności: {{count}}",
+        "skillRank": "Ranga {{rank}} / {{max}} · wymagany poziom {{level}}",
+        "skillEffect": "{{attribute}} +{{points}} za rangę",
+        "learn": "Naucz umiejętności",
+        "equipment": "Założone wyposażenie",
+        "empty": "Pusty slot",
+        "chooseItem": "Przedmiot: {{slot}}",
+        "choose": "Wybierz przedmiot",
+        "equip": "Załóż przedmiot",
+        "unequip": "Zwróć do ekwipunku",
+        "candidates": "Aktualni kandydaci",
+        "rotation": "Następna rotacja kandydatów (czas rzeczywisty): {{time}}",
+        "recruited": "Już pozyskano",
+        "acquire": "Pozyskaj dowódcę",
+        "roster": "Twoi dowódcy: {{count}} / {{max}}",
+        "noCommanders": "Pozyskaj kandydata, aby rozpocząć rozwój kadry.",
+        "crafting": "Warsztat wyposażenia",
+        "craftingExplanation": "Działający warsztat miejski natychmiast wytwarza jeden przedmiot za podane zasoby. Założenie usuwa go z wolnego ekwipunku; wymiana i zdjęcie zwracają poprzedni przedmiot.",
+        "workshopRequired": "Wybuduj i zaopatrz działający warsztat przed wytwarzaniem wyposażenia.",
+        "inStock": "Wolny ekwipunek: {{count}}",
+        "craft": "Wytwórz jeden przedmiot",
+        "preview": "Podgląd rozwoju dowódców",
+        "battleRecord": "Dowódca w tej bitwie",
+        "battleProgress": "Zdobyte PD: {{xp}} · poziom {{before}} → {{after}}",
+        "availableResources": "Zasoby dostępne na rozkazy",
+        "currentRole": "Aktualny przydział: {{role}}",
+        "travelEffects": "Premie podróży tego dowódcy dla nowych wypraw"
+      },
+      "commanderAttributes": {
+        "warfare": "Walka",
+        "engineering": "Inżynieria",
+        "logistics": "Logistyka",
+        "leadership": "Dowodzenie",
+        "survival": "Przetrwanie",
+        "intelligence": "Wywiad"
+      },
+      "commanderSkills": {
+        "warfare_training": "Szkolenie: Walka",
+        "engineering_training": "Szkolenie: Inżynieria",
+        "logistics_training": "Szkolenie: Logistyka",
+        "leadership_training": "Szkolenie: Dowodzenie",
+        "survival_training": "Szkolenie: Przetrwanie",
+        "intelligence_training": "Szkolenie: Wywiad"
+      },
+      "commanderRarities": {
+        "common": "Zwykły",
+        "uncommon": "Niezwykły",
+        "rare": "Rzadki",
+        "epic": "Epicki",
+        "legendary": "Legendarny",
+        "mythic": "Mityczny"
+      },
+      "commanderSlots": {
+        "armor": "Pancerz",
+        "weapon": "Broń",
+        "helmet": "Hełm",
+        "radio": "Radio",
+        "medal": "Medal",
+        "equipment": "Wyposażenie"
+      },
+      "commanderItems": {
+        "field_rifle": "Karabin polowy",
+        "engineers_tools": "Narzędzia inżyniera",
+        "supply_radio": "Radio zaopatrzeniowe",
+        "command_medal": "Medal dowodzenia",
+        "winter_coat": "Płaszcz zimowy",
+        "survey_helmet": "Hełm pomiarowy"
+      },
+      "commanderNames": {
+        "candidate_0": "Popiół",
+        "candidate_1": "Latarnia",
+        "candidate_2": "Żar",
+        "candidate_3": "Zamieć",
+        "candidate_4": "Iskra",
+        "candidate_5": "Krzemień",
+        "candidate_6": "Wskaźnik",
+        "candidate_7": "Palenisko",
+        "candidate_8": "Pustułka",
+        "candidate_9": "Światło",
+        "candidate_10": "Nit",
+        "candidate_11": "Strażnik"
+      },
+      "commanderConditions": {
+        "ready": "Gotowy do służby",
+        "wounded": "Ranny",
+        "captured": "W niewoli"
+      },
+      "commanderRoles": {
+        "industry": "Nadzór przemysłu",
+        "research": "Kierowanie badaniami"
       }
     }
   }

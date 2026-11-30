@@ -25,6 +25,8 @@ def preview():
 
 
 def prepared(operator, *, roster_limit=12):
+    if roster_limit == 12:
+        return setup(operator, ruleset='commanders-1')
     catalog = preview()
     if roster_limit != 12:
         data = catalog.model_dump(exclude_unset=True)
@@ -48,6 +50,7 @@ def acquire(operator, wid, candidate, key=None):
 
 def test_acquisition_cost_receipt_validation_and_owner_only_reads():
     assert catalog_id(load_catalog('research-posts-1')) == 'b9f9724c532e4e982cc9c52c8bcbaf21ee0058f579883b4545a33847782ccc50'
+    assert load_catalog('commanders-1').commanders == rules()
     with player(admin=True) as operator, player() as stranger:
         wid, cid = prepared(operator, roster_limit=1)
         before = listing(operator, wid)
@@ -117,7 +120,9 @@ def test_inactive_world_and_missing_workshop_do_not_allow_item_creation():
     with player(admin=True) as operator:
         old, _ = setup(operator)
         assert operator.get(f'/api/v1/worlds/{old}/commanders').json()['detail'] == 'commanders_not_active'
+        assert not operator.get(f'/api/v1/worlds/{old}/city').json()['commanders_available']
         wid, cid = prepared(operator)
+        assert operator.get(f'/api/v1/worlds/{wid}/city').json()['commanders_available']
         crafted = command(operator, f'/{wid}/equipment/craft', {'item': 'field_rifle'})
         assert crafted.status_code == 409 and crafted.json()['detail'] == 'commander_workshop_required'
         with sessions() as db:

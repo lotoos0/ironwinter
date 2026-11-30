@@ -49,7 +49,10 @@ def research_speed_bonus(state: State, catalog: Catalog, *, include_support: boo
     support = state.research_support_permille if include_support else 0
     if not 0 <= support <= 300:
         raise ValueError("Invalid research outpost support")
-    return max(-200, min(500, bonus + catalog.faction_profile(state.faction).research_speed_permille + support))
+    if type(state.commander_research_permille) is not int or not 0 <= state.commander_research_permille <= 200:
+        raise ValueError("Invalid commander research support")
+    return max(-200, min(500, bonus + catalog.faction_profile(state.faction).research_speed_permille
+                        + support + state.commander_research_permille))
 
 
 def research_factor(state: State, catalog: Catalog, plot: int) -> int:

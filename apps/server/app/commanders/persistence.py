@@ -23,6 +23,12 @@ def own(db: Session, world: World, city: City, identifier: UUID) -> Commander:
     return row
 
 
+def assigned(db: Session, world: World, city: City, army_id: UUID) -> Commander | None:
+    return db.scalar(select(Commander).where(Commander.world_id == world.id,
+        Commander.city_id == city.id, Commander.account_id == city.account_id,
+        Commander.catalog_id == world.catalog_id, Commander.role == "army", Commander.army_id == army_id))
+
+
 def load(row: Commander, rules: CommanderRules) -> engine.Commander:
     state = engine.Commander(row.id, row.rarity, dict(row.base_attributes), row.experience,
         dict(row.skills), dict(row.equipment), cast(Role | None, row.role),

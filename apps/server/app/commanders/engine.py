@@ -168,6 +168,28 @@ def army_attack(commander: Commander, rules: CommanderRules, game_us: int) -> in
     return 1000 + min(250, 2 * values["warfare"] + values["leadership"] // 2)
 
 
+def army_travel(commander: Commander, rules: CommanderRules, game_us: int) -> dict[str, int]:
+    validate(commander, rules)
+    values = dict.fromkeys(ATTRIBUTES, 0)
+    if ready(commander, game_us) and commander.role == "army":
+        values = attributes(commander, rules)
+    return {"cargo_permille": 2 * values["logistics"],
+        "fuel_reduction_permille": values["engineering"],
+        "speed_permille": values["intelligence"],
+        "vision_tiles": values["intelligence"] // 40,
+        "frost_resistance": values["survival"] // 5}
+
+
+def civic_effects(commander: Commander, rules: CommanderRules, game_us: int) -> dict[str, int]:
+    validate(commander, rules)
+    values = attributes(commander, rules)
+    available = ready(commander, game_us)
+    return {"industrial_output_permille": min(200, 2 * values["engineering"] + values["leadership"] // 2)
+            if available and commander.role == "industry" else 0,
+        "research_speed_permille": min(200, 2 * values["intelligence"] + values["engineering"] // 2)
+            if available and commander.role == "research" else 0}
+
+
 def validate_inventory(inventory: dict[str, int], rules: CommanderRules) -> None:
     if (not set(inventory) <= set(rules.equipment)
             or any(type(v) is not int or not 0 <= v <= 10000 for v in inventory.values())):
