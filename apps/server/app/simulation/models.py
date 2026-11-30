@@ -17,7 +17,7 @@ class Job(Base):
                              ["plots.world_id", "plots.city_id", "plots.number"]),
         CheckConstraint("status IN ('active','completed','cancelled')", name="job_status"),
         CheckConstraint("target_level BETWEEN 1 AND 20 AND due_us > started_us", name="job_bounds"),
-        CheckConstraint("kind IN ('construction','repair','recruitment','research')", name="job_kind"),
+        CheckConstraint("kind IN ('construction','repair','recruitment','research','rail','rail_repair')", name="job_kind"),
         CheckConstraint("remaining_work_us IS NULL OR remaining_work_us >= 0", name="job_work"),
         Index("ix_jobs_active_plot", "world_id", "city_id", "plot_number", unique=True,
               postgresql_where=text("status = 'active' AND kind IN ('construction','repair')")),
@@ -33,6 +33,9 @@ class Job(Base):
         Index("ix_jobs_technology", "world_id", "city_id", "technology", unique=True,
               postgresql_where=text("kind = 'research' AND status IN ('active','completed')")),
         Index("ix_jobs_world_id", "world_id", "id", unique=True),
+        Index("ix_jobs_world_city_id", "world_id", "city_id", "id", unique=True),
+        Index("ix_jobs_active_rail", "world_id", "city_id", "plot_number", unique=True,
+              postgresql_where=text("status = 'active' AND kind IN ('rail','rail_repair')")),
     )
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
     world_id: Mapped[UUID]

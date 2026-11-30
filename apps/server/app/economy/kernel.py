@@ -135,22 +135,25 @@ def settle_economy_timeline(db: Session, world: World, city: City, catalog: Cata
             assert plot is not None
             if job.kind == "recruitment":
                 complete_recruitment(db, city, job, order.completed_us)
+            elif job.kind in {'rail', 'rail_repair'}:
+                from app.logistics.work import complete
+                complete(db, world, city, job, order.completed_us)
             elif job.kind != "research":
                 plot.level = order.target_level
             job.status, job.due_us = "completed", order.completed_us
             clock.revision += 1
             db.add(Outbox(world_id=world.id, account_id=city.account_id, revision=clock.revision,
-                          kind={"repair": "repair_completed", "recruitment": "recruitment_completed", "research": "research_completed"}.get(job.kind, "construction_completed"),
+                          kind={"repair": "repair_completed", "recruitment": "recruitment_completed", "research": "research_completed", "rail": "rail_completed", "rail_repair": "rail_completed"}.get(job.kind, "construction_completed"),
                           payload={"entity_id": str(job.id)}, published=False))
         else:
             # An estimate while staffed; a paused order wakes at the next hourly
             # allocation boundary. Completion is decided by remaining work only.
-            factor = state.plan.operating_factors.get(job.plot_number, FACTOR) if job.kind in {"recruitment", "research"} else FACTOR
+            factor = state.plan.operating_factors.get(job.plot_number, FACTOR) if job.kind in {"recruitment", "research", "rail", "rail_repair"} else FACTOR
             if job.kind == "research":
                 factor = research_factor(state, catalog, job.plot_number)
             estimate = (state.plan.end_us - state.time_us if order.paused_reason or factor == 0 else
                         ceil_div(order.remaining_work_us * FACTOR - order.work_residual, factor))
-            if job.kind in {"recruitment", "research"}:
+            if job.kind in {"recruitment", "research", "rail", "rail_repair"}:
                 estimate = min(estimate, state.plan.end_us - state.time_us)
             job.due_us = max(job.started_us + 1, state.time_us + estimate)
         for event in events:

@@ -91,7 +91,7 @@ def start_repair(db: Session, world: World, account_id: UUID, body: RepairComman
                                      Job.plot_number == body.plot, Job.status == "active", Job.kind.in_(["construction", "repair"]))):
         raise HTTPException(409, "plot_busy")
     active = db.scalar(select(func.count()).select_from(Job).where(
-        Job.world_id == world.id, Job.city_id == city.id, Job.status == "active", Job.kind.in_(["construction", "repair"]))) or 0
+        Job.world_id == world.id, Job.city_id == city.id, Job.status == "active", Job.kind.in_(["construction", "repair", "rail", "rail_repair"]))) or 0
     if active >= construction_capacity(catalog, city, plots_for(db, city)):
         raise HTTPException(409, "construction_capacity")
     repair = repair_quote(catalog, plot)

@@ -69,7 +69,7 @@ def research_factor(state: State, catalog: Catalog, plot: int) -> int:
 
 def assign_work(state: State, catalog: Catalog, orders: list[WorkOrder], trace: Trace) -> list[tuple[WorkOrder, int]]:
     active = active_orders(orders)
-    construction_count = sum(order.kind in {"construction", "repair"} for order in active)
+    construction_count = sum(order.kind in {"construction", "repair", "rail", "rail_repair"} for order in active)
     training = {order.identifier: catalog.military.units[order.unit].training_workers for order in active
                 if order.kind == "recruitment" and catalog.military and order.unit}
     if state.construction_jobs != construction_count or state.training_workers != training:
@@ -110,6 +110,20 @@ def assign_work(state: State, catalog: Catalog, orders: list[WorkOrder], trace: 
                 order.paused_reason = None
                 running.append((order, plan.operating_factors[order.plot]))
             continue
+        if order.kind in {'rail', 'rail_repair'}:
+            building = next((b for b in state.buildings if b.number == order.plot
+                             and b.kind == order.building), None)
+            if building is None or building.level < order.target_level:
+                order.paused_reason = 'prerequisites'
+            elif available < required:
+                order.paused_reason = 'workforce'
+            elif plan.operating_factors.get(order.plot, 0) == 0:
+                order.paused_reason = 'facility'
+            else:
+                order.paused_reason = None
+                available -= required
+                running.append((order, plan.operating_factors[order.plot]))
+            continue
         definition = catalog.buildings[order.building]
         if order.kind == "construction" and any(levels[parent] < level for parent, level in definition.requires.items()):
             order.paused_reason = "prerequisites"
@@ -123,6 +137,11 @@ def assign_work(state: State, catalog: Catalog, orders: list[WorkOrder], trace: 
 
 
 def finish_order(state: State, catalog: Catalog, order: WorkOrder) -> None:
+    if order.kind in {'rail', 'rail_repair'}:
+        # Infrastructure is commissioned by the persistence layer at this exact
+        # completion boundary. Work must never upgrade or repair its station.
+        order.completed_us, order.paused_reason, order.work_residual = state.time_us, None, 0
+        return
     if order.kind == "research":
         assert order.technology is not None
         if order.technology in state.researched:
@@ -166,16 +185,20 @@ def advance_timeline(state: State, catalog: Catalog, orders: list[WorkOrder], ta
     """
     if (target_us < state.time_us or max_segments < 1
             or len({order.identifier for order in orders}) != len(orders)
-            or len({(order.plot, order.kind if order.kind in {"recruitment", "research"} else "construction")
+            or len({(order.plot, 'rail' if order.kind in {'rail', 'rail_repair'} else
+                     order.kind if order.kind in {"recruitment", "research"} else "construction")
                     for order in active_orders(orders)}) != len(active_orders(orders))
             or sum(order.kind == "research" for order in active_orders(orders)) > 1
-            or any(order.building not in catalog.buildings or order.kind not in {"construction", "repair", "recruitment", "research"}
+            or any(order.building not in catalog.buildings or order.kind not in {"construction", "repair", "recruitment", "research", "rail", "rail_repair"}
                    or not 0 <= order.plot < 12 or not 1 <= order.ring <= 3
                    or not 1 <= order.target_level <= catalog.buildings[order.building].max_level
                    or order.remaining_work_us < 0 or not 0 <= order.work_residual < FACTOR
                    or not 0 <= order.started_us <= state.time_us
                    for order in orders)):
         raise ValueError("Invalid work timeline")
+    if any(order.kind in {'rail', 'rail_repair'} and (catalog.rail is None
+            or order.building != catalog.rail.facility) for order in orders):
+        raise ValueError('Invalid rail work timeline')
     if any(order.kind == "recruitment" and (catalog.military is None or order.unit not in catalog.military.units
             or not 1 <= order.count <= 1000 or catalog.military.units[order.unit].facility != order.building)
            for order in orders):

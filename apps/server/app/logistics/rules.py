@@ -1,0 +1,16 @@
+"""Versioned physical track construction rules; inactive without a world snapshot."""
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+
+class RailRules(BaseModel):
+    model_config = ConfigDict(extra='forbid', frozen=True, strict=True)
+    algorithm: Literal['rail-1']
+    facility: str
+    edge_cost: dict[str, int]
+    edge_seconds: int = Field(ge=60, le=86400)
+    minimum_condition: int = Field(ge=1, le=1000)
+    maximum_edges: int = Field(ge=1, le=4096)
+    maximum_order_edges: int = Field(ge=1, le=64)
+    repair_percent: int = Field(ge=1, le=100)

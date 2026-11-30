@@ -51,7 +51,7 @@ def load_state(db: Session, world: World, city: City, catalog: Catalog) -> State
         WorkforcePriority.world_id == world.id, WorkforcePriority.city_id == city.id,
     ).order_by(WorkforcePriority.priority)))
     data["construction_jobs"] = db.scalar(select(func.count()).select_from(Job).where(
-        Job.world_id == world.id, Job.city_id == city.id, Job.status == "active", Job.kind.in_(["construction", "repair"]))) or 0
+        Job.world_id == world.id, Job.city_id == city.id, Job.status == "active", Job.kind.in_(["construction", "repair", "rail", "rail_repair"]))) or 0
     if catalog.research is not None:
         data["researched"] = list(db.scalars(select(Job.technology).where(
             Job.world_id == world.id, Job.city_id == city.id, Job.kind == "research",

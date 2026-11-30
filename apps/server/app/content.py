@@ -13,6 +13,7 @@ from app.research.rules import ResearchRules
 from app.factions.rules import FactionRules
 from app.commanders.rules import CommanderRules
 from app.market.rules import MarketRules
+from app.logistics.rules import RailRules
 
 RESOURCE_IDS = ("coal", "oil", "ore", "steel", "fuel", "food", "components", "credits")
 SECTORS = ("heating", "food", "extraction", "industry", "civic", "construction")
@@ -100,9 +101,19 @@ class Catalog(BaseModel):
     faction_rules: dict[str, FactionRules] = Field(default_factory=dict)
     commanders: CommanderRules | None = None
     market: MarketRules | None = None
+    rail: RailRules | None = None
 
     @model_validator(mode="after")
     def validate_references(self) -> "Catalog":
+        if self.rail is not None:
+            facility = self.buildings.get(self.rail.facility)
+            if (self.npc is None or self.exploration is None or facility is None
+                    or not facility.unique or facility.workforce < 1 or facility.economy is None
+                    or facility.economy.sector != 'civic' or facility.economy.power_demand < 1
+                    or not self.rail.edge_cost or not set(self.rail.edge_cost) <= set(RESOURCE_IDS)
+                    or any(type(v) is not int or not 1 <= v <= 10000 for v in self.rail.edge_cost.values())
+                    or self.rail.maximum_order_edges > self.rail.maximum_edges):
+                raise ValueError('Rail requires valid paid infrastructure and an operating unique civic facility')
         if self.market is not None:
             facility = self.buildings.get(self.market.facility)
             if (self.npc is None or facility is None or not facility.unique
