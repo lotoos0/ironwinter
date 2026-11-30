@@ -906,6 +906,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/worlds/{world_id}/rail": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Rail Overview */
+        get: operations["rail_overview_api_v1_worlds__world_id__rail_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worlds/{world_id}/rail/contacts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Rail Contacts */
+        get: operations["rail_contacts_api_v1_worlds__world_id__rail_contacts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/worlds/{world_id}/rail/build-quote": {
         parameters: {
             query?: never;
@@ -1526,6 +1560,11 @@ export interface components {
              * @default false
              */
             market_available: boolean;
+            /**
+             * Rail Available
+             * @default false
+             */
+            rail_available: boolean;
             /**
              * Military Available
              * @default false
@@ -2980,6 +3019,14 @@ export interface components {
             /** Edges */
             edges: components["schemas"]["WorkEdgeView"][];
         };
+        /** RailOverview */
+        RailOverview: {
+            rules: components["schemas"]["RailRules"];
+            clock: components["schemas"]["ClockView"];
+            home: components["schemas"]["RailPoint"];
+            /** Catching Up */
+            catching_up: boolean;
+        };
         /** RailPermissionView */
         RailPermissionView: {
             /**
@@ -3032,6 +3079,40 @@ export interface components {
             revision: number;
             /** Edge Count */
             edge_count: number;
+        };
+        /** RailRules */
+        RailRules: {
+            /**
+             * Algorithm
+             * @constant
+             */
+            algorithm: "rail-1";
+            /** Facility */
+            facility: string;
+            /** Edge Cost */
+            edge_cost: {
+                [key: string]: number;
+            };
+            /** Edge Seconds */
+            edge_seconds: number;
+            /** Minimum Condition */
+            minimum_condition: number;
+            /** Maximum Edges */
+            maximum_edges: number;
+            /** Maximum Order Edges */
+            maximum_order_edges: number;
+            /** Repair Percent */
+            repair_percent: number;
+            /**
+             * Maximum Grants
+             * @default 32
+             */
+            maximum_grants: number;
+            /**
+             * Blocked Retry Seconds
+             * @default 300
+             */
+            blocked_retry_seconds: number;
         };
         /** RecruitCommand */
         RecruitCommand: {
@@ -5632,6 +5713,71 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CommandResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rail_overview_api_v1_worlds__world_id__rail_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RailOverview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rail_contacts_api_v1_worlds__world_id__rail_contacts_get: {
+        parameters: {
+            query?: {
+                offset?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Contact"][];
                 };
             };
             /** @description Validation Error */

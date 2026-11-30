@@ -4,6 +4,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Header, Query
 
 from app.logistics import application, permissions
+from app.exploration.schemas import Contact
 from app.models import LoginSession
 from app.security import DB, command_session, current_session, rate_limit
 from app.worlds.schemas import CommandResult
@@ -12,6 +13,19 @@ from app.worlds.service import execute_command, visible_world
 router = APIRouter(prefix='/api/v1/worlds', tags=['rail'])
 Reader = Annotated[LoginSession, Depends(current_session)]
 Actor = Annotated[LoginSession, Depends(command_session)]
+
+
+@router.get('/{world_id}/rail', response_model=application.RailOverview)
+def rail_overview(world_id: UUID, db: DB, actor: Reader) -> application.RailOverview:
+    return application.overview(db, visible_world(db, world_id, actor.account_id, lock=False), actor.account_id)
+
+
+@router.get('/{world_id}/rail/contacts', response_model=list[Contact])
+def rail_contacts(world_id: UUID, db: DB, actor: Reader,
+        offset: Annotated[int, Query(ge=0, le=100000)] = 0,
+        limit: Annotated[int, Query(ge=1, le=50)] = 25) -> list[Contact]:
+    return application.contacts(db, visible_world(db, world_id, actor.account_id, lock=False),
+                                actor.account_id, offset, limit)
 
 
 @router.post('/{world_id}/rail/build-quote', response_model=application.RailQuote)

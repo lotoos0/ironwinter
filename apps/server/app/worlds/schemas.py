@@ -145,6 +145,7 @@ class CityView(BaseModel):
     research_available: bool = False
     commanders_available: bool = False
     market_available: bool = False
+    rail_available: bool = False
     military_available: bool = False
     exploration_available: bool = False
     outposts_available: bool = False

@@ -9,6 +9,8 @@ from sqlalchemy import func, select
 from app.cities.models import Ledger
 from app.database import sessions
 from app.exploration.models import CityPosition
+from app.exploration.service import observe
+from app.cities.models import City
 from app.economy.models import EconomyCheckpoint
 from app.logistics.models import RailTrack
 from app.main import app
@@ -127,7 +129,7 @@ def test_new_rail_addresses_enforce_session_membership_csrf_and_revision():
     with player() as owner, player() as peer, player() as outsider, TestClient(app, base_url=origin) as anonymous:
         wid, (oid, _) = setup(owner, peer)
         body = {'plot': 2, 'points': path(wid, oid)}
-        for suffix in ['tracks', 'history']:
+        for suffix in ['', 'tracks', 'history', 'contacts']:
             url = f'/api/v1/worlds/{wid}/rail/{suffix}'
             assert anonymous.get(url).status_code == 401
             assert outsider.get(url).status_code == 404
@@ -138,3 +140,30 @@ def test_new_rail_addresses_enforce_session_membership_csrf_and_revision():
         owner.headers['x-csrf-token'] = csrf
         assert command(owner, f'/{wid}/rail/build', {**body, 'expected_revision': 10**9}).status_code == 409
         assert not read(owner, wid, 'tracks') and not read(owner, wid, 'history')
+
+
+def test_rail_overview_is_read_only_and_contacts_remain_remembered_private_intelligence():
+    with player() as owner, player() as peer:
+        wid, (oid, pid) = setup(owner, peer)
+        with sessions() as db:
+            state = db.get(EconomyCheckpoint, (wid, oid))
+            before = (state.settled_us, state.payload, db.get(WorldClock, wid).revision)
+            peer_position = db.get(CityPosition, (wid, pid))
+            point = (peer_position.x, peer_position.y)
+            owner_account = db.get(City, oid).account_id
+        assert not read(owner, wid, 'contacts')
+        overview = read(owner, wid, '')
+        assert overview['rules']['facility'] == 'railway_station'
+        assert 'home' in overview and 'clock' in overview
+        with sessions.begin() as db:
+            state = db.get(EconomyCheckpoint, (wid, oid))
+            assert (state.settled_us, state.payload, db.get(WorldClock, wid).revision) == before
+            from app.worlds.models import World
+            observe(db, db.get(World, wid), owner_account, {point}, db.get(WorldClock, wid).game_us)
+            db.get(City, pid).name = 'Private changed name'
+        contacts = read(owner, wid, 'contacts')
+        assert len(contacts) == 1 and contacts[0]['city_id'] == str(pid)
+        assert contacts[0]['name'] == 'Rail Guest'  # Remembered snapshot, not fresh foreign data.
+        assert set(contacts[0]) == {'city_id', 'name', 'faction'}
+        assert not read(peer, wid, 'contacts')
+        assert owner.get(f'/api/v1/worlds/{wid}/rail/contacts?limit=51').status_code == 422

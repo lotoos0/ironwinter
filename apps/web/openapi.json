@@ -3484,6 +3484,120 @@
         }
       }
     },
+    "/api/v1/worlds/{world_id}/rail": {
+      "get": {
+        "tags": [
+          "rail"
+        ],
+        "summary": "Rail Overview",
+        "operationId": "rail_overview_api_v1_worlds__world_id__rail_get",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RailOverview"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/worlds/{world_id}/rail/contacts": {
+      "get": {
+        "tags": [
+          "rail"
+        ],
+        "summary": "Rail Contacts",
+        "operationId": "rail_contacts_api_v1_worlds__world_id__rail_contacts_get",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 25,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Contact"
+                  },
+                  "title": "Response Rail Contacts Api V1 Worlds  World Id  Rail Contacts Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/worlds/{world_id}/rail/build-quote": {
       "post": {
         "tags": [
@@ -5195,6 +5309,11 @@
           "market_available": {
             "type": "boolean",
             "title": "Market Available",
+            "default": false
+          },
+          "rail_available": {
+            "type": "boolean",
+            "title": "Rail Available",
             "default": false
           },
           "military_available": {
@@ -8749,6 +8868,31 @@
         ],
         "title": "RailJobView"
       },
+      "RailOverview": {
+        "properties": {
+          "rules": {
+            "$ref": "#/components/schemas/RailRules"
+          },
+          "clock": {
+            "$ref": "#/components/schemas/ClockView"
+          },
+          "home": {
+            "$ref": "#/components/schemas/RailPoint"
+          },
+          "catching_up": {
+            "type": "boolean",
+            "title": "Catching Up"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rules",
+          "clock",
+          "home",
+          "catching_up"
+        ],
+        "title": "RailOverview"
+      },
       "RailPermissionView": {
         "properties": {
           "id": {
@@ -8862,6 +9006,83 @@
           "edge_count"
         ],
         "title": "RailQuote"
+      },
+      "RailRules": {
+        "properties": {
+          "algorithm": {
+            "type": "string",
+            "const": "rail-1",
+            "title": "Algorithm"
+          },
+          "facility": {
+            "type": "string",
+            "title": "Facility"
+          },
+          "edge_cost": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Edge Cost"
+          },
+          "edge_seconds": {
+            "type": "integer",
+            "maximum": 86400.0,
+            "minimum": 60.0,
+            "title": "Edge Seconds"
+          },
+          "minimum_condition": {
+            "type": "integer",
+            "maximum": 1000.0,
+            "minimum": 1.0,
+            "title": "Minimum Condition"
+          },
+          "maximum_edges": {
+            "type": "integer",
+            "maximum": 4096.0,
+            "minimum": 1.0,
+            "title": "Maximum Edges"
+          },
+          "maximum_order_edges": {
+            "type": "integer",
+            "maximum": 64.0,
+            "minimum": 1.0,
+            "title": "Maximum Order Edges"
+          },
+          "repair_percent": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Repair Percent"
+          },
+          "maximum_grants": {
+            "type": "integer",
+            "maximum": 500.0,
+            "minimum": 1.0,
+            "title": "Maximum Grants",
+            "default": 32
+          },
+          "blocked_retry_seconds": {
+            "type": "integer",
+            "maximum": 3600.0,
+            "minimum": 60.0,
+            "title": "Blocked Retry Seconds",
+            "default": 300
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "algorithm",
+          "facility",
+          "edge_cost",
+          "edge_seconds",
+          "minimum_condition",
+          "maximum_edges",
+          "maximum_order_edges",
+          "repair_percent"
+        ],
+        "title": "RailRules"
       },
       "RecruitCommand": {
         "properties": {

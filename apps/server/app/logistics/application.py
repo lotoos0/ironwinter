@@ -10,6 +10,9 @@ from sqlalchemy.orm import Session
 
 from app.cities.service import notify, own_city, world_clock
 from app.exploration.geography import Point
+from app.exploration.models import CityPosition, Observation
+from app.exploration.schemas import Contact
+from app.logistics.rules import RailRules
 from app.economy.engine import INVENTORY_DENOMINATOR as Q
 from app.economy.kernel import project_timeline
 from app.logistics import permissions, work
@@ -18,7 +21,7 @@ from app.military.service import prepare
 from app.simulation.clock import game_time
 from app.simulation.models import Job
 from app.worlds.models import World
-from app.worlds.schemas import Command, CommandResult
+from app.worlds.schemas import ClockView, Command, CommandResult
 from app.worlds.service import clock_view, member, world_catalog
 
 
@@ -26,6 +29,42 @@ class RailPoint(BaseModel):
     model_config = ConfigDict(extra='forbid')
     x: int = Field(strict=True, ge=0, le=255)
     y: int = Field(strict=True, ge=0, le=255)
+
+
+class RailOverview(BaseModel):
+    rules: RailRules
+    clock: ClockView
+    home: RailPoint
+    catching_up: bool
+
+
+def contacts(db: Session, world: World, account_id: UUID, offset: int, limit: int) -> list[Contact]:
+    member(db, world.id, account_id)
+    city = own_city(db, world.id, account_id)
+    if world_catalog(db, world).rail is None:
+        raise HTTPException(409, 'rail_not_active')
+    # Read remembered intelligence, never turn explored territory into live intel.
+    rows = db.scalars(select(Observation).where(Observation.world_id == world.id,
+        Observation.account_id == account_id, Observation.payload['city']['city_id'].as_string().is_not(None),
+        Observation.payload['city']['city_id'].as_string() != str(city.id))
+        .order_by(Observation.observed_us.desc(), Observation.x, Observation.y).offset(offset).limit(limit))
+    return [Contact.model_validate(row.payload['city']) for row in rows]
+
+
+def overview(db: Session, world: World, account_id: UUID) -> RailOverview:
+    member(db, world.id, account_id)
+    city, catalog = own_city(db, world.id, account_id), world_catalog(db, world)
+    if catalog.rail is None:
+        raise HTTPException(409, 'rail_not_active')
+    now = datetime.now(UTC)
+    clock = world_clock(db, world)
+    at_us = game_time(clock, now)
+    state, _, trace = project_timeline(db, world, city, catalog, at_us)
+    home = db.get(CityPosition, (world.id, city.id))
+    if home is None:
+        raise RuntimeError('Rail city has no position')
+    return RailOverview(rules=catalog.rail, clock=clock_view(clock, now), home=RailPoint(x=home.x, y=home.y),
+        catching_up=trace.pending_events or state.time_us != at_us)
 
 
 class BuildRail(Command):

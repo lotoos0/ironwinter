@@ -25,3 +25,15 @@
 
 .market-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.market-screen>section{margin:24px 0}.market-card,.market-contract,.market-dispatch{min-width:0;overflow-wrap:anywhere}.market-card h3,.market-contract h3{overflow-wrap:anywhere}.market-actions,.market-sections{display:flex;gap:12px;flex-wrap:wrap}.market-sections{margin:20px 0}.market-sections a{color:#d4b080}.market-dispatch{scroll-margin-top:24px}.market-summary p,.market-card p,.market-contract p{line-height:1.6}.market-screen form input,.market-screen form select{max-width:100%}
 @media(max-width:760px){.market-grid{grid-template-columns:minmax(0,1fr)}.market-actions>*{width:100%}.market-screen .cost-list>div{gap:12px}.market-screen .cost-list dd{overflow-wrap:anywhere}}
+
+.rail-screen { display: grid; gap: 1.2rem; }
+.rail-screen .panel { min-width: 0; }
+.rail-screen fieldset { display: grid; gap: 1rem; min-width: 0; border: 1px solid var(--border, #3c4651); border-radius: .5rem; padding: 1rem; }
+.rail-screen textarea { width: 100%; max-width: 100%; box-sizing: border-box; resize: vertical; font: inherit; background: #101923; color: #eef0ef; border: 1px solid #536373; border-radius: .3rem; padding: .6rem; }
+.rail-screen label { display: grid; gap: .4rem; }
+.rail-screen label:has(input[type=checkbox]), .rail-screen label:has(input[type=radio]) { display: flex; align-items: center; }
+.rail-screen input[type=checkbox], .rail-screen input[type=radio] { width: auto; }
+.rail-diagram { display: block; width: 100%; height: 240px; background: #101923; border: 1px solid #3c4651; border-radius: .4rem; }
+.rail-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: .6rem; }
+.rail-card { border: 1px solid #3c4651; border-radius: .4rem; padding: .8rem; margin-block: .6rem; overflow-wrap: anywhere; min-width: 0; }
+.rail-card h3 { margin-top: 0; }
