@@ -43,8 +43,8 @@ export function Market({ city, identity, command, stale, onCity, onMilitary }: {
   const run = (path: string, body: object, done?: () => void) => {
     if (data) command.run(`/worlds/${city.world.id}/market/${path}`, { ...body, expected_revision: data.clock.revision }, done);
   };
-  return <main className="market-screen">
-    <p className="eyebrow">{city.name} · {city.world.name}</p><h1>{t('marketUI.title')}</h1>
+  return <section className="market-screen" aria-labelledby="market-title">
+    <p className="eyebrow">{city.name} · {city.world.name}</p><h1 id="market-title">{t('marketUI.title')}</h1>
     <p>{t('marketUI.explanation')}</p><p className="notice">{t('marketUI.locationDisclosure')}</p>
     <ErrorNotice error={query.error} retry={() => void query.refetch()}/>
     {query.isPending && <p role="status">{t('waiting')}</p>}
@@ -126,7 +126,7 @@ export function Market({ city, identity, command, stale, onCity, onMilitary }: {
         </>}
       </section>}
     </>}
-  </main>;
+  </section>;
 }
 
 function NewOffer({ data, blocked, format, submit }: { data: State; blocked: boolean; format: (n: number) => string;
