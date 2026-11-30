@@ -84,6 +84,13 @@ def quote(db: Session, world: World, owner: UUID, body: DispatchTrade) -> TradeQ
 
 def dispatch(db: Session, world: World, owner: UUID, key: UUID, body: DispatchTrade) -> CommandResult:
     seller, catalog, now = prepare(db, world, owner, body)
+    return dispatch_prepared(db, world, seller, catalog, now, key, body)
+
+
+def dispatch_prepared(db: Session, world: World, seller: City, catalog: Catalog,
+                      now: datetime, key: UUID, body: DispatchTrade) -> CommandResult:
+    """Fulfill after the caller's authorized city/facility preparation, once."""
+    owner = seller.account_id
     clock = world_clock(db, world)
     started = game_time(clock, now)
     order, plan = planned(db, world, seller, catalog, body, started)

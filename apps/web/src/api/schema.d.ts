@@ -753,6 +753,159 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/worlds/{world_id}/market": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Market */
+        get: operations["market_api_v1_worlds__world_id__market_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worlds/{world_id}/market/shipment-quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Shipment Quote */
+        get: operations["shipment_quote_api_v1_worlds__world_id__market_shipment_quote_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worlds/{world_id}/market/offers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Offer */
+        post: operations["create_offer_api_v1_worlds__world_id__market_offers_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worlds/{world_id}/market/buy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Buy */
+        post: operations["buy_api_v1_worlds__world_id__market_buy_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worlds/{world_id}/market/offers/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Close Offer */
+        post: operations["close_offer_api_v1_worlds__world_id__market_offers_close_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worlds/{world_id}/market/offers/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Withdraw Goods */
+        post: operations["withdraw_goods_api_v1_worlds__world_id__market_offers_withdraw_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worlds/{world_id}/market/orders/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel Order */
+        post: operations["cancel_order_api_v1_worlds__world_id__market_orders_cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worlds/{world_id}/market/orders/claim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Claim Payment */
+        post: operations["claim_payment_api_v1_worlds__world_id__market_orders_claim_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worlds/{world_id}/market/dispatch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Dispatch */
+        post: operations["dispatch_api_v1_worlds__world_id__market_dispatch_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health/live": {
         parameters: {
             query?: never;
@@ -1107,6 +1260,18 @@ export interface components {
             /** Damage Milli */
             damage_milli: number;
         };
+        /** BuyOffer */
+        BuyOffer: {
+            /** Expected Revision */
+            expected_revision?: number | null;
+            /**
+             * Offer Id
+             * Format: uuid
+             */
+            offer_id: string;
+            /** Quantity Milli */
+            quantity_milli: number;
+        };
         /** CampContact */
         CampContact: {
             /**
@@ -1227,6 +1392,11 @@ export interface components {
              * @default false
              */
             commanders_available: boolean;
+            /**
+             * Market Available
+             * @default false
+             */
+            market_available: boolean;
             /**
              * Military Available
              * @default false
@@ -1551,7 +1721,7 @@ export interface components {
              * @default civic-progression-1
              * @enum {string}
              */
-            ruleset: "foundation-1" | "survival-1" | "military-1" | "exploration-1" | "frontier-1" | "raids-1" | "expeditions-1" | "outposts-1" | "research-1" | "research-2" | "research-3" | "factions-1" | "research-posts-1" | "commanders-1" | "equipment-1" | "special-commanders-1" | "building-research-1" | "civic-progression-1";
+            ruleset: "foundation-1" | "survival-1" | "military-1" | "exploration-1" | "frontier-1" | "raids-1" | "expeditions-1" | "outposts-1" | "research-1" | "research-2" | "research-3" | "factions-1" | "research-posts-1" | "commanders-1" | "equipment-1" | "special-commanders-1" | "building-research-1" | "civic-progression-1" | "market-1";
         };
         /** Credentials */
         Credentials: {
@@ -1625,6 +1795,21 @@ export interface components {
             x: number;
             /** Y */
             y: number;
+        };
+        /** DispatchTrade */
+        DispatchTrade: {
+            /** Expected Revision */
+            expected_revision?: number | null;
+            /**
+             * Order Id
+             * Format: uuid
+             */
+            order_id: string;
+            /**
+             * Army Id
+             * Format: uuid
+             */
+            army_id: string;
         };
         /** EnemyUnit */
         EnemyUnit: {
@@ -1992,6 +2177,68 @@ export interface components {
              */
             catching_up: boolean;
         };
+        /** MarketRules */
+        MarketRules: {
+            /**
+             * Algorithm
+             * @constant
+             */
+            algorithm: "market-1";
+            /** Facility */
+            facility: string;
+            /** Offers Per Level */
+            offers_per_level: number;
+            /** Maximum Offers */
+            maximum_offers: number;
+            /** Maximum Orders */
+            maximum_orders: number;
+            /** Goods Per Level */
+            goods_per_level: number;
+        };
+        /** MarketView */
+        MarketView: {
+            /**
+             * City Id
+             * Format: uuid
+             */
+            city_id: string;
+            clock: components["schemas"]["ClockView"];
+            /** Simulated Us */
+            simulated_us: number;
+            /** Catching Up */
+            catching_up: boolean;
+            /** Quantity Scale */
+            quantity_scale: number;
+            rules: components["schemas"]["MarketRules"];
+            /** Facility Level */
+            facility_level: number;
+            /** Operating */
+            operating: boolean;
+            /** Offer Limit */
+            offer_limit: number;
+            /** Offers Used */
+            offers_used: number;
+            /** Order Limit */
+            order_limit: number;
+            /** Orders Used */
+            orders_used: number;
+            /** Goods Capacity Milli */
+            goods_capacity_milli: number;
+            /** Reserved Goods Milli */
+            reserved_goods_milli: number;
+            /** Balances */
+            balances: {
+                [key: string]: number;
+            };
+            /** Claim Room Milli */
+            claim_room_milli: number;
+            /** Offers */
+            offers: components["schemas"]["OfferView"][];
+            /** Own Offers */
+            own_offers: components["schemas"]["OwnedOfferView"][];
+            /** Orders */
+            orders: components["schemas"]["OrderView"][];
+        };
         /** MilitaryView */
         MilitaryView: {
             /**
@@ -2153,6 +2400,118 @@ export interface components {
             modifiers?: components["schemas"]["TravelModifiers"];
             equipment_cargo?: components["schemas"]["EquipmentCargo"];
         };
+        /** NewOffer */
+        NewOffer: {
+            /** Expected Revision */
+            expected_revision?: number | null;
+            /**
+             * Resource
+             * @enum {string}
+             */
+            resource: "coal" | "oil" | "ore" | "steel" | "fuel" | "food" | "components";
+            /** Quantity Milli */
+            quantity_milli: number;
+            /** Unit Price Milli */
+            unit_price_milli: number;
+        };
+        /** OfferAction */
+        OfferAction: {
+            /** Expected Revision */
+            expected_revision?: number | null;
+            /**
+             * Offer Id
+             * Format: uuid
+             */
+            offer_id: string;
+        };
+        /** OfferView */
+        OfferView: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Seller City Id
+             * Format: uuid
+             */
+            seller_city_id: string;
+            /** Seller City Name */
+            seller_city_name: string;
+            /** Seller Faction */
+            seller_faction: string;
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+            /** Resource */
+            resource: string;
+            /** Available Milli */
+            available_milli: number;
+            /** Unit Price Milli */
+            unit_price_milli: number;
+        };
+        /** OrderAction */
+        OrderAction: {
+            /** Expected Revision */
+            expected_revision?: number | null;
+            /**
+             * Order Id
+             * Format: uuid
+             */
+            order_id: string;
+        };
+        /** OrderView */
+        OrderView: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Offer Id
+             * Format: uuid
+             */
+            offer_id: string;
+            /** Is Seller */
+            is_seller: boolean;
+            /** Seller City Name */
+            seller_city_name: string;
+            /** Buyer City Name */
+            buyer_city_name: string;
+            /** Resource */
+            resource: string;
+            /** Quantity Milli */
+            quantity_milli: number;
+            /** Payment Milli */
+            payment_milli: number;
+            /** Phase */
+            phase: string;
+            /** Created Us */
+            created_us: number;
+            /** Settled Us */
+            settled_us: number | null;
+            /** Delivered Milli */
+            delivered_milli: number;
+            /** Seller Credits Milli */
+            seller_credits_milli: number;
+            /** Buyer Refund Milli */
+            buyer_refund_milli: number;
+            /** Seller Claimed Milli */
+            seller_claimed_milli: number;
+            /** Buyer Claimed Milli */
+            buyer_claimed_milli: number;
+            /** Claimable Milli */
+            claimable_milli: number;
+            /** Mission Id */
+            mission_id: string | null;
+            /** Mission Status */
+            mission_status: string | null;
+            /** Mission Outcome */
+            mission_outcome: string | null;
+            /** Estimated Arrival Us */
+            estimated_arrival_us: number | null;
+        };
         /** OutpostContact */
         OutpostContact: {
             /**
@@ -2309,6 +2668,46 @@ export interface components {
              * @default 0
              */
             research_support_per_level_permille: number;
+        };
+        /** OwnedOfferView */
+        OwnedOfferView: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Seller City Id
+             * Format: uuid
+             */
+            seller_city_id: string;
+            /** Seller City Name */
+            seller_city_name: string;
+            /** Seller Faction */
+            seller_faction: string;
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+            /** Resource */
+            resource: string;
+            /** Available Milli */
+            available_milli: number;
+            /** Unit Price Milli */
+            unit_price_milli: number;
+            /** Is Open */
+            is_open: boolean;
+            /** Quantity Milli */
+            quantity_milli: number;
+            /** Allocated Milli */
+            allocated_milli: number;
+            /** Withdrawn Milli */
+            withdrawn_milli: number;
+            /**
+             * Withdrawable Milli
+             * @default 0
+             */
+            withdrawable_milli: number;
         };
         /** PlotView */
         PlotView: {
@@ -2829,6 +3228,41 @@ export interface components {
             /** Observed Us */
             observed_us: number | null;
             intel: components["schemas"]["TileIntel"] | null;
+        };
+        /** TradeQuote */
+        TradeQuote: {
+            /**
+             * Army Id
+             * Format: uuid
+             */
+            army_id: string;
+            target: components["schemas"]["Position"];
+            /** Duration Us */
+            duration_us: number;
+            /** Outward Us */
+            outward_us: number;
+            /** Cost */
+            cost: {
+                [key: string]: number;
+            };
+            /** Cargo Milli */
+            cargo_milli: number;
+            /** Vision */
+            vision: number;
+            /** Speed */
+            speed: number;
+            modifiers?: components["schemas"]["TravelModifiers"];
+            /**
+             * Order Id
+             * Format: uuid
+             */
+            order_id: string;
+            /** Resource */
+            resource: string;
+            /** Quantity Milli */
+            quantity_milli: number;
+            /** Payment Milli */
+            payment_milli: number;
         };
         /** TrainingView */
         TrainingView: {
@@ -4582,6 +5016,336 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["CraftEquipment"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    market_api_v1_worlds__world_id__market_get: {
+        parameters: {
+            query?: {
+                resource?: ("coal" | "oil" | "ore" | "steel" | "fuel" | "food" | "components") | null;
+                book_offset?: number;
+                offer_offset?: number;
+                order_offset?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarketView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    shipment_quote_api_v1_worlds__world_id__market_shipment_quote_get: {
+        parameters: {
+            query: {
+                order_id: string;
+                army_id: string;
+            };
+            header?: never;
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TradeQuote"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_offer_api_v1_worlds__world_id__market_offers_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewOffer"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    buy_api_v1_worlds__world_id__market_buy_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BuyOffer"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    close_offer_api_v1_worlds__world_id__market_offers_close_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OfferAction"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    withdraw_goods_api_v1_worlds__world_id__market_offers_withdraw_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OfferAction"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_order_api_v1_worlds__world_id__market_orders_cancel_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderAction"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    claim_payment_api_v1_worlds__world_id__market_orders_claim_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderAction"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dispatch_api_v1_worlds__world_id__market_dispatch_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DispatchTrade"];
             };
         };
         responses: {

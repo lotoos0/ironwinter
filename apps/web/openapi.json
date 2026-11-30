@@ -2864,6 +2864,626 @@
         }
       }
     },
+    "/api/v1/worlds/{world_id}/market": {
+      "get": {
+        "tags": [
+          "market"
+        ],
+        "summary": "Market",
+        "operationId": "market_api_v1_worlds__world_id__market_get",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "resource",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "coal",
+                    "oil",
+                    "ore",
+                    "steel",
+                    "fuel",
+                    "food",
+                    "components"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Resource"
+            }
+          },
+          {
+            "name": "book_offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Book Offset"
+            }
+          },
+          {
+            "name": "offer_offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offer Offset"
+            }
+          },
+          {
+            "name": "order_offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Order Offset"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 25,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/worlds/{world_id}/market/shipment-quote": {
+      "get": {
+        "tags": [
+          "market"
+        ],
+        "summary": "Shipment Quote",
+        "operationId": "shipment_quote_api_v1_worlds__world_id__market_shipment_quote_get",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "order_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Order Id"
+            }
+          },
+          {
+            "name": "army_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Army Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TradeQuote"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/worlds/{world_id}/market/offers": {
+      "post": {
+        "tags": [
+          "market"
+        ],
+        "summary": "Create Offer",
+        "operationId": "create_offer_api_v1_worlds__world_id__market_offers_post",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewOffer"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/worlds/{world_id}/market/buy": {
+      "post": {
+        "tags": [
+          "market"
+        ],
+        "summary": "Buy",
+        "operationId": "buy_api_v1_worlds__world_id__market_buy_post",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BuyOffer"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/worlds/{world_id}/market/offers/close": {
+      "post": {
+        "tags": [
+          "market"
+        ],
+        "summary": "Close Offer",
+        "operationId": "close_offer_api_v1_worlds__world_id__market_offers_close_post",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OfferAction"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/worlds/{world_id}/market/offers/withdraw": {
+      "post": {
+        "tags": [
+          "market"
+        ],
+        "summary": "Withdraw Goods",
+        "operationId": "withdraw_goods_api_v1_worlds__world_id__market_offers_withdraw_post",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OfferAction"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/worlds/{world_id}/market/orders/cancel": {
+      "post": {
+        "tags": [
+          "market"
+        ],
+        "summary": "Cancel Order",
+        "operationId": "cancel_order_api_v1_worlds__world_id__market_orders_cancel_post",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderAction"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/worlds/{world_id}/market/orders/claim": {
+      "post": {
+        "tags": [
+          "market"
+        ],
+        "summary": "Claim Payment",
+        "operationId": "claim_payment_api_v1_worlds__world_id__market_orders_claim_post",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderAction"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/worlds/{world_id}/market/dispatch": {
+      "post": {
+        "tags": [
+          "market"
+        ],
+        "summary": "Dispatch",
+        "operationId": "dispatch_api_v1_worlds__world_id__market_dispatch_post",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DispatchTrade"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/health/live": {
       "get": {
         "summary": "Live",
@@ -3633,6 +4253,40 @@
         ],
         "title": "BuildingEffect"
       },
+      "BuyOffer": {
+        "properties": {
+          "expected_revision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Revision"
+          },
+          "offer_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Offer Id"
+          },
+          "quantity_milli": {
+            "type": "integer",
+            "maximum": 1000000000.0,
+            "minimum": 1.0,
+            "title": "Quantity Milli"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "offer_id",
+          "quantity_milli"
+        ],
+        "title": "BuyOffer"
+      },
       "CampContact": {
         "properties": {
           "id": {
@@ -3964,6 +4618,11 @@
           "commanders_available": {
             "type": "boolean",
             "title": "Commanders Available",
+            "default": false
+          },
+          "market_available": {
+            "type": "boolean",
+            "title": "Market Available",
             "default": false
           },
           "military_available": {
@@ -4795,7 +5454,8 @@
               "equipment-1",
               "special-commanders-1",
               "building-research-1",
-              "civic-progression-1"
+              "civic-progression-1",
+              "market-1"
             ],
             "title": "Ruleset",
             "default": "civic-progression-1"
@@ -4983,6 +5643,39 @@
           "y"
         ],
         "title": "DispatchScout"
+      },
+      "DispatchTrade": {
+        "properties": {
+          "expected_revision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Revision"
+          },
+          "order_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Order Id"
+          },
+          "army_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Army Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "order_id",
+          "army_id"
+        ],
+        "title": "DispatchTrade"
       },
       "EnemyUnit": {
         "properties": {
@@ -5815,6 +6508,168 @@
         ],
         "title": "MapView"
       },
+      "MarketRules": {
+        "properties": {
+          "algorithm": {
+            "type": "string",
+            "const": "market-1",
+            "title": "Algorithm"
+          },
+          "facility": {
+            "type": "string",
+            "title": "Facility"
+          },
+          "offers_per_level": {
+            "type": "integer",
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Offers Per Level"
+          },
+          "maximum_offers": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Maximum Offers"
+          },
+          "maximum_orders": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Maximum Orders"
+          },
+          "goods_per_level": {
+            "type": "integer",
+            "maximum": 20000.0,
+            "minimum": 1.0,
+            "title": "Goods Per Level"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "algorithm",
+          "facility",
+          "offers_per_level",
+          "maximum_offers",
+          "maximum_orders",
+          "goods_per_level"
+        ],
+        "title": "MarketRules"
+      },
+      "MarketView": {
+        "properties": {
+          "city_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "City Id"
+          },
+          "clock": {
+            "$ref": "#/components/schemas/ClockView"
+          },
+          "simulated_us": {
+            "type": "integer",
+            "title": "Simulated Us"
+          },
+          "catching_up": {
+            "type": "boolean",
+            "title": "Catching Up"
+          },
+          "quantity_scale": {
+            "type": "integer",
+            "title": "Quantity Scale"
+          },
+          "rules": {
+            "$ref": "#/components/schemas/MarketRules"
+          },
+          "facility_level": {
+            "type": "integer",
+            "title": "Facility Level"
+          },
+          "operating": {
+            "type": "boolean",
+            "title": "Operating"
+          },
+          "offer_limit": {
+            "type": "integer",
+            "title": "Offer Limit"
+          },
+          "offers_used": {
+            "type": "integer",
+            "title": "Offers Used"
+          },
+          "order_limit": {
+            "type": "integer",
+            "title": "Order Limit"
+          },
+          "orders_used": {
+            "type": "integer",
+            "title": "Orders Used"
+          },
+          "goods_capacity_milli": {
+            "type": "integer",
+            "title": "Goods Capacity Milli"
+          },
+          "reserved_goods_milli": {
+            "type": "integer",
+            "title": "Reserved Goods Milli"
+          },
+          "balances": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Balances"
+          },
+          "claim_room_milli": {
+            "type": "integer",
+            "title": "Claim Room Milli"
+          },
+          "offers": {
+            "items": {
+              "$ref": "#/components/schemas/OfferView"
+            },
+            "type": "array",
+            "title": "Offers"
+          },
+          "own_offers": {
+            "items": {
+              "$ref": "#/components/schemas/OwnedOfferView"
+            },
+            "type": "array",
+            "title": "Own Offers"
+          },
+          "orders": {
+            "items": {
+              "$ref": "#/components/schemas/OrderView"
+            },
+            "type": "array",
+            "title": "Orders"
+          }
+        },
+        "type": "object",
+        "required": [
+          "city_id",
+          "clock",
+          "simulated_us",
+          "catching_up",
+          "quantity_scale",
+          "rules",
+          "facility_level",
+          "operating",
+          "offer_limit",
+          "offers_used",
+          "order_limit",
+          "orders_used",
+          "goods_capacity_milli",
+          "reserved_goods_milli",
+          "balances",
+          "claim_room_milli",
+          "offers",
+          "own_offers",
+          "orders"
+        ],
+        "title": "MarketView"
+      },
       "MilitaryView": {
         "properties": {
           "city_id": {
@@ -6179,6 +7034,315 @@
         ],
         "title": "MissionView"
       },
+      "NewOffer": {
+        "properties": {
+          "expected_revision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Revision"
+          },
+          "resource": {
+            "type": "string",
+            "enum": [
+              "coal",
+              "oil",
+              "ore",
+              "steel",
+              "fuel",
+              "food",
+              "components"
+            ],
+            "title": "Resource"
+          },
+          "quantity_milli": {
+            "type": "integer",
+            "maximum": 1000000000.0,
+            "minimum": 1.0,
+            "title": "Quantity Milli"
+          },
+          "unit_price_milli": {
+            "type": "integer",
+            "maximum": 1000000000.0,
+            "minimum": 1.0,
+            "title": "Unit Price Milli"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "resource",
+          "quantity_milli",
+          "unit_price_milli"
+        ],
+        "title": "NewOffer"
+      },
+      "OfferAction": {
+        "properties": {
+          "expected_revision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Revision"
+          },
+          "offer_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Offer Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "offer_id"
+        ],
+        "title": "OfferAction"
+      },
+      "OfferView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "seller_city_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Seller City Id"
+          },
+          "seller_city_name": {
+            "type": "string",
+            "title": "Seller City Name"
+          },
+          "seller_faction": {
+            "type": "string",
+            "title": "Seller Faction"
+          },
+          "x": {
+            "type": "integer",
+            "title": "X"
+          },
+          "y": {
+            "type": "integer",
+            "title": "Y"
+          },
+          "resource": {
+            "type": "string",
+            "title": "Resource"
+          },
+          "available_milli": {
+            "type": "integer",
+            "title": "Available Milli"
+          },
+          "unit_price_milli": {
+            "type": "integer",
+            "title": "Unit Price Milli"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "seller_city_id",
+          "seller_city_name",
+          "seller_faction",
+          "x",
+          "y",
+          "resource",
+          "available_milli",
+          "unit_price_milli"
+        ],
+        "title": "OfferView"
+      },
+      "OrderAction": {
+        "properties": {
+          "expected_revision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Revision"
+          },
+          "order_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Order Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "order_id"
+        ],
+        "title": "OrderAction"
+      },
+      "OrderView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "offer_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Offer Id"
+          },
+          "is_seller": {
+            "type": "boolean",
+            "title": "Is Seller"
+          },
+          "seller_city_name": {
+            "type": "string",
+            "title": "Seller City Name"
+          },
+          "buyer_city_name": {
+            "type": "string",
+            "title": "Buyer City Name"
+          },
+          "resource": {
+            "type": "string",
+            "title": "Resource"
+          },
+          "quantity_milli": {
+            "type": "integer",
+            "title": "Quantity Milli"
+          },
+          "payment_milli": {
+            "type": "integer",
+            "title": "Payment Milli"
+          },
+          "phase": {
+            "type": "string",
+            "title": "Phase"
+          },
+          "created_us": {
+            "type": "integer",
+            "title": "Created Us"
+          },
+          "settled_us": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Settled Us"
+          },
+          "delivered_milli": {
+            "type": "integer",
+            "title": "Delivered Milli"
+          },
+          "seller_credits_milli": {
+            "type": "integer",
+            "title": "Seller Credits Milli"
+          },
+          "buyer_refund_milli": {
+            "type": "integer",
+            "title": "Buyer Refund Milli"
+          },
+          "seller_claimed_milli": {
+            "type": "integer",
+            "title": "Seller Claimed Milli"
+          },
+          "buyer_claimed_milli": {
+            "type": "integer",
+            "title": "Buyer Claimed Milli"
+          },
+          "claimable_milli": {
+            "type": "integer",
+            "title": "Claimable Milli"
+          },
+          "mission_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mission Id"
+          },
+          "mission_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mission Status"
+          },
+          "mission_outcome": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mission Outcome"
+          },
+          "estimated_arrival_us": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Arrival Us"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "offer_id",
+          "is_seller",
+          "seller_city_name",
+          "buyer_city_name",
+          "resource",
+          "quantity_milli",
+          "payment_milli",
+          "phase",
+          "created_us",
+          "settled_us",
+          "delivered_milli",
+          "seller_credits_milli",
+          "buyer_refund_milli",
+          "seller_claimed_milli",
+          "buyer_claimed_milli",
+          "claimable_milli",
+          "mission_id",
+          "mission_status",
+          "mission_outcome",
+          "estimated_arrival_us"
+        ],
+        "title": "OrderView"
+      },
       "OutpostContact": {
         "properties": {
           "id": {
@@ -6540,6 +7704,86 @@
           "supply_resources"
         ],
         "title": "OutpostView"
+      },
+      "OwnedOfferView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "seller_city_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Seller City Id"
+          },
+          "seller_city_name": {
+            "type": "string",
+            "title": "Seller City Name"
+          },
+          "seller_faction": {
+            "type": "string",
+            "title": "Seller Faction"
+          },
+          "x": {
+            "type": "integer",
+            "title": "X"
+          },
+          "y": {
+            "type": "integer",
+            "title": "Y"
+          },
+          "resource": {
+            "type": "string",
+            "title": "Resource"
+          },
+          "available_milli": {
+            "type": "integer",
+            "title": "Available Milli"
+          },
+          "unit_price_milli": {
+            "type": "integer",
+            "title": "Unit Price Milli"
+          },
+          "is_open": {
+            "type": "boolean",
+            "title": "Is Open"
+          },
+          "quantity_milli": {
+            "type": "integer",
+            "title": "Quantity Milli"
+          },
+          "allocated_milli": {
+            "type": "integer",
+            "title": "Allocated Milli"
+          },
+          "withdrawn_milli": {
+            "type": "integer",
+            "title": "Withdrawn Milli"
+          },
+          "withdrawable_milli": {
+            "type": "integer",
+            "title": "Withdrawable Milli",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "seller_city_id",
+          "seller_city_name",
+          "seller_faction",
+          "x",
+          "y",
+          "resource",
+          "available_milli",
+          "unit_price_milli",
+          "is_open",
+          "quantity_milli",
+          "allocated_milli",
+          "withdrawn_milli"
+        ],
+        "title": "OwnedOfferView"
       },
       "PlotView": {
         "properties": {
@@ -8028,6 +9272,81 @@
           "intel"
         ],
         "title": "TileView"
+      },
+      "TradeQuote": {
+        "properties": {
+          "army_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Army Id"
+          },
+          "target": {
+            "$ref": "#/components/schemas/Position"
+          },
+          "duration_us": {
+            "type": "integer",
+            "title": "Duration Us"
+          },
+          "outward_us": {
+            "type": "integer",
+            "title": "Outward Us"
+          },
+          "cost": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Cost"
+          },
+          "cargo_milli": {
+            "type": "integer",
+            "title": "Cargo Milli"
+          },
+          "vision": {
+            "type": "integer",
+            "title": "Vision"
+          },
+          "speed": {
+            "type": "integer",
+            "title": "Speed"
+          },
+          "modifiers": {
+            "$ref": "#/components/schemas/TravelModifiers"
+          },
+          "order_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Order Id"
+          },
+          "resource": {
+            "type": "string",
+            "title": "Resource"
+          },
+          "quantity_milli": {
+            "type": "integer",
+            "title": "Quantity Milli"
+          },
+          "payment_milli": {
+            "type": "integer",
+            "title": "Payment Milli"
+          }
+        },
+        "type": "object",
+        "required": [
+          "army_id",
+          "target",
+          "duration_us",
+          "outward_us",
+          "cost",
+          "cargo_milli",
+          "vision",
+          "speed",
+          "order_id",
+          "resource",
+          "quantity_milli",
+          "payment_milli"
+        ],
+        "title": "TradeQuote"
       },
       "TrainingView": {
         "properties": {

@@ -142,7 +142,8 @@
         "guard_tower": "Guard Tower",
         "anti_air_battery": "Anti-Air Battery",
         "bunker": "Bunker",
-        "research_institute": "Research Institute"
+        "research_institute": "Research Institute",
+        "trading_post": "Trading Post"
       },
       "buildingDescriptions": {
         "generator": "The central furnace around which the settlement is built. Its position is fixed.",
@@ -166,7 +167,8 @@
         "guard_tower": "Defensive ranged fire and local reconnaissance.",
         "anti_air_battery": "Specialized defensive fire against aircraft.",
         "bunker": "Armored defensive structure with anti-infantry and anti-vehicle fire.",
-        "research_institute": "Runs one staffed research queue. Heat, power, condition and workforce affect progress."
+        "research_institute": "Runs one staffed research queue. Heat, power, condition and workforce affect progress.",
+        "trading_post": "Staffed trading facility. Stores reserved goods and coordinates physical deliveries."
       },
       "ledgerReasons": {
         "starter_grant": "City founding reserves",
@@ -1206,7 +1208,8 @@
         "guard_tower": "Wieża strażnicza",
         "anti_air_battery": "Bateria przeciwlotnicza",
         "bunker": "Bunkier",
-        "research_institute": "Instytut badawczy"
+        "research_institute": "Instytut badawczy",
+        "trading_post": "Punkt Handlowy"
       },
       "buildingDescriptions": {
         "generator": "Centralny piec, wokół którego powstaje osada. Jego położenie jest stałe.",
@@ -1230,7 +1233,8 @@
         "guard_tower": "Obronny ogień dystansowy i lokalne rozpoznanie.",
         "anti_air_battery": "Wyspecjalizowany ogień obronny przeciw lotnictwu.",
         "bunker": "Opancerzona struktura obronna z ogniem przeciw piechocie i pojazdom.",
-        "research_institute": "Prowadzi jedną kolejkę badań. Ciepło, energia, stan i pracownicy wpływają na postęp."
+        "research_institute": "Prowadzi jedną kolejkę badań. Ciepło, energia, stan i pracownicy wpływają na postęp.",
+        "trading_post": "Obsadzona placówka handlowa. Przechowuje zarezerwowane towary i koordynuje fizyczne dostawy."
       },
       "ledgerReasons": {
         "starter_grant": "Zapasy założycielskie miasta",
