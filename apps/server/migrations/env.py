@@ -16,6 +16,7 @@ from app.npc import raids as raid_models  # noqa: F401
 from app.npc import boss_models  # noqa: F401
 from app.outposts import models as outpost_models  # noqa: F401
 from app.commanders import models as commander_models  # noqa: F401
+from app.market import models as market_models  # noqa: F401
 
 with engine.connect() as connection:
     context.configure(connection=connection, target_metadata=Base.metadata)

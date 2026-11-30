@@ -5989,7 +5989,8 @@
               "outpost_found",
               "outpost_supply",
               "outpost_collect",
-              "outpost_upgrade"
+              "outpost_upgrade",
+              "market_delivery"
             ],
             "title": "Kind"
           },

@@ -36,3 +36,5 @@ Building research: each construction Quote includes research_requirement (techno
 
 
 Civic commander experience (explicit civic-progression-1): rules.civic_rewards exposes research_xp and crafting_xp. The assigned research director earns XP at actual study completion; the assigned industry supervisor earns XP only after successful paid equipment crafting. Existing per-source simulation-day diminishing rules and stable event receipts prevent duplicate awards. Commander GET projects completed-study XP/levels/skills without database writes. Ordinary settlement persists rewards in the same transaction as work; role changes settle the old assignment first. No new mutation endpoint or client-supplied XP is accepted. Older catalogs omit civic_rewards and retain prior behavior.
+
+The MissionView kind enum now permits market_delivery and has PL/EN display text. Schema0022 reserves this kind for seller-owned physical fulfillment. No market mutation/listing endpoint or new-world market activation exists yet; M6 application routes, counterparty visibility and actual delivery are in progress. Existing kinds and JSON payloads are unchanged.

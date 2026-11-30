@@ -670,7 +670,8 @@
         "outpost_found": "Outpost founding",
         "outpost_supply": "Outpost supply",
         "outpost_collect": "Outpost collection",
-        "outpost_upgrade": "Outpost upgrade"
+        "outpost_upgrade": "Outpost upgrade",
+        "market_delivery": "Trade delivery"
       },
       "raidUI": {
         "title": "NPC threats",
@@ -1725,7 +1726,8 @@
         "outpost_found": "Zakładanie posterunku",
         "outpost_supply": "Zaopatrzenie posterunku",
         "outpost_collect": "Odbiór produkcji posterunku",
-        "outpost_upgrade": "Rozbudowa posterunku"
+        "outpost_upgrade": "Rozbudowa posterunku",
+        "market_delivery": "Dostawa handlowa"
       },
       "raidUI": {
         "title": "Zagrożenia NPC",
