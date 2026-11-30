@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.cities.models import Balance, City, Ledger
 from app.cities.service import notify, world_clock
-from app.commanders import engine, persistence, specials
+from app.commanders import civic_progress, engine, persistence, specials
 from app.commanders.models import Commander
 from app.commanders.rules import CommanderRules
 from app.commanders.schemas import (
@@ -145,6 +145,7 @@ def craft(db: Session, world: World, owner: UUID, body: CraftEquipment) -> Comma
     spend(db, world, city, costs, identifier, state.time_us, "equipment_crafting")
     persistence.save_inventory(db, city, rules, contents, reason="crafting",
         correlation_id=identifier, game_us=state.time_us)
+    civic_progress.crafting(db, world, city, catalog, identifier, state.time_us)
     result = finish(db, world, city, catalog, now, identifier, "equipment_crafted")
     result.result = {"item": body.item, "operation_id": str(identifier)}
     return result
@@ -161,7 +162,7 @@ def overview(db: Session, world: World, owner: UUID) -> CommandersView:
     armies = {a.id: a for a in db.scalars(select(Army).where(Army.world_id == world.id, Army.city_id == city.id))}
     views = []
     for row in roster:
-        projected = persistence.load(row, rules)
+        projected = trace.commander_progress.get(row.id) or persistence.load(row, rules)
         engine.recover(projected, rules, state.time_us)
         views.append(CommanderView(id=row.id, call_sign=row.call_sign, rarity=row.rarity,
             level=engine.level(projected, rules), experience=projected.experience,

@@ -1,5 +1,8 @@
 """Chronological survival and work orders; independent of HTTP and persistence."""
 from dataclasses import dataclass, field
+from uuid import UUID
+
+from app.commanders.engine import Commander as CommanderState
 
 from app.content import Catalog
 from app.economy.engine import FACTOR, Building, State, Trace, advance, ceil_div, ensure_plan, release_plan
@@ -28,6 +31,7 @@ class TimelineTrace:
     economy: Trace = field(default_factory=Trace)
     completed: list[tuple[str, int]] = field(default_factory=list)
     pending_events: bool = False
+    commander_progress: dict[UUID, CommanderState] = field(default_factory=dict)
 
 
 def merge_trace(total: Trace, part: Trace) -> None:

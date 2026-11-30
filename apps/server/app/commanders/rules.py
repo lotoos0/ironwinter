@@ -64,6 +64,11 @@ class SpecialCommander(Rule):
         return self
 
 
+class CivicRewards(Rule):
+    research_xp: int = Field(ge=1, le=250)
+    crafting_xp: int = Field(ge=1, le=100)
+
+
 class CommanderRules(Rule):
     algorithm: Literal["commanders-1"] = "commanders-1"
     rotation_hours: int = Field(default=24, ge=1, le=168)
@@ -76,6 +81,7 @@ class CommanderRules(Rule):
     equipment: dict[str, Equipment]
     expedition_loot: dict[str, list[EquipmentDrop]] = Field(default_factory=dict)
     special_commanders: dict[str, SpecialCommander] = Field(default_factory=dict, max_length=12)
+    civic_rewards: CivicRewards | None = None
 
     @model_validator(mode="after")
     def validate_content(self) -> "CommanderRules":

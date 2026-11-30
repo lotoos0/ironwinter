@@ -4003,6 +4003,29 @@
         ],
         "title": "CityView"
       },
+      "CivicRewards": {
+        "properties": {
+          "research_xp": {
+            "type": "integer",
+            "maximum": 250.0,
+            "minimum": 1.0,
+            "title": "Research Xp"
+          },
+          "crafting_xp": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Crafting Xp"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "research_xp",
+          "crafting_xp"
+        ],
+        "title": "CivicRewards"
+      },
       "ClockView": {
         "properties": {
           "game_us": {
@@ -4349,6 +4372,16 @@
             "type": "object",
             "maxProperties": 12,
             "title": "Special Commanders"
+          },
+          "civic_rewards": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CivicRewards"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -4761,7 +4794,8 @@
               "commanders-1",
               "equipment-1",
               "special-commanders-1",
-              "building-research-1"
+              "building-research-1",
+              "civic-progression-1"
             ],
             "title": "Ruleset",
             "default": "outposts-1"

@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.cities.models import City, Plot
 from app.content import Catalog
+from app.commanders import civic_progress
 from app.economy.engine import FACTOR, State, Trace, advance, ceil_div, release_plan
 from app.economy.models import EconomyCheckpoint
 from app.economy.persistence import load_state, save_state
@@ -65,6 +66,7 @@ def project_timeline(db: Session, world: World, city: City, catalog: Catalog, ta
                               max_segments=max_segments, persist=False)
     else:
         result = advance_timeline(state, catalog, orders, projected_target, max_segments=max_segments)
+    result.commander_progress = civic_progress.research(db, world, city, catalog, state, orders, persist=False)
     result.pending_events = pending
     return state, orders, result
 
@@ -113,6 +115,7 @@ def settle_economy_timeline(db: Session, world: World, city: City, catalog: Cata
                               max_segments=max_segments, persist=True)
     else:
         result = advance_timeline(state, catalog, orders, target_us, max_segments=max_segments)
+    result.commander_progress = civic_progress.research(db, world, city, catalog, state, orders, persist=True)
     by_identifier = {order.identifier: order for order in orders}
     clock = db.get(WorldClock, world.id)
     assert clock is not None and state.plan is not None

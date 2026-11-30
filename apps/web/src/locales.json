@@ -944,7 +944,9 @@
         "battleProgress": "XP gained: {{xp}} · level {{before}} → {{after}}",
         "availableResources": "Resources available for orders",
         "currentRole": "Current assignment: {{role}}",
-        "travelEffects": "This commander’s travel bonuses for new missions"
+        "travelEffects": "This commander’s travel bonuses for new missions",
+        "civicPreview": "Civilian commander experience",
+        "civicExperience": "A research director earns up to {{research}} XP when a study completes. An industrial supervisor earns up to {{crafting}} XP for each successfully paid equipment craft. Repeated rewards from each activity diminish within 24 simulation-hour windows and stop after 10 actions. Cancelled, failed or duplicate commands give no extra XP."
       },
       "commanderAttributes": {
         "warfare": "Warfare",
@@ -1997,7 +1999,9 @@
         "battleProgress": "Zdobyte PD: {{xp}} · poziom {{before}} → {{after}}",
         "availableResources": "Zasoby dostępne na rozkazy",
         "currentRole": "Aktualny przydział: {{role}}",
-        "travelEffects": "Premie podróży tego dowódcy dla nowych wypraw"
+        "travelEffects": "Premie podróży tego dowódcy dla nowych wypraw",
+        "civicPreview": "Doświadczenie dowódców cywilnych",
+        "civicExperience": "Kierujący badaniami otrzymuje do {{research}} PD za ukończone badanie. Nadzorca przemysłu otrzymuje do {{crafting}} PD za każde pomyślne, opłacone wytworzenie wyposażenia. Kolejne nagrody z danego działania maleją w okresach 24 godzin symulacji i ustają po 10 działaniach. Anulowane, nieudane i powtórzone rozkazy nie dają dodatkowego PD."
       },
       "commanderAttributes": {
         "warfare": "Walka",

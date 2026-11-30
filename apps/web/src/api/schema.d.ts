@@ -1243,6 +1243,13 @@ export interface components {
              */
             outposts_available: boolean;
         };
+        /** CivicRewards */
+        CivicRewards: {
+            /** Research Xp */
+            research_xp: number;
+            /** Crafting Xp */
+            crafting_xp: number;
+        };
         /** ClockView */
         ClockView: {
             /** Game Us */
@@ -1399,6 +1406,7 @@ export interface components {
             special_commanders?: {
                 [key: string]: components["schemas"]["SpecialCommander"];
             };
+            civic_rewards?: components["schemas"]["CivicRewards"] | null;
         };
         /** CommanderView */
         CommanderView: {
@@ -1543,7 +1551,7 @@ export interface components {
              * @default outposts-1
              * @enum {string}
              */
-            ruleset: "foundation-1" | "survival-1" | "military-1" | "exploration-1" | "frontier-1" | "raids-1" | "expeditions-1" | "outposts-1" | "research-1" | "research-2" | "research-3" | "factions-1" | "research-posts-1" | "commanders-1" | "equipment-1" | "special-commanders-1" | "building-research-1";
+            ruleset: "foundation-1" | "survival-1" | "military-1" | "exploration-1" | "frontier-1" | "raids-1" | "expeditions-1" | "outposts-1" | "research-1" | "research-2" | "research-3" | "factions-1" | "research-posts-1" | "commanders-1" | "equipment-1" | "special-commanders-1" | "building-research-1" | "civic-progression-1";
         };
         /** Credentials */
         Credentials: {

@@ -100,6 +100,7 @@ export function Commanders({ city, identity, command, stale }: {
       <section className="panel"><h2>{t('commanderUI.availableResources')}</h2><dl className="cost-list">
         {Object.entries(data.balances).map(([r, value]) => <div key={r}><dt>{t(`resourcesNames.${r}`)}</dt><dd>{format(value)}</dd></div>)}
       </dl></section>
+      {data.rules.civic_rewards && <p className="notice">{t('commanderUI.civicExperience', { research: data.rules.civic_rewards.research_xp, crafting: data.rules.civic_rewards.crafting_xp })}</p>}
       <h2>{t('commanderUI.candidates')}</h2><p>{t('commanderUI.rotation', { time: duration(Math.max(0, data.rotation_ends_us - data.clock.game_us) / data.clock.speed) })}</p>
       <div className="research-grid">{data.candidates.map(candidate => <article className="panel commander-candidate" key={candidate.id}>
         <h3>{t(`commanderNames.${candidate.call_sign}`)}</h3><p>{t(`commanderRarities.${candidate.rarity}`)}</p>
