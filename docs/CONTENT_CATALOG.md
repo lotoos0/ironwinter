@@ -1,4 +1,6 @@
 # Content targets and schema
+
+Current new-world default: civic-progression-1/catalog-v18, locally accepted in M5_ACCEPTANCE.md. Version entries below record each introduction; earlier pending/default-retention notes are historical. All catalogs remain immutable. Release-wide content/balance gates and M6–M10 remain required.
 Initial full-release target: 30 buildings, 29 units, 40–60 technologies, four factions, six outpost types. Counts are provisional; deliver functional definitions rather than empty entries.
 Buildings (30): Central Generator, Command Center, Power Plant, Heating Station; Coal Mine, Iron Mine, Oil Derrick, Steelworks, Oil Refinery, Mechanical Workshop, Greenhouse; Housing District, Medical Station, Public Hall, Food Depot, Warehouse; Barracks, Vehicle Factory, Artillery Foundry, Airfield, Military Academy, Repair Workshop; Fortification, Guard Tower, Anti-Air Battery, Bunker; Research Institute, Trading Post, Railway Station, Intelligence Bureau.
 Units (25 shared): Frost Riflemen, Heavy Gunners, Ember Troopers, Iron Grenadiers, Whiteguard; Snowcrawler, Iron Carrier, Bulwark, Mammoth; Field Howitzer, Siege Mortar, Thunder Battery, Colossus; Scout Balloon, Frosthawk, Storm Bomber, Iron Zeppelin; Supply Crawler, Fuel Carrier, Mobile Workshop, Thermal Carrier; Freight Train, Armored Train, Rail Artillery, Iron Fortress. Plus four faction units from WORLD_LORE.md. Tiers I Reclaimed, II Industrial, III Advanced. Lower tiers remain useful through cost, speed and supply efficiency.
@@ -20,7 +22,7 @@ The accepted M4 default outposts-1/catalog-v8 adds the six validated definitions
 | Research | Dead Cities | 8 steel → 2 components | 4000 | 1 |
 | Thermal | Thermal Valleys | 60 food, geothermal shelter | 4000 | 1 |
 
-Weather/rations/input/storage constraints reduce actual throughput; displayed net rates include crew food and heating. Nonthermal posts use 4 coal/hour heating at base level. All kits cost30 steel+8 components at level1; startup essentials target24 real hours at world speed, plus4 simulation hours of recipe inputs. Staff food and transport bulk count in founding capacity. Costs scale1.55; output/input/capacity scale1.25 with explicit integer rounding. Delivered next-level kits require corresponding Command Center level; maximum20. Research progression modifiers remain part of M5; current research outposts perform real component recovery, not a dummy technology bonus. Protected capture depends on M7.
+Weather/rations/input/storage constraints reduce actual throughput; displayed net rates include crew food and heating. Nonthermal posts use 4 coal/hour heating at base level. All kits cost30 steel+8 components at level1; startup essentials target24 real hours at world speed, plus4 simulation hours of recipe inputs. Staff food and transport bulk count in founding capacity. Costs scale1.55; output/input/capacity scale1.25 with explicit integer rounding. Delivered next-level kits require corresponding Command Center level; maximum20. At v8 research outposts perform real component recovery; v13 and later add operating research-speed support as described below. Protected capture depends on M7.
 
 
 ## M5 research preview
@@ -50,3 +52,6 @@ Explicit building-research-1/catalog-v17 (0b55cd0d8a76bfb5191d4a9fc07c8cbecdaa37
 
 
 Explicit civic-progression-1/catalog-v18 (9918fb2752e4b0f5bbb761c330a4555cb20a6bfa7db2d3931da3c2494da4f9dc) extends v17 with civic_rewards: base120 XP for completed research and base60 XP for paid equipment crafting. Rewards require the corresponding owned, ready research/industry assignment and use existing durable per-source daily diminishing receipts. Numbers remain provisional. A single-research-queue guard preserves chronological bonus correctness; future queued studies require intra-timeline reward boundaries. No migration; v1–v17 and outposts-1 default remain unchanged. Functional tests and real PL/EN earned progression are recorded in PROGRESS.md; full M5 balance/acceptance remains open.
+
+
+Current new-world default activation (2026-11-30): GM/API/CLI now select civic-progression-1/catalog-v18 by default after functional regression and full-tree faction measurements. Earlier default-retention statements above describe each preview at introduction. No retained snapshot or catalog file is rewritten. Explicit legacy versions remain selectable. Default runtime/browser acceptance is tracked in PROGRESS.md.

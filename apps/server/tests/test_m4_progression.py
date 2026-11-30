@@ -317,7 +317,7 @@ def test_authored_depot_and_automaton_encounters_use_real_tier_two_troops():
             )
 
 
-def test_new_default_has_m4_gameplay_and_retained_worlds_are_not_rewritten():
+def test_new_default_has_m5_gameplay_and_retained_worlds_are_not_rewritten():
     with player(admin=True) as operator, player() as ordinary:
         legacy = admin_command(
             operator,
@@ -334,9 +334,9 @@ def test_new_default_has_m4_gameplay_and_retained_worlds_are_not_rewritten():
         created = operator.post(
             "/api/v1/admin/worlds",
             json={
-                "name": "Accepted M4 Default",
+                "name": "Accepted M5 Default",
                 "speed": 5,
-                "reason": "Verify the current M4 operator default",
+                "reason": "Verify the current M5 operator default",
             },
             headers={"Idempotency-Key": str(uuid4())},
         )
@@ -347,7 +347,7 @@ def test_new_default_has_m4_gameplay_and_retained_worlds_are_not_rewritten():
         )
         assert joined.status_code == 200, joined.text
         overview = ordinary.get(f"/api/v1/worlds/{wid}/city").json()
-        assert overview["world"]["catalog_id"] == catalog_id(load_catalog("outposts-1"))
+        assert overview["world"]["catalog_id"] == catalog_id(load_catalog("civic-progression-1"))
         assert overview["clock"]["speed"] == 5
         assert (
             overview["survival"]
@@ -361,6 +361,17 @@ def test_new_default_has_m4_gameplay_and_retained_worlds_are_not_rewritten():
             "maximum_slots": 0,
         }
         assert ordinary.get(f"/api/v1/worlds/{wid}/map").status_code == 200
+        assert overview["research_available"] and overview["commanders_available"]
+        research = ordinary.get(f"/api/v1/worlds/{wid}/research")
+        assert research.status_code == 200 and len(research.json()["options"]) == 40
+        roster = ordinary.get(f"/api/v1/worlds/{wid}/commanders")
+        assert roster.status_code == 200
+        assert roster.json()["rules"]["civic_rewards"] == {"research_xp": 120, "crafting_xp": 60}
+        candidate = min(roster.json()["candidates"], key=lambda c: c["credits_milli"])
+        recruited = command(ordinary, f"/{wid}/commanders/acquire", {"candidate_id": candidate["id"]})
+        assert recruited.status_code == 200, recruited.text
+        owned = ordinary.get(f"/api/v1/worlds/{wid}/commanders").json()["commanders"]
+        assert len(owned) == 1 and owned[0]["id"] == candidate["id"]
         with sessions() as db:
             assert db.get(World, legacy_id).catalog_id == catalog_id(load_catalog("foundation-1"))
             assert (

@@ -4798,7 +4798,7 @@
               "civic-progression-1"
             ],
             "title": "Ruleset",
-            "default": "outposts-1"
+            "default": "civic-progression-1"
           }
         },
         "additionalProperties": false,
