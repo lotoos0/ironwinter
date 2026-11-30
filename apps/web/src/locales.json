@@ -289,7 +289,8 @@
         "commander_role_occupied": "Another commander already holds this assignment.",
         "commander_action_unavailable": "Check the commander’s condition, skill points and free equipment.",
         "commander_workshop_required": "An operating city workshop is required.",
-        "commander_crafting_unavailable": "Check recipe prerequisites, resource stocks and item capacity."
+        "commander_crafting_unavailable": "Check recipe prerequisites, resource stocks and item capacity.",
+        "commander_special_locked": "Special commander requirements are not fulfilled."
       },
       "survivalUI": {
         "title": "Survival and production",
@@ -1002,7 +1003,9 @@
         "candidate_8": "Kestrel",
         "candidate_9": "Lantern",
         "candidate_10": "Rivet",
-        "candidate_11": "Warden"
+        "candidate_11": "Warden",
+        "hearthwarden": "Hearthwarden",
+        "white_signal": "White Signal"
       },
       "commanderConditions": {
         "ready": "Ready for duty",
@@ -1025,6 +1028,20 @@
         "collectedItems": "Equipment collected after battle",
         "battleExplanation": "These items were loaded after the battle. Check mission history for their delivery or loss; this report does not credit city inventory.",
         "researchRequired": "Complete the required research to craft this item."
+      },
+      "specialCommanderUI": {
+        "preview": "Special commander progression",
+        "title": "Special commanders",
+        "explanation": "Unlock named commanders through completed research and victorious expeditions that return home. Different camp types count once each. Recruitment costs credits, uses a roster slot and is available once per commander in this world; candidate rotation does not reset it.",
+        "expeditions": "Returned victories against different camp types: {{done}} / {{required}}",
+        "completed": "Completed",
+        "required": "Required",
+        "unlocked": "Requirements fulfilled",
+        "locked": "Requirements not fulfilled"
+      },
+      "specialCommanderStories": {
+        "hearthwarden": "A veteran shelter engineer who joins settlements that combine food security with successful field rescue operations.",
+        "white_signal": "A long-range radio pathfinder whose network follows settlements proven against raiders, lost depots and automaton sites."
       }
     }
   },
@@ -1318,7 +1335,8 @@
         "commander_role_occupied": "Ten przydział zajmuje już inny dowódca.",
         "commander_action_unavailable": "Sprawdź stan dowódcy, punkty umiejętności i wolne wyposażenie.",
         "commander_workshop_required": "Wymagany jest działający warsztat miejski.",
-        "commander_crafting_unavailable": "Sprawdź wymagania receptury, zasoby i pojemność ekwipunku."
+        "commander_crafting_unavailable": "Sprawdź wymagania receptury, zasoby i pojemność ekwipunku.",
+        "commander_special_locked": "Wymagania specjalnego dowódcy nie są spełnione."
       },
       "survivalUI": {
         "title": "Przetrwanie i produkcja",
@@ -2031,7 +2049,9 @@
         "candidate_8": "Pustułka",
         "candidate_9": "Światło",
         "candidate_10": "Nit",
-        "candidate_11": "Strażnik"
+        "candidate_11": "Strażnik",
+        "hearthwarden": "Strażnik Paleniska",
+        "white_signal": "Biały Sygnał"
       },
       "commanderConditions": {
         "ready": "Gotowy do służby",
@@ -2054,6 +2074,20 @@
         "collectedItems": "Wyposażenie zebrane po bitwie",
         "battleExplanation": "Przedmioty załadowano po bitwie. Dostawę lub straty sprawdzisz w historii misji; ten raport nie dodaje ich do magazynu miasta.",
         "researchRequired": "Ukończ wymagane badania, aby wytworzyć ten przedmiot."
+      },
+      "specialCommanderUI": {
+        "preview": "Rozwój specjalnych dowódców",
+        "title": "Specjalni dowódcy",
+        "explanation": "Odblokowuj wyjątkowych dowódców przez ukończone badania i zwycięskie wyprawy, które wrócą do miasta. Każdy typ obozu liczy się tylko raz. Rekrutacja kosztuje kredyty, zajmuje miejsce w składzie i jest dostępna raz na dowódcę w danym świecie; rotacja kandydatów jej nie odnawia.",
+        "expeditions": "Powroty ze zwycięstwem nad różnymi typami obozów: {{done}} / {{required}}",
+        "completed": "Ukończone",
+        "required": "Wymagane",
+        "unlocked": "Wymagania spełnione",
+        "locked": "Wymagania niespełnione"
+      },
+      "specialCommanderStories": {
+        "hearthwarden": "Doświadczony inżynier schronień, który dołącza do osad łączących bezpieczeństwo żywnościowe ze skutecznymi wyprawami w teren.",
+        "white_signal": "Tropiciel dalekich sygnałów radiowych, którego sieć wspiera osady sprawdzone w starciach z rabusiami, w opuszczonych składach i na stanowiskach automatów."
       }
     }
   }

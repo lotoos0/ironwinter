@@ -213,6 +213,12 @@ class Catalog(BaseModel):
             if any(item.technology is not None and item.technology not in self.research.technologies
                    for item in self.commanders.equipment.values()):
                 raise ValueError("Unknown equipment research prerequisite")
+            for special in self.commanders.special_commanders.values():
+                if (not set(special.technologies) <= set(self.research.technologies)
+                        or any(self.research.technologies[t].faction is not None for t in special.technologies)
+                        or self.npc is None
+                        or special.expedition_kinds > sum(not c.cooperative for c in self.npc.camps.values())):
+                    raise ValueError("Invalid special commander unlock references")
             if self.commanders.expedition_loot and (self.npc is None or any(
                 kind not in self.npc.camps or self.npc.camps[kind].cooperative
                 or any(drop.minimum_stage > self.npc.camps[kind].maximum_stage for drop in drops)
@@ -237,7 +243,7 @@ def load_catalog(version: str = "foundation-1") -> Catalog:
     filename = {"foundation-1": "catalog-v1.json", "survival-1": "catalog-v2.json",
                 "military-1": "catalog-v3.json", "exploration-1": "catalog-v4.json", "frontier-1": "catalog-v5.json",
                 "raids-1": "catalog-v6.json", "expeditions-1": "catalog-v7.json", "outposts-1": "catalog-v8.json",
-                "research-1": "catalog-v9.json", "research-2": "catalog-v10.json", "research-3": "catalog-v11.json", "factions-1": "catalog-v12.json", "research-posts-1": "catalog-v13.json", "commanders-1": "catalog-v14.json", "equipment-1": "catalog-v15.json"}.get(version)
+                "research-1": "catalog-v9.json", "research-2": "catalog-v10.json", "research-3": "catalog-v11.json", "factions-1": "catalog-v12.json", "research-posts-1": "catalog-v13.json", "commanders-1": "catalog-v14.json", "equipment-1": "catalog-v15.json", "special-commanders-1": "catalog-v16.json"}.get(version)
     if filename is None:
         raise ValueError("Unsupported catalog version")
     path = Path(os.environ.get("CATALOG_PATH", "game-data/" + filename))

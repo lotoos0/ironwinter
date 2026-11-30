@@ -4341,6 +4341,14 @@
             },
             "type": "object",
             "title": "Expedition Loot"
+          },
+          "special_commanders": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SpecialCommander"
+            },
+            "type": "object",
+            "maxProperties": 12,
+            "title": "Special Commanders"
           }
         },
         "additionalProperties": false,
@@ -4539,6 +4547,20 @@
             },
             "type": "array",
             "title": "Researched"
+          },
+          "special_candidates": {
+            "items": {
+              "$ref": "#/components/schemas/SpecialCandidateView"
+            },
+            "type": "array",
+            "title": "Special Candidates"
+          },
+          "returned_expedition_kinds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Returned Expedition Kinds"
           }
         },
         "type": "object",
@@ -4737,7 +4759,8 @@
               "factions-1",
               "research-posts-1",
               "commanders-1",
-              "equipment-1"
+              "equipment-1",
+              "special-commanders-1"
             ],
             "title": "Ruleset",
             "default": "outposts-1"
@@ -7397,6 +7420,103 @@
           "terrain"
         ],
         "title": "SkirmishCommand"
+      },
+      "SpecialCandidateView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "call_sign": {
+            "type": "string",
+            "title": "Call Sign"
+          },
+          "rarity": {
+            "type": "string",
+            "title": "Rarity"
+          },
+          "attributes": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Attributes"
+          },
+          "credits_milli": {
+            "type": "integer",
+            "title": "Credits Milli"
+          },
+          "recruited": {
+            "type": "boolean",
+            "title": "Recruited"
+          },
+          "unlocked": {
+            "type": "boolean",
+            "title": "Unlocked"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "call_sign",
+          "rarity",
+          "attributes",
+          "credits_milli",
+          "recruited",
+          "unlocked"
+        ],
+        "title": "SpecialCandidateView"
+      },
+      "SpecialCommander": {
+        "properties": {
+          "rarity": {
+            "type": "string",
+            "enum": [
+              "legendary",
+              "mythic"
+            ],
+            "title": "Rarity"
+          },
+          "attributes": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Attributes"
+          },
+          "credits": {
+            "type": "integer",
+            "maximum": 100000.0,
+            "minimum": 1.0,
+            "title": "Credits"
+          },
+          "technologies": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Technologies"
+          },
+          "expedition_kinds": {
+            "type": "integer",
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "Expedition Kinds"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rarity",
+          "attributes",
+          "credits",
+          "technologies",
+          "expedition_kinds"
+        ],
+        "title": "SpecialCommander"
       },
       "Stack": {
         "properties": {

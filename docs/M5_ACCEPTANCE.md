@@ -4,7 +4,7 @@ This is partial evidence, not milestone or IRONWINTER1.0 acceptance. The approve
 
 | Requirement | Current evidence | Remaining scope |
 | --- | --- | --- |
-| Random candidates and special commanders | Deterministic owner/world/rotation candidates; exact credit payment, roster limits and concurrent/idempotent hire; actual PL/EN recruitment | Special unlockable commanders and Legendary/Mythic acquisition |
+| Random candidates and special commanders | Deterministic owner/world/rotation candidates; paid ordinary recruitment; special Legendary/Mythic content and durable research/returned-PvE gates; actual earned Legendary recruit/assignment in PL/EN UI, rollback/concurrency tests | Positive end-to-end Mythic progression and broader rarity balance |
 | Levels, XP, skills, six attributes | Capped50-level progression, diminishing real battle XP, six learned attribute skills; actual earned139 XP/level2/skill in browser; all six attributes affect army/city rules | Broader progression/balance audit |
 | One assignment at a time | Owned army/civic constraints, foreign-owner/world denial, real industrial/research role commands, deployed mutation lock | Protected capture and diplomacy integration in M7 |
 | Equipment and crafting | Twelve real recipes/six slots; workshop and research gates, exact costs, conserved equip/replace/return; deterministic physical expedition item transport/return/loss and actual loot-to-equipment PL/EN journey | Special item progression, broader balance and seasonal reward consumer in M9 |

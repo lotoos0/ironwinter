@@ -48,6 +48,22 @@ class EquipmentDrop(Rule):
     minimum_stage: int = Field(default=1, ge=1, le=10)
 
 
+class SpecialCommander(Rule):
+    rarity: Literal["legendary", "mythic"]
+    attributes: dict[str, int]
+    credits: int = Field(ge=1, le=100000)
+    technologies: list[str] = Field(min_length=1, max_length=8)
+    expedition_kinds: int = Field(ge=1, le=10)
+
+    @model_validator(mode="after")
+    def bounded(self) -> "SpecialCommander":
+        if (set(self.attributes) != set(ATTRIBUTES)
+                or any(type(v) is not int or not 1 <= v <= 30 for v in self.attributes.values())
+                or len(set(self.technologies)) != len(self.technologies)):
+            raise ValueError("Invalid special commander attributes/prerequisites")
+        return self
+
+
 class CommanderRules(Rule):
     algorithm: Literal["commanders-1"] = "commanders-1"
     rotation_hours: int = Field(default=24, ge=1, le=168)
@@ -59,6 +75,7 @@ class CommanderRules(Rule):
     skills: dict[str, Skill]
     equipment: dict[str, Equipment]
     expedition_loot: dict[str, list[EquipmentDrop]] = Field(default_factory=dict)
+    special_commanders: dict[str, SpecialCommander] = Field(default_factory=dict, max_length=12)
 
     @model_validator(mode="after")
     def validate_content(self) -> "CommanderRules":
@@ -67,6 +84,9 @@ class CommanderRules(Rule):
                 or {e.slot for e in self.equipment.values()} != set(SLOTS)
                 or any(skill.required_level > self.maximum_level for skill in self.skills.values())):
             raise ValueError("Incomplete commander skills/equipment")
+        if any(not name or len(name) > 40 or not name.replace("_", "").isalnum()
+               for name in self.special_commanders):
+            raise ValueError("Invalid special commander name")
         if any(not 1 <= len(drops) <= 8 or any(drop.item not in self.equipment for drop in drops)
                for drops in self.expedition_loot.values()):
             raise ValueError("Invalid expedition equipment drop reference")

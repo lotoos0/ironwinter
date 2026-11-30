@@ -16,9 +16,9 @@ from tests.test_commanders_api import acquire, listing
 from tests.test_expeditions import advance_to, attack, discovered
 
 
-def expedition(operator):
+def expedition(operator, *, ruleset="equipment-1"):
     with patch('app.worlds.service.secrets.randbits', return_value=46):
-        wid, cid, aid, camp = discovered(operator, ruleset='equipment-1')
+        wid, cid, aid, camp = discovered(operator, ruleset=ruleset)
     mid = attack(operator, wid, aid, camp)
     with sessions() as db:
         route = db.get(Mission, mid)

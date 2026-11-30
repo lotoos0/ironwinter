@@ -48,6 +48,10 @@ class CandidateView(BaseModel):
     recruited: bool
 
 
+class SpecialCandidateView(CandidateView):
+    unlocked: bool
+
+
 class CommanderView(BaseModel):
     id: UUID
     call_sign: str
@@ -81,3 +85,5 @@ class CommandersView(BaseModel):
     balances: dict[str, int]
     crafting_available: bool
     researched: list[str]
+    special_candidates: list[SpecialCandidateView] = Field(default_factory=list)
+    returned_expedition_kinds: list[str] = Field(default_factory=list)

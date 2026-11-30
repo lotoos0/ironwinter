@@ -108,6 +108,27 @@ export function Commanders({ city, identity, command, stale }: {
         <button disabled={blocked || candidate.recruited || data.commanders.length >= data.rules.roster_limit || data.balances.credits < candidate.credits_milli}
           onClick={() => void command.run(`/worlds/${city.world.id}/commanders/acquire`, { candidate_id: candidate.id, expected_revision: data.clock.revision })}>{t(candidate.recruited ? 'commanderUI.recruited' : 'commanderUI.acquire')}</button>
       </article>)}</div>
+      {(data.special_candidates || []).length > 0 && <section>
+        <h2>{t('specialCommanderUI.title')}</h2><p>{t('specialCommanderUI.explanation')}</p>
+        <div className="research-grid">{data.special_candidates!.map(candidate => {
+          const requirements = data.rules.special_commanders![candidate.call_sign];
+          return <article className="panel special-candidate" key={candidate.id}>
+            <h3>{t(`commanderNames.${candidate.call_sign}`)}</h3><p>{t(`commanderRarities.${candidate.rarity}`)}</p>
+            <p>{t(`specialCommanderStories.${candidate.call_sign}`)}</p>
+            <dl className="cost-list">{Object.entries(candidate.attributes).map(([name, value]) =>
+              <div key={name}><dt>{t(`commanderAttributes.${name}`)}</dt><dd>{value}</dd></div>)}</dl>
+            <p>{t('specialCommanderUI.expeditions', { done: data.returned_expedition_kinds?.length || 0, required: requirements.expedition_kinds })}</p>
+            {!!data.returned_expedition_kinds?.length && <ul>{data.returned_expedition_kinds.map(kind => <li key={kind}>{t(`npcKinds.${kind}`)}</li>)}</ul>}
+            <p>{t('researchUI.prerequisites')}</p><ul>{requirements.technologies.map(technology => <li key={technology}>
+              {t(`technologies.${technology}`)} · {t(data.researched.includes(technology) ? 'specialCommanderUI.completed' : 'specialCommanderUI.required')}
+            </li>)}</ul>
+            <p>{t('resourcesNames.credits')}: {format(candidate.credits_milli)}</p>
+            <p>{t(candidate.recruited ? 'commanderUI.recruited' : candidate.unlocked ? 'specialCommanderUI.unlocked' : 'specialCommanderUI.locked')}</p>
+            <button disabled={blocked || !candidate.unlocked || candidate.recruited || data.commanders.length >= data.rules.roster_limit || data.balances.credits < candidate.credits_milli}
+              onClick={() => void command.run(`/worlds/${city.world.id}/commanders/acquire`, { candidate_id: candidate.id, expected_revision: data.clock.revision })}>{t('commanderUI.acquire')}</button>
+          </article>;
+        })}</div>
+      </section>}
       <h2>{t('commanderUI.roster', { count: data.commanders.length, max: data.rules.roster_limit })}</h2>
       {!data.commanders.length && <p>{t('commanderUI.noCommanders')}</p>}
       {data.commanders.map(officer => <OfficerCard key={officer.id} officer={officer} data={data} armies={military.data?.armies || []} city={city} command={command} blocked={blocked}/>)}

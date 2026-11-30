@@ -8,11 +8,11 @@ from sqlalchemy.orm import Session
 
 from app.cities.models import Balance, City, Ledger
 from app.cities.service import notify, world_clock
-from app.commanders import engine, persistence
+from app.commanders import engine, persistence, specials
 from app.commanders.models import Commander
 from app.commanders.rules import CommanderRules
 from app.commanders.schemas import (
-    AcquireCommander, CandidateView, ChangeCommander, CommanderView, CommandersView, CraftEquipment,
+    AcquireCommander, CandidateView, ChangeCommander, CommanderView, CommandersView, CraftEquipment, SpecialCandidateView,
 )
 from app.content import Catalog
 from app.economy.engine import INVENTORY_DENOMINATOR as Q
@@ -62,10 +62,17 @@ def acquire(db: Session, world: World, owner: UUID, body: AcquireCommander) -> C
     city, catalog, now = prepare(db, world, owner, body)
     rules = active(catalog)
     instant = game_time(world_clock(db, world), now)
-    option = next((c for c in engine.candidates(rules, world.id, world.seed, owner, instant)
+    special_options = specials.candidates(rules, world.id, owner)
+    option = next((c for c in (*engine.candidates(rules, world.id, world.seed, owner, instant), *special_options)
                    if c.identifier == body.candidate_id), None)
     if option is None:
         raise HTTPException(409, "commander_candidate_expired")
+    if option in special_options:
+        state = load_state(db, world, city, catalog)
+        eligible_kinds = {kind for kind, camp in catalog.npc.camps.items() if not camp.cooperative} if catalog.npc else set()
+        returned = specials.returned_kinds(db, world, city, state.time_us, eligible_kinds)
+        if not specials.unlocked(rules.special_commanders[option.call_sign], state.researched, returned):
+            raise HTTPException(409, "commander_special_locked")
     if db.get(Commander, option.identifier) is not None:
         raise HTTPException(409, "commander_already_recruited")
     count = db.scalar(select(func.count()).select_from(Commander).where(
@@ -170,10 +177,16 @@ def overview(db: Session, world: World, owner: UUID) -> CommandersView:
     options = [CandidateView(id=c.identifier, call_sign=c.call_sign, rarity=c.rarity,
         attributes=c.attributes, credits_milli=c.credits_milli, recruited=c.identifier in recruited)
         for c in engine.candidates(rules, world.id, world.seed, owner, state.time_us)]
+    eligible_kinds = {kind for kind, camp in catalog.npc.camps.items() if not camp.cooperative} if catalog.npc else set()
+    kinds = specials.returned_kinds(db, world, city, state.time_us, eligible_kinds) if rules.special_commanders else []
+    special_views = [SpecialCandidateView(id=c.identifier, call_sign=c.call_sign, rarity=c.rarity,
+        attributes=c.attributes, credits_milli=c.credits_milli, recruited=c.identifier in recruited,
+        unlocked=specials.unlocked(rules.special_commanders[c.call_sign], state.researched, kinds))
+        for c in specials.candidates(rules, world.id, owner)]
     return CommandersView(city_id=city.id, clock=clock_view(clock, now), simulated_us=state.time_us,
         catching_up=trace.pending_events or state.time_us < game_time(clock, now),
         rotation_ends_us=(state.time_us // (rules.rotation_hours * engine.HOUR_US) + 1) * rules.rotation_hours * engine.HOUR_US,
         rules=rules, candidates=options, commanders=views, inventory=persistence.inventory(db, city),
         balances={r: v // Q for r, v in state.stocks.items()},
         crafting_available=any(b.kind == "workshop" and state.plan.operating_factors.get(b.number, 0) > 0 for b in state.buildings),
-        researched=list(state.researched))
+        researched=list(state.researched), special_candidates=special_views, returned_expedition_kinds=kinds)

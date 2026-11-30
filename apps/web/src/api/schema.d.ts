@@ -1395,6 +1395,10 @@ export interface components {
             expedition_loot?: {
                 [key: string]: components["schemas"]["EquipmentDrop"][];
             };
+            /** Special Commanders */
+            special_commanders?: {
+                [key: string]: components["schemas"]["SpecialCommander"];
+            };
         };
         /** CommanderView */
         CommanderView: {
@@ -1474,6 +1478,10 @@ export interface components {
             crafting_available: boolean;
             /** Researched */
             researched: string[];
+            /** Special Candidates */
+            special_candidates?: components["schemas"]["SpecialCandidateView"][];
+            /** Returned Expedition Kinds */
+            returned_expedition_kinds?: string[];
         };
         /** ConstructionCommand */
         ConstructionCommand: {
@@ -1535,7 +1543,7 @@ export interface components {
              * @default outposts-1
              * @enum {string}
              */
-            ruleset: "foundation-1" | "survival-1" | "military-1" | "exploration-1" | "frontier-1" | "raids-1" | "expeditions-1" | "outposts-1" | "research-1" | "research-2" | "research-3" | "factions-1" | "research-posts-1" | "commanders-1" | "equipment-1";
+            ruleset: "foundation-1" | "survival-1" | "military-1" | "exploration-1" | "frontier-1" | "raids-1" | "expeditions-1" | "outposts-1" | "research-1" | "research-2" | "research-3" | "factions-1" | "research-posts-1" | "commanders-1" | "equipment-1" | "special-commanders-1";
         };
         /** Credentials */
         Credentials: {
@@ -2623,6 +2631,46 @@ export interface components {
             include_city_defenses: boolean;
             /** Seed */
             seed?: number | null;
+        };
+        /** SpecialCandidateView */
+        SpecialCandidateView: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Call Sign */
+            call_sign: string;
+            /** Rarity */
+            rarity: string;
+            /** Attributes */
+            attributes: {
+                [key: string]: number;
+            };
+            /** Credits Milli */
+            credits_milli: number;
+            /** Recruited */
+            recruited: boolean;
+            /** Unlocked */
+            unlocked: boolean;
+        };
+        /** SpecialCommander */
+        SpecialCommander: {
+            /**
+             * Rarity
+             * @enum {string}
+             */
+            rarity: "legendary" | "mythic";
+            /** Attributes */
+            attributes: {
+                [key: string]: number;
+            };
+            /** Credits */
+            credits: number;
+            /** Technologies */
+            technologies: string[];
+            /** Expedition Kinds */
+            expedition_kinds: number;
         };
         /** Stack */
         Stack: {
