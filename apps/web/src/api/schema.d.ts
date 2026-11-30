@@ -906,6 +906,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/worlds/{world_id}/rail/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Rail History */
+        get: operations["rail_history_api_v1_worlds__world_id__rail_history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worlds/{world_id}/rail/tracks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Rail Tracks */
+        get: operations["rail_tracks_api_v1_worlds__world_id__rail_tracks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worlds/{world_id}/rail/build": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Build Rail */
+        post: operations["build_rail_api_v1_worlds__world_id__rail_build_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worlds/{world_id}/rail/repair": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Repair Rail */
+        post: operations["repair_rail_api_v1_worlds__world_id__rail_repair_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/worlds/{world_id}/rail/permissions": {
         parameters: {
             query?: never;
@@ -1260,6 +1328,15 @@ export interface components {
             remaining_milli: {
                 [key: string]: number;
             };
+        };
+        /** BuildRail */
+        BuildRail: {
+            /** Expected Revision */
+            expected_revision?: number | null;
+            /** Plot */
+            plot: number;
+            /** Points */
+            points: components["schemas"]["RailPoint"][];
         };
         /** BuildingEffect */
         BuildingEffect: {
@@ -2845,6 +2922,30 @@ export interface components {
                 [key: string]: number;
             };
         };
+        /** RailJobView */
+        RailJobView: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Status */
+            status: string;
+            /** Started Us */
+            started_us: number;
+            /** Due Us */
+            due_us: number;
+            /** Cost */
+            cost: {
+                [key: string]: number;
+            };
+            /** Provenance Available */
+            provenance_available: boolean;
+            /** Edges */
+            edges: components["schemas"]["WorkEdgeView"][];
+        };
         /** RailPermissionView */
         RailPermissionView: {
             /**
@@ -2873,6 +2974,13 @@ export interface components {
             issued_us: number;
             /** Revision */
             revision: number;
+        };
+        /** RailPoint */
+        RailPoint: {
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
         };
         /** RecruitCommand */
         RecruitCommand: {
@@ -2914,6 +3022,15 @@ export interface components {
             plot: number;
             /** Expected Condition */
             expected_condition: number;
+        };
+        /** RepairRail */
+        RepairRail: {
+            /** Expected Revision */
+            expected_revision?: number | null;
+            /** Plot */
+            plot: number;
+            /** Track Ids */
+            track_ids: string[];
         };
         /** ReplayView */
         ReplayView: {
@@ -3305,6 +3422,29 @@ export interface components {
             observed_us: number | null;
             intel: components["schemas"]["TileIntel"] | null;
         };
+        /** TrackView */
+        TrackView: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Owner City Id
+             * Format: uuid
+             */
+            owner_city_id: string;
+            /** Owned */
+            owned: boolean;
+            a: components["schemas"]["RailPoint"];
+            b: components["schemas"]["RailPoint"];
+            /** Condition */
+            condition: number;
+            /** Commissioned Us */
+            commissioned_us: number | null;
+            /** Job Id */
+            job_id: string | null;
+        };
         /** TradeQuote */
         TradeQuote: {
             /**
@@ -3501,6 +3641,15 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /** WorkEdgeView */
+        WorkEdgeView: {
+            /** Track Id */
+            track_id: string | null;
+            a: components["schemas"]["RailPoint"] | null;
+            b: components["schemas"]["RailPoint"] | null;
+            /** Condition Before */
+            condition_before: number | null;
         };
         /** WorldView */
         WorldView: {
@@ -5422,6 +5571,149 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["DispatchTrade"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rail_history_api_v1_worlds__world_id__rail_history_get: {
+        parameters: {
+            query?: {
+                offset?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RailJobView"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rail_tracks_api_v1_worlds__world_id__rail_tracks_get: {
+        parameters: {
+            query?: {
+                scope?: "own" | "network";
+                offset?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrackView"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    build_rail_api_v1_worlds__world_id__rail_build_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BuildRail"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    repair_rail_api_v1_worlds__world_id__rail_repair_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RepairRail"];
             };
         };
         responses: {
