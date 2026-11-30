@@ -62,6 +62,10 @@ function ReportDetail({ worldId, battleId, identity }: { worldId: string; battle
       <p>{t('commanderUI.battleProgress', { xp: data.effects.commander.experience_gained, before: data.effects.commander.level_before, after: data.effects.commander.level_after })}</p>
       <p>{t(`commanderConditions.${data.effects.commander.condition}`)}</p>
     </section>}
+    {Object.keys(data.effects.equipment_collected || {}).length > 0 && <section>
+      <h3>{t('equipmentUI.collectedItems')}</h3><p>{t('equipmentUI.battleExplanation')}</p>
+      <ul>{Object.entries(data.effects.equipment_collected || {}).map(([item, count]) => <li key={item}>{t(`commanderItems.${item}`)}: {count}</li>)}</ul>
+    </section>}
     {data.effects.boss_reward_pending && <p className="notice">{t('bossUI.awarded')}</p>}
     {Object.keys(data.effects.resources_lost_milli || {}).length > 0 && <><h3>{t('raidUI.losses')}</h3><ul>
       {Object.entries(data.effects.resources_lost_milli || {}).map(([resource,amount]) => <li key={resource}>{t(`resourcesNames.${resource}`)}: {format(amount / 1000)}</li>)}</ul></>}

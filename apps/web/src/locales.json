@@ -982,7 +982,13 @@
         "supply_radio": "Supply radio",
         "command_medal": "Command medal",
         "winter_coat": "Winter coat",
-        "survey_helmet": "Survey helmet"
+        "survey_helmet": "Survey helmet",
+        "hardened_rifle": "Hardened rifle",
+        "sealed_coat": "Sealed coat",
+        "field_relay": "Field relay",
+        "thermal_helmet": "Thermal helmet",
+        "officers_medal": "Officer’s medal",
+        "precision_tools": "Precision tools"
       },
       "commanderNames": {
         "candidate_0": "Ash",
@@ -1006,6 +1012,19 @@
       "commanderRoles": {
         "industry": "Industrial supervisor",
         "research": "Research director"
+      },
+      "equipmentUI": {
+        "preview": "Equipment and expedition loot",
+        "bulk": "Cargo bulk per item: {{bulk}}",
+        "lootTitle": "Expedition equipment",
+        "lootExplanation": "Victory can place whole items in the army cargo. Supplies take priority; equipment reaches your inventory only when the army returns. Losses or insufficient capacity can abandon items.",
+        "drop": "{{item}} ×{{quantity}} · {{chance}}% · stage {{stage}}+",
+        "carriedItems": "Equipment carried by the army",
+        "deliveredItems": "Equipment delivered to the city",
+        "abandonedItems": "Equipment abandoned",
+        "collectedItems": "Equipment collected after battle",
+        "battleExplanation": "These items were loaded after the battle. Check mission history for their delivery or loss; this report does not credit city inventory.",
+        "researchRequired": "Complete the required research to craft this item."
       }
     }
   },
@@ -1992,7 +2011,13 @@
         "supply_radio": "Radio zaopatrzeniowe",
         "command_medal": "Medal dowodzenia",
         "winter_coat": "Płaszcz zimowy",
-        "survey_helmet": "Hełm pomiarowy"
+        "survey_helmet": "Hełm pomiarowy",
+        "hardened_rifle": "Wzmocniony karabin",
+        "sealed_coat": "Szczelny płaszcz",
+        "field_relay": "Przekaźnik polowy",
+        "thermal_helmet": "Hełm termiczny",
+        "officers_medal": "Medal oficerski",
+        "precision_tools": "Narzędzia precyzyjne"
       },
       "commanderNames": {
         "candidate_0": "Popiół",
@@ -2016,6 +2041,19 @@
       "commanderRoles": {
         "industry": "Nadzór przemysłu",
         "research": "Kierowanie badaniami"
+      },
+      "equipmentUI": {
+        "preview": "Wyposażenie i łupy ekspedycyjne",
+        "bulk": "Ładowność na przedmiot: {{bulk}}",
+        "lootTitle": "Wyposażenie z ekspedycji",
+        "lootExplanation": "Zwycięstwo może zapewnić całe przedmioty w ładunku armii. Zapasy mają pierwszeństwo; wyposażenie trafia do magazynu dopiero po powrocie armii. Straty lub brak ładowności mogą spowodować porzucenie przedmiotów.",
+        "drop": "{{item}} ×{{quantity}} · {{chance}}% · etap {{stage}}+",
+        "carriedItems": "Wyposażenie przewożone przez armię",
+        "deliveredItems": "Wyposażenie dostarczone do miasta",
+        "abandonedItems": "Porzucone wyposażenie",
+        "collectedItems": "Wyposażenie zebrane po bitwie",
+        "battleExplanation": "Przedmioty załadowano po bitwie. Dostawę lub straty sprawdzisz w historii misji; ten raport nie dodaje ich do magazynu miasta.",
+        "researchRequired": "Ukończ wymagane badania, aby wytworzyć ten przedmiot."
       }
     }
   }

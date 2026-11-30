@@ -111,15 +111,25 @@ export function Commanders({ city, identity, command, stale }: {
       <h2>{t('commanderUI.roster', { count: data.commanders.length, max: data.rules.roster_limit })}</h2>
       {!data.commanders.length && <p>{t('commanderUI.noCommanders')}</p>}
       {data.commanders.map(officer => <OfficerCard key={officer.id} officer={officer} data={data} armies={military.data?.armies || []} city={city} command={command} blocked={blocked}/>)}
+      {Object.keys(data.rules.expedition_loot || {}).length > 0 && <section className="panel">
+        <h2>{t('equipmentUI.lootTitle')}</h2><p>{t('equipmentUI.lootExplanation')}</p>
+        {Object.entries(data.rules.expedition_loot || {}).map(([kind, drops]) => <section key={kind}>
+          <h3>{t(`npcKinds.${kind}`)}</h3><ul>{drops.map((drop, index) => <li key={index}>{t('equipmentUI.drop', {
+            item: t(`commanderItems.${drop.item}`), quantity: drop.quantity, chance: drop.chance_permille / 10, stage: drop.minimum_stage,
+          })}</li>)}</ul>
+        </section>)}
+      </section>}
       <h2>{t('commanderUI.crafting')}</h2><p>{t('commanderUI.craftingExplanation')}</p>
       {!data.crafting_available && <p className="notice">{t('commanderUI.workshopRequired')}</p>}
       <div className="research-grid">{Object.entries(data.rules.equipment).map(([name, item]) => <section className="panel" key={name}>
         <h3>{t(`commanderItems.${name}`)}</h3><p>{t(`commanderSlots.${item.slot}`)} · {t(`commanderRarities.${item.rarity}`)}</p>
+        <p>{t('equipmentUI.bulk', { bulk: format(item.cargo_milli || city.quantity_scale) })}</p>
         <p>{t('commanderUI.inStock', { count: data.inventory[name] || 0 })}</p>
         <ul>{Object.entries(item.attributes).map(([attribute, value]) => <li key={attribute}>{t(`commanderAttributes.${attribute}`)} +{value}</li>)}</ul>
         <dl className="cost-list">{Object.entries(item.cost).map(([r, amount]) => <div key={r}><dt>{t(`resourcesNames.${r}`)}</dt><dd>{format(amount * city.quantity_scale)}</dd></div>)}</dl>
         {item.technology && <p>{t('researchUI.prerequisites')}: {t(`technologies.${item.technology}`)}</p>}
-        <button disabled={blocked || !data.crafting_available || (data.inventory[name] || 0) >= 10000
+        {item.technology && !data.researched.includes(item.technology) && <p className="notice">{t('equipmentUI.researchRequired')}</p>}
+        <button disabled={blocked || !!(item.technology && !data.researched.includes(item.technology)) || !data.crafting_available || (data.inventory[name] || 0) >= 10000
           || Object.entries(item.cost).some(([r, amount]) => (data.balances[r] || 0) < amount * city.quantity_scale)}
           onClick={() => void command.run(`/worlds/${city.world.id}/equipment/craft`, { item: name, expected_revision: data.clock.revision })}>{t('commanderUI.craft')}</button>
       </section>)}</div>

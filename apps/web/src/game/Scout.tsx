@@ -83,6 +83,12 @@ export function Missions({ city, identity, onReport, command }: { city: City; id
       {Object.keys(mission.carried_loot_milli || {}).length > 0 && <><h4>{t(mission.cargo_reason === 'mission_cargo_return' ? 'outpostUI.carriedMaterials' : mission.cargo_reason === 'outpost_collection' ? 'outpostUI.carriedProduction' : 'expeditionUI.carriedLoot')}</h4><ul>{Object.entries(mission.carried_loot_milli || {}).map(([r,a]) => <li key={r}>{t(`resourcesNames.${r}`)}: {format(a)}</li>)}</ul></>}
       {Object.keys(mission.delivered_loot_milli || {}).length > 0 && <><h4>{t(mission.cargo_reason === 'mission_cargo_return' ? 'outpostUI.returnedMaterials' : mission.cargo_reason === 'outpost_collection' ? 'outpostUI.deliveredProduction' : 'expeditionUI.deliveredLoot')}</h4><ul>{Object.entries(mission.delivered_loot_milli || {}).map(([r,a]) => <li key={r}>{t(`resourcesNames.${r}`)}: {format(a)}</li>)}</ul></>}
       {Object.values(mission.abandoned_milli || {}).some(amount => amount > 0) && <><h4>{t('expeditionUI.abandoned')}</h4><ul>{Object.entries(mission.abandoned_milli || {}).filter(([,a]) => a > 0).map(([r,a]) => <li key={r}>{t(`resourcesNames.${r}`)}: {format(a)}</li>)}</ul></>}
+      {(['carried', 'delivered', 'abandoned'] as const).map(group => {
+        const items = mission.equipment_cargo?.[group] || {};
+        return Object.keys(items).length > 0 && <section key={group}><h4>{t(`equipmentUI.${group}Items`)}</h4>
+          <ul>{Object.entries(items).map(([item, count]) => <li key={item}>{t(`commanderItems.${item}`)}: {count}</li>)}</ul>
+        </section>;
+      })}
       {mission.battle_id && <button className="secondary" onClick={() => onReport(mission.battle_id!)}>{t('expeditionUI.report')}</button>}
     </article>)}</div>
     {missions.data && <Pagination offset={offset} count={missions.data.length} size={25} onChange={setOffset}/>}
