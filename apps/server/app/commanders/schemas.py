@@ -80,3 +80,4 @@ class CommandersView(BaseModel):
     inventory: dict[str, int]
     balances: dict[str, int]
     crafting_available: bool
+    researched: list[str]

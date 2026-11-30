@@ -175,4 +175,5 @@ def overview(db: Session, world: World, owner: UUID) -> CommandersView:
         rotation_ends_us=(state.time_us // (rules.rotation_hours * engine.HOUR_US) + 1) * rules.rotation_hours * engine.HOUR_US,
         rules=rules, candidates=options, commanders=views, inventory=persistence.inventory(db, city),
         balances={r: v // Q for r, v in state.stocks.items()},
-        crafting_available=any(b.kind == "workshop" and state.plan.operating_factors.get(b.number, 0) > 0 for b in state.buildings))
+        crafting_available=any(b.kind == "workshop" and state.plan.operating_factors.get(b.number, 0) > 0 for b in state.buildings),
+        researched=list(state.researched))

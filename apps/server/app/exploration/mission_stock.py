@@ -7,7 +7,7 @@ from app.cities.models import City
 from app.content import Catalog, RESOURCE_IDS, canonical
 from app.economy.engine import INVENTORY_DENOMINATOR as Q, ceil_div
 from app.exploration.missions import Mission
-from app.exploration.provisions import Provisions, fit_cargo
+from app.exploration.provisions import Provisions
 from app.exploration.travel import TravelPlan
 from app.military.models import UnitLedger, UnitStack
 from app.weather.engine import HOUR_US
@@ -48,7 +48,8 @@ def refresh_rates(db: Session, world: World, catalog: Catalog, mission: Mission,
         stock.food_rate += mission.personnel * catalog.survival.food_per_person_hour
         stock.cargo_milli = max(0, stock.cargo_milli - mission.personnel * catalog.outposts.crew_bulk_milli)
     priority=catalog.npc.loot_priority if catalog.npc else list(RESOURCE_IDS)
-    mission.supplies,mission.loot=fit_cargo(stock,mission.supplies,mission.loot,priority)
+    from app.commanders.loot_persistence import fit_mission
+    fit_mission(mission, catalog, stock, priority)
     return sum(s.count for s in rows)
 
 
@@ -78,6 +79,8 @@ def attrition(db: Session, world: World, city: City, catalog: Catalog, mission: 
 
 
 def abandon_all(mission: Mission, stock: Provisions) -> None:
+    from app.commanders.loot_persistence import abandon
+    abandon(mission)
     for resource,amount in mission.supplies.items():
         stock.abandoned[resource]=stock.abandoned.get(resource,0)+amount
     for resource,amount in mission.loot.items():

@@ -1020,6 +1020,10 @@ export interface components {
              */
             boss_reward_pending: boolean;
             commander?: components["schemas"]["CommanderBattleEffect"] | null;
+            /** Equipment Collected */
+            equipment_collected?: {
+                [key: string]: number;
+            };
         };
         /** BattleSummary */
         BattleSummary: {
@@ -1387,6 +1391,10 @@ export interface components {
             equipment: {
                 [key: string]: components["schemas"]["Equipment"];
             };
+            /** Expedition Loot */
+            expedition_loot?: {
+                [key: string]: components["schemas"]["EquipmentDrop"][];
+            };
         };
         /** CommanderView */
         CommanderView: {
@@ -1464,6 +1472,8 @@ export interface components {
             };
             /** Crafting Available */
             crafting_available: boolean;
+            /** Researched */
+            researched: string[];
         };
         /** ConstructionCommand */
         ConstructionCommand: {
@@ -1525,7 +1535,7 @@ export interface components {
              * @default outposts-1
              * @enum {string}
              */
-            ruleset: "foundation-1" | "survival-1" | "military-1" | "exploration-1" | "frontier-1" | "raids-1" | "expeditions-1" | "outposts-1" | "research-1" | "research-2" | "research-3" | "factions-1" | "research-posts-1" | "commanders-1";
+            ruleset: "foundation-1" | "survival-1" | "military-1" | "exploration-1" | "frontier-1" | "raids-1" | "expeditions-1" | "outposts-1" | "research-1" | "research-2" | "research-3" | "factions-1" | "research-posts-1" | "commanders-1" | "equipment-1";
         };
         /** Credentials */
         Credentials: {
@@ -1636,6 +1646,45 @@ export interface components {
             };
             /** Technology */
             technology?: string | null;
+            /**
+             * Cargo Milli
+             * @default 1000
+             */
+            cargo_milli: number;
+        };
+        /** EquipmentCargo */
+        EquipmentCargo: {
+            /** Carried */
+            carried?: {
+                [key: string]: number;
+            };
+            /** Delivered */
+            delivered?: {
+                [key: string]: number;
+            };
+            /** Abandoned */
+            abandoned?: {
+                [key: string]: number;
+            };
+            /** Source Id */
+            source_id?: string | null;
+        };
+        /** EquipmentDrop */
+        EquipmentDrop: {
+            /** Item */
+            item: string;
+            /**
+             * Quantity
+             * @default 1
+             */
+            quantity: number;
+            /** Chance Permille */
+            chance_permille: number;
+            /**
+             * Minimum Stage
+             * @default 1
+             */
+            minimum_stage: number;
         };
         /** FactionCombat */
         FactionCombat: {
@@ -2086,6 +2135,7 @@ export interface components {
              */
             cargo_reason: string;
             modifiers?: components["schemas"]["TravelModifiers"];
+            equipment_cargo?: components["schemas"]["EquipmentCargo"];
         };
         /** OutpostContact */
         OutpostContact: {

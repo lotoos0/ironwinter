@@ -118,6 +118,8 @@ def apply_step(db: Session, world: World, city: City, catalog: Catalog, mission:
             if amount*Q>credited:
                 stock.abandoned[resource]=stock.abandoned.get(resource,0)+amount*Q-credited
         save_state(db,world,city,catalog,state,trace,mission.id)
+        from app.commanders.loot_persistence import deliver as deliver_equipment
+        deliver_equipment(db, world, city, catalog, mission)
         mission.delivered=delivered
         mission.loot={}
         if not mission.outcome:

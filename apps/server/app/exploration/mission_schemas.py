@@ -6,6 +6,7 @@ from pydantic import BaseModel, Field
 from app.exploration.schemas import Position
 from app.exploration.travel import TravelModifiers
 from app.worlds.schemas import Command
+from app.commanders.loot import EquipmentCargo
 
 
 class DispatchScout(Command):
@@ -68,3 +69,4 @@ class MissionView(BaseModel):
     lost_personnel: int = 0
     cargo_reason: str = "expedition_loot"
     modifiers: TravelModifiers = Field(default_factory=TravelModifiers)
+    equipment_cargo: EquipmentCargo = Field(default_factory=EquipmentCargo)

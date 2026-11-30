@@ -171,6 +171,7 @@ def dispatch(db: Session, world: World, account_id: UUID, key: UUID, body: Dispa
 
 
 def mission_view(mission: Mission, army: Army, now_us: int) -> MissionView:
+    from app.commanders.loot_persistence import read as equipment_cargo
     plan = decode(mission)
     original = dispatch_plan(mission) if mission.return_plan else plan
     at = plan.points[mission.step]
@@ -192,4 +193,5 @@ def mission_view(mission: Mission, army: Army, now_us: int) -> MissionView:
         recall_requested_us=mission.recall_requested_us, recalled_us=mission.recalled_us,
         outpost_id=mission.outpost_id, personnel=mission.personnel,
         lost_personnel=mission.lost_personnel,cargo_reason=mission.cargo_reason, modifiers=original.modifiers,
+        equipment_cargo=equipment_cargo(mission),
         supply_shortage=stock.slow or stock.hungry_us>0 or bool(stock.food_rate and supplies["food"]==0))

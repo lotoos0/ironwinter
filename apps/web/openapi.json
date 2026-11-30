@@ -3436,6 +3436,13 @@
                 "type": "null"
               }
             ]
+          },
+          "equipment_collected": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Equipment Collected"
           }
         },
         "type": "object",
@@ -4324,6 +4331,16 @@
             },
             "type": "object",
             "title": "Equipment"
+          },
+          "expedition_loot": {
+            "additionalProperties": {
+              "items": {
+                "$ref": "#/components/schemas/EquipmentDrop"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Expedition Loot"
           }
         },
         "additionalProperties": false,
@@ -4515,6 +4532,13 @@
           "crafting_available": {
             "type": "boolean",
             "title": "Crafting Available"
+          },
+          "researched": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Researched"
           }
         },
         "type": "object",
@@ -4529,7 +4553,8 @@
           "commanders",
           "inventory",
           "balances",
-          "crafting_available"
+          "crafting_available",
+          "researched"
         ],
         "title": "CommandersView"
       },
@@ -4711,7 +4736,8 @@
               "research-3",
               "factions-1",
               "research-posts-1",
-              "commanders-1"
+              "commanders-1",
+              "equipment-1"
             ],
             "title": "Ruleset",
             "default": "outposts-1"
@@ -4991,6 +5017,13 @@
               }
             ],
             "title": "Technology"
+          },
+          "cargo_milli": {
+            "type": "integer",
+            "maximum": 100000.0,
+            "minimum": 1000.0,
+            "title": "Cargo Milli",
+            "default": 1000
           }
         },
         "additionalProperties": false,
@@ -5002,6 +5035,86 @@
           "cost"
         ],
         "title": "Equipment"
+      },
+      "EquipmentCargo": {
+        "properties": {
+          "carried": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "maxProperties": 100,
+            "title": "Carried"
+          },
+          "delivered": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "maxProperties": 100,
+            "title": "Delivered"
+          },
+          "abandoned": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "maxProperties": 100,
+            "title": "Abandoned"
+          },
+          "source_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "EquipmentCargo"
+      },
+      "EquipmentDrop": {
+        "properties": {
+          "item": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Item"
+          },
+          "quantity": {
+            "type": "integer",
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "Quantity",
+            "default": 1
+          },
+          "chance_permille": {
+            "type": "integer",
+            "maximum": 1000.0,
+            "minimum": 1.0,
+            "title": "Chance Permille"
+          },
+          "minimum_stage": {
+            "type": "integer",
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "Minimum Stage",
+            "default": 1
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "item",
+          "chance_permille"
+        ],
+        "title": "EquipmentDrop"
       },
       "FactionCombat": {
         "properties": {
@@ -5980,6 +6093,9 @@
           },
           "modifiers": {
             "$ref": "#/components/schemas/TravelModifiers"
+          },
+          "equipment_cargo": {
+            "$ref": "#/components/schemas/EquipmentCargo"
           }
         },
         "type": "object",

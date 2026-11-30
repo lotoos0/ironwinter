@@ -23,6 +23,7 @@ class Mission(Base):
         ForeignKeyConstraint(["world_id","outpost_id"],["outposts.world_id","outposts.id"]),
         CheckConstraint("kind IN ('scout','expedition','boss_claim','outpost_found','outpost_supply','outpost_collect','outpost_upgrade') AND status IN ('outbound','returning','completed')", name="mission_state"),
         CheckConstraint("personnel BETWEEN 0 AND 10 AND lost_personnel BETWEEN 0 AND 10", name="mission_personnel"),
+        CheckConstraint("jsonb_typeof(equipment_cargo) = 'object'", name="mission_equipment_cargo"),
         CheckConstraint("started_us >= 0 AND settled_us >= started_us AND due_us >= settled_us AND step >= 0", name="mission_time"),
         Index("ix_missions_due", "world_id", "status", "due_us", "id"),
         Index("ix_missions_city", "world_id", "city_id", "started_us", "id"),
@@ -61,3 +62,4 @@ class Mission(Base):
     lost_personnel: Mapped[int] = mapped_column(default=0,server_default="0")
     operation: Mapped[dict[str,Any]] = mapped_column(JSONB,default=dict,server_default=text("'{}'::jsonb"))
     cargo_reason: Mapped[str] = mapped_column(String(32),default="expedition_loot",server_default="expedition_loot")
+    equipment_cargo: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict, server_default=text("'{}'::jsonb"))

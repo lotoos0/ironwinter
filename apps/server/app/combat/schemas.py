@@ -82,6 +82,7 @@ class BattleEffects(BaseModel):
     resources_lost_milli: dict[str, int] = Field(default_factory=dict)
     boss_reward_pending: bool = False
     commander: CommanderBattleEffect | None = None
+    equipment_collected: dict[str, int] = Field(default_factory=dict)
 
 
 class BattleDetail(BattleSummary):

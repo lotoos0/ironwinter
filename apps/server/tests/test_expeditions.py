@@ -31,8 +31,8 @@ def advance_to(world_id,target):
         process_world(world_id)
 
 
-def discovered(operator):
-    world_id,city_id,army_id,_,body=prepared(operator,ruleset="frontier-1",recruits=6,field_units=5)
+def discovered(operator, *, ruleset="frontier-1"):
+    world_id,city_id,army_id,_,body=prepared(operator,ruleset=ruleset,recruits=6,field_units=5)
     with sessions() as db:
         point=db.get(CityPosition,(world_id,city_id))
         camp=db.scalar(select(Camp).where(Camp.world_id==world_id,Camp.x==point.x+4,Camp.y==point.y+4))

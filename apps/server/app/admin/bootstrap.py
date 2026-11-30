@@ -22,7 +22,7 @@ def main() -> None:
     world.add_argument("--mode", choices=["public", "development"], default="development")
     world.add_argument("--speed", choices=[1, 5, 10], type=int, default=1)
     world.add_argument("--reason", required=True)
-    world.add_argument("--ruleset", choices=["foundation-1", "survival-1", "military-1", "exploration-1", "frontier-1", "raids-1", "expeditions-1", "outposts-1", "research-1", "research-2", "research-3", "factions-1", "research-posts-1", "commanders-1"], default="outposts-1")
+    world.add_argument("--ruleset", choices=["foundation-1", "survival-1", "military-1", "exploration-1", "frontier-1", "raids-1", "expeditions-1", "outposts-1", "research-1", "research-2", "research-3", "factions-1", "research-posts-1", "commanders-1", "equipment-1"], default="outposts-1")
     args = parser.parse_args()
     if not 8 <= len(args.reason) <= 300:
         parser.error("A reason of 8–300 characters is required")

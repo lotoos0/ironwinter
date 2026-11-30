@@ -29,6 +29,7 @@ class Equipment(Rule):
     attributes: dict[str, int]
     cost: dict[str, int]
     technology: str | None = None
+    cargo_milli: int = Field(default=1000, ge=1000, le=100000)
 
     @model_validator(mode="after")
     def bounded(self) -> "Equipment":
@@ -38,6 +39,13 @@ class Equipment(Rule):
                 or any(type(v) is not int or not 1 <= v <= 100000 for v in self.cost.values())):
             raise ValueError("Invalid equipment attributes or physical crafting cost")
         return self
+
+
+class EquipmentDrop(Rule):
+    item: str = Field(min_length=1, max_length=40)
+    quantity: int = Field(default=1, ge=1, le=10)
+    chance_permille: int = Field(ge=1, le=1000)
+    minimum_stage: int = Field(default=1, ge=1, le=10)
 
 
 class CommanderRules(Rule):
@@ -50,6 +58,7 @@ class CommanderRules(Rule):
     release_hours: int = Field(default=24, ge=1, le=72)
     skills: dict[str, Skill]
     equipment: dict[str, Equipment]
+    expedition_loot: dict[str, list[EquipmentDrop]] = Field(default_factory=dict)
 
     @model_validator(mode="after")
     def validate_content(self) -> "CommanderRules":
@@ -58,4 +67,7 @@ class CommanderRules(Rule):
                 or {e.slot for e in self.equipment.values()} != set(SLOTS)
                 or any(skill.required_level > self.maximum_level for skill in self.skills.values())):
             raise ValueError("Incomplete commander skills/equipment")
+        if any(not 1 <= len(drops) <= 8 or any(drop.item not in self.equipment for drop in drops)
+               for drops in self.expedition_loot.values()):
+            raise ValueError("Invalid expedition equipment drop reference")
         return self

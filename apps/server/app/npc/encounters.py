@@ -60,7 +60,12 @@ def encounter(db: Session, world: World, city: City, catalog: Catalog, army: Arm
     effects["npc_kind"],effects["npc_stage"]=camp.kind,camp.stage
     mission.outcome="victory" if result.winner=="attacker" else "draw" if result.winner=="draw" else "defeat"
     if result.winner=="attacker" and not cooperative:
-        room=max(0,stock.cargo_milli*Q-sum(mission.supplies.values()))//Q
+        from app.commanders.loot_persistence import collect as collect_equipment, carried_bulk
+        if catalog.commanders and camp.kind in catalog.commanders.expedition_loot:
+            from app.commanders.loot import drops
+            rolled = drops(catalog.commanders, world.seed, camp.id, camp.generation, camp.kind, camp.stage)
+            effects["equipment_collected"] = collect_equipment(mission, catalog, stock, battle_id, rolled)
+        room=max(0,stock.cargo_milli*Q-sum(mission.supplies.values())-carried_bulk(mission,catalog)*Q)//Q
         carried={}
         for resource in catalog.npc.loot_priority:
             taken=min(room,camp.loot.get(resource,0)+camp.salvage.get(resource,0))
