@@ -34,7 +34,9 @@ export function Market({ city, identity, command, stale, onCity, onMilitary }: {
   const army = armies.find(item => item.id === armyId);
   const quote = useQuery({ queryKey: ['game', identity.email, 'market-quote', city.world.id, selected?.id, army?.id],
     queryFn: () => api.tradeQuote(city.world.id, selected!.id, army!.id),
-    enabled: !!selected && !!army && !!data?.operating && !data.catching_up,
+    // Command success invalidates game queries before clearing the selected contract.
+    // A dispatched order no longer has a valid quote during that refresh.
+    enabled: !!selected && !!army && !!data?.operating && !data.catching_up && !command.busy,
     refetchInterval: 10000, retry: false });
   useEffect(() => { if (selectedOrder && data && !selected) setSelectedOrder(null); }, [selectedOrder, data, selected]);
   useEffect(() => { if (selected) {dispatchPanel.current?.focus();dispatchPanel.current?.scrollIntoView({ block: 'start' });} }, [selected?.id]);
