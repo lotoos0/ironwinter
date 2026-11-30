@@ -6,14 +6,14 @@ from uuid import UUID, uuid4
 import pytest
 from fastapi import HTTPException
 from sqlalchemy import func, select
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import DBAPIError, IntegrityError
 
 from app.cities.models import Balance, City, Ledger, Plot
 from app.content import Catalog, load_catalog
 from app.database import sessions
 from app.economy.kernel import replan_city, settle_economy_timeline
 from app.logistics import work
-from app.logistics.models import RailTrack
+from app.logistics.models import RailTrack, RailWorkEdge
 from app.exploration.models import CityPosition
 from app.simulation.models import Job
 from app.worlds.models import World, WorldClock
@@ -93,6 +93,9 @@ def test_paid_concurrent_track_reservation_exact_completion_repair_and_no_statio
             job = db.get(Job, jid)
             assert job.status == 'completed' and all(t.commissioned_us == job.due_us for t in tracks)
             assert all(t.condition == 1000 and t.job_id is None for t in tracks)
+            recorded = list(db.scalars(select(RailWorkEdge).where(RailWorkEdge.job_id == jid)))
+            assert {r.track_id for r in recorded} == {t.id for t in tracks}
+            assert len(recorded) == 2 and all(r.snapshot_status == 'recorded' and r.condition_before == 0 for r in recorded)
             assert db.get(Plot, (wid, cid, 2)).level == 1
             damaged = tracks[0]
             damaged.condition = 400  # Isolated damage boundary, not a player damage endpoint.
@@ -105,6 +108,8 @@ def test_paid_concurrent_track_reservation_exact_completion_repair_and_no_statio
             assert db.get(Job, repair_id).status == 'completed'
             assert db.get(RailTrack, track_id).condition == 1000
             assert db.get(Plot, (wid, cid, 2)).level == 1
+            repaired = db.scalar(select(RailWorkEdge).where(RailWorkEdge.job_id == repair_id))
+            assert repaired.track_id == track_id and repaired.condition_before == 400
 
 
 def test_reservation_and_completion_rollback_cancelled_edges_release_and_refund_once():
@@ -117,6 +122,7 @@ def test_reservation_and_completion_rollback_cancelled_edges_release_and_refund_
         with sessions() as db:
             assert db.scalar(select(func.count()).select_from(RailTrack).where(RailTrack.world_id == wid)) == 0
             assert db.get(Balance, (wid, cid, 'steel')).amount == before
+            assert db.scalar(select(func.count()).select_from(RailWorkEdge).where(RailWorkEdge.world_id == wid)) == 0
         jid = start(wid, cid, points)
         cancelled = command(client, f'/{wid}/jobs/{jid}/cancel', {})
         assert cancelled.status_code == 200, cancelled.text
@@ -124,6 +130,8 @@ def test_reservation_and_completion_rollback_cancelled_edges_release_and_refund_
         assert command(client, f'/{wid}/jobs/{jid}/cancel', {}).status_code == 409
         with sessions() as db:
             assert db.scalar(select(func.count()).select_from(RailTrack).where(RailTrack.world_id == wid)) == 0
+            rows = list(db.scalars(select(RailWorkEdge).where(RailWorkEdge.job_id == jid)))
+            assert len(rows) == 2 and all(r.track_id is not None and r.condition_before == 0 for r in rows)
         jid = start(wid, cid, points)
         actual_complete = work.complete
         def fail_complete(*args):
@@ -208,3 +216,43 @@ def test_broken_station_can_be_repaired_while_rail_pauses_and_cancelled_track_re
         with sessions() as db:
             row = db.get(RailTrack, rid)
             assert row.condition == 400 and row.job_id is None and row.commissioned_us is not None
+            recorded = db.scalar(select(RailWorkEdge).where(RailWorkEdge.job_id == repair_id))
+            assert recorded.track_id == rid and recorded.condition_before == 400
+
+
+def test_immutable_history_detects_valid_sql_geometry_substitution_and_rejects_rewrites():
+    with player(admin=True) as client:
+        wid, cid, points = setup(client)
+        jid = start(wid, cid, points)
+        with sessions.begin() as db:
+            row = db.scalar(select(RailWorkEdge).where(RailWorkEdge.job_id == jid).order_by(RailWorkEdge.ordinal))
+            original = (row.a_x, row.a_y, row.b_x, row.b_y)
+            rid = row.track_id
+            track = db.get(RailTrack, rid)
+            track.a_x, track.a_y, track.b_x, track.b_y = 0, 0, 0, 1
+        with pytest.raises(RuntimeError, match='immutable edge snapshot'):
+            tick(wid, 1800)
+        with sessions.begin() as db:
+            assert db.get(Job, jid).status == 'active'
+            assert all(t.commissioned_us is None for t in db.scalars(select(RailTrack).where(RailTrack.world_id == wid)))
+            track = db.get(RailTrack, rid)
+            track.a_x, track.a_y, track.b_x, track.b_y = original
+        for _ in range(16):
+            process_world(wid)
+        for operation in ['update', 'delete', 'append']:
+            with pytest.raises(DBAPIError), sessions.begin() as db:
+                row = db.get(RailWorkEdge, (wid, jid, 0))
+                if operation == 'update':
+                    row.condition_before = 500
+                elif operation == 'delete':
+                    db.delete(row)
+                else:
+                    db.add(RailWorkEdge(world_id=wid, job_id=jid, ordinal=2, city_id=cid,
+                        account_id=row.account_id, catalog_id=row.catalog_id, job_kind='rail',
+                        snapshot_status='recorded', track_id=uuid4(), a_x=0, a_y=0, b_x=0, b_y=1,
+                        condition_before=0))
+                db.flush()
+        with sessions() as db:
+            assert db.get(Job, jid).status == 'completed'
+            rows = list(db.scalars(select(RailWorkEdge).where(RailWorkEdge.job_id == jid)))
+            assert len(rows) == 2 and all(r.condition_before == 0 for r in rows)

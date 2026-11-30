@@ -12,6 +12,7 @@ from app.economy.kernel import replan_city
 from app.economy.persistence import load_state, save_state
 from app.exploration.models import CityPosition, Observation
 from app.logistics.models import RailTrack
+from app.logistics import history
 from app.logistics.rail import Point, RailEdge, connected_route, validate_path
 from app.outposts.models import Outpost
 from app.simulation.models import Job, ScheduledEvent
@@ -103,12 +104,16 @@ def start_build(db: Session, world: World, city: City, catalog: Catalog, plot_nu
     count = len(edges)
     job = reserve(db, world, city, catalog, plot, identifier, at_us, 'rail',
         {r: v * 1000 * count for r, v in catalog.rail.edge_cost.items()}, catalog.rail.edge_seconds * count)
+    tracks = []
     for index, edge in enumerate(edges):
         a, b = edge.key
-        db.add(RailTrack(id=uuid5(identifier, str(index)), world_id=world.id, city_id=city.id,
+        track = RailTrack(id=uuid5(identifier, str(index)), world_id=world.id, city_id=city.id,
             account_id=city.account_id, catalog_id=world.catalog_id, a_x=a[0], a_y=a[1], b_x=b[0], b_y=b[1],
-            condition=0, created_us=at_us, commissioned_us=None, job_id=job.id))
+            condition=0, created_us=at_us, commissioned_us=None, job_id=job.id)
+        db.add(track)
+        tracks.append(track)
     db.flush()
+    history.record(db, world, city, job, tracks)
     replan_city(db, world, city, catalog)
     return job
 
@@ -134,6 +139,7 @@ def start_repair(db: Session, world: World, city: City, catalog: Catalog, plot_n
     for track in tracks:
         track.job_id = job.id
     db.flush()
+    history.record(db, world, city, job, tracks)
     replan_city(db, world, city, catalog)
     return job
 
@@ -143,6 +149,7 @@ def complete(db: Session, world: World, city: City, job: Job, at_us: int) -> Non
         RailTrack.city_id == city.id, RailTrack.job_id == job.id)))
     if not tracks or job.kind not in KINDS or job.world_id != world.id or job.city_id != city.id:
         raise RuntimeError('Rail completion does not match owned reserved infrastructure')
+    history.verify(db, world, city, job, tracks)
     for track in tracks:
         if (track.account_id != city.account_id or track.catalog_id != world.catalog_id
                 or at_us < track.created_us or (job.kind == 'rail') != (track.commissioned_us is None)):
@@ -157,6 +164,7 @@ def cancel(db: Session, world: World, city: City, job: Job) -> None:
         RailTrack.city_id == city.id, RailTrack.job_id == job.id)))
     if not tracks or job.kind not in KINDS:
         raise RuntimeError('Rail cancellation has no reserved infrastructure')
+    history.verify(db, world, city, job, tracks)
     for track in tracks:
         if track.commissioned_us is None:
             db.delete(track)

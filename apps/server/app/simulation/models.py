@@ -34,6 +34,7 @@ class Job(Base):
               postgresql_where=text("kind = 'research' AND status IN ('active','completed')")),
         Index("ix_jobs_world_id", "world_id", "id", unique=True),
         Index("ix_jobs_world_city_id", "world_id", "city_id", "id", unique=True),
+        Index("ix_jobs_world_city_kind", "world_id", "city_id", "id", "kind", unique=True),
         Index("ix_jobs_active_rail", "world_id", "city_id", "plot_number", unique=True,
               postgresql_where=text("status = 'active' AND kind IN ('rail','rail_repair')")),
     )

@@ -40,3 +40,43 @@ class RailTrack(Base):
     created_us: Mapped[int] = mapped_column(BigInteger)
     commissioned_us: Mapped[int | None] = mapped_column(BigInteger)
     job_id: Mapped[UUID | None]
+
+
+class RailWorkEdge(Base):
+    """Immutable job provenance; cancelled unbuilt geometry may no longer exist.
+
+    A legacy_unavailable marker explicitly records missing pre-migration history,
+    rather than fabricating an empty edge list or a guessed repair snapshot.
+    """
+    __tablename__ = 'rail_work_edges'
+    __table_args__ = (
+        ForeignKeyConstraint(['world_id', 'city_id', 'account_id'],
+                             ['cities.world_id', 'cities.id', 'cities.account_id']),
+        ForeignKeyConstraint(['world_id', 'catalog_id'], ['worlds.id', 'worlds.catalog_id']),
+        ForeignKeyConstraint(['world_id', 'city_id', 'job_id', 'job_kind'],
+                             ['jobs.world_id', 'jobs.city_id', 'jobs.id', 'jobs.kind']),
+        UniqueConstraint('world_id', 'job_id', 'track_id', name='uq_rail_work_track'),
+        CheckConstraint("ordinal BETWEEN 0 AND 63 AND job_kind IN ('rail','rail_repair')", name='rail_work_kind'),
+        CheckConstraint("(snapshot_status='legacy_unavailable' AND ordinal=0 AND track_id IS NULL "
+            'AND a_x IS NULL AND a_y IS NULL AND b_x IS NULL AND b_y IS NULL AND condition_before IS NULL) '
+            "OR (snapshot_status='recorded' AND track_id IS NOT NULL AND a_x IS NOT NULL AND a_y IS NOT NULL "
+            'AND b_x IS NOT NULL AND b_y IS NOT NULL AND condition_before IS NOT NULL '
+            'AND condition_before BETWEEN 0 AND 1000 AND a_x BETWEEN 0 AND 255 AND a_y BETWEEN 0 AND 255 '
+            'AND b_x BETWEEN 0 AND 255 AND b_y BETWEEN 0 AND 255 AND abs(a_x-b_x)+abs(a_y-b_y)=1 '
+            'AND (a_x<b_x OR (a_x=b_x AND a_y<b_y)))', name='rail_work_snapshot'),
+        Index('ix_rail_work_owner', 'world_id', 'city_id', 'job_id'),
+    )
+    world_id: Mapped[UUID] = mapped_column(primary_key=True)
+    job_id: Mapped[UUID] = mapped_column(primary_key=True)
+    ordinal: Mapped[int] = mapped_column(primary_key=True)
+    city_id: Mapped[UUID]
+    account_id: Mapped[UUID]
+    catalog_id: Mapped[str] = mapped_column(String(64))
+    job_kind: Mapped[str] = mapped_column(String(20))
+    snapshot_status: Mapped[str] = mapped_column(String(24))
+    track_id: Mapped[UUID | None]
+    a_x: Mapped[int | None]
+    a_y: Mapped[int | None]
+    b_x: Mapped[int | None]
+    b_y: Mapped[int | None]
+    condition_before: Mapped[int | None]
