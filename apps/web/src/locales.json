@@ -143,7 +143,8 @@
         "anti_air_battery": "Anti-Air Battery",
         "bunker": "Bunker",
         "research_institute": "Research Institute",
-        "trading_post": "Trading Post"
+        "trading_post": "Trading Post",
+        "railway_station": "Railway Station"
       },
       "buildingDescriptions": {
         "generator": "The central furnace around which the settlement is built. Its position is fixed.",
@@ -168,7 +169,8 @@
         "anti_air_battery": "Specialized defensive fire against aircraft.",
         "bunker": "Armored defensive structure with anti-infantry and anti-vehicle fire.",
         "research_institute": "Runs one staffed research queue. Heat, power, condition and workforce affect progress.",
-        "trading_post": "Staffed trading facility. Stores reserved goods and coordinates physical deliveries."
+        "trading_post": "Staffed trading facility. Stores reserved goods and coordinates physical deliveries.",
+        "railway_station": "Staffed and powered hub for paid track construction, repairs and dispatch of trains over connected usable rails."
       },
       "ledgerReasons": {
         "starter_grant": "City founding reserves",
@@ -1296,7 +1298,8 @@
         "anti_air_battery": "Bateria przeciwlotnicza",
         "bunker": "Bunkier",
         "research_institute": "Instytut badawczy",
-        "trading_post": "Punkt Handlowy"
+        "trading_post": "Punkt Handlowy",
+        "railway_station": "Stacja kolejowa"
       },
       "buildingDescriptions": {
         "generator": "Centralny piec, wokół którego powstaje osada. Jego położenie jest stałe.",
@@ -1321,7 +1324,8 @@
         "anti_air_battery": "Wyspecjalizowany ogień obronny przeciw lotnictwu.",
         "bunker": "Opancerzona struktura obronna z ogniem przeciw piechocie i pojazdom.",
         "research_institute": "Prowadzi jedną kolejkę badań. Ciepło, energia, stan i pracownicy wpływają na postęp.",
-        "trading_post": "Obsadzona placówka handlowa. Przechowuje zarezerwowane towary i koordynuje fizyczne dostawy."
+        "trading_post": "Obsadzona placówka handlowa. Przechowuje zarezerwowane towary i koordynuje fizyczne dostawy.",
+        "railway_station": "Węzeł wymagający załogi i zasilania do płatnej budowy i napraw torów oraz wysyłania pociągów po połączonej, sprawnej sieci."
       },
       "ledgerReasons": {
         "starter_grant": "Zapasy założycielskie miasta",
