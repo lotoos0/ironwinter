@@ -12,7 +12,7 @@ from app.economy.kernel import replan_city
 from app.economy.persistence import load_state, save_state
 from app.exploration.models import CityPosition, Observation
 from app.logistics.models import RailTrack
-from app.logistics import history
+from app.logistics import history, permissions
 from app.logistics.rail import Point, RailEdge, connected_route, validate_path
 from app.outposts.models import Outpost
 from app.simulation.models import Job, ScheduledEvent
@@ -84,8 +84,9 @@ def start_build(db: Session, world: World, city: City, catalog: Catalog, plot_nu
     if points[0] != (home.x, home.y):
         try:
             connected_route((home.x, home.y), points[0],
-                [RailEdge((r.a_x, r.a_y), (r.b_x, r.b_y), r.condition) for r in owned
-                 if r.commissioned_us is not None], minimum_condition=catalog.rail.minimum_condition)
+                [RailEdge((r.a_x, r.a_y), (r.b_x, r.b_y), r.condition)
+                 for r in permissions.network(db, world, city, catalog)],
+                minimum_condition=catalog.rail.minimum_condition)
         except ValueError as error:
             raise HTTPException(409, 'rail_requires_tracks') from error
     blocked = {(r.a_x, r.a_y, r.b_x, r.b_y) for r in existing}
@@ -93,11 +94,11 @@ def start_build(db: Session, world: World, city: City, catalog: Catalog, plot_nu
     for point in points:
         if db.get(Observation, (world.id, city.account_id, *point)) is None:
             raise HTTPException(409, 'rail_path_unavailable')
-        # Foreign settlement land needs explicit permissions, still pending M7 integration.
-        if (db.scalar(select(CityPosition.city_id).where(CityPosition.world_id == world.id,
-                CityPosition.x == point[0], CityPosition.y == point[1], CityPosition.city_id != city.id))
-                or db.scalar(select(Outpost.id).where(Outpost.world_id == world.id,
-                    Outpost.x == point[0], Outpost.y == point[1], Outpost.city_id != city.id))):
+        land_owners = set(db.scalars(select(CityPosition.city_id).where(CityPosition.world_id == world.id,
+            CityPosition.x == point[0], CityPosition.y == point[1], CityPosition.city_id != city.id)))
+        land_owners.update(db.scalars(select(Outpost.city_id).where(Outpost.world_id == world.id,
+            Outpost.x == point[0], Outpost.y == point[1], Outpost.city_id != city.id)))
+        if any(not permissions.allowed(db, world, owner, city.id, 'endpoint') for owner in land_owners):
             raise HTTPException(409, 'rail_path_unavailable')
     if any((*edge.key[0], *edge.key[1]) in blocked for edge in edges):
         raise HTTPException(409, 'rail_edge_reserved')

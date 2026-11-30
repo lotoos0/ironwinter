@@ -3484,6 +3484,152 @@
         }
       }
     },
+    "/api/v1/worlds/{world_id}/rail/permissions": {
+      "get": {
+        "tags": [
+          "rail"
+        ],
+        "summary": "Rail Permissions",
+        "operationId": "rail_permissions_api_v1_worlds__world_id__rail_permissions_get",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "incoming",
+                "outgoing"
+              ],
+              "type": "string",
+              "default": "outgoing",
+              "title": "Direction"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 25,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RailPermissionView"
+                  },
+                  "title": "Response Rail Permissions Api V1 Worlds  World Id  Rail Permissions Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "rail"
+        ],
+        "summary": "Set Rail Permission",
+        "operationId": "set_rail_permission_api_v1_worlds__world_id__rail_permissions_post",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetRailPermission"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/health/live": {
       "get": {
         "summary": "Live",
@@ -8094,6 +8240,56 @@
         ],
         "title": "RaidView"
       },
+      "RailPermissionView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "owner_city_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Owner City Id"
+          },
+          "beneficiary_city_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Beneficiary City Id"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "network",
+              "endpoint"
+            ],
+            "title": "Scope"
+          },
+          "allowed": {
+            "type": "boolean",
+            "title": "Allowed"
+          },
+          "issued_us": {
+            "type": "integer",
+            "title": "Issued Us"
+          },
+          "revision": {
+            "type": "integer",
+            "title": "Revision"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "owner_city_id",
+          "beneficiary_city_id",
+          "scope",
+          "allowed",
+          "issued_us",
+          "revision"
+        ],
+        "title": "RailPermissionView"
+      },
       "RecruitCommand": {
         "properties": {
           "expected_revision": {
@@ -8542,6 +8738,47 @@
           "defender_morale"
         ],
         "title": "Round"
+      },
+      "SetRailPermission": {
+        "properties": {
+          "expected_revision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Revision"
+          },
+          "beneficiary_city_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Beneficiary City Id"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "network",
+              "endpoint"
+            ],
+            "title": "Scope"
+          },
+          "allowed": {
+            "type": "boolean",
+            "title": "Allowed"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "beneficiary_city_id",
+          "scope",
+          "allowed"
+        ],
+        "title": "SetRailPermission"
       },
       "Side": {
         "properties": {

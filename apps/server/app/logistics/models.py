@@ -1,7 +1,7 @@
 """Owned physical track reservations/commissioned edges, tied to durable city work."""
 from uuid import UUID
 
-from sqlalchemy import BigInteger, CheckConstraint, ForeignKeyConstraint, Index, String, UniqueConstraint
+from sqlalchemy import BigInteger, Boolean, CheckConstraint, ForeignKeyConstraint, Index, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base
@@ -80,3 +80,32 @@ class RailWorkEdge(Base):
     b_x: Mapped[int | None]
     b_y: Mapped[int | None]
     condition_before: Mapped[int | None]
+
+
+class RailPermit(Base):
+    """Append-only explicit consent; latest world revision determines current rights."""
+    __tablename__ = 'rail_permits'
+    __table_args__ = (
+        ForeignKeyConstraint(['world_id', 'owner_city_id', 'owner_account_id'],
+                             ['cities.world_id', 'cities.id', 'cities.account_id']),
+        ForeignKeyConstraint(['world_id', 'beneficiary_city_id', 'beneficiary_account_id'],
+                             ['cities.world_id', 'cities.id', 'cities.account_id']),
+        ForeignKeyConstraint(['world_id', 'catalog_id'], ['worlds.id', 'worlds.catalog_id']),
+        UniqueConstraint('world_id', 'revision', name='uq_rail_permit_revision'),
+        CheckConstraint("scope IN ('network','endpoint') AND owner_city_id<>beneficiary_city_id "
+                        'AND owner_account_id<>beneficiary_account_id AND issued_us>=0 AND revision>=0',
+                        name='rail_permit_scope'),
+        Index('ix_rail_permit_current', 'world_id', 'owner_city_id', 'beneficiary_city_id', 'scope', 'revision'),
+        Index('ix_rail_permit_recipient', 'world_id', 'beneficiary_city_id', 'revision'),
+    )
+    id: Mapped[UUID] = mapped_column(primary_key=True)
+    world_id: Mapped[UUID]
+    catalog_id: Mapped[str] = mapped_column(String(64))
+    owner_city_id: Mapped[UUID]
+    owner_account_id: Mapped[UUID]
+    beneficiary_city_id: Mapped[UUID]
+    beneficiary_account_id: Mapped[UUID]
+    scope: Mapped[str] = mapped_column(String(16))
+    allowed: Mapped[bool] = mapped_column(Boolean)
+    issued_us: Mapped[int] = mapped_column(BigInteger)
+    revision: Mapped[int] = mapped_column(BigInteger)

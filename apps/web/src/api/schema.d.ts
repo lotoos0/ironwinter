@@ -906,6 +906,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/worlds/{world_id}/rail/permissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Rail Permissions */
+        get: operations["rail_permissions_api_v1_worlds__world_id__rail_permissions_get"];
+        put?: never;
+        /** Set Rail Permission */
+        post: operations["set_rail_permission_api_v1_worlds__world_id__rail_permissions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health/live": {
         parameters: {
             query?: never;
@@ -2815,6 +2833,35 @@ export interface components {
                 [key: string]: number;
             };
         };
+        /** RailPermissionView */
+        RailPermissionView: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Owner City Id
+             * Format: uuid
+             */
+            owner_city_id: string;
+            /**
+             * Beneficiary City Id
+             * Format: uuid
+             */
+            beneficiary_city_id: string;
+            /**
+             * Scope
+             * @enum {string}
+             */
+            scope: "network" | "endpoint";
+            /** Allowed */
+            allowed: boolean;
+            /** Issued Us */
+            issued_us: number;
+            /** Revision */
+            revision: number;
+        };
         /** RecruitCommand */
         RecruitCommand: {
             /** Expected Revision */
@@ -2973,6 +3020,23 @@ export interface components {
             attacker_morale: number;
             /** Defender Morale */
             defender_morale: number;
+        };
+        /** SetRailPermission */
+        SetRailPermission: {
+            /** Expected Revision */
+            expected_revision?: number | null;
+            /**
+             * Beneficiary City Id
+             * Format: uuid
+             */
+            beneficiary_city_id: string;
+            /**
+             * Scope
+             * @enum {string}
+             */
+            scope: "network" | "endpoint";
+            /** Allowed */
+            allowed: boolean;
         };
         /** Side */
         Side: {
@@ -5346,6 +5410,78 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["DispatchTrade"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rail_permissions_api_v1_worlds__world_id__rail_permissions_get: {
+        parameters: {
+            query?: {
+                direction?: "incoming" | "outgoing";
+                offset?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RailPermissionView"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_rail_permission_api_v1_worlds__world_id__rail_permissions_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetRailPermission"];
             };
         };
         responses: {
