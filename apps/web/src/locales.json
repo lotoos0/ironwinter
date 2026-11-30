@@ -290,7 +290,8 @@
         "commander_action_unavailable": "Check the commander’s condition, skill points and free equipment.",
         "commander_workshop_required": "An operating city workshop is required.",
         "commander_crafting_unavailable": "Check recipe prerequisites, resource stocks and item capacity.",
-        "commander_special_locked": "Special commander requirements are not fulfilled."
+        "commander_special_locked": "Special commander requirements are not fulfilled.",
+        "building_research_locked": "Complete the required building research first."
       },
       "survivalUI": {
         "title": "Survival and production",
@@ -1042,6 +1043,12 @@
       "specialCommanderStories": {
         "hearthwarden": "A veteran shelter engineer who joins settlements that combine food security with successful field rescue operations.",
         "white_signal": "A long-range radio pathfinder whose network follows settlements proven against raiders, lost depots and automaton sites."
+      },
+      "buildingResearch": {
+        "preview": "Research building unlocks",
+        "required": "Complete {{technology}} to construct or upgrade this building.",
+        "completed": "Required research completed: {{technology}}.",
+        "unlock": "Unlock building: {{building}}"
       }
     }
   },
@@ -1336,7 +1343,8 @@
         "commander_action_unavailable": "Sprawdź stan dowódcy, punkty umiejętności i wolne wyposażenie.",
         "commander_workshop_required": "Wymagany jest działający warsztat miejski.",
         "commander_crafting_unavailable": "Sprawdź wymagania receptury, zasoby i pojemność ekwipunku.",
-        "commander_special_locked": "Wymagania specjalnego dowódcy nie są spełnione."
+        "commander_special_locked": "Wymagania specjalnego dowódcy nie są spełnione.",
+        "building_research_locked": "Najpierw ukończ badanie wymagane przez ten budynek."
       },
       "survivalUI": {
         "title": "Przetrwanie i produkcja",
@@ -2088,6 +2096,12 @@
       "specialCommanderStories": {
         "hearthwarden": "Doświadczony inżynier schronień, który dołącza do osad łączących bezpieczeństwo żywnościowe ze skutecznymi wyprawami w teren.",
         "white_signal": "Tropiciel dalekich sygnałów radiowych, którego sieć wspiera osady sprawdzone w starciach z rabusiami, w opuszczonych składach i na stanowiskach automatów."
+      },
+      "buildingResearch": {
+        "preview": "Budynki odblokowywane badaniami",
+        "required": "Ukończ badanie {{technology}}, aby zbudować lub ulepszyć ten budynek.",
+        "completed": "Wymagane badanie ukończone: {{technology}}.",
+        "unlock": "Odblokuj budynek: {{building}}"
       }
     }
   }

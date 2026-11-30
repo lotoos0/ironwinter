@@ -1543,7 +1543,7 @@ export interface components {
              * @default outposts-1
              * @enum {string}
              */
-            ruleset: "foundation-1" | "survival-1" | "military-1" | "exploration-1" | "frontier-1" | "raids-1" | "expeditions-1" | "outposts-1" | "research-1" | "research-2" | "research-3" | "factions-1" | "research-posts-1" | "commanders-1" | "equipment-1" | "special-commanders-1";
+            ruleset: "foundation-1" | "survival-1" | "military-1" | "exploration-1" | "frontier-1" | "raids-1" | "expeditions-1" | "outposts-1" | "research-1" | "research-2" | "research-3" | "factions-1" | "research-posts-1" | "commanders-1" | "equipment-1" | "special-commanders-1" | "building-research-1";
         };
         /** Credentials */
         Credentials: {
@@ -2349,6 +2349,13 @@ export interface components {
             };
             /** Duration Us */
             duration_us: number;
+            /** Research Requirement */
+            research_requirement?: string | null;
+            /**
+             * Research Unlocked
+             * @default true
+             */
+            research_unlocked: boolean;
         };
         /** RaidHistory */
         RaidHistory: {
@@ -2783,6 +2790,8 @@ export interface components {
             };
             /** Unlock Units */
             unlock_units?: string[];
+            /** Unlock Buildings */
+            unlock_buildings?: string[];
             /** Modifiers */
             modifiers?: {
                 [key: string]: number;

@@ -30,6 +30,7 @@ class Technology(BaseModel):
     faction: str | None = None
     output_permille: dict[str, int] = Field(default_factory=dict)
     unlock_units: list[str] = Field(default_factory=list)
+    unlock_buildings: list[str] = Field(default_factory=list, max_length=30)
     modifiers: dict[Modifier, int] = Field(default_factory=dict)
 
 
@@ -47,9 +48,10 @@ class ResearchRules(BaseModel):
                     or not node.cost or any(v <= 0 for v in node.cost.values())
                     or any(not 1 <= v <= self.output_cap_permille for v in node.output_permille.values())
                     or any(not 1 <= value <= MODIFIER_CAPS[key] for key, value in node.modifiers.items())
-                    or not (node.output_permille or node.unlock_units or node.modifiers)
+                    or not (node.output_permille or node.unlock_units or node.unlock_buildings or node.modifiers)
                     or len(set(node.requires)) != len(node.requires)
-                    or len(set(node.unlock_units)) != len(node.unlock_units)):
+                    or len(set(node.unlock_units)) != len(node.unlock_units)
+                    or len(set(node.unlock_buildings)) != len(node.unlock_buildings)):
                 raise ValueError("Invalid technology definition")
             visited: set[str] = set()
 
@@ -71,7 +73,13 @@ class ResearchRules(BaseModel):
         units = [unit for node in self.technologies.values() for unit in node.unlock_units]
         if len(units) != len(set(units)):
             raise ValueError("Ambiguous unit technology unlock")
+        buildings = [building for node in self.technologies.values() for building in node.unlock_buildings]
+        if len(buildings) != len(set(buildings)):
+            raise ValueError("Ambiguous building technology unlock")
         return self
+
+    def building_requirement(self, building: str) -> str | None:
+        return next((name for name, node in self.technologies.items() if building in node.unlock_buildings), None)
 
     def output_bonus(self, completed: list[str], resource: str) -> int:
         if len(set(completed)) != len(completed) or not set(completed) <= self.technologies.keys():

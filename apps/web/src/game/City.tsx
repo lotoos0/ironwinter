@@ -30,7 +30,7 @@ export function City({ city, identity, command, stale }: {
   const active = city.jobs.filter(job => job.status === 'active');
   const plot = city.plots.find(p => p.number === plotNumber)!;
   const plotJob = active.find(job => job.plot === plotNumber);
-  const quote = plot.quotes.find(q => q.building === choice) || plot.quotes[0];
+  const quote = plot.quotes.find(q => q.building === choice) || plot.quotes.find(q => q.research_unlocked !== false) || plot.quotes[0];
   const insufficient = quote && Object.entries(quote.cost).some(([resource, cost]) => city.balances[resource] < cost);
   const blocked = command.busy || stale || city.catching_up;
   const full = active.length >= city.construction_capacity;
@@ -75,9 +75,10 @@ export function City({ city, identity, command, stale }: {
         <p>{t('targetLevel', { number: quote.target_level })} · {duration(quote.duration_us)}</p>
         <dl className="cost-list">{Object.entries(quote.cost).map(([resource, amount]) => <div key={resource}>
           <dt>{t(`resourcesNames.${resource}`)}</dt><dd className={city.balances[resource] < amount ? 'shortage' : ''}>{format(amount)}</dd></div>)}</dl>
+        {quote.research_requirement && <p className={quote.research_unlocked === false ? 'notice' : 'muted'}>{t(quote.research_unlocked === false ? 'buildingResearch.required' : 'buildingResearch.completed', { technology: t(`technologies.${quote.research_requirement}`) })}</p>}
         {insufficient && <p className="shortage">{t('errors.insufficient_resources')}</p>}
         {full && <p className="notice">{t('errors.construction_capacity')}</p>}
-        <button disabled={blocked || full || insufficient}>{t(plot.building ? 'upgradeBuilding' : 'constructBuilding')}</button>
+        <button disabled={blocked || full || insufficient || quote.research_unlocked === false}>{t(plot.building ? 'upgradeBuilding' : 'constructBuilding')}</button>
       </form> : <p className="notice">{t('maxLevel')}</p>}
       {plot.repair_quote && !plotJob && <form className="repair-form" onSubmit={event => {
         event.preventDefault(); command.run(`/worlds/${city.world.id}/city/repair`, {

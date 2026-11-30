@@ -16,7 +16,7 @@ test('Polish and English have identical nonempty translation keys and placeholde
   }
 });
 test('every versioned catalog building, faction and resource is translated', () => {
-  for (const version of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]) {
+  for (const version of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]) {
   const catalog = JSON.parse(readFileSync(new URL(`../game-data/catalog-v${version}.json`, import.meta.url)));
   for (const locale of Object.values(resources)) {
     for (const id of Object.keys(catalog.buildings)) {
@@ -41,6 +41,7 @@ test('every versioned catalog building, faction and resource is translated', () 
     if (catalog.research) {
       for (const [id, node] of Object.entries(catalog.research.technologies)) {
         assert.ok(locale.translation.technologies[id], id);
+        for (const building of node.unlock_buildings || []) assert.ok(locale.translation.buildings[building], building);
         for (const effect of Object.keys(node.modifiers || {})) assert.ok(locale.translation.researchModifiers[effect], effect);
       }
     }

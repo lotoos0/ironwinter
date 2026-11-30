@@ -194,12 +194,24 @@ class Catalog(BaseModel):
                 if (not set(technology.cost) <= set(RESOURCE_IDS)
                         or not set(technology.output_permille) <= set(RESOURCE_IDS)
                         or not set(technology.unlock_units) <= set(self.military.units)
+                        or not set(technology.unlock_buildings) <= set(self.buildings)
                         or technology.facility_level > self.buildings[self.research.facility].max_level
                         or technology.faction is not None and technology.faction not in self.factions):
                     raise ValueError("Invalid technology reference")
                 if any(self.military.units[unit].faction not in {None, technology.faction}
                        for unit in technology.unlock_units):
                     raise ValueError("Technology cannot unlock a foreign faction unit")
+            bootstrap = {"generator", "command_center", self.research.facility}
+            pending = list(bootstrap)
+            while pending:
+                for prerequisite in self.buildings[pending.pop()].requires:
+                    if prerequisite not in bootstrap:
+                        bootstrap.add(prerequisite)
+                        pending.append(prerequisite)
+            for technology in self.research.technologies.values():
+                if (set(technology.unlock_buildings) & bootstrap
+                        or technology.unlock_buildings and technology.faction is not None):
+                    raise ValueError("Building research cannot lock bootstrap infrastructure or shared buildings behind a faction")
         if self.faction_rules:
             if self.research is None or set(self.faction_rules) != set(self.factions):
                 raise ValueError("Faction effects require research and all four factions")
@@ -243,7 +255,7 @@ def load_catalog(version: str = "foundation-1") -> Catalog:
     filename = {"foundation-1": "catalog-v1.json", "survival-1": "catalog-v2.json",
                 "military-1": "catalog-v3.json", "exploration-1": "catalog-v4.json", "frontier-1": "catalog-v5.json",
                 "raids-1": "catalog-v6.json", "expeditions-1": "catalog-v7.json", "outposts-1": "catalog-v8.json",
-                "research-1": "catalog-v9.json", "research-2": "catalog-v10.json", "research-3": "catalog-v11.json", "factions-1": "catalog-v12.json", "research-posts-1": "catalog-v13.json", "commanders-1": "catalog-v14.json", "equipment-1": "catalog-v15.json", "special-commanders-1": "catalog-v16.json"}.get(version)
+                "research-1": "catalog-v9.json", "research-2": "catalog-v10.json", "research-3": "catalog-v11.json", "factions-1": "catalog-v12.json", "research-posts-1": "catalog-v13.json", "commanders-1": "catalog-v14.json", "equipment-1": "catalog-v15.json", "special-commanders-1": "catalog-v16.json", "building-research-1": "catalog-v17.json"}.get(version)
     if filename is None:
         raise ValueError("Unsupported catalog version")
     path = Path(os.environ.get("CATALOG_PATH", "game-data/" + filename))

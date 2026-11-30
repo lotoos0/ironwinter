@@ -52,7 +52,8 @@ export function Research({ city, identity, command, stale }: {
         {option.definition.faction && <p>{t(`factions.${option.definition.faction}`)}</p>}
         <ul>{Object.entries(option.definition.output_permille ?? {}).map(([resource, bonus]) =>
           <li key={resource}>{t('researchUI.output', { resource: t(`resourcesNames.${resource}`), percent: bonus / 10 })}</li>)}
-          {(option.definition.unlock_units ?? []).map(unit => <li key={unit}>{t('researchUI.unlock', { unit: t(`units.${unit}`) })}</li>)}</ul>
+          {(option.definition.unlock_units ?? []).map(unit => <li key={unit}>{t('researchUI.unlock', { unit: t(`units.${unit}`) })}</li>)}
+          {(option.definition.unlock_buildings ?? []).map(building => <li key={`building-${building}`}>{t('buildingResearch.unlock', { building: t(`buildings.${building}`) })}</li>)}</ul>
         <ul>{Object.entries(option.definition.modifiers ?? {}).map(([key, bonus]) =>
           <li key={key}>{t(`researchModifiers.${key}`, { value: key === 'mission_speed_permille' ? new Intl.NumberFormat(i18n.language, { signDisplay: 'always' }).format(bonus / 10) : bonus / (key === 'insulation_centi' ? 100 : key.endsWith('_permille') ? 10 : 1) })}</li>)}</ul>
         <dl className="cost-list">{Object.entries(option.cost).map(([resource, amount]) =>

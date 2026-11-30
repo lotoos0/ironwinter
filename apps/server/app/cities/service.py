@@ -9,7 +9,7 @@ from app.cities.models import Balance, City, Ledger, Plot
 from app.content import Catalog, scaled
 from app.economy.engine import INVENTORY_DENOMINATOR as Q
 from app.economy.kernel import project_timeline, replan_city, settle_timeline, settle_world
-from app.economy.persistence import initialize_state
+from app.economy.persistence import initialize_state, load_state
 from app.economy.timeline import WorkOrder
 from app.economy.views import survival_view
 from app.simulation.clock import MICROSECOND, game_time
@@ -103,7 +103,8 @@ def construction_capacity(catalog: Catalog, city: City, plots: list[Plot]) -> in
                       (city.workforce - operating_workers) // catalog.construction.workers_per_job))
 
 
-def legal_quotes(catalog: Catalog, plots: list[Plot], plot: Plot) -> list[Quote]:
+def building_quotes(catalog: Catalog, plots: list[Plot], plot: Plot,
+                    researched: list[str] | None = None) -> list[Quote]:
     levels = {name: max((p.level for p in plots if p.building == name), default=0)
               for name in catalog.buildings}
     if plot.number >= min(12, 6 + levels["command_center"] * 2):
@@ -118,8 +119,17 @@ def legal_quotes(catalog: Catalog, plots: list[Plot], plot: Plot) -> list[Quote]
             continue
         if any(levels[parent] < required for parent, required in definition.requires.items()):
             continue
-        result.append(quote(catalog, name, plot.level + 1))
+        offer = quote(catalog, name, plot.level + 1)
+        requirement = catalog.research.building_requirement(name) if catalog.research else None
+        offer.research_requirement = requirement
+        offer.research_unlocked = requirement is None or requirement in (researched or [])
+        result.append(offer)
     return result
+
+
+def legal_quotes(catalog: Catalog, plots: list[Plot], plot: Plot,
+                 researched: list[str] | None = None) -> list[Quote]:
+    return [offer for offer in building_quotes(catalog, plots, plot, researched) if offer.research_unlocked]
 
 
 def join_world(db: Session, world: World, account_id: UUID, body: JoinWorld) -> CommandResult:
@@ -194,9 +204,12 @@ def start_construction(
         raise HTTPException(409, "plot_busy")
     if len(active) >= construction_capacity(catalog, city, plots):
         raise HTTPException(409, "construction_capacity")
-    chosen = next((q for q in legal_quotes(catalog, plots, plot) if q.building == body.building), None)
+    researched = load_state(db, world, city, catalog).researched if catalog.research else []
+    chosen = next((q for q in building_quotes(catalog, plots, plot, researched) if q.building == body.building), None)
     if chosen is None:
         raise HTTPException(409, "building_prerequisites")
+    if not chosen.research_unlocked:
+        raise HTTPException(409, "building_research_locked")
     balances = {b.resource: b for b in db.scalars(select(Balance).where(
         Balance.world_id == world.id, Balance.city_id == city.id))}
     if any(balances[resource].amount < amount for resource, amount in chosen.cost.items()):
@@ -327,7 +340,7 @@ def city_view(db: Session, world: World, account_id: UUID) -> CityView:
                       Balance.world_id == world.id, Balance.city_id == city.id).order_by(Balance.resource))}),
         plots=[PlotView(number=p.number, ring=p.ring, building=p.building, level=p.level,
                          unlocked=p.number < min(12, 6 + command_level * 2),
-                         quotes=legal_quotes(catalog, plots, p), condition=p.condition,
+                         quotes=building_quotes(catalog, plots, p, projected.researched if projected else []), condition=p.condition,
                          temperature_centi=projected.plan.temperatures.get(p.number) if projected and projected.plan else None,
                          workers=projected.plan.workers.get(str(p.number), 0) if projected and projected.plan else 0,
                          repair_quote=repair_quote(catalog, p))

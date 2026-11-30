@@ -4760,7 +4760,8 @@
               "research-posts-1",
               "commanders-1",
               "equipment-1",
-              "special-commanders-1"
+              "special-commanders-1",
+              "building-research-1"
             ],
             "title": "Ruleset",
             "default": "outposts-1"
@@ -6622,6 +6623,22 @@
           "duration_us": {
             "type": "integer",
             "title": "Duration Us"
+          },
+          "research_requirement": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Research Requirement"
+          },
+          "research_unlocked": {
+            "type": "boolean",
+            "title": "Research Unlocked",
+            "default": true
           }
         },
         "type": "object",
@@ -7830,6 +7847,14 @@
             },
             "type": "array",
             "title": "Unlock Units"
+          },
+          "unlock_buildings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 30,
+            "title": "Unlock Buildings"
           },
           "modifiers": {
             "additionalProperties": {
