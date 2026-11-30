@@ -736,7 +736,11 @@
         "outpost_collected": "Production collected; city delivery requires physical return.",
         "outpost_nothing_collectable": "No production was available above protected reserves on arrival.",
         "outpost_upgraded": "Delivered upgrade kit installed at the outpost.",
-        "outpost_upgrade_cancelled": "Upgrade conditions changed. Unused kit returns with the carrier."
+        "outpost_upgrade_cancelled": "Upgrade conditions changed. Unused kit returns with the carrier.",
+        "market_delivered": "Goods reached the buyer. The seller can collect the payment in the market.",
+        "market_partial_delivery": "Only accepted goods earn payment. Remaining cargo returns; the buyer can collect the undelivered share of payment.",
+        "market_storage_full": "Buyer storage was full. Goods return with the convoy; the buyer can collect the refund.",
+        "market_delivery_lost": "No trade goods reached the buyer. The buyer can collect the full refund."
       },
       "outpostUI": {
         "crewInTransit": "Workers travelling: {{count}}",
@@ -1052,6 +1056,10 @@
         "required": "Complete {{technology}} to construct or upgrade this building.",
         "completed": "Required research completed: {{technology}}.",
         "unlock": "Unlock building: {{building}}"
+      },
+      "marketUI": {
+        "carriedGoods": "Trade goods on convoy",
+        "returnedGoods": "Goods returned to the seller"
       }
     }
   },
@@ -1792,7 +1800,11 @@
         "outpost_collected": "Odebrano produkcję; dostawa do miasta wymaga fizycznego powrotu.",
         "outpost_nothing_collectable": "Po dotarciu brakowało produkcji do odebrania ponad chronione rezerwy.",
         "outpost_upgraded": "Dostarczany zestaw rozbudowy zamontowano w posterunku.",
-        "outpost_upgrade_cancelled": "Warunki rozbudowy uległy zmianie. Niewykorzystany zestaw wraca z transportem."
+        "outpost_upgrade_cancelled": "Warunki rozbudowy uległy zmianie. Niewykorzystany zestaw wraca z transportem.",
+        "market_delivered": "Towary dotarły do kupującego. Sprzedawca może odebrać zapłatę na rynku.",
+        "market_partial_delivery": "Zapłata obejmuje tylko odebrane towary. Pozostały ładunek wraca, a kupujący może odebrać zwrot za niedostarczoną część.",
+        "market_storage_full": "Magazyn kupującego był pełny. Towary wracają z konwojem, a kupujący może odebrać zwrot zapłaty.",
+        "market_delivery_lost": "Żadne towary nie dotarły do kupującego. Kupujący może odebrać pełny zwrot zapłaty."
       },
       "outpostUI": {
         "crewInTransit": "Pracownicy w drodze: {{count}}",
@@ -2108,6 +2120,10 @@
         "required": "Ukończ badanie {{technology}}, aby zbudować lub ulepszyć ten budynek.",
         "completed": "Wymagane badanie ukończone: {{technology}}.",
         "unlock": "Odblokuj budynek: {{building}}"
+      },
+      "marketUI": {
+        "carriedGoods": "Towary handlowe w konwoju",
+        "returnedGoods": "Towary zwrócone sprzedawcy"
       }
     }
   }

@@ -81,12 +81,19 @@ def apply_step(db: Session, world: World, city: City, catalog: Catalog, mission:
     if survivors and not recalling and mission.kind in {"outpost_supply", "outpost_collect", "outpost_upgrade"} and mission.step==plan.turn_index:
         from app.outposts.transfers import arrive as transfer_arrival
         transfer_arrival(db, world, city, catalog, mission, stock)
+    if survivors and not recalling and mission.kind == 'market_delivery' and mission.step == plan.turn_index:
+        from app.market.shipments import arrive as trade_arrival
+        trade_arrival(db, world, city, catalog, mission)
     if survivors:
         observe(db, world, city.account_id, circle(plan.points[mission.step], current_vision(db, world, catalog, mission)), due)
     if recalling:
+        from app.market.shipments import undelivered
+        undelivered(db, world, city, mission)
         from app.exploration.recall import turn_home
         plan = turn_home(db, world, catalog, mission, plan, due)
     if not survivors:
+        from app.market.shipments import undelivered
+        undelivered(db, world, city, mission)
         if mission.personnel:
             city.population -= mission.personnel
             mission.lost_personnel += mission.personnel
@@ -98,6 +105,8 @@ def apply_step(db: Session, world: World, city: City, catalog: Catalog, mission:
         replan_city(db,world,city,catalog)
         kind="mission_completed"
     elif mission.step == len(plan.points) - 1:
+        from app.market.shipments import undelivered
+        undelivered(db, world, city, mission)
         state=load_state(db,world,city,catalog)
         assert state.plan is not None
         trace, returned = Trace(), {}
