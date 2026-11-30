@@ -10,6 +10,7 @@ from sqlalchemy.exc import DBAPIError, IntegrityError
 
 from app.cities.models import City
 from app.database import sessions
+from app.economy.kernel import settle_timeline
 from app.exploration.models import CityPosition
 from app.logistics import permissions, work
 from app.logistics.models import RailPermit, RailTrack
@@ -99,6 +100,7 @@ def test_endpoint_permission_controls_real_build_and_revoke_only_affects_new_res
             with sessions.begin() as db:
                 world = db.scalar(select(World).where(World.id == wid).with_for_update())
                 city = db.get(City, oid)
+                settle_timeline(db, world, city, world_catalog(db, world), db.get(WorldClock, wid).game_us)
                 return work.start_build(db, world, city, world_catalog(db, world), 2,
                     uuid4(), points, db.get(WorldClock, wid).game_us).id
         with pytest.raises(HTTPException) as denied:

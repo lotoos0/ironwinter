@@ -27,6 +27,11 @@ def replan_city(db: Session, world: World, city: City, catalog: Catalog) -> Stat
     for key, delta in part.ledger.items():
         trace.ledger[key] = trace.ledger.get(key, 0) + delta
     save_state(db, world, city, catalog, state, trace)
+    if catalog.rail is not None:
+        # A heat/crew/facility change can advance a rail repair's completion.
+        # Refresh durable wakes now so another city's train cannot pass its
+        # actual completion boundary before the infrastructure owner wakes.
+        state, _ = settle_economy_timeline(db, world, city, catalog, state.time_us)
     return state
 
 
@@ -52,7 +57,7 @@ def project_timeline(db: Session, world: World, city: City, catalog: Catalog, ta
     boundary_us = None
     if catalog.npc is not None:
         from app.npc.timeline import next_event
-        event = next_event(db,world)
+        event = next_event(db,world,catalog)
         boundary_us = event.due_us if event else None
     elif catalog.exploration is not None:
         from app.exploration.mission_queue import next_mission

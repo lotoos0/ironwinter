@@ -638,7 +638,9 @@
         "recallConfirm": "Cancel this mission at the next tile arrival and return home? The current travel segment and supply consumption will continue.",
         "recallPending": "Recall ordered. The army will turn home at its next tile arrival; its original destination will be abandoned.",
         "away": "Your field armies are on missions. Wait for their return or prepare another populated field army.",
-        "frozenEffects": "Bonuses and costs fixed at dispatch"
+        "frozenEffects": "Bonuses and costs fixed at dispatch",
+        "railWaiting": "The train is waiting for usable tracks and continues consuming supplies. Travel estimates return when movement resumes.",
+        "trackCheck": "Next track check: {{time}}"
       },
       "missionStates": {
         "outbound": "Outbound",
@@ -1789,7 +1791,9 @@
         "recallConfirm": "Przerwać misję przy dotarciu do następnego pola i wrócić do domu? Bieżący odcinek podróży i zużycie zapasów będą kontynuowane.",
         "recallPending": "Wydano rozkaz powrotu. Armia zawróci przy dotarciu do następnego pola i porzuci pierwotny cel.",
         "away": "Twoje armie polowe wykonują misje. Poczekaj na powrót lub przygotuj kolejną armię polową z jednostkami.",
-        "frozenEffects": "Premie i koszty zapisane przy wysłaniu"
+        "frozenEffects": "Premie i koszty zapisane przy wysłaniu",
+        "railWaiting": "Pociąg czeka na drożne tory i nadal zużywa zapasy. Termin podróży będzie znany po wznowieniu ruchu.",
+        "trackCheck": "Następne sprawdzenie toru: {{time}}"
       },
       "missionStates": {
         "outbound": "W drodze do celu",

@@ -11,7 +11,7 @@ from sqlalchemy.exc import DBAPIError, IntegrityError
 from app.cities.models import Balance, City, Ledger, Plot
 from app.content import Catalog, load_catalog
 from app.database import sessions
-from app.economy.kernel import replan_city, settle_economy_timeline
+from app.economy.kernel import replan_city, settle_economy_timeline, settle_timeline
 from app.logistics import work
 from app.logistics.models import RailTrack, RailWorkEdge
 from app.exploration.models import CityPosition
@@ -57,7 +57,9 @@ def setup(client):
 
 def context(db, wid, cid):
     world = db.scalar(select(World).where(World.id == wid).with_for_update())
-    return world, db.get(City, cid), world_catalog(db, world), db.get(WorldClock, wid).game_us
+    city, rules, at = db.get(City, cid), world_catalog(db, world), db.get(WorldClock, wid).game_us
+    settle_timeline(db, world, city, rules, at)
+    return world, city, rules, at
 
 
 def start(wid, cid, points, *, fail=False):

@@ -192,9 +192,11 @@ def mission_view(mission: Mission, army: Army, now_us: int) -> MissionView:
     eta=mission.due_us+sum(plan.durations_us[mission.step+1:])*(2 if stock.slow else 1)
     if mission.status=="completed":
         eta=mission.settled_us
+    from app.logistics.disruption import waiting_since
+    rail_wait = waiting_since(mission) if plan.algorithm == 'rail-travel-1' and mission.status != 'completed' else None
     return MissionView(id=mission.id, army_id=army.id, army_name=army.name, kind=mission.kind, status=mission.status,
         target=Position(x=target[0], y=target[1]), position=Position(x=at[0], y=at[1]), started_us=mission.started_us,
-        next_due_us=mission.due_us, return_us=eta, observed_us=until,
+        next_due_us=mission.due_us, return_us=None if rail_wait is not None else eta, observed_us=until,
         step=mission.step, total_steps=len(plan.durations_us), catching_up=mission.status != "completed" and mission.due_us <= now_us,
         supplies_milli={r: amount // Q for r, amount in supplies.items()}, reserved_milli=original.costs,
         returned_milli={r: amount // Q for r, amount in mission.returned.items()},battle_id=mission.battle_id,outcome=mission.outcome,
@@ -204,4 +206,5 @@ def mission_view(mission: Mission, army: Army, now_us: int) -> MissionView:
         outpost_id=mission.outpost_id, personnel=mission.personnel,
         lost_personnel=mission.lost_personnel,cargo_reason=mission.cargo_reason, modifiers=original.modifiers,
         equipment_cargo=equipment_cargo(mission),
+        rail_blocked=rail_wait is not None, rail_wait_since_us=rail_wait,
         supply_shortage=stock.slow or stock.hungry_us>0 or bool(stock.food_rate and supplies["food"]==0))

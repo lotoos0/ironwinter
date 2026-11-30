@@ -70,6 +70,7 @@ class OrderView(BaseModel):
     mission_status: str | None
     mission_outcome: str | None
     estimated_arrival_us: int | None
+    rail_blocked: bool = False
 
 
 class MarketView(BaseModel):

@@ -67,8 +67,9 @@ export function Missions({ city, identity, onReport, command }: { city: City; id
       {(mission.lost_personnel || 0) > 0 && <p className="shortage">{t('outpostUI.crewLost', { count: mission.lost_personnel })}</p>}
       <TravelEffects effects={mission.modifiers}/>
       {mission.status !== 'completed' && <><p>{t('missionUI.position', { x: mission.position.x, y: mission.position.y })}</p>
-        <p>{t('missionUI.nextArrival', { time: gameDate(mission.next_due_us, i18n.language) })}</p>
-        <p>{t('missionUI.plannedReturn', { time: gameDate(mission.return_us, i18n.language) })}</p>
+        <p>{t(mission.rail_blocked ? 'missionUI.trackCheck' : 'missionUI.nextArrival', { time: gameDate(mission.next_due_us, i18n.language) })}</p>
+        {mission.return_us != null && <p>{t('missionUI.plannedReturn', { time: gameDate(mission.return_us, i18n.language) })}</p>}
+        {mission.rail_blocked && <p role="status" className="notice">{t('missionUI.railWaiting')}</p>}
         <p>{t('missionUI.carried', { food: format(mission.supplies_milli.food), fuel: format(mission.supplies_milli.fuel) })}</p>
       </>}
       {mission.catching_up && <p role="status" className="notice">{t('catchingUp')}</p>}

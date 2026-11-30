@@ -60,8 +60,10 @@ def orders(db: Session, world: World, owner: UUID, offset: int, limit: int) -> l
     result = []
     for row in rows:
         mission = missions.get(row.mission_id) if row.mission_id else None
+        from app.logistics.disruption import waiting_since
+        rail_blocked = bool(mission and mission.status != 'completed' and waiting_since(mission) is not None)
         eta = None
-        if mission and mission.status == 'outbound' and mission.recall_requested_us is None:
+        if mission and mission.status == 'outbound' and mission.recall_requested_us is None and not rail_blocked:
             plan = decode(mission)
             stock = stock_state(mission, plan)
             eta = mission.due_us + sum(plan.durations_us[mission.step + 1:plan.turn_index]) * (2 if stock.slow else 1)
@@ -76,7 +78,7 @@ def orders(db: Session, world: World, owner: UUID, offset: int, limit: int) -> l
                             row.buyer_refund_milli - row.buyer_claimed_milli,
             mission_id=row.mission_id if is_seller else None,
             mission_status=mission.status if mission else None, mission_outcome=mission.outcome if mission else None,
-            estimated_arrival_us=eta))
+            estimated_arrival_us=eta, rail_blocked=rail_blocked and (is_seller or row.phase == 'transit')))
     return result
 
 

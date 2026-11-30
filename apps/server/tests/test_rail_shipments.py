@@ -29,7 +29,9 @@ from tests.test_recall import recall
 
 def context(db, wid, cid):
     world = db.scalar(select(World).where(World.id == wid).with_for_update())
-    return world, db.get(City, cid), world_catalog(db, world), db.get(WorldClock, wid).game_us
+    city, catalog, at = db.get(City, cid), world_catalog(db, world), db.get(WorldClock, wid).game_us
+    settle_timeline(db, world, city, catalog, at)
+    return world, city, catalog, at
 
 
 def setup(owner, peer):
@@ -42,6 +44,7 @@ def setup(owner, peer):
         receiver = db.get(CityPosition, (wid, pid))
         receiver.x, receiver.y = points[-1]  # Explicit adjacent-city physical boundary fixture.
         other = db.get(City, pid)
+        settle_timeline(db, world, other, catalog, at)
         other.region = region(points[-1])
         db.flush()
         replan_city(db, world, other, catalog)
@@ -62,6 +65,7 @@ def setup(owner, peer):
     with sessions.begin() as db:
         world, city, catalog, at = context(db, wid, oid)
         offer = persistence.create_offer(db, world, city, catalog, uuid4(), 'steel', 10000, 750, at)
+        settle_timeline(db, world, db.get(City, pid), catalog, at)
         order = persistence.reserve_order(db, world, db.get(City, pid), catalog, offer, uuid4(), 10000, at)
         return wid, oid, pid, aid, order.id, points
 

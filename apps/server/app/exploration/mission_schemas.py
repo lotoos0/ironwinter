@@ -48,7 +48,7 @@ class MissionView(BaseModel):
     position: Position
     started_us: int
     next_due_us: int
-    return_us: int
+    return_us: int | None
     observed_us: int
     step: int
     total_steps: int
@@ -70,3 +70,5 @@ class MissionView(BaseModel):
     cargo_reason: str = "expedition_loot"
     modifiers: TravelModifiers = Field(default_factory=TravelModifiers)
     equipment_cargo: EquipmentCargo = Field(default_factory=EquipmentCargo)
+    rail_blocked: bool = False
+    rail_wait_since_us: int | None = None

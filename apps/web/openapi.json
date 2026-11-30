@@ -7019,7 +7019,14 @@
             "title": "Next Due Us"
           },
           "return_us": {
-            "type": "integer",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Return Us"
           },
           "observed_us": {
@@ -7156,6 +7163,22 @@
           },
           "equipment_cargo": {
             "$ref": "#/components/schemas/EquipmentCargo"
+          },
+          "rail_blocked": {
+            "type": "boolean",
+            "title": "Rail Blocked",
+            "default": false
+          },
+          "rail_wait_since_us": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rail Wait Since Us"
           }
         },
         "type": "object",
@@ -7461,6 +7484,11 @@
               }
             ],
             "title": "Estimated Arrival Us"
+          },
+          "rail_blocked": {
+            "type": "boolean",
+            "title": "Rail Blocked",
+            "default": false
           }
         },
         "type": "object",

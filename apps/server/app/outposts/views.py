@@ -97,7 +97,7 @@ def history(db: Session, world: World, account_id: UUID) -> OutpostHistory:
     city = own_city(db, world.id, account_id)
     clock = world_clock(db, world)
     now = game_time(clock, datetime.now(UTC))
-    event = next_event(db, world)
+    event = next_event(db, world, catalog)
     boundary = event.due_us if event is not None and event.due_us <= now else None
     used, maximum = slots(db, city)
     rows = db.scalars(

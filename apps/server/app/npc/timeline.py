@@ -10,21 +10,31 @@ from app.exploration.missions import Mission
 from app.npc.models import Camp
 from app.npc.raids import Raid
 from app.worlds.models import World
+from app.simulation.models import Job, ScheduledEvent
 
 
 @dataclass(frozen=True)
 class Event:
     due_us: int
     priority: int
-    entity: Camp | Mission | Raid
+    entity: Camp | Mission | Raid | ScheduledEvent
 
 
-def next_event(db: Session, world: World) -> Event | None:
+def next_event(db: Session, world: World, catalog: Catalog | None = None) -> Event | None:
+    if catalog is None:
+        from app.worlds.service import world_catalog
+        catalog = world_catalog(db, world)
     camp = db.scalar(select(Camp).where(Camp.world_id==world.id,Camp.next_us.is_not(None))
         .order_by(Camp.next_us,Camp.id).limit(1))
     mission = db.scalar(select(Mission).where(Mission.world_id==world.id,Mission.status!="completed")
         .order_by(Mission.due_us,Mission.id).limit(1))
     candidates = []
+    if catalog.rail is not None:
+        work = db.scalar(select(ScheduledEvent).join(Job, Job.id == ScheduledEvent.job_id).where(
+            ScheduledEvent.world_id == world.id, ScheduledEvent.done.is_(False),
+            Job.world_id == world.id, Job.status == 'active').order_by(ScheduledEvent.due_us, ScheduledEvent.id).limit(1))
+        if work is not None:
+            candidates.append(Event(work.due_us, 5, work))
     raid = db.scalar(select(Raid).where(Raid.world_id==world.id,Raid.phase!="completed")
         .order_by(Raid.due_us,Raid.id).limit(1))
     if raid is not None:
@@ -46,26 +56,40 @@ def settle_events(db: Session, world: World, catalog: Catalog, target_us: int,
     if catalog.npc is None or event_limit<1 or max_segments<1:
         raise ValueError("Invalid world event budget/rules")
     for _ in range(event_limit):
-        event = next_event(db,world)
+        event = next_event(db,world,catalog)
         if event is None or event.due_us>target_us:
             return False
         if isinstance(event.entity,Camp):
             apply_camp_event(db,world,catalog,event.entity)
         else:
             mission=event.entity
-            city=db.get(City,mission.city_id)
+            if isinstance(mission, ScheduledEvent):
+                job = db.get(Job, mission.job_id)
+                if job is None or job.world_id != world.id:
+                    raise RuntimeError('World work wake has no matching job')
+                city_id = job.city_id
+            else:
+                city_id = mission.city_id
+            city=db.get(City,city_id)
             if city is None or city.world_id!=world.id:
                 raise RuntimeError("Invalid mission city in world queue")
             state,_=settle_economy_timeline(db,world,city,catalog,event.due_us,max_segments=max_segments)
             if state.time_us<event.due_us:
                 return True
-            if isinstance(mission,Mission):
-                from app.outposts.transfers import settle_destination
-                if settle_destination(db,world,catalog,mission,max_segments=max_segments):
-                    return True
-                from app.market.shipments import settle_destination as settle_trade_destination
-                if settle_trade_destination(db, world, catalog, mission, max_segments=max_segments):
-                    return True
+            if isinstance(mission, ScheduledEvent):
+                # The city work loop has completed or rescheduled this wake.
+                # Shared infrastructure is now correct before later train steps.
+                pass
+            elif isinstance(mission,Mission):
+                from app.exploration.mission_queue import decode
+                from app.logistics.disruption import arrives
+                if arrives(db, world, catalog, mission, decode(mission)):
+                    from app.outposts.transfers import settle_destination
+                    if settle_destination(db,world,catalog,mission,max_segments=max_segments):
+                        return True
+                    from app.market.shipments import settle_destination as settle_trade_destination
+                    if settle_trade_destination(db, world, catalog, mission, max_segments=max_segments):
+                        return True
                 apply_step(db,world,city,catalog,mission)
             else:
                 from app.npc.raid_service import apply_raid_event
@@ -76,5 +100,5 @@ def settle_events(db: Session, world: World, catalog: Catalog, target_us: int,
                 # exact boundary. Refresh research wake estimates without time
                 # advancement or recursion into the shared event queue.
                 settle_economy_timeline(db, world, city, catalog, event.due_us, max_segments=1)
-    remaining=next_event(db,world)
+    remaining=next_event(db,world,catalog)
     return remaining is not None and remaining.due_us<=target_us

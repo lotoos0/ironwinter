@@ -96,6 +96,7 @@ export function Market({ city, identity, command, stale, onCity, onMilitary }: {
               <div><dt>{t('marketUI.buyerRefund')}</dt><dd>{format(row.buyer_refund_milli)}</dd></div></>}
             <div><dt>{t('marketUI.claimable')}</dt><dd>{format(row.claimable_milli)}</dd></div></dl>
           {row.estimated_arrival_us != null && <p>{t('marketUI.eta', { duration: duration((row.estimated_arrival_us - data.clock.game_us) / data.clock.speed) })}</p>}
+          {row.rail_blocked && <p role="status" className="notice">{t('missionUI.railWaiting')}</p>}
           {row.settled_us != null && <p>{t('marketUI.settledAt', { time: gameDate(row.settled_us, i18n.language) })}</p>}
           {row.mission_outcome && <p>{t(`expeditionOutcomes.${row.mission_outcome}`)}</p>}
           {row.phase === 'awaiting_dispatch' && <div className="market-actions">

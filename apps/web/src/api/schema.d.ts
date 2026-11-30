@@ -2349,7 +2349,7 @@ export interface components {
             /** Next Due Us */
             next_due_us: number;
             /** Return Us */
-            return_us: number;
+            return_us: number | null;
             /** Observed Us */
             observed_us: number;
             /** Step */
@@ -2417,6 +2417,13 @@ export interface components {
             cargo_reason: string;
             modifiers?: components["schemas"]["TravelModifiers"];
             equipment_cargo?: components["schemas"]["EquipmentCargo"];
+            /**
+             * Rail Blocked
+             * @default false
+             */
+            rail_blocked: boolean;
+            /** Rail Wait Since Us */
+            rail_wait_since_us?: number | null;
         };
         /** NewOffer */
         NewOffer: {
@@ -2529,6 +2536,11 @@ export interface components {
             mission_outcome: string | null;
             /** Estimated Arrival Us */
             estimated_arrival_us: number | null;
+            /**
+             * Rail Blocked
+             * @default false
+             */
+            rail_blocked: boolean;
         };
         /** OutpostContact */
         OutpostContact: {

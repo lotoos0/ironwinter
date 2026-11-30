@@ -15,3 +15,4 @@ class RailRules(BaseModel):
     maximum_order_edges: int = Field(ge=1, le=64)
     repair_percent: int = Field(ge=1, le=100)
     maximum_grants: int = Field(default=32, ge=1, le=500)
+    blocked_retry_seconds: int = Field(default=300, ge=60, le=3600)

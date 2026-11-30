@@ -47,7 +47,11 @@ def decode(mission: Mission) -> TravelPlan:
     if plan.algorithm == 'rail-travel-1':
         from app.logistics.rail import validate_path
         outward = plan.points if mission.return_plan else plan.points[:plan.turn_index + 1]
-        validate_path(outward, outward[0], outward[-1])
+        if mission.return_plan and len(outward) == 1:
+            if outward != (dispatch_plan(mission).points[0],):
+                raise RuntimeError('Zero-leg train return must be at its home tile')
+        else:
+            validate_path(outward, outward[0], outward[-1])
         if not mission.return_plan and plan.points != (*outward, *reversed(outward[:-1])):
             raise RuntimeError('Invalid physical train return route')
     return plan
@@ -75,12 +79,38 @@ def apply_step(db: Session, world: World, city: City, catalog: Catalog, mission:
     stock=stock_state(mission,plan)
     mission.supplies = consume_carried(stock,mission.supplies,due-mission.settled_us)
     mission.settled_us = due
-    mission.step += 1
+    from app.logistics.disruption import clear as clear_wait, usable, waiting_since
+    rail = plan.algorithm == 'rail-travel-1'
+    waiting = rail and waiting_since(mission) is not None
+    can_move = not rail or usable(db, world, catalog, mission, plan)
+    if not waiting and can_move:
+        mission.step += 1
     population_before=city.population
     survivors=attrition(db,world,city,catalog,mission,stock)
     if city.population!=population_before:
         replan_city(db,world,city,catalog)
     recalling = survivors and mission.recall_requested_us is not None and mission.recalled_us is None
+    if rail and survivors and (waiting or not can_move) and not recalling:
+        assert catalog.rail is not None
+        if can_move:
+            clear_wait(mission)
+            # A repaired edge starts a new physical leg now; no instant arrival
+            # at the retry timestamp, even if an old arrival was overdue.
+            mission.due_us = due + plan.durations_us[mission.step] * (2 if stock.slow else 1)
+            kind = 'rail_resumed'
+        else:
+            since = waiting_since(mission)
+            mission.operation = {**mission.operation, 'rail_wait_since_us': due if since is None else since}
+            mission.due_us = due + catalog.rail.blocked_retry_seconds * 1000000
+            kind = 'rail_waiting'
+        save_stock(mission, stock)
+        clock = db.get(WorldClock, world.id)
+        assert clock is not None
+        clock.revision += 1
+        db.add(Outbox(world_id=world.id, account_id=city.account_id, revision=clock.revision,
+            kind=kind, payload={'entity_id': str(mission.id)}, published=False))
+        db.flush()
+        return
     if survivors and not recalling and mission.kind=="expedition" and mission.step==plan.turn_index:
         from app.npc.encounters import encounter
         survivors=encounter(db,world,city,catalog,army,mission,stock)
@@ -103,7 +133,9 @@ def apply_step(db: Session, world: World, city: City, catalog: Catalog, mission:
         undelivered(db, world, city, mission)
         from app.exploration.recall import turn_home
         plan = turn_home(db, world, catalog, mission, plan, due)
+        clear_wait(mission)
     if not survivors:
+        clear_wait(mission)
         from app.market.shipments import undelivered
         undelivered(db, world, city, mission)
         if mission.personnel:
@@ -117,6 +149,7 @@ def apply_step(db: Session, world: World, city: City, catalog: Catalog, mission:
         replan_city(db,world,city,catalog)
         kind="mission_completed"
     elif mission.step == len(plan.points) - 1:
+        clear_wait(mission)
         from app.market.shipments import undelivered
         undelivered(db, world, city, mission)
         state=load_state(db,world,city,catalog)
