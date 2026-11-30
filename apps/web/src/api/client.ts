@@ -51,6 +51,10 @@ export const api = {
   city: (world: string) => request<City>(`/worlds/${world}/city`),
   research: (world: string) => request<components['schemas']['ResearchView']>(`/worlds/${world}/research`),
   commanders: (world: string) => request<components['schemas']['CommandersView']>(`/worlds/${world}/commanders`),
+  market: (world: string, resource: string, book: number, own: number, orders: number) =>
+    request<components['schemas']['MarketView']>(`/worlds/${world}/market?book_offset=${book}&offer_offset=${own}&order_offset=${orders}&limit=25${resource ? `&resource=${encodeURIComponent(resource)}` : ''}`),
+  tradeQuote: (world: string, order: string, army: string) =>
+    request<components['schemas']['TradeQuote']>(`/worlds/${world}/market/shipment-quote?order_id=${order}&army_id=${army}`),
   military: (world: string) => request<MilitaryState>(`/worlds/${world}/military`),
   map: (world: string, size: number, x: number | null, y: number | null) => request<WorldMap>(`/worlds/${world}/map?width=${size}&height=${size}${x === null ? '' : `&x=${x}`}${y === null ? '' : `&y=${y}`}`),
   missions: (world: string, offset: number) => request<Mission[]>(`/worlds/${world}/missions?offset=${offset}&limit=25`),

@@ -22,3 +22,6 @@
 
 .scout-dispatch{border-top:1px solid #344650;margin-top:1.25rem;padding-top:.75rem}.mission-history{margin-top:2rem}.mission-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.mission-list article{min-width:0}@media(max-width:800px){.mission-list{grid-template-columns:1fr}}
 .map-layout>*{min-width:0}.map-layout select{width:100%;margin-left:0}@media(max-width:800px){.map-layout{grid-template-columns:minmax(0,1fr)}}
+
+.market-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.market-screen>section{margin:24px 0}.market-card,.market-contract,.market-dispatch{min-width:0;overflow-wrap:anywhere}.market-card h3,.market-contract h3{overflow-wrap:anywhere}.market-actions,.market-sections{display:flex;gap:12px;flex-wrap:wrap}.market-sections{margin:20px 0}.market-sections a{color:#d4b080}.market-dispatch{scroll-margin-top:24px}.market-summary p,.market-card p,.market-contract p{line-height:1.6}.market-screen form input,.market-screen form select{max-width:100%}
+@media(max-width:760px){.market-grid{grid-template-columns:minmax(0,1fr)}.market-actions>*{width:100%}.market-screen .cost-list>div{gap:12px}.market-screen .cost-list dd{overflow-wrap:anywhere}}
