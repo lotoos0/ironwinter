@@ -1,4 +1,5 @@
 """Authenticated callers share the paid rail work rules and private projections."""
+from datetime import UTC, datetime
 from typing import Literal
 from uuid import UUID, uuid5
 
@@ -9,6 +10,8 @@ from sqlalchemy.orm import Session
 
 from app.cities.service import notify, own_city, world_clock
 from app.exploration.geography import Point
+from app.economy.engine import INVENTORY_DENOMINATOR as Q
+from app.economy.kernel import project_timeline
 from app.logistics import permissions, work
 from app.logistics.models import RailTrack, RailWorkEdge
 from app.military.service import prepare
@@ -33,6 +36,42 @@ class BuildRail(Command):
 class RepairRail(Command):
     plot: int = Field(strict=True, ge=0, le=11)
     track_ids: list[UUID] = Field(min_length=1, max_length=64)
+
+
+class RailQuote(BaseModel):
+    cost: dict[str, int]
+    base_work_us: int
+    affordable: bool
+    quoted_us: int
+    revision: int
+    edge_count: int
+
+
+def quote(db: Session, world: World, account_id: UUID, body: BuildRail | RepairRail) -> RailQuote:
+    member(db, world.id, account_id)
+    city, catalog = own_city(db, world.id, account_id), world_catalog(db, world)
+    if catalog.rail is None:
+        raise HTTPException(409, 'rail_not_active')
+    clock = world_clock(db, world)
+    at_us = game_time(clock, datetime.now(UTC))
+    state, _, trace = project_timeline(db, world, city, catalog, at_us)
+    if trace.pending_events or state.time_us != at_us:
+        raise HTTPException(409, 'catchup_pending')
+    work.station(db, world, city, catalog, body.plot, at_us, projected=state)
+    if isinstance(body, BuildRail):
+        points: tuple[Point, ...] = tuple((p.x, p.y) for p in body.points)
+        try:
+            count = len(work.build_edges(db, world, city, catalog, points))
+        except ValueError as error:
+            raise HTTPException(422, 'rail_path_invalid') from error
+        cost, seconds = work.build_cost(catalog, count)
+    else:
+        tracks = work.repair_tracks(db, world, city, catalog, tuple(body.track_ids))
+        count = len(tracks)
+        cost, seconds = work.repair_cost(catalog, tracks)
+    return RailQuote(cost=cost, base_work_us=seconds * 1000000, edge_count=count,
+        affordable=all(state.stocks[r] // Q >= v for r, v in cost.items()), quoted_us=at_us,
+        revision=clock.revision)
 
 
 class TrackView(BaseModel):

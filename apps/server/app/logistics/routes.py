@@ -14,6 +14,18 @@ Reader = Annotated[LoginSession, Depends(current_session)]
 Actor = Annotated[LoginSession, Depends(command_session)]
 
 
+@router.post('/{world_id}/rail/build-quote', response_model=application.RailQuote)
+def build_quote(world_id: UUID, body: application.BuildRail, db: DB, actor: Actor) -> application.RailQuote:
+    rate_limit(str(actor.account_id), limit=60, namespace='rail-quotes')
+    return application.quote(db, visible_world(db, world_id, actor.account_id, lock=False), actor.account_id, body)
+
+
+@router.post('/{world_id}/rail/repair-quote', response_model=application.RailQuote)
+def repair_quote(world_id: UUID, body: application.RepairRail, db: DB, actor: Actor) -> application.RailQuote:
+    rate_limit(str(actor.account_id), limit=60, namespace='rail-quotes')
+    return application.quote(db, visible_world(db, world_id, actor.account_id, lock=False), actor.account_id, body)
+
+
 @router.get('/{world_id}/rail/history', response_model=list[application.RailJobView])
 def rail_history(world_id: UUID, db: DB, actor: Reader,
         offset: Annotated[int, Query(ge=0, le=100000)] = 0,

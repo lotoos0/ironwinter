@@ -9,9 +9,11 @@ from sqlalchemy import func, select
 from app.cities.models import Ledger
 from app.database import sessions
 from app.exploration.models import CityPosition
+from app.economy.models import EconomyCheckpoint
 from app.logistics.models import RailTrack
 from app.main import app
 from app.security import origin
+from app.worlds.models import WorldClock
 from tests.test_city import command, player
 from tests.test_market_api import tick
 from tests.test_rail_permissions import consent, setup
@@ -34,6 +36,19 @@ def test_ordinary_paid_build_replay_private_network_repair_and_retained_cancelle
     with player() as owner, player() as peer, player() as stranger:
         wid, (oid, pid, sid) = setup(owner, peer, stranger)
         body = {'plot': 2, 'points': path(wid, oid)}
+        with sessions() as db:
+            checkpoint = db.get(EconomyCheckpoint, (wid, oid))
+            before = (checkpoint.settled_us, checkpoint.payload, db.get(WorldClock, wid).revision)
+        quoted = owner.post(f'/api/v1/worlds/{wid}/rail/build-quote', json=body)
+        assert quoted.status_code == 200, quoted.text
+        assert quoted.json()['cost'] == {'steel': 20000, 'components': 2000}
+        assert quoted.json()['base_work_us'] == 1200 * 1000000
+        assert quoted.json()['affordable'] is True and quoted.json()['edge_count'] == 2
+        with sessions() as db:
+            checkpoint = db.get(EconomyCheckpoint, (wid, oid))
+            assert (checkpoint.settled_us, checkpoint.payload, db.get(WorldClock, wid).revision) == before
+            assert db.scalar(select(func.count()).select_from(Ledger).where(Ledger.world_id == wid,
+                Ledger.reason == 'rail_work_reserved')) == 0
         key = uuid4()
         started = command(owner, f'/{wid}/rail/build', body, key)
         assert started.status_code == 200, started.text
@@ -53,6 +68,13 @@ def test_ordinary_paid_build_replay_private_network_repair_and_retained_cancelle
         with sessions.begin() as db:
             track = db.get(RailTrack, UUID(own[0]['id']))
             track.condition = 400  # Explicit condition boundary; no public damage endpoint.
+        repair_quote = owner.post(f'/api/v1/worlds/{wid}/rail/repair-quote',
+            json={'plot': 2, 'track_ids': [own[0]['id']]})
+        assert repair_quote.status_code == 200, repair_quote.text
+        assert repair_quote.json()['cost'] == {'steel': 1500, 'components': 150}
+        assert repair_quote.json()['base_work_us'] == 360 * 1000000
+        assert peer.post(f'/api/v1/worlds/{wid}/rail/repair-quote',
+            json={'plot': 2, 'track_ids': [own[0]['id']]}).status_code == 404
         repaired = command(owner, f'/{wid}/rail/repair', {'plot': 2, 'track_ids': [own[0]['id']]})
         assert repaired.status_code == 200, repaired.text
         assert command(peer, f'/{wid}/rail/repair', {'plot': 2, 'track_ids': [own[0]['id']]}).status_code == 404

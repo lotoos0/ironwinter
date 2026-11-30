@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.cities.models import City, Plot
 from app.content import Catalog
-from app.economy.engine import INVENTORY_DENOMINATOR as Q, Trace, ceil_div, change_stock
+from app.economy.engine import INVENTORY_DENOMINATOR as Q, State, Trace, ceil_div, change_stock
 from app.economy.kernel import replan_city
 from app.economy.persistence import load_state, save_state
 from app.exploration.models import CityPosition, Observation
@@ -22,10 +22,10 @@ from app.worlds.models import World
 KINDS = ('rail', 'rail_repair')
 
 
-def station(db: Session, world: World, city: City, catalog: Catalog, plot_number: int, at_us: int) -> Plot:
+def station(db: Session, world: World, city: City, catalog: Catalog, plot_number: int, at_us: int, *, projected: State | None = None) -> Plot:
     if catalog.rail is None:
         raise HTTPException(409, 'rail_not_active')
-    state = load_state(db, world, city, catalog)
+    state = projected if projected is not None else load_state(db, world, city, catalog)
     if state.time_us != at_us:
         raise ValueError('Rail work requires the exact settled city time')
     plot = db.get(Plot, (world.id, city.id, plot_number))
@@ -66,9 +66,8 @@ def reserve(db: Session, world: World, city: City, catalog: Catalog, plot: Plot,
     return job
 
 
-def start_build(db: Session, world: World, city: City, catalog: Catalog, plot_number: int,
-                identifier: UUID, points: tuple[Point, ...], at_us: int) -> Job:
-    plot = station(db, world, city, catalog, plot_number, at_us)
+def build_edges(db: Session, world: World, city: City, catalog: Catalog,
+                points: tuple[Point, ...]) -> list[RailEdge]:
     assert catalog.rail is not None
     if not isinstance(points, tuple) or not 2 <= len(points) <= catalog.rail.maximum_order_edges + 1:
         raise HTTPException(422, 'rail_path_limit')
@@ -103,9 +102,22 @@ def start_build(db: Session, world: World, city: City, catalog: Catalog, plot_nu
             raise HTTPException(409, 'rail_path_unavailable')
     if any((*edge.key[0], *edge.key[1]) in blocked for edge in edges):
         raise HTTPException(409, 'rail_edge_reserved')
-    count = len(edges)
+    return edges
+
+
+def build_cost(catalog: Catalog, count: int) -> tuple[dict[str, int], int]:
+    assert catalog.rail is not None
+    return ({r: v * 1000 * count for r, v in catalog.rail.edge_cost.items()},
+            catalog.rail.edge_seconds * count)
+
+
+def start_build(db: Session, world: World, city: City, catalog: Catalog, plot_number: int,
+                identifier: UUID, points: tuple[Point, ...], at_us: int) -> Job:
+    plot = station(db, world, city, catalog, plot_number, at_us)
+    edges = build_edges(db, world, city, catalog, points)
+    cost, seconds = build_cost(catalog, len(edges))
     job = reserve(db, world, city, catalog, plot, identifier, at_us, 'rail',
-        {r: v * 1000 * count for r, v in catalog.rail.edge_cost.items()}, catalog.rail.edge_seconds * count)
+        cost, seconds)
     tracks = []
     for index, edge in enumerate(edges):
         a, b = edge.key
@@ -120,9 +132,8 @@ def start_build(db: Session, world: World, city: City, catalog: Catalog, plot_nu
     return job
 
 
-def start_repair(db: Session, world: World, city: City, catalog: Catalog, plot_number: int,
-                 identifier: UUID, track_ids: tuple[UUID, ...], at_us: int) -> Job:
-    plot = station(db, world, city, catalog, plot_number, at_us)
+def repair_tracks(db: Session, world: World, city: City, catalog: Catalog,
+                  track_ids: tuple[UUID, ...]) -> list[RailTrack]:
     assert catalog.rail is not None
     if not track_ids or len(set(track_ids)) != len(track_ids) or len(track_ids) > catalog.rail.maximum_order_edges:
         raise HTTPException(422, 'rail_path_limit')
@@ -133,11 +144,23 @@ def start_repair(db: Session, world: World, city: City, catalog: Catalog, plot_n
         raise HTTPException(404, 'rail_not_found')
     if any(t.commissioned_us is None or t.job_id is not None or t.condition == 1000 for t in tracks):
         raise HTTPException(409, 'rail_repair_unavailable')
+    return tracks
+
+
+def repair_cost(catalog: Catalog, tracks: list[RailTrack]) -> tuple[dict[str, int], int]:
+    assert catalog.rail is not None
     missing = sum(1000 - t.condition for t in tracks)
     cost = {r: max(1, ceil_div(v * 1000 * missing * catalog.rail.repair_percent, 100000))
             for r, v in catalog.rail.edge_cost.items()}
-    job = reserve(db, world, city, catalog, plot, identifier, at_us, 'rail_repair', cost,
-                  max(60, ceil_div(catalog.rail.edge_seconds * missing, 1000)))
+    return cost, max(60, ceil_div(catalog.rail.edge_seconds * missing, 1000))
+
+
+def start_repair(db: Session, world: World, city: City, catalog: Catalog, plot_number: int,
+                 identifier: UUID, track_ids: tuple[UUID, ...], at_us: int) -> Job:
+    plot = station(db, world, city, catalog, plot_number, at_us)
+    tracks = repair_tracks(db, world, city, catalog, track_ids)
+    cost, seconds = repair_cost(catalog, tracks)
+    job = reserve(db, world, city, catalog, plot, identifier, at_us, 'rail_repair', cost, seconds)
     for track in tracks:
         track.job_id = job.id
     db.flush()

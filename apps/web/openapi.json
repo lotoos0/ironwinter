@@ -3484,6 +3484,112 @@
         }
       }
     },
+    "/api/v1/worlds/{world_id}/rail/build-quote": {
+      "post": {
+        "tags": [
+          "rail"
+        ],
+        "summary": "Build Quote",
+        "operationId": "build_quote_api_v1_worlds__world_id__rail_build_quote_post",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BuildRail"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RailQuote"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/worlds/{world_id}/rail/repair-quote": {
+      "post": {
+        "tags": [
+          "rail"
+        ],
+        "summary": "Repair Quote",
+        "operationId": "repair_quote_api_v1_worlds__world_id__rail_repair_quote_post",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RepairRail"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RailQuote"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/worlds/{world_id}/rail/history": {
       "get": {
         "tags": [
@@ -8715,6 +8821,47 @@
           "y"
         ],
         "title": "RailPoint"
+      },
+      "RailQuote": {
+        "properties": {
+          "cost": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Cost"
+          },
+          "base_work_us": {
+            "type": "integer",
+            "title": "Base Work Us"
+          },
+          "affordable": {
+            "type": "boolean",
+            "title": "Affordable"
+          },
+          "quoted_us": {
+            "type": "integer",
+            "title": "Quoted Us"
+          },
+          "revision": {
+            "type": "integer",
+            "title": "Revision"
+          },
+          "edge_count": {
+            "type": "integer",
+            "title": "Edge Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cost",
+          "base_work_us",
+          "affordable",
+          "quoted_us",
+          "revision",
+          "edge_count"
+        ],
+        "title": "RailQuote"
       },
       "RecruitCommand": {
         "properties": {
