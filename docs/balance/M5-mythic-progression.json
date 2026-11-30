@@ -1,0 +1,124 @@
+{
+  "assertions": [
+    "Zero development resource grants",
+    "Real authored costs and shared technology prerequisites",
+    "Distinct camp victory progress only on physical return",
+    "Exact recorded battle replays after later commander acquisition",
+    "Level1 without gifted XP or equipment on recruitment",
+    "Earned hardened rifle and actual army effects after equipping"
+  ],
+  "cases": [
+    {
+      "balances_milli": {
+        "coal": 3419474,
+        "components": 662330,
+        "credits": 158802,
+        "food": 6257135,
+        "fuel": 1000000,
+        "oil": 500000,
+        "ore": 4990974,
+        "steel": 289171
+      },
+      "commander": "25ef32c3-b3a5-52a8-b31e-e8c9770506ad",
+      "faction": "black_oil",
+      "minimum_population": 100,
+      "resource_waits": 44,
+      "returned_kinds": [
+        "abandoned_depot",
+        "automaton_site",
+        "raider_camp"
+      ],
+      "seed": 46,
+      "simulation_us": 1068564000000,
+      "speed": 10,
+      "world_id": "ac80bc77-1471-405e-9d70-efdc72dbe96e"
+    },
+    {
+      "balances_milli": {
+        "coal": 4210991,
+        "components": 685521,
+        "credits": 104467,
+        "food": 6749831,
+        "fuel": 1000000,
+        "oil": 500000,
+        "ore": 4718781,
+        "steel": 289619
+      },
+      "commander": "4b3e3a61-4457-5df4-8737-4d211179b1cf",
+      "faction": "eternal_flame",
+      "minimum_population": 100,
+      "resource_waits": 37,
+      "returned_kinds": [
+        "abandoned_depot",
+        "automaton_site",
+        "raider_camp"
+      ],
+      "seed": 46,
+      "simulation_us": 918161000000,
+      "speed": 10,
+      "world_id": "9e434c4e-7b83-4e4b-a2b5-5855848e177d"
+    },
+    {
+      "balances_milli": {
+        "coal": 4192614,
+        "components": 641185,
+        "credits": 32018,
+        "food": 6242803,
+        "fuel": 1000000,
+        "oil": 500000,
+        "ore": 5918809,
+        "steel": 955284
+      },
+      "commander": "e5d19386-694a-5753-9e07-44647b05bab4",
+      "faction": "foundry",
+      "minimum_population": 100,
+      "resource_waits": 35,
+      "returned_kinds": [
+        "abandoned_depot",
+        "automaton_site",
+        "raider_camp"
+      ],
+      "seed": 46,
+      "simulation_us": 877764000000,
+      "speed": 10,
+      "world_id": "33354619-a962-462d-a1ba-909be8ac3726"
+    },
+    {
+      "balances_milli": {
+        "coal": 4444332,
+        "components": 692177,
+        "credits": 110067,
+        "food": 6804746,
+        "fuel": 1000000,
+        "oil": 500000,
+        "ore": 4735119,
+        "steel": 340748
+      },
+      "commander": "b1169263-45ff-5777-9d60-a8651b889b90",
+      "faction": "iron_rail",
+      "minimum_population": 100,
+      "resource_waits": 37,
+      "returned_kinds": [
+        "abandoned_depot",
+        "automaton_site",
+        "raider_camp"
+      ],
+      "seed": 46,
+      "simulation_us": 920555000000,
+      "speed": 10,
+      "world_id": "516b7720-700c-43fc-8199-cd029cfa41fa"
+    }
+  ],
+  "catalog": "special-commanders-1",
+  "catalog_hash": "4912f8592eadd60003c8b0d0a0d1162c749993df6b738975ec684da76a85c317",
+  "clock_fixture": "The isolated test harness holds initial wall-time drift paused at epoch0; elapsed simulation uses authenticated audited GM advances, not player clock controls. The independent GUI journey uses a normal running clock.",
+  "command": "docker compose run --rm test sh -c \".venv/bin/pytest tests/test_m5_mythic_progression.py -q -s -x\"",
+  "limitations": [
+    "One seed and one schedule per faction at x10",
+    "Not an optimal build order",
+    "Does not certify x1/x5 full Mythic progression, all climates, raid defense, full research tree, comeback or release load"
+  ],
+  "measurement_date": "2026-11-30",
+  "method": "Real HTTP construction, priorities, resource waits, nine research completions, training, three scout/expedition/return pairs, paid Mythic hire, earned rifle equip, assignment and frozen quote; audited GM clock advances only",
+  "scope": "Finite normal economy to equipped Mythic progression, not full faction parity or M5 acceptance"
+}
