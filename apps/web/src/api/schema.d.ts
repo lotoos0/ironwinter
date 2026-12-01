@@ -395,6 +395,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/worlds/{world_id}/missions/supply-quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Preview Field Supply */
+        get: operations["preview_field_supply_api_v1_worlds__world_id__missions_supply_quote_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worlds/{world_id}/missions/supply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Dispatch Field Supply */
+        post: operations["dispatch_field_supply_api_v1_worlds__world_id__missions_supply_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/worlds/{world_id}/outposts": {
         parameters: {
             query?: never;
@@ -1566,6 +1600,11 @@ export interface components {
              */
             rail_available: boolean;
             /**
+             * Field Supply Available
+             * @default false
+             */
+            field_supply_available: boolean;
+            /**
              * Military Available
              * @default false
              */
@@ -1964,6 +2003,25 @@ export interface components {
             /** Y */
             y: number;
         };
+        /** DispatchSupply */
+        DispatchSupply: {
+            /** Expected Revision */
+            expected_revision?: number | null;
+            /**
+             * Army Id
+             * Format: uuid
+             */
+            army_id: string;
+            /**
+             * Recipient Id
+             * Format: uuid
+             */
+            recipient_id: string;
+            /** Goods */
+            goods: {
+                [key: string]: number;
+            };
+        };
         /** DispatchTrade */
         DispatchTrade: {
             /** Expected Revision */
@@ -2139,6 +2197,31 @@ export interface components {
              * @default 0
              */
             mission_fuel_reduction_permille: number;
+        };
+        /** FieldSupplyView */
+        FieldSupplyView: {
+            /**
+             * Recipient Id
+             * Format: uuid
+             */
+            recipient_id: string;
+            /** Recipient Step */
+            recipient_step: number;
+            target: components["schemas"]["Position"];
+            /** Meeting Us */
+            meeting_us: number;
+            /** Goods Milli */
+            goods_milli: {
+                [key: string]: number;
+            };
+            /** Accepted Milli */
+            accepted_milli: {
+                [key: string]: number;
+            };
+            /** Outcome */
+            outcome: string;
+            /** Settled Us */
+            settled_us: number | null;
         };
         /** ForecastView */
         ForecastView: {
@@ -2486,7 +2569,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "scout" | "expedition" | "boss_claim" | "outpost_found" | "outpost_supply" | "outpost_collect" | "outpost_upgrade" | "market_delivery";
+            kind: "scout" | "expedition" | "boss_claim" | "outpost_found" | "outpost_supply" | "outpost_collect" | "outpost_upgrade" | "market_delivery" | "field_supply";
             /**
              * Status
              * @enum {string}
@@ -2574,6 +2657,7 @@ export interface components {
             rail_blocked: boolean;
             /** Rail Wait Since Us */
             rail_wait_since_us?: number | null;
+            field_supply?: components["schemas"]["FieldSupplyView"] | null;
         };
         /** NewOffer */
         NewOffer: {
@@ -3440,6 +3524,43 @@ export interface components {
             expected_revision?: number | null;
             /** Technology */
             technology: string;
+        };
+        /** SupplyQuote */
+        SupplyQuote: {
+            /**
+             * Army Id
+             * Format: uuid
+             */
+            army_id: string;
+            target: components["schemas"]["Position"];
+            /** Duration Us */
+            duration_us: number;
+            /** Outward Us */
+            outward_us: number;
+            /** Cost */
+            cost: {
+                [key: string]: number;
+            };
+            /** Cargo Milli */
+            cargo_milli: number;
+            /** Vision */
+            vision: number;
+            /** Speed */
+            speed: number;
+            modifiers?: components["schemas"]["TravelModifiers"];
+            /**
+             * Recipient Id
+             * Format: uuid
+             */
+            recipient_id: string;
+            /** Recipient Step */
+            recipient_step: number;
+            /** Meeting Us */
+            meeting_us: number;
+            /** Goods Milli */
+            goods_milli: {
+                [key: string]: number;
+            };
         };
         /** SurvivalCommand */
         SurvivalCommand: {
@@ -4605,6 +4726,78 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReplayView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_field_supply_api_v1_worlds__world_id__missions_supply_quote_get: {
+        parameters: {
+            query: {
+                army_id: string;
+                recipient_id: string;
+                goods?: string;
+            };
+            header?: never;
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplyQuote"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dispatch_field_supply_api_v1_worlds__world_id__missions_supply_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DispatchSupply"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
                 };
             };
             /** @description Validation Error */

@@ -1,0 +1,48 @@
+"""Scoped physical courier orders and once-only field handover receipts."""
+from uuid import UUID
+
+from sqlalchemy import BigInteger, CheckConstraint, ForeignKeyConstraint, Index, String
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.orm import Mapped, mapped_column
+
+from app.database import Base
+
+
+class SupplyDelivery(Base):
+    __tablename__ = 'supply_deliveries'
+    __table_args__ = (
+        ForeignKeyConstraint(['world_id', 'catalog_id'], ['worlds.id', 'worlds.catalog_id']),
+        ForeignKeyConstraint(['world_id', 'mission_id', 'city_id', 'account_id', 'courier_kind'],
+            ['missions.world_id', 'missions.id', 'missions.city_id', 'missions.account_id', 'missions.kind']),
+        ForeignKeyConstraint(['world_id', 'recipient_id', 'recipient_city_id', 'recipient_account_id', 'recipient_kind'],
+            ['missions.world_id', 'missions.id', 'missions.city_id', 'missions.account_id', 'missions.kind']),
+        CheckConstraint("courier_kind='field_supply' AND recipient_kind<>'field_supply' AND mission_id<>recipient_id",
+            name='supply_distinct_missions'),
+        CheckConstraint('meeting_us>0 AND recipient_step>=0 AND x BETWEEN 0 AND 255 AND y BETWEEN 0 AND 255',
+            name='supply_meeting'),
+        CheckConstraint("jsonb_typeof(goods)='object' AND jsonb_typeof(accepted)='object'", name='supply_quantities'),
+        CheckConstraint("(outcome='pending' AND settled_us IS NULL AND accepted='{}'::jsonb) OR "
+            "(outcome IN ('delivered','full','missed','recalled','lost') AND settled_us IS NOT NULL AND settled_us>=0)",
+            name='supply_lifecycle'),
+        Index('ix_supply_owner', 'world_id', 'account_id', 'meeting_us', 'mission_id'),
+        Index('ix_supply_recipient', 'world_id', 'recipient_id', 'meeting_us'),
+    )
+    mission_id: Mapped[UUID] = mapped_column(primary_key=True)
+    world_id: Mapped[UUID]
+    catalog_id: Mapped[str] = mapped_column(String(64))
+    city_id: Mapped[UUID]
+    account_id: Mapped[UUID]
+    courier_kind: Mapped[str] = mapped_column(String(16), default='field_supply')
+    recipient_id: Mapped[UUID]
+    recipient_city_id: Mapped[UUID]
+    recipient_account_id: Mapped[UUID]
+    recipient_kind: Mapped[str] = mapped_column(String(16))
+    recipient_step: Mapped[int]
+    recipient_plan_hash: Mapped[str] = mapped_column(String(64))
+    x: Mapped[int]
+    y: Mapped[int]
+    meeting_us: Mapped[int] = mapped_column(BigInteger)
+    goods: Mapped[dict[str, int]] = mapped_column(JSONB)
+    accepted: Mapped[dict[str, int]] = mapped_column(JSONB, default=dict)
+    outcome: Mapped[str] = mapped_column(String(16), default='pending')
+    settled_us: Mapped[int | None] = mapped_column(BigInteger)

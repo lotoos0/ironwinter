@@ -69,6 +69,8 @@ def apply_step(db: Session, world: World, city: City, catalog: Catalog, mission:
     plan = decode(mission)
     if plan.algorithm == 'rail-travel-1' and catalog.rail is None:
         raise RuntimeError('Train mission requires its immutable rail world rules')
+    if mission.kind == 'field_supply' and catalog.field_supply is None:
+        raise RuntimeError('Field courier requires its immutable supply world rules')
     army = db.get(Army, mission.army_id)
     if army is None or army.status != "deployed" or army.account_id != city.account_id:
         raise RuntimeError("Mission army state changed")
@@ -126,15 +128,22 @@ def apply_step(db: Session, world: World, city: City, catalog: Catalog, mission:
     if survivors and not recalling and mission.kind == 'market_delivery' and mission.step == plan.turn_index:
         from app.market.shipments import arrive as trade_arrival
         trade_arrival(db, world, city, catalog, mission)
+    if survivors and not recalling and mission.kind == 'field_supply' and mission.step == plan.turn_index:
+        from app.logistics.supply_arrival import arrive as supply_arrival
+        supply_arrival(db, world, catalog, mission)
     if survivors:
         observe(db, world, city.account_id, circle(plan.points[mission.step], current_vision(db, world, catalog, mission)), due)
     if recalling:
+        from app.logistics.supply_arrival import close as close_supply
+        close_supply(db, world, mission, 'recalled')
         from app.market.shipments import undelivered
         undelivered(db, world, city, mission)
         from app.exploration.recall import turn_home
         plan = turn_home(db, world, catalog, mission, plan, due)
         clear_wait(mission)
     if not survivors:
+        from app.logistics.supply_arrival import close as close_supply
+        close_supply(db, world, mission, 'lost')
         clear_wait(mission)
         from app.market.shipments import undelivered
         undelivered(db, world, city, mission)
@@ -149,6 +158,8 @@ def apply_step(db: Session, world: World, city: City, catalog: Catalog, mission:
         replan_city(db,world,city,catalog)
         kind="mission_completed"
     elif mission.step == len(plan.points) - 1:
+        from app.logistics.supply_arrival import close as close_supply
+        close_supply(db, world, mission, 'missed')
         clear_wait(mission)
         from app.market.shipments import undelivered
         undelivered(db, world, city, mission)

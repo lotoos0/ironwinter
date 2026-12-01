@@ -38,11 +38,22 @@ class MissionQuote(BaseModel):
     modifiers: TravelModifiers = Field(default_factory=TravelModifiers)
 
 
+class FieldSupplyView(BaseModel):
+    recipient_id: UUID
+    recipient_step: int
+    target: Position
+    meeting_us: int
+    goods_milli: dict[str, int]
+    accepted_milli: dict[str, int]
+    outcome: str
+    settled_us: int | None
+
+
 class MissionView(BaseModel):
     id: UUID
     army_id: UUID
     army_name: str
-    kind: Literal["scout","expedition","boss_claim","outpost_found","outpost_supply","outpost_collect","outpost_upgrade","market_delivery"]
+    kind: Literal["scout","expedition","boss_claim","outpost_found","outpost_supply","outpost_collect","outpost_upgrade","market_delivery","field_supply"]
     status: Literal["outbound", "returning", "completed"]
     target: Position
     position: Position
@@ -72,3 +83,4 @@ class MissionView(BaseModel):
     equipment_cargo: EquipmentCargo = Field(default_factory=EquipmentCargo)
     rail_blocked: bool = False
     rail_wait_since_us: int | None = None
+    field_supply: FieldSupplyView | None = None

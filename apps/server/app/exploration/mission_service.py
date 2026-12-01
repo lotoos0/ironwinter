@@ -17,7 +17,7 @@ from app.exploration.mission_schemas import DispatchBossClaim, DispatchExpeditio
 from app.exploration.missions import Mission
 from app.exploration.models import CityPosition, Observation
 from app.exploration.schemas import Position
-from app.exploration.travel import TravelModifiers, TravelPlan, initial_supplies, plan_travel
+from app.exploration.travel import TravelModifiers, TravelPlan, initial_supplies, plan_rendezvous, plan_travel
 from app.exploration.provisions import consume_carried
 from app.exploration.mission_stock import stock_state
 from app.npc.models import Camp
@@ -30,7 +30,8 @@ from app.worlds.schemas import CommandResult
 from app.worlds.service import clock_view, member, world_catalog
 
 
-def quoted_plan(db: Session, world: World, city: City, catalog: Catalog, body: DispatchScout, now_us: int) -> TravelPlan:
+def quoted_plan(db: Session, world: World, city: City, catalog: Catalog, body: DispatchScout, now_us: int,
+                *, meeting_us: int | None = None, maximum_wait_us: int = 0) -> TravelPlan:
     if catalog.exploration is None or catalog.military is None:
         raise HTTPException(409, "exploration_not_active")
     army = own_army(db, city, body.army_id)
@@ -67,8 +68,13 @@ def quoted_plan(db: Session, world: World, city: City, catalog: Catalog, body: D
         if rail:
             from app.logistics.routing import path
             rail_path = path(db, world, city, catalog, (position.x, position.y), (body.x, body.y), now_us)
-        plan = plan_travel(world.seed, catalog.exploration, catalog.military, stacks,
-                           (position.x, position.y), (body.x, body.y), now_us, modifiers=modifiers, rail_path=rail_path)
+        if meeting_us is None:
+            plan = plan_travel(world.seed, catalog.exploration, catalog.military, stacks,
+                (position.x, position.y), (body.x, body.y), now_us, modifiers=modifiers, rail_path=rail_path)
+        else:
+            plan = plan_rendezvous(world.seed, catalog.exploration, catalog.military, stacks,
+                (position.x, position.y), (body.x, body.y), now_us, meeting_us,
+                maximum_wait_us=maximum_wait_us, modifiers=modifiers, rail_path=rail_path)
         initial_supplies(plan)
     except ValueError as error:
         if str(error) in {"rail_requires_tracks", "mission_cargo_capacity"}:

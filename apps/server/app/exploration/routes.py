@@ -27,10 +27,30 @@ from app.outposts.founding import quote as founding_quote, dispatch as dispatch_
 from app.outposts.schemas import OutpostHistory, OutpostOrder, OutpostOrderQuote
 from app.outposts.transfers import quote as transfer_quote, dispatch as dispatch_transfer
 from app.outposts.views import history as outpost_history
+from app.logistics import supply_service
+from app.logistics.supply_models import SupplyDelivery
+from app.logistics.supply_schemas import DispatchSupply, SupplyQuote
 
 router = APIRouter(prefix="/api/v1/worlds", tags=["exploration"])
 Reader = Annotated[LoginSession, Depends(current_session)]
 Commander = Annotated[LoginSession, Depends(command_session)]
+
+
+@router.get('/{world_id}/missions/supply-quote', response_model=SupplyQuote)
+def preview_field_supply(world_id: UUID, army_id: UUID, recipient_id: UUID, db: DB, actor: Reader,
+                         goods: Annotated[str, Query(max_length=128)] = '{}') -> SupplyQuote:
+    rate_limit(str(actor.account_id), limit=30, namespace='mission-quote')
+    try:
+        body = DispatchSupply.model_validate({'army_id': army_id, 'recipient_id': recipient_id, 'goods': json.loads(goods)})
+    except ValueError as error:
+        raise HTTPException(422, 'invalid_field_supply_goods') from error
+    return supply_service.quote(db, visible_world(db, world_id, actor.account_id, lock=False), actor.account_id, body)
+
+
+@router.post('/{world_id}/missions/supply', response_model=CommandResult)
+def dispatch_field_supply(world_id: UUID, body: DispatchSupply, db: DB, actor: Commander, key: Key) -> CommandResult:
+    return execute_command(db, actor.account_id, key, ['field-supply', str(world_id), body.model_dump(mode='json')],
+        lambda: supply_service.dispatch(db, visible_world(db, world_id, actor.account_id, lock=True), actor.account_id, key, body))
 
 
 @router.get("/{world_id}/outposts", response_model=OutpostHistory)
@@ -155,7 +175,19 @@ def missions(world_id: UUID, db: DB, actor: Reader,
     rows = db.execute(select(Mission, Army).join(Army, Army.id == Mission.army_id).where(
         Mission.world_id == world.id, Mission.account_id == actor.account_id)
         .order_by((Mission.status == "completed"), Mission.started_us.desc(), Mission.id).offset(offset).limit(limit))
-    return [mission_view(mission, army, now) for mission, army in rows]
+    views = [mission_view(mission, army, now) for mission, army in rows]
+    if world_catalog(db, world).field_supply is not None:
+        identifiers = [v.id for v in views if v.kind == 'field_supply']
+        by_id = {r.mission_id: r for r in db.scalars(select(SupplyDelivery).where(
+            SupplyDelivery.world_id == world.id, SupplyDelivery.account_id == actor.account_id,
+            SupplyDelivery.mission_id.in_(identifiers)))} if identifiers else {}
+        for item in views:
+            if item.kind == 'field_supply':
+                row = by_id.get(item.id)
+                if row is None:
+                    raise RuntimeError('Private courier view lost its scoped delivery receipt')
+                item.field_supply = supply_service.view(row)
+    return views
 
 
 @router.post("/{world_id}/missions/{mission_id}/recall", response_model=CommandResult)

@@ -1,7 +1,7 @@
 """World-ordered shared PvE and scouting events; no clock or transport ownership."""
 from dataclasses import dataclass
 
-from sqlalchemy import select
+from sqlalchemy import case, select
 from sqlalchemy.orm import Session
 
 from app.cities.models import City
@@ -26,8 +26,13 @@ def next_event(db: Session, world: World, catalog: Catalog | None = None) -> Eve
         catalog = world_catalog(db, world)
     camp = db.scalar(select(Camp).where(Camp.world_id==world.id,Camp.next_us.is_not(None))
         .order_by(Camp.next_us,Camp.id).limit(1))
-    mission = db.scalar(select(Mission).where(Mission.world_id==world.id,Mission.status!="completed")
-        .order_by(Mission.due_us,Mission.id).limit(1))
+    mission_query = select(Mission).where(Mission.world_id==world.id,Mission.status!="completed")
+    if catalog.field_supply is not None:
+        # Actual recipient arrivals/combat/recalls precede same-time handovers.
+        mission_query = mission_query.order_by(Mission.due_us, case((Mission.kind == 'field_supply', 1), else_=0), Mission.id)
+    else:
+        mission_query = mission_query.order_by(Mission.due_us, Mission.id)
+    mission = db.scalar(mission_query.limit(1))
     candidates = []
     if catalog.rail is not None:
         work = db.scalar(select(ScheduledEvent).join(Job, Job.id == ScheduledEvent.job_id).where(
@@ -43,7 +48,7 @@ def next_event(db: Session, world: World, catalog: Catalog | None = None) -> Eve
         assert camp.next_us is not None
         candidates.append(Event(camp.next_us,0,camp))
     if mission is not None:
-        candidates.append(Event(mission.due_us,10,mission))
+        candidates.append(Event(mission.due_us,11 if mission.kind == 'field_supply' else 10,mission))
     return min(candidates,key=lambda e:(e.due_us,e.priority,e.entity.id)) if candidates else None
 
 

@@ -2,21 +2,10 @@
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from itertools import islice
-from typing import Literal
-
-from pydantic import BaseModel, ConfigDict, Field
-
 from app.economy.engine import INVENTORY_DENOMINATOR as Q
 from app.exploration.geography import Point
 from app.exploration.travel import TravelPlan, initial_supplies
-
-
-class FieldSupplyRules(BaseModel):
-    model_config = ConfigDict(extra='forbid', frozen=True, strict=True)
-    algorithm: Literal['field-supply-1']
-    maximum_rendezvous_steps: int = Field(ge=1, le=64)
-    maximum_wait_seconds: int = Field(ge=0, le=86400)
-    maximum_goods_milli: int = Field(ge=1, le=1_000_000_000)
+from app.logistics.rules import FieldSupplyRules
 
 
 @dataclass(frozen=True)

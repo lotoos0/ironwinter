@@ -4,6 +4,14 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 
+class FieldSupplyRules(BaseModel):
+    model_config = ConfigDict(extra='forbid', frozen=True, strict=True)
+    algorithm: Literal['field-supply-1']
+    maximum_rendezvous_steps: int = Field(ge=1, le=64)
+    maximum_wait_seconds: int = Field(ge=0, le=86400)
+    maximum_goods_milli: int = Field(ge=1, le=1_000_000_000)
+
+
 class RailRules(BaseModel):
     model_config = ConfigDict(extra='forbid', frozen=True, strict=True)
     algorithm: Literal['rail-1']

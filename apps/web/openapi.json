@@ -1390,6 +1390,143 @@
         }
       }
     },
+    "/api/v1/worlds/{world_id}/missions/supply-quote": {
+      "get": {
+        "tags": [
+          "exploration"
+        ],
+        "summary": "Preview Field Supply",
+        "operationId": "preview_field_supply_api_v1_worlds__world_id__missions_supply_quote_get",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "army_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Army Id"
+            }
+          },
+          {
+            "name": "recipient_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Recipient Id"
+            }
+          },
+          {
+            "name": "goods",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 128,
+              "default": "{}",
+              "title": "Goods"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplyQuote"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/worlds/{world_id}/missions/supply": {
+      "post": {
+        "tags": [
+          "exploration"
+        ],
+        "summary": "Dispatch Field Supply",
+        "operationId": "dispatch_field_supply_api_v1_worlds__world_id__missions_supply_post",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DispatchSupply"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/worlds/{world_id}/outposts": {
       "get": {
         "tags": [
@@ -5316,6 +5453,11 @@
             "title": "Rail Available",
             "default": false
           },
+          "field_supply_available": {
+            "type": "boolean",
+            "title": "Field Supply Available",
+            "default": false
+          },
           "military_available": {
             "type": "boolean",
             "title": "Military Available",
@@ -6336,6 +6478,55 @@
         ],
         "title": "DispatchScout"
       },
+      "DispatchSupply": {
+        "properties": {
+          "expected_revision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Revision"
+          },
+          "army_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Army Id"
+          },
+          "recipient_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Recipient Id"
+          },
+          "goods": {
+            "additionalProperties": {
+              "type": "integer",
+              "maximum": 1000000000.0,
+              "minimum": 0.0
+            },
+            "propertyNames": {
+              "enum": [
+                "food",
+                "fuel"
+              ]
+            },
+            "type": "object",
+            "title": "Goods"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "army_id",
+          "recipient_id",
+          "goods"
+        ],
+        "title": "DispatchSupply"
+      },
       "DispatchTrade": {
         "properties": {
           "expected_revision": {
@@ -6684,6 +6875,67 @@
         "additionalProperties": false,
         "type": "object",
         "title": "FactionRules"
+      },
+      "FieldSupplyView": {
+        "properties": {
+          "recipient_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Recipient Id"
+          },
+          "recipient_step": {
+            "type": "integer",
+            "title": "Recipient Step"
+          },
+          "target": {
+            "$ref": "#/components/schemas/Position"
+          },
+          "meeting_us": {
+            "type": "integer",
+            "title": "Meeting Us"
+          },
+          "goods_milli": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Goods Milli"
+          },
+          "accepted_milli": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Accepted Milli"
+          },
+          "outcome": {
+            "type": "string",
+            "title": "Outcome"
+          },
+          "settled_us": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Settled Us"
+          }
+        },
+        "type": "object",
+        "required": [
+          "recipient_id",
+          "recipient_step",
+          "target",
+          "meeting_us",
+          "goods_milli",
+          "accepted_milli",
+          "outcome",
+          "settled_us"
+        ],
+        "title": "FieldSupplyView"
       },
       "ForecastView": {
         "properties": {
@@ -7537,7 +7789,8 @@
               "outpost_supply",
               "outpost_collect",
               "outpost_upgrade",
-              "market_delivery"
+              "market_delivery",
+              "field_supply"
             ],
             "title": "Kind"
           },
@@ -7725,6 +7978,16 @@
               }
             ],
             "title": "Rail Wait Since Us"
+          },
+          "field_supply": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FieldSupplyView"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -9963,6 +10226,84 @@
           "technology"
         ],
         "title": "StartResearch"
+      },
+      "SupplyQuote": {
+        "properties": {
+          "army_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Army Id"
+          },
+          "target": {
+            "$ref": "#/components/schemas/Position"
+          },
+          "duration_us": {
+            "type": "integer",
+            "title": "Duration Us"
+          },
+          "outward_us": {
+            "type": "integer",
+            "title": "Outward Us"
+          },
+          "cost": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Cost"
+          },
+          "cargo_milli": {
+            "type": "integer",
+            "title": "Cargo Milli"
+          },
+          "vision": {
+            "type": "integer",
+            "title": "Vision"
+          },
+          "speed": {
+            "type": "integer",
+            "title": "Speed"
+          },
+          "modifiers": {
+            "$ref": "#/components/schemas/TravelModifiers"
+          },
+          "recipient_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Recipient Id"
+          },
+          "recipient_step": {
+            "type": "integer",
+            "title": "Recipient Step"
+          },
+          "meeting_us": {
+            "type": "integer",
+            "title": "Meeting Us"
+          },
+          "goods_milli": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Goods Milli"
+          }
+        },
+        "type": "object",
+        "required": [
+          "army_id",
+          "target",
+          "duration_us",
+          "outward_us",
+          "cost",
+          "cargo_milli",
+          "vision",
+          "speed",
+          "recipient_id",
+          "recipient_step",
+          "meeting_us",
+          "goods_milli"
+        ],
+        "title": "SupplyQuote"
       },
       "SurvivalCommand": {
         "properties": {
