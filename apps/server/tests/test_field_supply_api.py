@@ -46,7 +46,9 @@ def test_http_supply_is_scoped_authenticated_idempotent_and_exposes_only_own_rec
         assert receipt['recipient_id'] == str(target) and receipt['outcome'] == 'pending'
         assert not receipt['accepted_milli']
         assert not peer.get(f'/api/v1/worlds/{wid}/missions').json()
-        assert owner.get(f'/api/v1/worlds/{wid}/city').json()['field_supply_available']
+        city = owner.get(f'/api/v1/worlds/{wid}/city').json()
+        assert city['field_supply_available']
+        assert city['field_supply_rules'] == load_catalog('field-supply-1').field_supply.model_dump()
         advance_to(wid, quote.json()['meeting_us'])
         own = next(row for row in owner.get(f'/api/v1/worlds/{wid}/missions').json() if row['id'] == str(mid))
         assert own['field_supply']['outcome'] == 'delivered'

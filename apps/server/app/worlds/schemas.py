@@ -3,6 +3,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 from app.factions.rules import FactionRules
+from app.logistics.rules import FieldSupplyRules
 
 
 class Command(BaseModel):
@@ -147,6 +148,7 @@ class CityView(BaseModel):
     market_available: bool = False
     rail_available: bool = False
     field_supply_available: bool = False
+    field_supply_rules: FieldSupplyRules | None = None
     military_available: bool = False
     exploration_available: bool = False
     outposts_available: bool = False

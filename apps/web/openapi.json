@@ -5458,6 +5458,16 @@
             "title": "Field Supply Available",
             "default": false
           },
+          "field_supply_rules": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FieldSupplyRules"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "military_available": {
             "type": "boolean",
             "title": "Military Available",
@@ -6875,6 +6885,42 @@
         "additionalProperties": false,
         "type": "object",
         "title": "FactionRules"
+      },
+      "FieldSupplyRules": {
+        "properties": {
+          "algorithm": {
+            "type": "string",
+            "const": "field-supply-1",
+            "title": "Algorithm"
+          },
+          "maximum_rendezvous_steps": {
+            "type": "integer",
+            "maximum": 64.0,
+            "minimum": 1.0,
+            "title": "Maximum Rendezvous Steps"
+          },
+          "maximum_wait_seconds": {
+            "type": "integer",
+            "maximum": 86400.0,
+            "minimum": 0.0,
+            "title": "Maximum Wait Seconds"
+          },
+          "maximum_goods_milli": {
+            "type": "integer",
+            "maximum": 1000000000.0,
+            "minimum": 1.0,
+            "title": "Maximum Goods Milli"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "algorithm",
+          "maximum_rendezvous_steps",
+          "maximum_wait_seconds",
+          "maximum_goods_milli"
+        ],
+        "title": "FieldSupplyRules"
       },
       "FieldSupplyView": {
         "properties": {

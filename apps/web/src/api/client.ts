@@ -65,6 +65,8 @@ export const api = {
   military: (world: string) => request<MilitaryState>(`/worlds/${world}/military`),
   map: (world: string, size: number, x: number | null, y: number | null) => request<WorldMap>(`/worlds/${world}/map?width=${size}&height=${size}${x === null ? '' : `&x=${x}`}${y === null ? '' : `&y=${y}`}`),
   missions: (world: string, offset: number) => request<Mission[]>(`/worlds/${world}/missions?offset=${offset}&limit=25`),
+  supplyQuote: (world: string, recipient: string, army: string, goods: { food: number; fuel: number }) =>
+    request<components['schemas']['SupplyQuote']>(`/worlds/${world}/missions/supply-quote?recipient_id=${recipient}&army_id=${army}&goods=${encodeURIComponent(JSON.stringify(goods))}`),
   raids: (world: string, offset: number) => request<components['schemas']['RaidHistory']>(`/worlds/${world}/npc/raids?offset=${offset}&limit=25`),
   bossRewards: (world: string, offset: number) => request<components['schemas']['BossRewardView'][]>(`/worlds/${world}/npc/boss-rewards?offset=${offset}&limit=25`),
   bossClaimQuote: (world: string, army: string, reward: string) => request<MissionQuote>(`/worlds/${world}/missions/boss-claim-quote?army_id=${army}&reward_id=${reward}`),

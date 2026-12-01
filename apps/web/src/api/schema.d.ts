@@ -1604,6 +1604,7 @@ export interface components {
              * @default false
              */
             field_supply_available: boolean;
+            field_supply_rules?: components["schemas"]["FieldSupplyRules"] | null;
             /**
              * Military Available
              * @default false
@@ -2197,6 +2198,20 @@ export interface components {
              * @default 0
              */
             mission_fuel_reduction_permille: number;
+        };
+        /** FieldSupplyRules */
+        FieldSupplyRules: {
+            /**
+             * Algorithm
+             * @constant
+             */
+            algorithm: "field-supply-1";
+            /** Maximum Rendezvous Steps */
+            maximum_rendezvous_steps: number;
+            /** Maximum Wait Seconds */
+            maximum_wait_seconds: number;
+            /** Maximum Goods Milli */
+            maximum_goods_milli: number;
         };
         /** FieldSupplyView */
         FieldSupplyView: {

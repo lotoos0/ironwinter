@@ -320,7 +320,11 @@
         "rail_repair_unavailable": "Select commissioned damaged tracks without active repairs.",
         "rail_permission_capacity": "The active beneficiary limit has been reached.",
         "rail_permission_self": "Choose another city for access permission.",
-        "rail_city_not_found": "That city is unavailable in this world."
+        "rail_city_not_found": "That city is unavailable in this world.",
+        "field_supply_not_active": "Field supply is not enabled in this world.",
+        "field_supply_recipient_unavailable": "This army can no longer receive a delivery. Choose another active army.",
+        "field_supply_no_rendezvous": "No reachable meeting fits this courier and load. Choose a faster courier or reduce the load.",
+        "invalid_field_supply_goods": "Choose food or fuel within the world load limit, using exact milli quantities."
       },
       "survivalUI": {
         "title": "Survival and production",
@@ -702,7 +706,8 @@
         "outpost_supply": "Outpost supply",
         "outpost_collect": "Outpost collection",
         "outpost_upgrade": "Outpost upgrade",
-        "market_delivery": "Trade delivery"
+        "market_delivery": "Trade delivery",
+        "field_supply": "Field supply courier"
       },
       "raidUI": {
         "title": "NPC threats",
@@ -771,7 +776,11 @@
         "market_delivered": "Goods reached the buyer. The seller can collect the payment in the market.",
         "market_partial_delivery": "Only accepted goods earn payment. Remaining cargo returns; the buyer can collect the undelivered share of payment.",
         "market_storage_full": "Buyer storage was full. Goods return with the convoy; the buyer can collect the refund.",
-        "market_delivery_lost": "No trade goods reached the buyer. The buyer can collect the full refund."
+        "market_delivery_lost": "No trade goods reached the buyer. The buyer can collect the full refund.",
+        "field_supply_delivered": "Supplies were handed over at the actual meeting. Unaccepted supplies remain on the courier.",
+        "field_supply_full": "The recipient needed no supplies or had no free cargo space. The load remains on the courier.",
+        "field_supply_missed": "The fixed meeting was missed. The load remains on the courier.",
+        "field_supply_lost": "The delivery was lost before handover. No recipient stock was credited."
       },
       "outpostUI": {
         "crewInTransit": "Workers travelling: {{count}}",
@@ -1214,6 +1223,42 @@
         "cancelHelp": "Cancelling returns up to {{percent}}% within available storage. Unbuilt reservations are released; damaged tracks keep their condition.",
         "loadError": "The railway screen could not load. Other command screens remain available. Reload to fetch the current game files.",
         "preview": "Railway logistics (preview)"
+      },
+      "fieldSupplyUI": {
+        "title": "Field supply delivery",
+        "plan": "Plan supply delivery",
+        "explanation": "Send a separate stationed army with food and fuel to meet this army on its route. Courier provisions are reserved in addition to the selected load.",
+        "risk": "Only your own armies can receive supplies here. The meeting is fixed at dispatch. A changed route, recall or losses can prevent handover. Fully supplied armies accept nothing; unused supplies return with surviving couriers. Civilian food reserves remain protected.",
+        "limits": "Load limit: {{quantity}} units. Search: up to {{stages}} future stages. Maximum approach wait: {{wait}} (real time).",
+        "noCourier": "No stationed field army is available. Recruit troops and form a separate army in Military.",
+        "courier": "Courier army",
+        "chooseCourier": "Choose a stationed courier",
+        "load": "Load for recipient: {{resource}}",
+        "quantityHelp": "Enter food or fuel above zero, within the load limit, with up to three decimals. The other resource can be zero or blank.",
+        "meeting": "Meeting: {{x}}, {{y}} · recipient stage {{stage}} · world time {{time}}",
+        "travel": "Courier approach: {{outward}} · round trip: {{total}} (real time)",
+        "capacity": "Total courier load: {{loaded}} / {{capacity}} units, including its provisions.",
+        "reservation": "Total reservation from city",
+        "provisions": "Of this, courier provisions: food {{food}} · fuel {{fuel}}.",
+        "expired": "This meeting time has passed. Wait for a fresh quote or retry.",
+        "confirm": "Send this courier and reserve its provisions and the selected load? The server fixes a reachable meeting at dispatch. Missed or rejected supplies return only with surviving couriers.",
+        "dispatch": "Dispatch supply courier",
+        "targetGone": "This recipient is no longer available. Close this plan and choose an active army.",
+        "receipt": "Supply delivery result",
+        "accepted": "Handed over to recipient",
+        "loaded": "Loaded for recipient",
+        "noTransfer": "No supplies have been handed over.",
+        "settled": "Handover resolved at world time: {{time}}",
+        "carried": "Undelivered supplies on courier",
+        "returned": "Unused supplies returned to city"
+      },
+      "fieldSupplyOutcomes": {
+        "pending": "The courier is travelling to the fixed meeting.",
+        "delivered": "Supplies were handed over at the actual meeting. Unaccepted supplies remain on the courier.",
+        "full": "The recipient needed no supplies or had no free cargo space. The load remains on the courier.",
+        "missed": "The fixed meeting was missed. The load remains on the courier.",
+        "recalled": "The courier turned home before handover. The load returns with surviving troops.",
+        "lost": "The delivery was lost before handover. No recipient stock was credited."
       }
     }
   },
@@ -1538,7 +1583,11 @@
         "rail_repair_unavailable": "Wybierz ukończone, uszkodzone tory bez aktywnej naprawy.",
         "rail_permission_capacity": "Osiągnięto limit aktywnych odbiorców zgód.",
         "rail_permission_self": "Wybierz inne miasto jako odbiorcę zgody.",
-        "rail_city_not_found": "To miasto jest niedostępne w tym świecie."
+        "rail_city_not_found": "To miasto jest niedostępne w tym świecie.",
+        "field_supply_not_active": "Zaopatrzenie armii w terenie nie jest dostępne w tym świecie.",
+        "field_supply_recipient_unavailable": "Ta armia nie może już odebrać dostawy. Wybierz inną aktywną armię.",
+        "field_supply_no_rendezvous": "Ten kurier z tym ładunkiem nie dotrze na spotkanie. Wybierz szybszego kuriera lub zmniejsz ładunek.",
+        "invalid_field_supply_goods": "Wybierz żywność lub paliwo w limicie świata, z dokładnością do tysięcznych jednostki."
       },
       "survivalUI": {
         "title": "Przetrwanie i produkcja",
@@ -1920,7 +1969,8 @@
         "outpost_supply": "Zaopatrzenie posterunku",
         "outpost_collect": "Odbiór produkcji posterunku",
         "outpost_upgrade": "Rozbudowa posterunku",
-        "market_delivery": "Dostawa handlowa"
+        "market_delivery": "Dostawa handlowa",
+        "field_supply": "Kurier zaopatrzeniowy"
       },
       "raidUI": {
         "title": "Zagrożenia NPC",
@@ -1989,7 +2039,11 @@
         "market_delivered": "Towary dotarły do kupującego. Sprzedawca może odebrać zapłatę na rynku.",
         "market_partial_delivery": "Zapłata obejmuje tylko odebrane towary. Pozostały ładunek wraca, a kupujący może odebrać zwrot za niedostarczoną część.",
         "market_storage_full": "Magazyn kupującego był pełny. Towary wracają z konwojem, a kupujący może odebrać zwrot zapłaty.",
-        "market_delivery_lost": "Żadne towary nie dotarły do kupującego. Kupujący może odebrać pełny zwrot zapłaty."
+        "market_delivery_lost": "Żadne towary nie dotarły do kupującego. Kupujący może odebrać pełny zwrot zapłaty.",
+        "field_supply_delivered": "Zapasy przekazano podczas rzeczywistego spotkania. Nieprzyjęta reszta pozostaje u kuriera.",
+        "field_supply_full": "Odbiorca nie potrzebował zapasów lub nie miał miejsca. Ładunek pozostaje u kuriera.",
+        "field_supply_missed": "Nie doszło do ustalonego spotkania. Ładunek pozostaje u kuriera.",
+        "field_supply_lost": "Dostawę utracono przed przekazaniem zapasów. Nie dodano zapasów odbiorcy."
       },
       "outpostUI": {
         "crewInTransit": "Pracownicy w drodze: {{count}}",
@@ -2432,6 +2486,42 @@
         "cancelHelp": "Anulowanie zwraca do {{percent}}% kosztu w granicach pojemności magazynu. Rezerwacje niewybudowanych torów są zwalniane; uszkodzone tory zachowują stan.",
         "loadError": "Nie udało się wczytać ekranu kolei. Pozostałe ekrany dowodzenia nadal działają. Przeładuj grę, aby pobrać aktualne pliki.",
         "preview": "Logistyka kolejowa (podgląd)"
+      },
+      "fieldSupplyUI": {
+        "title": "Zaopatrzenie armii w terenie",
+        "plan": "Zaplanuj dostawę zapasów",
+        "explanation": "Wyślij osobną, stacjonującą armię z żywnością i paliwem na spotkanie z tą armią na trasie. Racje kuriera są rezerwowane oprócz wybranego ładunku.",
+        "risk": "Tutaj zapasy mogą odbierać tylko Twoje armie. Spotkanie jest ustalane przy wysłaniu. Zmiana trasy, odwołanie lub straty mogą uniemożliwić przekazanie. W pełni zaopatrzona armia niczego nie przyjmie; reszta wraca z ocalałymi kurierami. Rezerwy żywności dla cywilów pozostają chronione.",
+        "limits": "Limit ładunku: {{quantity}} jednostek. Szukanie spotkania: do {{stages}} kolejnych etapów. Maksymalne oczekiwanie po drodze: {{wait}} (czas rzeczywisty).",
+        "noCourier": "Brak stacjonującej armii polowej. Zrekrutuj jednostki i utwórz osobną armię w ekranie Wojsko.",
+        "courier": "Armia kurierska",
+        "chooseCourier": "Wybierz stacjonującego kuriera",
+        "load": "Ładunek dla odbiorcy: {{resource}}",
+        "quantityHelp": "Podaj dodatnią ilość żywności lub paliwa, w limicie ładunku i z maksymalnie trzema miejscami po przecinku. Drugi zasób może mieć zero lub pozostać pusty.",
+        "meeting": "Spotkanie: {{x}}, {{y}} · etap odbiorcy {{stage}} · czas świata {{time}}",
+        "travel": "Droga kuriera do spotkania: {{outward}} · cała podróż: {{total}} (czas rzeczywisty)",
+        "capacity": "Cały ładunek kuriera: {{loaded}} / {{capacity}} jednostek, łącznie z jego racjami.",
+        "reservation": "Łączna rezerwacja z miasta",
+        "provisions": "W tym racje kuriera: żywność {{food}} · paliwo {{fuel}}.",
+        "expired": "Termin tego spotkania minął. Poczekaj na nową wycenę lub ponów odczyt.",
+        "confirm": "Wysłać kuriera i zarezerwować jego racje oraz wybrany ładunek? Serwer ustali osiągalne spotkanie przy wysłaniu. Nieprzekazane lub odrzucone zapasy wracają tylko z ocalałymi kurierami.",
+        "dispatch": "Wyślij kuriera z zapasami",
+        "targetGone": "Ta armia nie może już odebrać dostawy. Zamknij plan i wybierz aktywną armię.",
+        "receipt": "Wynik dostawy zapasów",
+        "accepted": "Przekazano odbiorcy",
+        "loaded": "Załadowano dla odbiorcy",
+        "noTransfer": "Nie przekazano żadnych zapasów.",
+        "settled": "Przekazanie rozstrzygnięto w czasie świata: {{time}}",
+        "carried": "Nieprzekazane zapasy u kuriera",
+        "returned": "Niewykorzystane zapasy zwrócone do miasta"
+      },
+      "fieldSupplyOutcomes": {
+        "pending": "Kurier zmierza na ustalone spotkanie.",
+        "delivered": "Zapasy przekazano podczas rzeczywistego spotkania. Nieprzyjęta reszta pozostaje u kuriera.",
+        "full": "Odbiorca nie potrzebował zapasów lub nie miał miejsca. Ładunek pozostaje u kuriera.",
+        "missed": "Nie doszło do ustalonego spotkania. Ładunek pozostaje u kuriera.",
+        "recalled": "Kurier zawrócił przed przekazaniem zapasów. Ładunek wraca z ocalałym wojskiem.",
+        "lost": "Dostawę utracono przed przekazaniem zapasów. Nie dodano zapasów odbiorcy."
       }
     }
   }

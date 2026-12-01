@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { api, type City, type Identity } from '../api/client';
 import { duration, ErrorNotice, gameDate, Pagination } from './common';
 import type { GameCommand } from './useCommand';
+import { FieldSupply, SupplyReceipt } from './FieldSupply';
 
 export function ScoutDispatch({ city, identity, command, x, y, atHome, stale, campId, campPhase }: {
   city: City; identity: Identity; command: GameCommand; x: number; y: number; atHome: boolean; stale: boolean; campId?: string; campPhase?: string;
@@ -49,17 +50,26 @@ export function ScoutDispatch({ city, identity, command, x, y, atHome, stale, ca
   </section>;
 }
 
-export function Missions({ city, identity, onReport, command }: { city: City; identity: Identity; onReport: (id: string) => void; command: GameCommand }) {
+export function Missions({ city, identity, onReport, command, stale = false, refreshing = false }: {
+  city: City; identity: Identity; onReport: (id: string) => void; command: GameCommand; stale?: boolean; refreshing?: boolean;
+}) {
   const { t, i18n } = useTranslation();
   const [offset, setOffset] = useState(0);
+  const [supplyTarget, setSupplyTarget] = useState<string | null>(null);
   const missions = useQuery({ queryKey: ['game', identity.email, 'missions', city.world.id, offset],
     queryFn: () => api.missions(city.world.id, offset), refetchInterval: 5000, retry: false });
   const format = (milli: number) => new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 3 }).format(milli / city.quantity_scale);
+  const target = missions.data?.find(row => row.id === supplyTarget && row.status !== 'completed'
+    && row.kind !== 'field_supply' && row.recall_requested_us == null);
   return <section className="mission-history"><h2>{t('missionUI.title')}</h2>
     <ErrorNotice error={missions.error} retry={() => void missions.refetch()}/>
     {missions.isPending && <p role="status">{t('waiting')}</p>}
     {missions.data?.length === 0 && <p className="notice">{t('missionUI.empty')}</p>}
-    <div className="mission-list">{missions.data?.map(mission => <article className="panel" key={mission.id}>
+    {city.field_supply_available && target && <FieldSupply key={target.id} target={target} city={city} identity={identity} command={command}
+      stale={stale || missions.isError} refreshing={refreshing || missions.isFetching} close={() => setSupplyTarget(null)}/>}
+    {supplyTarget && !target && missions.data && <div role="status" className="notice"><p>{t('fieldSupplyUI.targetGone')}</p>
+      <button className="secondary" disabled={command.busy} onClick={() => setSupplyTarget(null)}>{t('close')}</button></div>}
+    <div className="mission-list">{missions.data?.map(mission => <article className="panel" data-mission-id={mission.id} key={mission.id}>
       <p className="eyebrow">{t(`missionKinds.${mission.kind}`)}</p>
       <div className="section-heading"><h3>{mission.army_name}</h3><strong>{t(`missionStates.${mission.outcome === 'destroyed' ? 'destroyed' : mission.status}`)}</strong></div>
       <p>{t('missionUI.destination', { x: mission.target.x, y: mission.target.y })} · {t('missionUI.progress', { done: mission.step, total: mission.total_steps })}</p>
@@ -75,14 +85,19 @@ export function Missions({ city, identity, onReport, command }: { city: City; id
       {mission.catching_up && <p role="status" className="notice">{t('catchingUp')}</p>}
       {mission.recall_requested_us != null && mission.recalled_us == null && <p role="status" className="notice">{t('missionUI.recallPending')}</p>}
       {mission.status === 'outbound' && mission.recall_requested_us == null && <button className="secondary"
-        disabled={command.busy || city.catching_up || mission.catching_up} onClick={() => {
+        disabled={command.busy || stale || refreshing || missions.isError || missions.isFetching || city.catching_up || mission.catching_up} onClick={() => {
           if (window.confirm(t('missionUI.recallConfirm'))) command.run(`/worlds/${city.world.id}/missions/${mission.id}/recall`, { expected_revision: city.clock.revision });
         }}>{t('missionUI.recall')}</button>}
-      {mission.outcome && mission.outcome !== 'returned' && <p className={mission.outcome === 'destroyed' ? 'shortage' : ''}>{t(`expeditionOutcomes.${mission.outcome}`)}</p>}
+      {city.field_supply_available && mission.status !== 'completed' && mission.kind !== 'field_supply' && mission.recall_requested_us == null
+        && <button className="secondary" disabled={command.busy || stale || missions.isError || refreshing || missions.isFetching || city.catching_up || mission.catching_up}
+          onClick={() => setSupplyTarget(mission.id)}>{t('fieldSupplyUI.plan')}</button>}
+      {mission.outcome && mission.outcome !== 'returned' && !mission.outcome.startsWith('field_supply_')
+        && <p className={mission.outcome === 'destroyed' ? 'shortage' : ''}>{t(`expeditionOutcomes.${mission.outcome}`)}</p>}
+      <SupplyReceipt mission={mission} city={city}/>
       {mission.supply_shortage && mission.status !== 'completed' && <p className="notice">{t('expeditionUI.shortage')}</p>}
       {mission.status === 'completed' && mission.outcome !== 'destroyed' && <p>{t('missionUI.returned', { food: format(mission.returned_milli.food || 0), fuel: format(mission.returned_milli.fuel || 0) })}</p>}
-      {Object.keys(mission.carried_loot_milli || {}).length > 0 && <><h4>{t(mission.kind === 'market_delivery' ? 'marketUI.carriedGoods' : mission.cargo_reason === 'mission_cargo_return' ? 'outpostUI.carriedMaterials' : mission.cargo_reason === 'outpost_collection' ? 'outpostUI.carriedProduction' : 'expeditionUI.carriedLoot')}</h4><ul>{Object.entries(mission.carried_loot_milli || {}).map(([r,a]) => <li key={r}>{t(`resourcesNames.${r}`)}: {format(a)}</li>)}</ul></>}
-      {Object.keys(mission.delivered_loot_milli || {}).length > 0 && <><h4>{t(mission.kind === 'market_delivery' ? 'marketUI.returnedGoods' : mission.cargo_reason === 'mission_cargo_return' ? 'outpostUI.returnedMaterials' : mission.cargo_reason === 'outpost_collection' ? 'outpostUI.deliveredProduction' : 'expeditionUI.deliveredLoot')}</h4><ul>{Object.entries(mission.delivered_loot_milli || {}).map(([r,a]) => <li key={r}>{t(`resourcesNames.${r}`)}: {format(a)}</li>)}</ul></>}
+      {Object.keys(mission.carried_loot_milli || {}).length > 0 && <><h4>{t(mission.kind === 'field_supply' ? 'fieldSupplyUI.carried' : mission.kind === 'market_delivery' ? 'marketUI.carriedGoods' : mission.cargo_reason === 'mission_cargo_return' ? 'outpostUI.carriedMaterials' : mission.cargo_reason === 'outpost_collection' ? 'outpostUI.carriedProduction' : 'expeditionUI.carriedLoot')}</h4><ul>{Object.entries(mission.carried_loot_milli || {}).map(([r,a]) => <li key={r}>{t(`resourcesNames.${r}`)}: {format(a)}</li>)}</ul></>}
+      {Object.keys(mission.delivered_loot_milli || {}).length > 0 && <><h4>{t(mission.kind === 'field_supply' ? 'fieldSupplyUI.returned' : mission.kind === 'market_delivery' ? 'marketUI.returnedGoods' : mission.cargo_reason === 'mission_cargo_return' ? 'outpostUI.returnedMaterials' : mission.cargo_reason === 'outpost_collection' ? 'outpostUI.deliveredProduction' : 'expeditionUI.deliveredLoot')}</h4><ul>{Object.entries(mission.delivered_loot_milli || {}).map(([r,a]) => <li key={r}>{t(`resourcesNames.${r}`)}: {format(a)}</li>)}</ul></>}
       {Object.values(mission.abandoned_milli || {}).some(amount => amount > 0) && <><h4>{t('expeditionUI.abandoned')}</h4><ul>{Object.entries(mission.abandoned_milli || {}).filter(([,a]) => a > 0).map(([r,a]) => <li key={r}>{t(`resourcesNames.${r}`)}: {format(a)}</li>)}</ul></>}
       {(['carried', 'delivered', 'abandoned'] as const).map(group => {
         const items = mission.equipment_cargo?.[group] || {};
@@ -92,6 +107,6 @@ export function Missions({ city, identity, onReport, command }: { city: City; id
       })}
       {mission.battle_id && <button className="secondary" onClick={() => onReport(mission.battle_id!)}>{t('expeditionUI.report')}</button>}
     </article>)}</div>
-    {missions.data && <Pagination offset={offset} count={missions.data.length} size={25} onChange={setOffset}/>}
+    {missions.data && <Pagination offset={offset} count={missions.data.length} size={25} onChange={next => {setOffset(next);setSupplyTarget(null);}}/>}
   </section>;
 }
