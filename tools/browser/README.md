@@ -34,3 +34,7 @@ Use an English ordinary account with a cached Railways screen and an active outg
 ## Railway module transport recovery
 
 Use an English signed-in rail-enabled city and run `rail-lazy-recovery.js`. It matches the real Vite module or built Rail asset, aborts transport, requires the railway-specific fallback, verifies City navigation still works, then removes the fault and clicks Reload game. It requires a real rail overview after re-entering the railway screen. Inspect `document.documentElement.dataset.railLazyRecovery`; require `status: passed` and at least one aborted module. Both development and built localhost8080 variants were executed. It changes no balances, work or catalog data.
+
+## Market module transport recovery
+
+Use an English signed-in market-enabled city and run `market-lazy-recovery.js`. It aborts the actual Vite Market module or built asset, requires the market-specific fallback, verifies City navigation and recovers via the actual Reload game control and a real market overview. Require `document.documentElement.dataset.marketLazyRecovery` to contain `status: passed` and at least one aborted module. The Vite variant was executed during the two-player air journey; the compiled matcher is not new built-runtime evidence. It sends no mutation or mocked API body.

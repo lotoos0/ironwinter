@@ -1,6 +1,7 @@
 """Ordinary paid aircraft progression and physical intercity market delivery."""
 from uuid import UUID, uuid4
 
+import pytest
 from sqlalchemy import func, select
 
 from app.cities.models import Ledger
@@ -18,7 +19,8 @@ from tests.test_market_api import buy, offer, setup, tick, view
 from tests.test_rail_intercity import build, finish, finish_job, fund, priorities, recruit_army
 
 
-def test_normal_two_ordinary_players_research_train_and_deliver_paid_air_trade():
+@pytest.mark.parametrize('loss_kind', ['destroyed', 'partial'])
+def test_normal_two_ordinary_players_research_train_and_deliver_paid_air_trade(loss_kind):
     with player(admin=True) as operator, player() as seller, player() as buyer:
         wid = setup(operator, seller, buyer, posts=False, ruleset='rail-1')
         sid = UUID(view(seller, wid)['city_id'])
@@ -105,7 +107,14 @@ def test_normal_two_ordinary_players_research_train_and_deliver_paid_air_trade()
             assert db.get(Army, UUID(balloon)).status == 'stationed'
             assert db.scalar(select(func.count()).select_from(Ledger).where(
                 Ledger.world_id == wid, Ledger.reason == 'admin_development_grant')) == 0
-        lost_order = buy(buyer, wid, offer(seller, wid, quantity=1000), quantity=1000)
+        quantity = 1000
+        if loss_kind == 'partial':
+            extra = recruit_army(seller, wid, sid, 10, 'scout_balloon')
+            moved = command(seller, f'/{wid}/armies/transfer', {
+                'source_id': extra, 'target_id': balloon, 'unit': 'scout_balloon', 'count': 1})
+            assert moved.status_code == 200, moved.text
+            quantity = 20000
+        lost_order = buy(buyer, wid, offer(seller, wid, quantity=quantity), quantity=quantity)
         sent = command(seller, f'/{wid}/market/dispatch',
             {'order_id': str(lost_order), 'army_id': balloon})
         assert sent.status_code == 200, sent.text
@@ -125,8 +134,33 @@ def test_normal_two_ordinary_players_research_train_and_deliver_paid_air_trade()
         tick(wid, 0)
         with sessions() as db:
             mission, order = db.get(Mission, lost_mid), db.get(MarketOrder, lost_order)
-            assert mission.status == 'completed' and mission.outcome == 'destroyed'
-            assert order.delivered_milli == 0 and order.buyer_refund_milli == 750
-            assert order.seller_credits_milli == 0 and order.arrival_carried_milli == 0
             assert db.scalar(select(func.sum(UnitLedger.delta)).where(
                 UnitLedger.world_id == wid, UnitLedger.reason == 'mission_attrition')) == -1
+            if loss_kind == 'destroyed':
+                assert mission.status == 'completed' and mission.outcome == 'destroyed'
+                assert order.delivered_milli == 0 and order.buyer_refund_milli == 750
+                assert order.seller_credits_milli == 0 and order.arrival_carried_milli == 0
+                return
+            # One actually lost aircraft reduces capacity. The worker abandons
+            # excess cargo; no test writes a fabricated surviving goods amount.
+            surviving = mission.loot['steel']
+            assert 0 < surviving < quantity
+            assert stock_state(mission, decode(mission)).abandoned['steel'] == (quantity-surviving) * Q
+            assert order.delivered_milli == 0 and mission.status == 'outbound'
+            arrival = mission.started_us + sum(decode(mission).durations_us[:decode(mission).turn_index])
+            now = db.get(WorldClock, wid).game_us
+        tick(wid, (arrival-now+999999)//1000000)
+        with sessions() as db:
+            order = db.get(MarketOrder, lost_order)
+            assert order.phase == 'settled' and order.delivered_milli == surviving
+            assert order.seller_credits_milli == order.payment_milli * surviving // quantity
+            assert order.seller_credits_milli + order.buyer_refund_milli == order.payment_milli
+            assert 0 < order.buyer_refund_milli < order.payment_milli
+            settlement = order.settlement_event
+        # Later carrier loss cannot reverse goods already unloaded or payment.
+        finish(wid, lost_mid)
+        tick(wid, 0)
+        with sessions() as db:
+            order = db.get(MarketOrder, lost_order)
+            assert order.settlement_event == settlement and order.delivered_milli == surviving
+            assert order.seller_credits_milli == order.payment_milli * surviving // quantity
