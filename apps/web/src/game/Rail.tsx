@@ -48,10 +48,14 @@ export function Rail({ city, identity, command, stale, onCity, onMap }: {
   const points = parsePath(text);
   const body = mode === 'build' ? { plot: station?.number, points } : { plot: station?.number, track_ids: selected };
   const current = requested !== null && JSON.stringify(requested) === JSON.stringify(body);
-  const blocked = command.busy || stale || city.catching_up || overview.isError || !data || data.catching_up;
+  const unavailable = command.busy || stale || city.catching_up || overview.isError || !data || data.catching_up;
+  // Cached data can remain successful while a remount fetches a newer revision.
+  // Keep revision-based mutations disabled until that real read has finished.
+  const blocked = unavailable || overview.isFetching;
   const quote = useQuery({ queryKey: ['game', identity.email, 'rail-quote', wid, mode, requested],
     queryFn: () => api.railQuote(wid, mode === 'repair', requested!, identity.csrf),
-    enabled: current && !blocked, retry: false, refetchInterval: 10000 });
+    // Overview polling must not repeatedly toggle/refetch the independent quote.
+    enabled: current && !unavailable, retry: false, refetchInterval: 10000 });
   const cost = (values: Record<string, number>) => Object.entries(values).map(([r, n]) => `${t(`resourcesNames.${r}`)}: ${new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 3 }).format(n / 1000)}`).join(' · ');
   const run = (suffix: string, value: object, revision = data?.clock.revision, done?: () => void) =>
     command.run(`/worlds/${wid}/${suffix}`, { ...value, expected_revision: revision }, done);

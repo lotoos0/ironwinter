@@ -13,11 +13,14 @@ This records local evidence for the rail slice only. M6 and IRONWINTER1.0 are no
 - First successful normal world: `3d1b1b0c-6ab5-45a5-b8cd-f387c0633d5b`; Seller Forge `(168,58)`, Buyer Forge `(188,58)`, population120 each at simulation hour288; own edge counts19/1, minimum condition1000. Starting resources/prices/catalog/world positions are unchanged. Only initial immutable-snapshot injection and isolated paused/advanced test clock are harness controls; operator only creates the world. No player/admin resource, unit, XP or observation grants; no artificial adjacency. This is finite evidence for Foundry/x1/seed46, not full faction/speed balance.
 - PL actual browser paid reservation/cancel/history; EN390px layout without horizontal overflow and one main landmark; actual failed track read/retry succeeds (`tools/browser/rail-read-recovery.js`). Exact results in PROGRESS.md.
 
+- Two ordinary browser sessions verified discovered-counterparty network grant/revoke, incoming/outgoing decisions and endpoint consent without network visibility; mobile PL390px fits.
+- Paid UI repair after one explicit isolated499-condition boundary reserved1503steel/251components, worker restored1000 and immutable history retained499. No protected attack or public GM damage endpoint is claimed.
+- Actual two-session UI offer/buy/dispatch/receive/claim delivered12steel for6credits over the normally recruited train's40steps; order7aaf263d-f142-4bf9-8c18-0d61274d8e85 has delivered12000/claimed6000/refund0. Missing permission correctly rejects the new quote; owner regrant/retry recovers.
+- Cached-revision controls now wait for actual overview fetch; real delayed-response regression tools/browser/rail-refresh-controls.js passes. Exact failures, corrections and screenshots are recorded in PROGRESS.md.
+
 ## Required before rail preview exposure
 
-- Actual browser repair quote/reservation/completion and history.
-- Discovered-counterparty grant/revoke and private incoming/outgoing views through the real UI.
-- Normal intercity train delivery through two ordinary browser sessions, plus broken/disallowed network behavior and truthful recovery/ETA.
+- Actual in-flight broken-track wait/ETA/resume through the UI. New-dispatch permission denial/recovery is already verified; moving-train physical disruption still needs its separate browser evidence.
 - Railway lazy-load failure/recovery and final PL/EN responsive review.
 
 Protected hostile track interruption/interception remains dependent on M7 protection/diplomacy rules; isolated damage fixtures do not establish it. Full air logistics, field resupply if still outstanding, M7–M10 and release balance/load/security/restore gates remain required. No public deployment is authorized.
