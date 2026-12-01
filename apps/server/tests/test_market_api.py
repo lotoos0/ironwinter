@@ -32,10 +32,10 @@ def tick(wid, seconds):
         process_world(wid)
 
 
-def setup(operator, seller, buyer, *, posts=True):
+def setup(operator, seller, buyer, *, posts=True, ruleset='market-1'):
     with patch('app.worlds.service.secrets.randbits', return_value=46):
         response = operator.post('/api/v1/admin/worlds', json={'name': 'Physical Market API',
-            'mode': 'public', 'ruleset': 'market-1', 'reason': 'Isolated two ordinary account market integration'},
+            'mode': 'public', 'ruleset': ruleset, 'reason': 'Isolated two ordinary account market integration'},
             headers={'Idempotency-Key': str(uuid4())})
     assert response.status_code == 201, response.text
     wid = UUID(response.json()['world_id'])

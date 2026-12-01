@@ -1,5 +1,4 @@
 """Authored rail snapshot, ordinary paid industry/train and real home-connected travel."""
-from unittest.mock import patch
 from uuid import UUID
 
 from sqlalchemy import select
@@ -20,10 +19,7 @@ def test_authored_station_paid_train_and_connected_roundtrip_without_unit_resour
     assert rules.rail.facility == 'railway_station'
     assert catalog_id(load_catalog('market-1')) == 'f9cf1c1566cff72be543c482a43e9e588a8704d98d4115f333b5be43593edf9a'
     with player(admin=True) as operator, player() as owner, player() as peer:
-        # Snapshot injection only until the complete rail UI/acceptance permits
-        # the explicit preview selector. All authored numerical rules are real.
-        with patch('app.worlds.service.load_catalog', return_value=rules):
-            wid = setup(operator, owner, peer)
+        wid = setup(operator, owner, peer, ruleset='rail-1')
         cid = UUID(view(owner, wid)['city_id'])
         for plot, kind in [(3, 'iron_mine'), (4, 'steelworks'), (5, 'vehicle_factory'), (6, 'railway_station')]:
             for _ in range(32):

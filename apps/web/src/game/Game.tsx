@@ -65,7 +65,7 @@ export function Game({ identity, logout, loggingOut }: { identity: Identity; log
     {page === 'market' && city.data?.market_available && <MarketBoundary key={city.data.id} fallback={<div className="notice error" role="alert"><p>{t('marketUI.loadError')}</p><button disabled={command.pending} onClick={() => window.location.reload()}>{t('marketUI.reloadGame')}</button></div>}>
       <Suspense fallback={<p role="status">{t('waiting')}</p>}><Market city={city.data} identity={identity} command={command} stale={city.isError} onCity={() => setPage('city')} onMilitary={() => setPage('military')}/></Suspense>
     </MarketBoundary>}
-    {page === 'rail' && city.data?.rail_available && <MarketBoundary key={'rail-' + city.data.id} fallback={<div className="notice error" role="alert"><p>{t('marketUI.loadError')}</p><button disabled={command.pending} onClick={() => window.location.reload()}>{t('marketUI.reloadGame')}</button></div>}>
+    {page === 'rail' && city.data?.rail_available && <MarketBoundary key={'rail-' + city.data.id} fallback={<div className="notice error" role="alert"><p>{t('railUI.loadError')}</p><button disabled={command.pending} onClick={() => window.location.reload()}>{t('marketUI.reloadGame')}</button></div>}>
       <Suspense fallback={<p role="status">{t('waiting')}</p>}><Rail city={city.data} identity={identity} command={command} stale={city.isError} onCity={() => setPage('city')} onMap={() => setPage('map')}/></Suspense>
     </MarketBoundary>}
     {page === 'military' && city.data?.military_available && <Military key={city.data.id} city={city.data} identity={identity} command={command} stale={city.isError}/>}

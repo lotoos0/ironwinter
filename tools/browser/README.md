@@ -30,3 +30,7 @@ The original temporary mobile helper matched the root `unavailable` translation 
 ## Railway cached revision refresh
 
 Use an English ordinary account with a cached Railways screen and an active outgoing permission. Navigate to another game page, then run `rail-refresh-controls.js`. It holds real overview responses for three seconds, checks that the cached revoke control is disabled during the actual request, then requires it to become enabled after real reads finish. Require `document.documentElement.dataset.railRefreshControls === 'passed'`. It sends no mutation and does not replace server data. This regression caught an actual cached-revision conflict during the two-player browser journey. Do not wait for global networkidle in this polling application; observe the specific overview request. Pending delayed routes drain before cleanup.
+
+## Railway module transport recovery
+
+Use an English signed-in rail-enabled city and run `rail-lazy-recovery.js`. It matches the real Vite module or built Rail asset, aborts transport, requires the railway-specific fallback, verifies City navigation still works, then removes the fault and clicks Reload game. It requires a real rail overview after re-entering the railway screen. Inspect `document.documentElement.dataset.railLazyRecovery`; require `status: passed` and at least one aborted module. Both development and built localhost8080 variants were executed. It changes no balances, work or catalog data.

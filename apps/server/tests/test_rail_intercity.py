@@ -1,5 +1,4 @@
 """Normal authored intercity rail trade: no free stocks, units, observations or moved cities."""
-from unittest.mock import patch
 from uuid import UUID, uuid4
 
 from sqlalchemy import select
@@ -100,9 +99,7 @@ def finish(wid, mid):
 
 def test_normal_two_ordinary_players_discover_build_share_and_deliver_paid_train_trade():
     with player(admin=True) as operator, player() as seller, player() as buyer:
-        # Source snapshot selection only; ordinary preview creation stays gated.
-        with patch('app.worlds.service.load_catalog', return_value=load_catalog('rail-1')):
-            wid = setup(operator, seller, buyer, posts=False)
+        wid = setup(operator, seller, buyer, posts=False, ruleset='rail-1')
         sid, bid = UUID(view(seller, wid)['city_id']), UUID(view(buyer, wid)['city_id'])
         for client in [seller, buyer]:
             build(client, wid, 0, 'generator')

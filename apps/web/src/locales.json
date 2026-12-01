@@ -1211,7 +1211,9 @@
         "history": "Your work history",
         "legacy": "Edge provenance is unavailable for this legacy order.",
         "edges": "Recorded edges: {{count}}",
-        "cancelHelp": "Cancelling returns up to {{percent}}% within available storage. Unbuilt reservations are released; damaged tracks keep their condition."
+        "cancelHelp": "Cancelling returns up to {{percent}}% within available storage. Unbuilt reservations are released; damaged tracks keep their condition.",
+        "loadError": "The railway screen could not load. Other command screens remain available. Reload to fetch the current game files.",
+        "preview": "Railway logistics (preview)"
       }
     }
   },
@@ -2427,7 +2429,9 @@
         "history": "Twoja historia prac",
         "legacy": "Dane odcinków tego dawnego zlecenia są niedostępne.",
         "edges": "Zapisane odcinki: {{count}}",
-        "cancelHelp": "Anulowanie zwraca do {{percent}}% kosztu w granicach pojemności magazynu. Rezerwacje niewybudowanych torów są zwalniane; uszkodzone tory zachowują stan."
+        "cancelHelp": "Anulowanie zwraca do {{percent}}% kosztu w granicach pojemności magazynu. Rezerwacje niewybudowanych torów są zwalniane; uszkodzone tory zachowują stan.",
+        "loadError": "Nie udało się wczytać ekranu kolei. Pozostałe ekrany dowodzenia nadal działają. Przeładuj grę, aby pobrać aktualne pliki.",
+        "preview": "Logistyka kolejowa (podgląd)"
       }
     }
   }
