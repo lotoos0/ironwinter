@@ -1,5 +1,5 @@
 """travel-1: integer route timing and continuously consumed carried supplies."""
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from app.combat.engine import Stack
 from app.combat.rules import MilitaryCatalog
@@ -114,6 +114,36 @@ def plan_return(seed: int, rules: ExplorationRules, military: MilitaryCatalog, s
     return TravelPlan(planned.algorithm, planned.points[:planned.turn_index + 1],
                       planned.durations_us[:planned.turn_index], 0, planned.food_per_hour,
                       planned.fuel_per_hour, planned.cargo_milli, planned.vision, planned.speed, planned.modifiers)
+
+
+def plan_rendezvous(seed: int, rules: ExplorationRules, military: MilitaryCatalog, stacks: tuple[Stack, ...],
+                    start: Point, target: Point, started_us: int, rendezvous_us: int, *,
+                    maximum_wait_us: int,
+                    modifiers: TravelModifiers | None = None,
+                    rail_path: tuple[Point, ...] | None = None) -> TravelPlan:
+    """Reach a fixed meeting at its timestamp, paying for the approach wait.
+
+    The last outward stage includes any wait on approach. Return weather starts
+    at the actual meeting, rather than at an earlier natural arrival. Existing
+    travel-1/rail-travel-1 plans and their immutable payloads remain unchanged.
+    """
+    if (type(rendezvous_us) is not int or rendezvous_us < 0
+            or type(maximum_wait_us) is not int or maximum_wait_us < 0):
+        raise ValueError('Invalid rendezvous timestamp')
+    planned = plan_travel(seed, rules, military, stacks, start, target, started_us,
+        modifiers=modifiers, rail_path=rail_path)
+    outward = planned.durations_us[:planned.turn_index]
+    wait = rendezvous_us - started_us - sum(outward)
+    if wait < 0:
+        raise ValueError('rendezvous_unreachable')
+    if wait > maximum_wait_us:
+        raise ValueError('rendezvous_wait_limit')
+    definitions = [military.units[s.unit] for s in stacks]
+    returning = segment_durations(seed, rules, planned.points[planned.turn_index:], planned.speed,
+        min(d.frost_resistance for d in definitions) + planned.modifiers.frost_resistance,
+        all(d.movement == 'air' for d in definitions), rendezvous_us,
+        speed_permille=planned.modifiers.speed_permille, rail=planned.algorithm == 'rail-travel-1')
+    return replace(planned, durations_us=(*outward[:-1], outward[-1] + wait, *returning))
 
 
 def consume(plan: TravelPlan, supplies: dict[str, int], elapsed_us: int) -> dict[str, int]:
