@@ -2,6 +2,8 @@ async(page)=>{
   // English source-enabled test world, fixed clock, valid foreign quote open.
   const section=page.getByRole('region',{name:'Supply another player',exact:true});
   const form=section.getByRole('region',{name:'Field supply delivery',exact:true});
+  if((await form.innerText()).includes('Only your own armies can receive supplies here.'))
+    throw Error('Authorized foreign delivery still describes owner-only rules');
   const dispatch=form.getByRole('button',{name:'Dispatch supply courier',exact:true});
   await dispatch.click({trial:true});
   const matches=url=>new URL(url).pathname.endsWith('/supply/recipients');

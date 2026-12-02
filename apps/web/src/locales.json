@@ -1255,7 +1255,8 @@
         "settled": "Handover resolved at world time: {{time}}",
         "carried": "Undelivered supplies on courier",
         "returned": "Unused supplies returned to city",
-        "preview": "Field supply preview (rail and couriers)"
+        "preview": "Field supply preview (rail and couriers)",
+        "friendlyRisk": "Only your own or explicitly shared missions can receive supplies. Permission is checked again at handover. The meeting is fixed at dispatch. A changed route, recall or losses can prevent handover. Fully supplied armies accept nothing; unused supplies return with surviving couriers. Civilian food reserves remain protected."
       },
       "fieldSupplyOutcomes": {
         "pending": "The courier is travelling to the fixed meeting.",
@@ -2552,7 +2553,8 @@
         "settled": "Przekazanie rozstrzygnięto w czasie świata: {{time}}",
         "carried": "Nieprzekazane zapasy u kuriera",
         "returned": "Niewykorzystane zapasy zwrócone do miasta",
-        "preview": "Podgląd zaopatrzenia armii (kolej i kurierzy)"
+        "preview": "Podgląd zaopatrzenia armii (kolej i kurierzy)",
+        "friendlyRisk": "Zapasy mogą otrzymać twoje własne lub jawnie udostępnione misje. Uprawnienie jest ponownie sprawdzane przy przekazaniu. Spotkanie jest ustalane przy wysłaniu. Zmiana trasy, odwołanie lub straty mogą uniemożliwić przekazanie. W pełni zaopatrzona armia niczego nie przyjmie; reszta wraca z ocalałymi kurierami. Rezerwy żywności dla cywilów pozostają chronione."
       },
       "fieldSupplyOutcomes": {
         "pending": "Kurier zmierza na ustalone spotkanie.",

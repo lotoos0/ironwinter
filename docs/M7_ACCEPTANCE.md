@@ -144,3 +144,21 @@ This closes interface/boundary evidence, not the normal paid two-player journey,
 natural placement/scouting/recruitment or selector activation gates. Source v22
 remains unselectable; main/schema/default unchanged. Continue those gates and all
 remaining M7 protection/diplomacy/hostility/alliance/chat/moderation requirements.
+
+
+## Normal paid friendly delivery evidence (2026-12-02)
+
+Two ordinary accounts now complete real industry, recruitment, reciprocal
+scouting, remembered contacts, eight commissioned track edges, consent and
+physical foreign supply through actual HTTP. A separately started worker handles
+persisted handover/revocation. Both delivered and revoked cases pass with exact
+cargo conservation, actual paid repair and both surviving armies returned. No
+cheap catalog, stocks/units/observations/research or moved cities; the explicit
+source-only creation override and paid-track damage boundary remain labelled.
+
+Actual two-session PL/EN browser repeats the paid-world grant/foreign dispatch/
+receipt/read-error recovery/paid repair/return, and late revoke cannot reverse
+handover. This supersedes earlier pending-paid-journey notes. Source-selector/
+retained-world/local upgrade gates remain before explicit preview activation;
+relations/protection persistence, legal hostility and every other full M7 gate
+remain required. See M6_FIELD_SUPPLY_ACCEPTANCE.md and executed PROGRESS results.

@@ -40,7 +40,7 @@ export function FieldSupply({ city, identity, target, command, stale, refreshing
   return <section ref={panel} tabIndex={-1} className="panel field-supply" aria-label={t('fieldSupplyUI.title')}>
     <div className="section-heading"><h3>{t('fieldSupplyUI.title')} · {target.label}</h3>
       <button className="secondary" disabled={command.busy} onClick={close}>{t('close')}</button></div>
-    <p>{t('fieldSupplyUI.explanation')}</p><p className="notice">{t('fieldSupplyUI.risk')}</p>
+    <p>{t('fieldSupplyUI.explanation')}</p><p className="notice">{t(rules?.friendly ? 'fieldSupplyUI.friendlyRisk' : 'fieldSupplyUI.risk')}</p>
     {rules && <p>{t('fieldSupplyUI.limits', { quantity: format(rules.maximum_goods_milli), stages: rules.maximum_rendezvous_steps,
       wait: duration(rules.maximum_wait_seconds * 1_000_000 / city.clock.speed) })}</p>}
     <ErrorNotice error={military.error} retry={() => void military.refetch()}/>

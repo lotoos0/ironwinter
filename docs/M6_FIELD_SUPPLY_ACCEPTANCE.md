@@ -93,3 +93,47 @@ Synthetic source/army/nearby-city/intelligence/shortage boundaries are explicit;
 this is not normal paid foreign or world-selector acceptance. Next complete that
 ordinary-player paid/restarted-worker/browser path before source activation;
 protected interception and all broader M7–M10 remain required.
+
+
+## Normal paid two-player acceptance (2026-12-02)
+
+New test_friendly_supply_progression.py develops two ordinary Foundry cities at
+real prices, trains/transfers real crawlers and a freight train, completes both
+reciprocal scouting trips and verifies remembered contacts. The recipient owner
+commissions eight paid track edges. Only an explicit post-dispatch499-condition
+track-damage boundary is synthetic; source v22 is injected only at creation
+while its operator selector remains gated. No units/resources/research,
+observations or city positions are granted or moved.
+
+The supplier's returned paid scout crawler receives explicit exact-mission
+consent, dispatches normal HTTP cargo and reaches the naturally depleted train
+from its actual distant city. A NEW Python worker process consumes durable
+missions/consent/inventories at meeting. Delivered case accepts312milli food and
+1248milli fuel; after actual paid repair both armies return, leaving688food and
+8752fuel physically returned. Revoked case accepts nothing and returns all cargo.
+Original permit/receipt stay immutable; no admin grants. Both cases pass in
+115.54seconds. Actual source selection remains an explicitly labelled isolated
+creation fixture, not normal operator/activation evidence.
+
+Actual two-session browser on the retained paid world repeats real train
+dispatch, same explicit track damage, EN discovered-supplier grant, foreign quote,
+recipient-read abort/Try again, paid courier dispatch and new-worker handover.
+Owner pays for repair through actual Rail UI, both units return and PL/EN mobile
+receipt shows conserved quantities. PL late revoke cannot reverse accepted312/
+1248. No API bodies or balances are replaced. Earlier synthetic-city browser
+separately covers pre-handover revoke; the new paid HTTP regression covers that
+case without army/position/resource fixtures. Details/IDs and finite scope are
+recorded in PROGRESS.md.
+
+Visual review found a stale owner-only warning in the otherwise functional
+foreign form. Conditional PL/EN warning now matches the world's friendly rules;
+old snapshots retain their own-army explanation. Actual new form checks in both
+languages and the permanent recovery helper guard against the stale claim.
+The extra normal paid patrol used for text verification was recalled through UI
+and physically returned; no pending mission remains in that browser world.
+
+Remaining before v22 preview activation: actual GM/API/local CLI selector,
+unchanged-default/retained-world gates and compatible local runtime migration
+with backup. Source hashes and all old worlds remain unchanged. Full M6 still
+requires legal protected interception and its remaining M7 diplomacy/protection
+foundations; this finite slice is not complete M6 or1.0 acceptance.
