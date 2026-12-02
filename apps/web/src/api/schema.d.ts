@@ -1094,6 +1094,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/worlds/{world_id}/diplomacy/relations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Diplomatic Relations */
+        get: operations["diplomatic_relations_api_v1_worlds__world_id__diplomacy_relations_get"];
+        put?: never;
+        /** Change Relation */
+        post: operations["change_relation_api_v1_worlds__world_id__diplomacy_relations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/worlds/{world_id}/diplomacy/protection": {
         parameters: {
             query?: never;
@@ -3051,6 +3069,24 @@ export interface components {
              */
             withdrawable_milli: number;
         };
+        /** PendingView */
+        PendingView: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Proposer City Id
+             * Format: uuid
+             */
+            proposer_city_id: string;
+            /**
+             * Relation
+             * @enum {string}
+             */
+            relation: "neutral" | "non_aggression" | "trade_agreement" | "allied";
+        };
         /** PlotView */
         PlotView: {
             /** Number */
@@ -3099,6 +3135,8 @@ export interface components {
              * @default 0
              */
             remaining_real_us: number;
+            /** Forfeited Us */
+            forfeited_us?: number | null;
         };
         /** Quote */
         Quote: {
@@ -3321,6 +3359,45 @@ export interface components {
             faction_unlocked: boolean;
             /** Eligible Plots */
             eligible_plots: number[];
+        };
+        /** RelationCommand */
+        RelationCommand: {
+            /** Expected Revision */
+            expected_revision?: number | null;
+            /**
+             * Other City Id
+             * Format: uuid
+             */
+            other_city_id: string;
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "propose" | "accept" | "reject" | "withdraw" | "terminate" | "declare_war";
+            /** Expected Pair Revision */
+            expected_pair_revision: number;
+            /** Proposal Id */
+            proposal_id?: string | null;
+            /** Relation */
+            relation?: ("neutral" | "non_aggression" | "trade_agreement" | "allied") | null;
+        };
+        /** RelationView */
+        RelationView: {
+            /**
+             * Other City Id
+             * Format: uuid
+             */
+            other_city_id: string;
+            /** Other City Name */
+            other_city_name: string;
+            /**
+             * Relation
+             * @enum {string}
+             */
+            relation: "neutral" | "hostile" | "war" | "non_aggression" | "trade_agreement" | "allied";
+            /** Pair Revision */
+            pair_revision: number;
+            proposal: components["schemas"]["PendingView"] | null;
         };
         /** RepairCommand */
         RepairCommand: {
@@ -6403,6 +6480,78 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["SetRailPermission"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    diplomatic_relations_api_v1_worlds__world_id__diplomacy_relations_get: {
+        parameters: {
+            query?: {
+                offset?: number;
+                limit?: number;
+                other_city_id?: string | null;
+            };
+            header?: never;
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RelationView"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_relation_api_v1_worlds__world_id__diplomacy_relations_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RelationCommand"];
             };
         };
         responses: {

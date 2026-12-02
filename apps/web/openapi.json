@@ -4269,6 +4269,155 @@
         }
       }
     },
+    "/api/v1/worlds/{world_id}/diplomacy/relations": {
+      "get": {
+        "tags": [
+          "diplomacy"
+        ],
+        "summary": "Diplomatic Relations",
+        "operationId": "diplomatic_relations_api_v1_worlds__world_id__diplomacy_relations_get",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 25,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "other_city_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Other City Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RelationView"
+                  },
+                  "title": "Response Diplomatic Relations Api V1 Worlds  World Id  Diplomacy Relations Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "diplomacy"
+        ],
+        "summary": "Change Relation",
+        "operationId": "change_relation_api_v1_worlds__world_id__diplomacy_relations_post",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RelationCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/worlds/{world_id}/diplomacy/protection": {
       "get": {
         "tags": [
@@ -9108,6 +9257,37 @@
         ],
         "title": "OwnedOfferView"
       },
+      "PendingView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "proposer_city_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Proposer City Id"
+          },
+          "relation": {
+            "type": "string",
+            "enum": [
+              "neutral",
+              "non_aggression",
+              "trade_agreement",
+              "allied"
+            ],
+            "title": "Relation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "proposer_city_id",
+          "relation"
+        ],
+        "title": "PendingView"
+      },
       "PlotView": {
         "properties": {
           "number": {
@@ -9238,6 +9418,17 @@
             "type": "integer",
             "title": "Remaining Real Us",
             "default": 0
+          },
+          "forfeited_us": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Forfeited Us"
           }
         },
         "type": "object",
@@ -9824,6 +10015,129 @@
           "eligible_plots"
         ],
         "title": "RecruitOption"
+      },
+      "RelationCommand": {
+        "properties": {
+          "expected_revision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Revision"
+          },
+          "other_city_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Other City Id"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "propose",
+              "accept",
+              "reject",
+              "withdraw",
+              "terminate",
+              "declare_war"
+            ],
+            "title": "Action"
+          },
+          "expected_pair_revision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Expected Pair Revision"
+          },
+          "proposal_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proposal Id"
+          },
+          "relation": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "neutral",
+                  "non_aggression",
+                  "trade_agreement",
+                  "allied"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Relation"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "other_city_id",
+          "action",
+          "expected_pair_revision"
+        ],
+        "title": "RelationCommand"
+      },
+      "RelationView": {
+        "properties": {
+          "other_city_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Other City Id"
+          },
+          "other_city_name": {
+            "type": "string",
+            "title": "Other City Name"
+          },
+          "relation": {
+            "type": "string",
+            "enum": [
+              "neutral",
+              "hostile",
+              "war",
+              "non_aggression",
+              "trade_agreement",
+              "allied"
+            ],
+            "title": "Relation"
+          },
+          "pair_revision": {
+            "type": "integer",
+            "title": "Pair Revision"
+          },
+          "proposal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PendingView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "other_city_id",
+          "other_city_name",
+          "relation",
+          "pair_revision",
+          "proposal"
+        ],
+        "title": "RelationView"
       },
       "RepairCommand": {
         "properties": {

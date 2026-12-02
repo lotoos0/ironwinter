@@ -57,7 +57,7 @@ def test_join_records_exact_late_simulation_anchor_and_exclusive_real_hour_expir
         path = f'/api/v1/worlds/{wid}/diplomacy/protection'
         state = owner.get(path).json()
         end = (42+72)*HOUR_US*speed
-        assert state == {'available': True, 'kind': 'beginner', 'until_us': end, 'remaining_real_us': 72*HOUR_US}
+        assert state == {'available': True, 'kind': 'beginner', 'until_us': end, 'remaining_real_us': 72*HOUR_US, 'forfeited_us': None}
         with sessions() as db:
             row = db.get(ProtectionAnchor, (wid, cid))
             assert row.started_us == 42*HOUR_US*speed and row.beginner_until_us == end
@@ -141,6 +141,6 @@ def test_existing_worlds_stay_inactive_without_fabricated_join_anchors_or_hash_c
         wid = UUID(created.json()['world_id'])
         assert command(owner, f'/{wid}/join', {'city_name': 'Legacy friendly city', 'faction': 'foundry'}).status_code == 200
         assert owner.get(f'/api/v1/worlds/{wid}/diplomacy/protection').json() == {
-            'available': False, 'kind': None, 'until_us': None, 'remaining_real_us': 0}
+            'available': False, 'kind': None, 'until_us': None, 'remaining_real_us': 0, 'forfeited_us': None}
         with sessions() as db:
             assert db.scalar(select(func.count()).select_from(ProtectionAnchor).where(ProtectionAnchor.world_id == wid)) == 0

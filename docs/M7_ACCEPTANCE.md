@@ -220,3 +220,24 @@ by this pure slice. Next persist canonical scoped pairs and immutable proposal/
 relation events, use ordinary-player commands with discovery/ownership/revision/
 idempotency and once-only protection consequences, then real PL/EN UI and actual
 multiplayer journeys. All M6 legal interception and complete M7–M10 remain open.
+
+
+## Durable treaty HTTP and political protection consequences (2026-12-02)
+
+Source diplomacy-1/v24 and migration0030 integrate canonical pair/actor/world
+scope, append-only post-state/proposal history and unique pair/global revisions.
+Ordinary-player GET/POST validates ownership, discovery/party authority, current
+proposal identity/revision, bounded outgoing offers and normal HTTP/transaction
+controls. SQL views disclose only party state and counterpart public city name.
+Political war event is also its actor's immutable forfeiture proof; injected
+failure rolls both effects back and same-key retry commits once. Opponent
+protection stays intact; mutual peace does not renew attacker grace.
+
+Five actual DB/HTTP cases plus prior pure and protection tests44cases pass,
+including concurrent quota, bilateral terms/peace, current-state denial, privacy,
+HTTP auth/CSRF/Origin/strict inputs, native immutable/FK constraints and same-account
+world isolation/old catalog inactivity. Source/discovery/reduced-quota fixtures
+are explicit; this is not normal scouting/browser/operator activation evidence.
+Main0028, test/fresh0030; v24 remains unselectable. Next qualifying combat recovery,
+actual accepted physical-hostility forfeiture, PL/EN UI and ordinary-player
+scouting/browser journeys, then protected interception and all other M7 gates.

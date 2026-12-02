@@ -4,12 +4,14 @@ from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.cities.models import City
 from app.content import Catalog
 from app.diplomacy.hostility import Party, Protection, protection_end, timestamp
 from app.diplomacy.protection_models import ProtectionAnchor
+from app.diplomacy.models import RelationEvent
 from app.simulation.clock import game_time
 from app.worlds.models import World, WorldClock
 
@@ -19,6 +21,7 @@ class ProtectionView(BaseModel):
     kind: Literal['beginner'] | None = None
     until_us: int | None = None
     remaining_real_us: int = 0
+    forfeited_us: int | None = None
 
 
 def initialize(db: Session, world: World, city: City, catalog: Catalog, clock: WorldClock, at_us: int) -> None:
@@ -42,7 +45,12 @@ def party(db: Session, world: World, city: City, catalog: Catalog) -> Party:
     row = db.get(ProtectionAnchor, (world.id, city.id))
     if row is None or (row.account_id, row.catalog_id) != (city.account_id, world.catalog_id):
         raise RuntimeError('Enabled city has no correctly scoped protection anchor')
-    return Party(world.id, city.id, city.account_id, Protection(row.beginner_until_us))
+    forfeited = None
+    if catalog.diplomacy is not None:
+        forfeited = db.scalar(select(RelationEvent.issued_us).where(RelationEvent.world_id == world.id,
+            RelationEvent.actor_city_id == city.id, RelationEvent.action == 'declare_war')
+            .order_by(RelationEvent.issued_us, RelationEvent.id).limit(1))
+    return Party(world.id, city.id, city.account_id, Protection(row.beginner_until_us, forfeited_us=forfeited))
 
 
 def overview(db: Session, world: World, account_id: UUID) -> ProtectionView:
@@ -56,6 +64,7 @@ def overview(db: Session, world: World, account_id: UUID) -> ProtectionView:
     clock = world_clock(db, world)
     state = party(db, world, city, catalog).protection
     now = game_time(clock, datetime.now(UTC))
-    remaining = max(0, state.beginner_until_us-now)
+    remaining = max(0, state.beginner_until_us-now) if state.active(now) else 0
     return ProtectionView(available=True, kind='beginner' if remaining else None,
-        until_us=state.beginner_until_us, remaining_real_us=(remaining+clock.speed-1)//clock.speed)
+        until_us=state.beginner_until_us, remaining_real_us=(remaining+clock.speed-1)//clock.speed,
+        forfeited_us=state.forfeited_us)

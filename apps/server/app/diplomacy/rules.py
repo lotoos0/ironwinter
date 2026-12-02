@@ -9,3 +9,9 @@ class ProtectionRules(BaseModel):
     algorithm: Literal['protection-1']
     beginner_real_hours: int = Field(ge=1, le=720)
     recovery_real_hours: int = Field(ge=1, le=720)
+
+
+class DiplomacyRules(BaseModel):
+    model_config = ConfigDict(extra='forbid', frozen=True, strict=True)
+    algorithm: Literal['diplomacy-1']
+    maximum_pending_proposals: int = Field(ge=1, le=100)
