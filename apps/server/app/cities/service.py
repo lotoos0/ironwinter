@@ -153,6 +153,9 @@ def join_world(db: Session, world: World, account_id: UUID, body: JoinWorld) -> 
                 population=100, workforce=60)
     db.add(city)
     db.flush()
+    if catalog.protection is not None:
+        from app.diplomacy.protection import initialize as initialize_protection
+        initialize_protection(db, world, city, catalog, clock, game_time(clock, now))
     for number in range(12):
         building = {0: "generator", 1: "command_center"}.get(number)
         db.add(Plot(world_id=world.id, city_id=city.id, number=number,

@@ -4,6 +4,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Header, Query
 
 from app.diplomacy import supply_permissions as permissions
+from app.diplomacy import protection
 from app.models import LoginSession
 from app.security import DB, command_session, current_session, rate_limit
 from app.worlds.schemas import CommandResult
@@ -14,6 +15,12 @@ Reader = Annotated[LoginSession, Depends(current_session)]
 Actor = Annotated[LoginSession, Depends(command_session)]
 Offset = Annotated[int, Query(ge=0, le=100000)]
 Limit = Annotated[int, Query(ge=1, le=50)]
+
+
+@router.get('/{world_id}/diplomacy/protection', response_model=protection.ProtectionView)
+def own_protection(world_id: UUID, db: DB, actor: Reader) -> protection.ProtectionView:
+    rate_limit(str(actor.account_id), limit=60, namespace='protection-reads')
+    return protection.overview(db, visible_world(db, world_id, actor.account_id, lock=False), actor.account_id)
 
 
 @router.get('/{world_id}/supply/permissions', response_model=list[permissions.SupplyPermissionView])

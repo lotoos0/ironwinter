@@ -175,3 +175,28 @@ public exposure. This closes the finite voluntary field-support preview gates;
 complete M7 protection/relations/hostility/alliance/chat/moderation and remaining
 M6 legal interception remain required. Next persist and apply those rules before
 exposing any hostile player command.
+
+
+## Durable joining protection foundation (2026-12-02)
+
+Source protection-1/v23 has immutable per-city successful-join simulation anchors
+and fixed-speed72real-hour beginner expiry. Joining and anchor creation are one
+transaction; same-key retry returns one city/anchor. Native ownership/catalog
+scope and immutable trigger prevent reset or deletion. Private authenticated
+GET status has no target-city selector or player mutation control, uses exact
+exclusive expiry and preserves old-world inactivity without backfill. Missing
+anchor in an enabled city is an integrity failure, never a fresh grace grant.
+
+Seven DB/HTTP cases coverx1/x5/x10 late joining, expiry microsecond boundary,
+private/nonmember/auth/write denial, native FK/immutable history, atomic join
+failure/rollback/retry, and old hashes/no implicit anchors. Actual global NPC
+catch-up must complete before late joining; the fixture now runs real bounded
+workers rather than bypassing that existing guard. Combined protection/legality/
+retained-preview activation33cases pass; main0028, test/fresh0029.
+
+Source v23 is not selectable. No UI, public hostility or recovery/forfeiture
+behavior is claimed:24real-hour recovery is authored configuration only until
+actual qualifying combat and once-only event integration. Next durable relation/
+treaty events and accepted-hostility forfeiture/recovery, then physical validated
+PvP/interception/loot/capture/UI and every preserved M7 requirement. Existing NPC
+protection stays independent. Complete M6/M7/1.0 remain unaccepted.

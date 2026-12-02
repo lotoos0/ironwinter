@@ -1094,6 +1094,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/worlds/{world_id}/diplomacy/protection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Own Protection */
+        get: operations["own_protection_api_v1_worlds__world_id__diplomacy_protection_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/worlds/{world_id}/supply/permissions": {
         parameters: {
             query?: never;
@@ -3068,6 +3085,20 @@ export interface components {
             x: number;
             /** Y */
             y: number;
+        };
+        /** ProtectionView */
+        ProtectionView: {
+            /** Available */
+            available: boolean;
+            /** Kind */
+            kind?: "beginner" | null;
+            /** Until Us */
+            until_us?: number | null;
+            /**
+             * Remaining Real Us
+             * @default 0
+             */
+            remaining_real_us: number;
         };
         /** Quote */
         Quote: {
@@ -6382,6 +6413,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CommandResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    own_protection_api_v1_worlds__world_id__diplomacy_protection_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProtectionView"];
                 };
             };
             /** @description Validation Error */

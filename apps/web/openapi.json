@@ -4269,6 +4269,49 @@
         }
       }
     },
+    "/api/v1/worlds/{world_id}/diplomacy/protection": {
+      "get": {
+        "tags": [
+          "diplomacy"
+        ],
+        "summary": "Own Protection",
+        "operationId": "own_protection_api_v1_worlds__world_id__diplomacy_protection_get",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProtectionView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/worlds/{world_id}/supply/permissions": {
       "get": {
         "tags": [
@@ -9161,6 +9204,47 @@
           "y"
         ],
         "title": "Position"
+      },
+      "ProtectionView": {
+        "properties": {
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "beginner"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
+          },
+          "until_us": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Until Us"
+          },
+          "remaining_real_us": {
+            "type": "integer",
+            "title": "Remaining Real Us",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "available"
+        ],
+        "title": "ProtectionView"
       },
       "Quote": {
         "properties": {
