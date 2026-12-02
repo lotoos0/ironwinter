@@ -10583,6 +10583,14 @@
             "format": "uuid",
             "title": "Beneficiary City Id"
           },
+          "owner_city_name": {
+            "type": "string",
+            "title": "Owner City Name"
+          },
+          "beneficiary_city_name": {
+            "type": "string",
+            "title": "Beneficiary City Name"
+          },
           "allowed": {
             "type": "boolean",
             "title": "Allowed"
@@ -10602,6 +10610,8 @@
           "recipient_id",
           "owner_city_id",
           "beneficiary_city_id",
+          "owner_city_name",
+          "beneficiary_city_name",
           "allowed",
           "issued_us",
           "revision"

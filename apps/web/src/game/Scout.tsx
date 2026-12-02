@@ -65,7 +65,8 @@ export function Missions({ city, identity, onReport, command, stale = false, ref
     <ErrorNotice error={missions.error} retry={() => void missions.refetch()}/>
     {missions.isPending && <p role="status">{t('waiting')}</p>}
     {missions.data?.length === 0 && <p className="notice">{t('missionUI.empty')}</p>}
-    {city.field_supply_available && target && <FieldSupply key={target.id} target={target} city={city} identity={identity} command={command}
+    {city.field_supply_available && target && <FieldSupply key={target.id} target={{ id: target.id, label: target.army_name,
+      unavailable: target.status === 'completed' || target.recall_requested_us != null, catchingUp: target.catching_up }} city={city} identity={identity} command={command}
       stale={stale || missions.isError} refreshing={refreshing || missions.isFetching} close={() => setSupplyTarget(null)}/>}
     {supplyTarget && !target && missions.data && <div role="status" className="notice"><p>{t('fieldSupplyUI.targetGone')}</p>
       <button className="secondary" disabled={command.busy} onClick={() => setSupplyTarget(null)}>{t('close')}</button></div>}

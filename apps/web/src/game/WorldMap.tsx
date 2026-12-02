@@ -9,6 +9,7 @@ import { Raids } from './Raids';
 import { BossRewards } from './BossRewards';
 import { OutpostFounding, Outposts } from './Outposts';
 import type { GameCommand } from './useCommand';
+import { FriendlySupply } from './FriendlySupply';
 
 export function WorldMap({ city, identity, command, stale, refreshing = false, onReport }: { city: City; identity: Identity; command: GameCommand; stale: boolean; refreshing?: boolean; onReport: (id: string) => void }) {
   const { t, i18n } = useTranslation();
@@ -70,6 +71,7 @@ export function WorldMap({ city, identity, command, stale, refreshing = false, o
     {city.outposts_available && <Outposts city={city} identity={identity} command={command} stale={stale} onInspect={(x,y) => {
       setSelected(`${x},${y}`);setViewport(v=>({...v,x:Math.max(0,Math.min(256-v.size,x-v.size/2)),y:Math.max(0,Math.min(256-v.size,y-v.size/2))}));
     }}/>}
+    {city.field_supply_rules?.friendly && <FriendlySupply city={city} identity={identity} command={command} stale={stale} refreshing={refreshing}/>}
     <Missions city={city} identity={identity} onReport={onReport} command={command} stale={stale} refreshing={refreshing}/>
     <BossRewards city={city} identity={identity} command={command}/>
   </section>;

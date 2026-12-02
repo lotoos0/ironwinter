@@ -5,7 +5,7 @@ from uuid import UUID, uuid5
 from fastapi import HTTPException
 from pydantic import BaseModel, StrictBool
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, aliased
 
 from app.cities.models import City
 from app.cities.service import notify, own_city, world_clock
@@ -29,6 +29,8 @@ class SupplyPermissionView(BaseModel):
     recipient_id: UUID
     owner_city_id: UUID
     beneficiary_city_id: UUID
+    owner_city_name: str
+    beneficiary_city_name: str
     allowed: bool
     issued_us: int
     revision: int
@@ -131,11 +133,17 @@ def overview(db: Session, world: World, account_id: UUID, direction: Literal['in
         raise HTTPException(409, 'friendly_supply_not_active')
     if direction not in {'incoming', 'outgoing'} or not 0 <= offset <= 100000 or not 1 <= limit <= 50:
         raise ValueError('Invalid supply permission page')
-    rows = current(db, world, **({'owner': city.id} if direction == 'outgoing' else {'beneficiary': city.id}))
-    rows.sort(key=lambda p: p.revision, reverse=True)
-    return [SupplyPermissionView(id=p.id, recipient_id=p.recipient_id, owner_city_id=p.owner_city_id,
-        beneficiary_city_id=p.beneficiary_city_id, allowed=p.allowed, issued_us=p.issued_us,
-        revision=p.revision) for p in rows[offset:offset+limit]]
+    query = select(SupplyPermit).where(SupplyPermit.world_id == world.id,
+        (SupplyPermit.owner_city_id if direction == 'outgoing' else SupplyPermit.beneficiary_city_id) == city.id)
+    latest = query.distinct(SupplyPermit.recipient_id, SupplyPermit.beneficiary_city_id).order_by(
+        SupplyPermit.recipient_id, SupplyPermit.beneficiary_city_id, SupplyPermit.revision.desc()).subquery()
+    owner, beneficiary = aliased(City), aliased(City)
+    rows = db.execute(select(latest.c.id, latest.c.recipient_id, latest.c.owner_city_id,
+        latest.c.beneficiary_city_id, latest.c.allowed, latest.c.issued_us, latest.c.revision,
+        owner.name.label('owner_city_name'), beneficiary.name.label('beneficiary_city_name'))
+        .join(owner, owner.id == latest.c.owner_city_id).join(beneficiary, beneficiary.id == latest.c.beneficiary_city_id)
+        .order_by(latest.c.revision.desc()).offset(offset).limit(limit))
+    return [SupplyPermissionView.model_validate(row._mapping) for row in rows]
 
 
 def recipients(db: Session, world: World, account_id: UUID, offset: int = 0,

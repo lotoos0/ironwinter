@@ -57,7 +57,8 @@ def test_real_consent_is_private_idempotent_revocable_and_survives_new_sessions(
             incoming = permissions.overview(db, world, guest_actor, 'incoming')
             assert own == incoming and len(own) == 1
             assert set(own[0].model_dump()) == {'id', 'recipient_id', 'owner_city_id', 'beneficiary_city_id',
-                'allowed', 'issued_us', 'revision'}
+                'owner_city_name', 'beneficiary_city_name', 'allowed', 'issued_us', 'revision'}
+            assert own[0].owner_city_name == 'Field Supplier' and own[0].beneficiary_city_name == 'Unrelated Player'
             assert permissions.overview(db, world, guest_actor, 'outgoing') == []
             assert not db.new and not db.dirty
         revoked = change(wid, oid, mid, guest, False)

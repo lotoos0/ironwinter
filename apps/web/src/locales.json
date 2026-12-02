@@ -324,7 +324,11 @@
         "field_supply_not_active": "Field supply is not enabled in this world.",
         "field_supply_recipient_unavailable": "This army can no longer receive a delivery. Choose another active army.",
         "field_supply_no_rendezvous": "No reachable meeting fits this courier and load. Choose a faster courier or reduce the load.",
-        "invalid_field_supply_goods": "Choose food or fuel within the world load limit, using exact milli quantities."
+        "invalid_field_supply_goods": "Choose food or fuel within the world load limit, using exact milli quantities.",
+        "friendly_supply_not_active": "Shared field supply is unavailable in this world.",
+        "supply_permission_capacity": "The active delivery permission limit is reached. Revoke an unused permission first.",
+        "supply_permission_self": "Your own missions do not require supplier permission.",
+        "supply_city_not_found": "The supplier city is unavailable in this world."
       },
       "survivalUI": {
         "title": "Survival and production",
@@ -1260,6 +1264,35 @@
         "missed": "The fixed meeting was missed. The load remains on the courier.",
         "recalled": "The courier turned home before handover. The load returns with surviving troops.",
         "lost": "The delivery was lost before handover. No recipient stock was credited."
+      },
+      "friendlySupplyUI": {
+        "title": "Shared field supply",
+        "explanation": "Authorize one discovered city to deliver food and fuel to one of your travelling armies. Only that mission reference, your city name and an authorized meeting quote are shared. Your troops and reserves stay private.",
+        "revokeHelp": "You may revoke access before handover. Undelivered cargo must return physically; completed handovers cannot be reversed.",
+        "grantTitle": "Authorize a supplier",
+        "discovery": "Select an active mission and a city discovered through scouting. Match the mission reference with your supplier.",
+        "mission": "Your recipient mission",
+        "chooseMission": "Choose an active mission",
+        "supplier": "Supplier city",
+        "chooseSupplier": "Choose a discovered city",
+        "grant": "Authorize deliveries",
+        "grantConfirm": "Allow {{name}} to plan and send supplies to this mission?",
+        "noMissions": "No eligible travelling missions on this page.",
+        "noContacts": "No discovered cities on this page. Scout other settlements before sharing a mission.",
+        "history": "Delivery permissions",
+        "direction": "Permission direction",
+        "outgoing": "Granted by you",
+        "incoming": "Granted to you",
+        "noPermissions": "No delivery permissions on this page.",
+        "allowed": "Authorized",
+        "revoked": "Revoked",
+        "revoke": "Revoke deliveries",
+        "revokeConfirm": "Revoke deliveries to this mission? Couriers that have not handed over their goods will return them physically.",
+        "recipientTitle": "Supply another player",
+        "noRecipients": "No active missions are shared with your city on this page.",
+        "recipient": "Shared recipient mission",
+        "chooseRecipient": "Choose a shared mission",
+        "reference": "Mission {{reference}}"
       }
     }
   },
@@ -1588,7 +1621,11 @@
         "field_supply_not_active": "Zaopatrzenie armii w terenie nie jest dostępne w tym świecie.",
         "field_supply_recipient_unavailable": "Ta armia nie może już odebrać dostawy. Wybierz inną aktywną armię.",
         "field_supply_no_rendezvous": "Ten kurier z tym ładunkiem nie dotrze na spotkanie. Wybierz szybszego kuriera lub zmniejsz ładunek.",
-        "invalid_field_supply_goods": "Wybierz żywność lub paliwo w limicie świata, z dokładnością do tysięcznych jednostki."
+        "invalid_field_supply_goods": "Wybierz żywność lub paliwo w limicie świata, z dokładnością do tysięcznych jednostki.",
+        "friendly_supply_not_active": "Udostępniane dostawy nie są dostępne na tym świecie.",
+        "supply_permission_capacity": "Osiągnięto limit aktywnych uprawnień dostaw. Najpierw odwołaj nieużywane uprawnienie.",
+        "supply_permission_self": "Twoje własne misje nie wymagają uprawnienia dostawcy.",
+        "supply_city_not_found": "Miasto dostawcy nie jest dostępne na tym świecie."
       },
       "survivalUI": {
         "title": "Przetrwanie i produkcja",
@@ -2524,6 +2561,35 @@
         "missed": "Nie doszło do ustalonego spotkania. Ładunek pozostaje u kuriera.",
         "recalled": "Kurier zawrócił przed przekazaniem zapasów. Ładunek wraca z ocalałym wojskiem.",
         "lost": "Dostawę utracono przed przekazaniem zapasów. Nie dodano zapasów odbiorcy."
+      },
+      "friendlySupplyUI": {
+        "title": "Udostępnione zaopatrzenie armii",
+        "explanation": "Upoważnij jedno odkryte miasto do dostarczania żywności i paliwa wybranej armii w podróży. Udostępniasz tylko oznaczenie tej misji, nazwę miasta i autoryzowany plan spotkania. Wojska i zapasy pozostają prywatne.",
+        "revokeHelp": "Możesz odwołać dostęp przed przekazaniem zapasów. Niedostarczony ładunek musi fizycznie wrócić; zakończonego przekazania nie można cofnąć.",
+        "grantTitle": "Upoważnij dostawcę",
+        "discovery": "Wybierz aktywną misję i miasto odkryte podczas zwiadu. Uzgodnij oznaczenie misji z dostawcą.",
+        "mission": "Twoja misja odbiorcza",
+        "chooseMission": "Wybierz aktywną misję",
+        "supplier": "Miasto dostawcy",
+        "chooseSupplier": "Wybierz odkryte miasto",
+        "grant": "Zezwól na dostawy",
+        "grantConfirm": "Zezwolić miastu {{name}} na planowanie i wysyłanie zapasów do tej misji?",
+        "noMissions": "Na tej stronie nie ma odpowiednich misji w podróży.",
+        "noContacts": "Na tej stronie nie ma odkrytych miast. Odkryj inne osady zwiadem, zanim udostępnisz misję.",
+        "history": "Uprawnienia dostaw",
+        "direction": "Kierunek uprawnień",
+        "outgoing": "Udzielone przez ciebie",
+        "incoming": "Udzielone tobie",
+        "noPermissions": "Na tej stronie nie ma uprawnień dostaw.",
+        "allowed": "Dozwolone",
+        "revoked": "Odwołane",
+        "revoke": "Odwołaj dostawy",
+        "revokeConfirm": "Odwołać dostawy do tej misji? Kurierzy, którzy jeszcze nie przekazali zapasów, fizycznie je zwrócą.",
+        "recipientTitle": "Zaopatrz innego gracza",
+        "noRecipients": "Na tej stronie nie ma aktywnych misji udostępnionych twojemu miastu.",
+        "recipient": "Udostępniona misja odbiorcza",
+        "chooseRecipient": "Wybierz udostępnioną misję",
+        "reference": "Misja {{reference}}"
       }
     }
   }

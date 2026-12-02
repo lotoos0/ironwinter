@@ -117,3 +117,30 @@ GM/default selector promotion and no public hostile endpoint. Required next:
 complete PL/EN consent/foreign delivery UI and normal paid two-player/browser
 acceptance, then continue all preserved M7 requirements. Earlier same-owner-only
 source notes describe previous slices; this section records their successor.
+
+
+## PL/EN consent and delivery controls (2026-12-02)
+
+World Map now contains real grant/revoke/history/direction controls, separate
+pagination for active own missions/discovered suppliers/permissions/recipients,
+and authorized foreign-recipient planning through the existing FieldSupply form.
+No fake foreign MissionView is constructed: the form consumes only recipient
+identity/label and availability, retaining real army selection/quote/stock rules.
+Both consent parties receive their public city names for identifiable history;
+private accounts, troops and stocks are excluded. Short shared mission references
+let owner/supplier distinguish several missions from the same city.
+
+Two real browser sessions on an explicitly synthetic source/army/nearby-city/
+shortage fixture verify EN grant/foreign quote/dispatch, actual61milli food
+handover and939milli physical return, then another actual UI dispatch followed by
+PL mobile revoke, zero handover and all1000milli physically returned. Actual
+worker processes advanced only this isolated paused test world. PL/EN390x844
+screens passed no-horizontal-overflow checks and were visually inspected.
+A real recipient-read abort blocks the cached quote; Try again recovers actual
+authorized data without mocked API bodies. Exact records, helper failures and
+cleanup are in PROGRESS.md.
+
+This closes interface/boundary evidence, not the normal paid two-player journey,
+natural placement/scouting/recruitment or selector activation gates. Source v22
+remains unselectable; main/schema/default unchanged. Continue those gates and all
+remaining M7 protection/diplomacy/hostility/alliance/chat/moderation requirements.

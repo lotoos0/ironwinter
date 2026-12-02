@@ -74,3 +74,22 @@ city/shortage fixtures are not normal paid foreign or browser acceptance. Source
 v22 remains unselectable until PL/EN UI and actual normal paid two-party/browser
 acceptance. Protected interception and complete M7 permissions/diplomacy remain
 required; full M6/1.0 is not accepted. Exact executed suites/results are in PROGRESS.
+
+
+## Friendly supply UI evidence (2026-12-02)
+
+Real PL/EN controls issue/revoke consent for one own active mission and a
+remembered discovered supplier. Party-scoped history and minimal shared-recipient
+selection connect to the existing physical quote/dispatch/receipt UI. Errors,
+refresh/catch-up/expiry/uncertain commands block mutation; current consent is
+still checked server-side. The recipient list is never a foreign army browser.
+
+Actual two-session source-fixture browser journey: EN grant and foreign dispatch,
+61milli food handed over,939milli physically returned; second UI courier followed
+by PL mobile revoke hands over nothing and returns all1000milli. Real recipient
+transport abort/retry blocks a cached quote and recovers without response mocks.
+PL/EN390x844 views have no horizontal overflow and saved screens were inspected.
+Synthetic source/army/nearby-city/intelligence/shortage boundaries are explicit;
+this is not normal paid foreign or world-selector acceptance. Next complete that
+ordinary-player paid/restarted-worker/browser path before source activation;
+protected interception and all broader M7–M10 remain required.

@@ -3625,6 +3625,10 @@ export interface components {
              * Format: uuid
              */
             beneficiary_city_id: string;
+            /** Owner City Name */
+            owner_city_name: string;
+            /** Beneficiary City Name */
+            beneficiary_city_name: string;
             /** Allowed */
             allowed: boolean;
             /** Issued Us */

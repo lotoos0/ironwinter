@@ -7,8 +7,10 @@ import { parseSupplyGoods } from './supplyQuantity';
 import { TravelEffects } from './TravelEffects';
 import type { GameCommand } from './useCommand';
 
+export type SupplyTarget = { id: string; label: string; unavailable: boolean; catchingUp: boolean };
+
 export function FieldSupply({ city, identity, target, command, stale, refreshing, close }: {
-  city: City; identity: Identity; target: Mission; command: GameCommand; stale: boolean; refreshing: boolean; close: () => void;
+  city: City; identity: Identity; target: SupplyTarget; command: GameCommand; stale: boolean; refreshing: boolean; close: () => void;
 }) {
   const { t, i18n } = useTranslation();
   const panel = useRef<HTMLElement>(null);
@@ -22,8 +24,8 @@ export function FieldSupply({ city, identity, target, command, stale, refreshing
   const armies = military.data?.armies.filter(army => army.kind === 'field' && army.status === 'stationed'
     && army.units.some(stack => stack.count > 0)) || [];
   const army = armies.find(item => item.id === armyId);
-  const unavailable = command.busy || stale || city.catching_up || target.catching_up || military.isError
-    || !!military.data?.catching_up || target.status === 'completed' || target.recall_requested_us != null;
+  const unavailable = command.busy || stale || city.catching_up || target.catchingUp || military.isError
+    || !!military.data?.catching_up || target.unavailable;
   const enabled = !!rules && !!army && !!goods && !unavailable;
   const quote = useQuery({ queryKey: ['game', identity.email, 'supply-quote', city.world.id, target.id, army?.id, goods],
     queryFn: () => api.supplyQuote(city.world.id, target.id, army!.id, goods!),
@@ -36,7 +38,7 @@ export function FieldSupply({ city, identity, target, command, stale, refreshing
     || !quote.data || expired || !affordable;
   useEffect(() => { panel.current?.focus(); panel.current?.scrollIntoView({ block: 'start' }); }, []);
   return <section ref={panel} tabIndex={-1} className="panel field-supply" aria-label={t('fieldSupplyUI.title')}>
-    <div className="section-heading"><h3>{t('fieldSupplyUI.title')} · {target.army_name}</h3>
+    <div className="section-heading"><h3>{t('fieldSupplyUI.title')} · {target.label}</h3>
       <button className="secondary" disabled={command.busy} onClick={close}>{t('close')}</button></div>
     <p>{t('fieldSupplyUI.explanation')}</p><p className="notice">{t('fieldSupplyUI.risk')}</p>
     {rules && <p>{t('fieldSupplyUI.limits', { quantity: format(rules.maximum_goods_milli), stages: rules.maximum_rendezvous_steps,
