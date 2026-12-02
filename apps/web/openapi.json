@@ -6299,7 +6299,8 @@
               "building-research-1",
               "civic-progression-1",
               "market-1",
-              "rail-1"
+              "rail-1",
+              "field-supply-1"
             ],
             "title": "Ruleset",
             "default": "civic-progression-1"

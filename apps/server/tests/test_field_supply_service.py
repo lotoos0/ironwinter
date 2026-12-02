@@ -8,7 +8,6 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import DBAPIError
 
 from app.cities.models import City, Ledger
-from app.content import load_catalog
 from app.database import sessions
 from app.economy.engine import INVENTORY_DENOMINATOR as Q
 from app.economy.kernel import replan_city
@@ -28,12 +27,11 @@ from tests.test_market_api import tick
 
 
 def setup(operator, owner, peer, *, enabled=True, target_unit='frost_riflemen'):
-    # Real unactivated source snapshot; no cheap rules. Explicit army fixtures
+    # Real explicitly selected snapshot; no cheap rules. Explicit army fixtures
     # below test timeline boundaries, not normal research/training acquisition.
-    with patch('app.worlds.service.load_catalog', return_value=load_catalog('field-supply-1' if enabled else 'rail-1')), \
-            patch('app.worlds.service.secrets.randbits', return_value=46):
+    with patch('app.worlds.service.secrets.randbits', return_value=46):
         made = admin_command(operator, '/worlds', {'name': 'Field supply boundary', 'mode': 'public',
-            'ruleset': 'rail-1', 'reason': 'Private field-supply integration before preview acceptance'})
+            'ruleset': 'field-supply-1' if enabled else 'rail-1', 'reason': 'Isolated field-supply boundary integration'})
     assert made.status_code == 201, made.text
     wid = UUID(made.json()['world_id'])
     with sessions.begin() as db:

@@ -1250,7 +1250,8 @@
         "noTransfer": "No supplies have been handed over.",
         "settled": "Handover resolved at world time: {{time}}",
         "carried": "Undelivered supplies on courier",
-        "returned": "Unused supplies returned to city"
+        "returned": "Unused supplies returned to city",
+        "preview": "Field supply preview (rail and couriers)"
       },
       "fieldSupplyOutcomes": {
         "pending": "The courier is travelling to the fixed meeting.",
@@ -2513,7 +2514,8 @@
         "noTransfer": "Nie przekazano żadnych zapasów.",
         "settled": "Przekazanie rozstrzygnięto w czasie świata: {{time}}",
         "carried": "Nieprzekazane zapasy u kuriera",
-        "returned": "Niewykorzystane zapasy zwrócone do miasta"
+        "returned": "Niewykorzystane zapasy zwrócone do miasta",
+        "preview": "Podgląd zaopatrzenia armii (kolej i kurierzy)"
       },
       "fieldSupplyOutcomes": {
         "pending": "Kurier zmierza na ustalone spotkanie.",

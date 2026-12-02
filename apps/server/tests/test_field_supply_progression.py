@@ -2,13 +2,11 @@
 import json
 import subprocess
 import sys
-from unittest.mock import patch
 from uuid import UUID, uuid4
 
 from sqlalchemy import func, select
 
 from app.cities.models import Ledger
-from app.content import load_catalog
 from app.database import sessions
 from app.exploration.mission_queue import decode
 from app.exploration.mission_stock import stock_state
@@ -26,10 +24,8 @@ from tests.test_rail_intercity import build, finish_job, fund, priorities, recru
 
 def test_normal_paid_train_and_courier_supply_real_waiting_shortage_then_return_after_paid_repair():
     with player(admin=True) as operator, player() as owner, player() as peer:
-        # Source selector is not activated yet. The real authored v21 snapshot
-        # is injected only at isolated creation, without cheaper prices/rules.
-        with patch('app.worlds.service.load_catalog', return_value=load_catalog('field-supply-1')):
-            wid = setup(operator, owner, peer, posts=False, ruleset='rail-1')
+        # Actual operator API selection; no injected snapshot or cheaper rules.
+        wid = setup(operator, owner, peer, posts=False, ruleset='field-supply-1')
         cid = UUID(view(owner, wid)['city_id'])
         build(owner, wid, 0, 'generator')
         priorities(owner, wid)
