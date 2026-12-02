@@ -11,6 +11,7 @@ from app.combat import models as battle_models  # noqa: F401 - register foreign-
 from app.npc import boss_models  # noqa: F401 - register reward foreign-key targets
 from app.outposts import models as outpost_models  # noqa: F401 - register physical destination
 from app.logistics import supply_models  # noqa: F401 - register physical recipient links
+from app.diplomacy import supply_models as supply_permit_models  # noqa: F401 - scoped friendly consent
 
 
 class Mission(Base):

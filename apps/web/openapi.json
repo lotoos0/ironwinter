@@ -6911,6 +6911,16 @@
             "maximum": 1000000000.0,
             "minimum": 1.0,
             "title": "Maximum Goods Milli"
+          },
+          "friendly": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FriendlySupplyRules"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -7158,6 +7168,28 @@
           "maximum_slots"
         ],
         "title": "FoundQuote"
+      },
+      "FriendlySupplyRules": {
+        "properties": {
+          "algorithm": {
+            "type": "string",
+            "const": "friendly-supply-1",
+            "title": "Algorithm"
+          },
+          "maximum_active_grants": {
+            "type": "integer",
+            "maximum": 500.0,
+            "minimum": 1.0,
+            "title": "Maximum Active Grants"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "algorithm",
+          "maximum_active_grants"
+        ],
+        "title": "FriendlySupplyRules"
       },
       "GrantResources": {
         "properties": {

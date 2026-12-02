@@ -2212,6 +2212,7 @@ export interface components {
             maximum_wait_seconds: number;
             /** Maximum Goods Milli */
             maximum_goods_milli: number;
+            friendly?: components["schemas"]["FriendlySupplyRules"] | null;
         };
         /** FieldSupplyView */
         FieldSupplyView: {
@@ -2307,6 +2308,16 @@ export interface components {
             used_slots: number;
             /** Maximum Slots */
             maximum_slots: number;
+        };
+        /** FriendlySupplyRules */
+        FriendlySupplyRules: {
+            /**
+             * Algorithm
+             * @constant
+             */
+            algorithm: "friendly-supply-1";
+            /** Maximum Active Grants */
+            maximum_active_grants: number;
         };
         /** GrantResources */
         GrantResources: {

@@ -69,3 +69,26 @@ trust a player's casualty claim or prove durable reward idempotency.
 
 Kernel verification and actual command results are recorded in PROGRESS.md.
 No schema, selector, public hostile API or UI is activated by this first slice.
+
+
+## Mission-specific consent persistence (2026-12-02)
+
+Source friendly-supply-1/v22 adds optional strict field_supply.friendly rules and
+provisional32active grants. Migration0027 adds scoped immutable supply_permits.
+Reusable set_permission/overview/allowed services validate owner/member, active
+recipient, supplier world, expected revision, quota and current grant/revoke
+history. Lists contain only permit IDs, mission/city IDs, allowed, time and
+revision. No account IDs, troops, balances or route are included. Revoke works
+after recall; old snapshots cannot grant foreign supply rights. Competing grants
+are serialized with the actual existing command/world transaction; SQL counts
+latest active rights without loading each target separately.
+
+Six dedicated DB/service cases and the42-case shared supply/activation/hostility
+regression pass. Retained and fresh isolated schemas are0027; main remains0026.
+These are explicitly labelled source/army boundary fixtures, not normal operator
+selection, paid foreign delivery, HTTP or browser evidence. Foreign dispatch is
+still denied by the existing supply service. Next add accepted permit provenance,
+physical handover revalidation, authenticated consent API/minimal recipient
+sharing and complete PL/EN journeys before source selector activation. The prior
+kernel-only no-schema statement above describes the earlier slice; this section
+records its additive schema/service successor. All remaining M7 gates stand.
