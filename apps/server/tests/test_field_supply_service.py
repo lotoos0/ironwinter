@@ -26,12 +26,12 @@ from tests.test_city import admin_command, command, player
 from tests.test_market_api import tick
 
 
-def setup(operator, owner, peer, *, enabled=True, target_unit='frost_riflemen'):
+def setup(operator, owner, peer, *, enabled=True, target_unit='frost_riflemen', ruleset='field-supply-1'):
     # Real explicitly selected snapshot; no cheap rules. Explicit army fixtures
     # below test timeline boundaries, not normal research/training acquisition.
     with patch('app.worlds.service.secrets.randbits', return_value=46):
         made = admin_command(operator, '/worlds', {'name': 'Field supply boundary', 'mode': 'public',
-            'ruleset': 'field-supply-1' if enabled else 'rail-1', 'reason': 'Isolated field-supply boundary integration'})
+            'ruleset': ruleset if enabled else 'rail-1', 'reason': 'Isolated field-supply boundary integration'})
     assert made.status_code == 201, made.text
     wid = UUID(made.json()['world_id'])
     with sessions.begin() as db:

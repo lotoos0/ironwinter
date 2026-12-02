@@ -1293,7 +1293,8 @@
         "noRecipients": "No active missions are shared with your city on this page.",
         "recipient": "Shared recipient mission",
         "chooseRecipient": "Choose a shared mission",
-        "reference": "Mission {{reference}}"
+        "reference": "Mission {{reference}}",
+        "preview": "Cross-player field supply preview"
       }
     }
   },
@@ -2591,7 +2592,8 @@
         "noRecipients": "Na tej stronie nie ma aktywnych misji udostępnionych twojemu miastu.",
         "recipient": "Udostępniona misja odbiorcza",
         "chooseRecipient": "Wybierz udostępnioną misję",
-        "reference": "Misja {{reference}}"
+        "reference": "Misja {{reference}}",
+        "preview": "Dostawy między graczami (podgląd)"
       }
     }
   }

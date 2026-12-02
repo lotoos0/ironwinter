@@ -22,12 +22,15 @@ from tests.test_field_supply_service import setup
 
 
 def boundary(operator, owner, peer, *, cap=32):
-    rules = load_catalog('friendly-supply-1')
-    data = rules.model_dump(exclude_unset=True)
-    data['field_supply']['friendly']['maximum_active_grants'] = cap
-    # Explicit unactivated-source fixture, never a normal GM selection claim.
-    with patch('app.worlds.service.load_catalog', return_value=type(rules).model_validate(data)):
-        wid, cid, oid, mid, _ = setup(operator, owner, peer)
+    if cap == 32:
+        wid, cid, oid, mid, _ = setup(operator, owner, peer, ruleset='friendly-supply-1')
+    else:
+        rules = load_catalog('friendly-supply-1')
+        data = rules.model_dump(exclude_unset=True)
+        data['field_supply']['friendly']['maximum_active_grants'] = cap
+        # Explicit isolated quota boundary, never altered normal acquisition.
+        with patch('app.worlds.service.load_catalog', return_value=type(rules).model_validate(data)):
+            wid, cid, oid, mid, _ = setup(operator, owner, peer, ruleset='friendly-supply-1')
     with sessions() as db:
         guest = db.scalar(select(City).where(City.world_id == wid, City.id != cid))
         return wid, cid, oid, mid, guest.id, guest.account_id

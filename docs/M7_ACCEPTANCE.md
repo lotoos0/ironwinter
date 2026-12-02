@@ -162,3 +162,16 @@ handover. This supersedes earlier pending-paid-journey notes. Source-selector/
 retained-world/local upgrade gates remain before explicit preview activation;
 relations/protection persistence, legal hostility and every other full M7 gate
 remain required. See M6_FIELD_SUPPLY_ACCEPTANCE.md and executed PROGRESS results.
+
+
+## Explicit friendly preview selector (2026-12-02)
+
+v22 is now explicitly selectable for new GM/API/CLI worlds; earlier source-only
+notes are historical. Normal paid regressions use real operator selection.
+17-case shared activation/permission/HTTP/paid regression and unchanged-retained-
+world/default gates pass. Backed-up main/schema0028 and actual built GM x5
+creation/join/empty PL mobile UI pass. No old snapshot/default promotion and no
+public exposure. This closes the finite voluntary field-support preview gates;
+complete M7 protection/relations/hostility/alliance/chat/moderation and remaining
+M6 legal interception remain required. Next persist and apply those rules before
+exposing any hostile player command.

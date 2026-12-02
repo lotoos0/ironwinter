@@ -137,3 +137,24 @@ unchanged-default/retained-world gates and compatible local runtime migration
 with backup. Source hashes and all old worlds remain unchanged. Full M6 still
 requires legal protected interception and its remaining M7 diplomacy/protection
 foundations; this finite slice is not complete M6 or1.0 acceptance.
+
+
+## Explicit v22 preview activation (2026-12-02)
+
+GM/API/local CLI can now select friendly-supply-1 for new worlds, with default M5
+unchanged. Normal paid two-player and default-cap boundary tests use actual
+operator API selection without a catalog override. Reduced-quota tests remain
+explicit isolated boundaries. Both v21 and v22 activation cases prove audited
+idempotent public x5 creation, ordinary join/time/world denial, unchanged default
+and every retained test-world binding, plus actual development x10 CLI creation.
+Combined activation/permission/HTTP/paid progression17cases passed166.74seconds.
+
+Backed-up local main upgrade0026→0028 retained all28 old bindings byte-for-byte.
+Built localhost8080 GM verified unchanged selected M5 default, PL/EN preview
+labels, actual development x5 creation and normal Foundry join. New world
+7f55b1bf-7d83-47fd-bed5-791620f247c5 has exactly one creation audit, zero missions
+and only normal initial garrison; empty UI mutation controls are disabled. PL
+390x844 has no horizontal overflow/duplicate main and screenshot was inspected.
+This is actual selector/join evidence, separate from the paid source journeys.
+Main remains loopback-only, default/world data preserved. Full M6 acceptance
+still requires protected physical interception and M7 diplomacy/protection.

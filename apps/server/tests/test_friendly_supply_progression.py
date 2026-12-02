@@ -1,20 +1,18 @@
 """Paid two-player field support; only explicit damage to an already paid track.
 
-Source v22 remains unselectable until acceptance. Its authored snapshot is
-injected only at creation; no cheaper rules, moved cities, observations,
+Actual operator API selection uses the authored snapshot; no cheaper rules,
+moved cities, observations,
 research, resources, units or accepted supply amounts are fabricated.
 """
 import json
 import subprocess
 import sys
-from unittest.mock import patch
 from uuid import UUID, uuid4
 
 import pytest
 from sqlalchemy import func, select
 
 from app.cities.models import Ledger
-from app.content import load_catalog
 from app.database import sessions
 from app.economy.engine import INVENTORY_DENOMINATOR as Q
 from app.exploration.mission_queue import decode
@@ -34,9 +32,7 @@ from tests.test_rail_intercity import build, finish, finish_job, fund, prioritie
 @pytest.mark.parametrize('revoked', [False, True])
 def test_normal_two_ordinary_players_discover_recruit_supply_waiting_train_and_repair(revoked):
     with player(admin=True) as operator, player() as owner, player() as supplier:
-        # Explicit source-only selection fixture, never normal operator evidence.
-        with patch('app.worlds.service.load_catalog', return_value=load_catalog('friendly-supply-1')):
-            wid = setup(operator, owner, supplier, posts=False, ruleset='field-supply-1')
+        wid = setup(operator, owner, supplier, posts=False, ruleset='friendly-supply-1')
         cid, sid = UUID(view(owner, wid)['city_id']), UUID(view(supplier, wid)['city_id'])
         for client in [owner, supplier]:
             build(client, wid, 0, 'generator')
