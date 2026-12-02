@@ -1,0 +1,71 @@
+# M7 diplomacy, protection and legal multiplayer interactions
+
+In implementation, not accepted. M6 field supply and protected interception
+require these foundations before their full acceptance. M6 previews and all
+previous worlds remain available; no existing catalog is promoted or rewritten.
+
+## Binding scope
+
+Cross-faction alliances, roles, invitations, explicit permissions, shared intel,
+treasury/infrastructure, reinforcement and coordinated attacks remain required.
+Relations include neutral, hostile, war, non-aggression, trade agreement and
+allied. Global/regional/alliance/private chat needs moderation, mute/block/report
+and bounded retention. Player hostility must enforce current visibility,
+beginner/recovery protection, bounded loot, commander capture/recovery and
+outpost ownership rules at dispatch and arrival. Main cities cannot be captured
+permanently. No Solo or civilization AI is required.
+
+## Implemented legality kernel
+
+`app/diplomacy/hostility.py` is a pure, immutable dispatch/arrival policy. The
+application supplies authoritative same-world parties, current relation,
+protection, visibility and simulation timestamp. It reads no clock and accepts
+no HTTP authorization claims. Real-hour protection converts to simulation
+microseconds using fixed server speed. The exact expiration boundary is
+unprotected. Existing NPC protection behavior is separate and unchanged.
+
+Cross-world/self targeting and unavailable visibility fail before inspecting
+private protection. Non-aggression/allied relations prohibit hostility. Trade
+agreement is economic permission, not a non-aggression pact; accepted hostility
+ends that relation and records hostile status. Neutral/hostile remain hostile
+after a launch, war remains war. Declaring war cannot bypass protection.
+
+Only an accepted dispatch forfeits both attacker protection windows; a rejected
+dispatch leaves protection and relations unchanged. Arrival checks current
+facts again. A new pact, lost authorized visibility or protection earned from a
+qualifying defeat during the journey can prevent combat. It cannot undo the
+already accepted launch's diplomatic consequence or restore attacker protection.
+Application errors must not expose private denial details to unauthorized users.
+
+A qualifying combat result may create recovery protection, without resurrecting
+forfeited beginner protection. Repeated recovery cannot shorten an existing
+window. The future transactional service must decide defeat qualification from
+actual combat results and persist a once-only receipt; this kernel does not
+trust a player's casualty claim or prove durable reward idempotency.
+
+## Required integration gates
+
+1. Immutable per-world policy content with provisional72real-hour beginner and
+   24real-hour recovery defaults; define and test qualifying defeat thresholds,
+   loot caps and treaty lifecycle. Do not modify retained snapshot hashes.
+2. Durable scoped relation/protection/consent events and once-only combat
+   consequences under the world transaction. Correct lock/event ordering for
+   competing dispatches, pact changes and same-time arrivals; restart/retry
+   conservation. Keep clocks administrator-controlled.
+3. Explicit recipient-authorized friendly supply discovery/dispatch/handover,
+   revocation and minimal shared intel. No foreign balances, private troops or
+   arbitrary mission lookup. Existing rail network/endpoint consent conveys no
+   supply or hostile permission. Same-owner supply must retain compatibility.
+4. Physical visible interception and multiplayer attack/reinforcement/escort
+   journeys with validated legal targets at both boundaries. Integrate actual
+   deterministic combat, casualties, supply/cargo loss, bounded loot, protected
+   recovery, capture and immutable authorized replay. No instant remote damage.
+5. Real PL/EN UI for consent, diplomacy, alliances, protections and outcomes;
+   authenticated ordinary-player API and two-session desktop/mobile journeys.
+   Test unavailable/stale/revoked/uncertain command states without fake buttons.
+6. Complete alliance/chat/moderation scope and multi-account isolation,
+   concurrency, privacy and cross-world tests. Full M7 acceptance requires all
+   preserved requirements, not only the legality kernel.
+
+Kernel verification and actual command results are recorded in PROGRESS.md.
+No schema, selector, public hostile API or UI is activated by this first slice.
