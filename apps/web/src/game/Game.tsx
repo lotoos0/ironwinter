@@ -15,6 +15,7 @@ import { ErrorNotice } from './common';
 
 const Market = lazy(() => import('./Market').then(module => ({ default: module.Market })));
 const Rail = lazy(() => import('./Rail').then(module => ({ default: module.Rail })));
+const Diplomacy = lazy(() => import('./Diplomacy').then(module => ({ default: module.Diplomacy })));
 
 class MarketBoundary extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -26,7 +27,7 @@ export function Game({ identity, logout, loggingOut }: { identity: Identity; log
   const { t } = useTranslation();
   const storageKey = `ironwinter-world:${identity.email}`;
   const [worldId, setWorldId] = useState<string | null>(() => localStorage.getItem(storageKey));
-  const [page, setPage] = useState<'worlds' | 'city' | 'admin' | 'military' | 'reports' | 'map' | 'research' | 'commanders' | 'market' | 'rail'>(worldId ? 'city' : 'worlds');
+  const [page, setPage] = useState<'worlds' | 'city' | 'admin' | 'military' | 'reports' | 'map' | 'research' | 'commanders' | 'market' | 'rail' | 'diplomacy'>(worldId ? 'city' : 'worlds');
   const [reportId, setReportId] = useState<string | null>(null);
   const command = useCommand(identity);
   const city = useQuery({ queryKey: ['game', identity.email, 'city', worldId],
@@ -44,6 +45,7 @@ export function Game({ identity, logout, loggingOut }: { identity: Identity; log
         {city.data?.commanders_available && <button className="nav-button" aria-current={page === 'commanders' ? 'page' : undefined} onClick={() => setPage('commanders')}>{t('commanderUI.title')}</button>}
         {city.data?.market_available && <button className="nav-button" aria-current={page === 'market' ? 'page' : undefined} onClick={() => setPage('market')}>{t('marketUI.title')}</button>}
         {city.data?.rail_available && <button className="nav-button" aria-current={page === 'rail' ? 'page' : undefined} onClick={() => setPage('rail')}>{t('railUI.title')}</button>}
+        {city.data?.diplomacy_available && <button className="nav-button" aria-current={page === 'diplomacy' ? 'page' : undefined} onClick={() => setPage('diplomacy')}>{t('diplomacyUI.title')}</button>}
         {city.data?.exploration_available && <button className="nav-button" aria-current={page === 'map' ? 'page' : undefined} onClick={() => setPage('map')}>{t('mapUI.title')}</button>}
         {city.data?.military_available && <button className="nav-button" aria-current={page === 'military' ? 'page' : undefined} onClick={() => setPage('military')}>{t('militaryUI.title')}</button>}
         {city.data?.military_available && <button className="nav-button" aria-current={page === 'reports' ? 'page' : undefined} onClick={() => setPage('reports')}>{t('battleUI.title')}</button>}
@@ -67,6 +69,9 @@ export function Game({ identity, logout, loggingOut }: { identity: Identity; log
     </MarketBoundary>}
     {page === 'rail' && city.data?.rail_available && <MarketBoundary key={'rail-' + city.data.id} fallback={<div className="notice error" role="alert"><p>{t('railUI.loadError')}</p><button disabled={command.pending} onClick={() => window.location.reload()}>{t('marketUI.reloadGame')}</button></div>}>
       <Suspense fallback={<p role="status">{t('waiting')}</p>}><Rail city={city.data} identity={identity} command={command} stale={city.isError} onCity={() => setPage('city')} onMap={() => setPage('map')}/></Suspense>
+    </MarketBoundary>}
+    {page === 'diplomacy' && city.data?.diplomacy_available && <MarketBoundary key={'diplomacy-' + city.data.id} fallback={<div className="notice error" role="alert"><p>{t('diplomacyUI.loadError')}</p><button disabled={command.pending} onClick={() => window.location.reload()}>{t('marketUI.reloadGame')}</button></div>}>
+      <Suspense fallback={<p role="status">{t('waiting')}</p>}><Diplomacy city={city.data} identity={identity} command={command} stale={city.isError} refreshing={city.isFetching}/></Suspense>
     </MarketBoundary>}
     {page === 'military' && city.data?.military_available && <Military key={city.data.id} city={city.data} identity={identity} command={command} stale={city.isError}/>}
     {page === 'reports' && city.data?.military_available && worldId && <Reports key={worldId} worldId={worldId} identity={identity} initialId={reportId}/>}

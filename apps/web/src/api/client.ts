@@ -49,6 +49,9 @@ export const api = {
   worlds: (offset = 0) => request<World[]>(`/worlds?offset=${offset}&limit=50`),
   factions: (world: string) => request<Record<string, components['schemas']['FactionRules']>>(`/worlds/${world}/factions`),
   city: (world: string) => request<City>(`/worlds/${world}/city`),
+  protection: (world: string) => request<components['schemas']['ProtectionView']>(`/worlds/${world}/diplomacy/protection`),
+  relations: (world: string, offset: number, other?: string) => request<components['schemas']['RelationView'][]>(
+    `/worlds/${world}/diplomacy/relations?offset=${offset}&limit=25${other ? `&other_city_id=${other}` : ''}`),
   rail: (world: string) => request<components['schemas']['RailOverview']>(`/worlds/${world}/rail`),
   railTracks: (world: string, offset: number) => request<components['schemas']['TrackView'][]>(`/worlds/${world}/rail/tracks?scope=network&offset=${offset}&limit=100`),
   railHistory: (world: string, offset: number) => request<components['schemas']['RailJobView'][]>(`/worlds/${world}/rail/history?offset=${offset}&limit=25`),

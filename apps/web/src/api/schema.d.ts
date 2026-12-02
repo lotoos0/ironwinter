@@ -1676,6 +1676,12 @@ export interface components {
             field_supply_available: boolean;
             field_supply_rules?: components["schemas"]["FieldSupplyRules"] | null;
             /**
+             * Diplomacy Available
+             * @default false
+             */
+            diplomacy_available: boolean;
+            diplomacy_rules?: components["schemas"]["DiplomacyRules"] | null;
+            /**
              * Military Available
              * @default false
              */
@@ -2024,6 +2030,16 @@ export interface components {
             unit: string;
             /** Count */
             count: number;
+        };
+        /** DiplomacyRules */
+        DiplomacyRules: {
+            /**
+             * Algorithm
+             * @constant
+             */
+            algorithm: "diplomacy-1";
+            /** Maximum Pending Proposals */
+            maximum_pending_proposals: number;
         };
         /** DispatchBossClaim */
         DispatchBossClaim: {

@@ -339,6 +339,8 @@ def city_view(db: Session, world: World, account_id: UUID) -> CityView:
         rail_available=catalog.rail is not None,
         field_supply_available=catalog.field_supply is not None,
         field_supply_rules=catalog.field_supply,
+        diplomacy_available=catalog.diplomacy is not None,
+        diplomacy_rules=catalog.diplomacy,
         construction_workers=(projected.plan.workers["construction"] if projected and projected.plan else
                               sum(j.status == "active" for j in jobs) * catalog.construction.workers_per_job),
         construction_capacity=construction_capacity(catalog, city, plots),

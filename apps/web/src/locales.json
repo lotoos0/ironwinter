@@ -328,7 +328,12 @@
         "friendly_supply_not_active": "Shared field supply is unavailable in this world.",
         "supply_permission_capacity": "The active delivery permission limit is reached. Revoke an unused permission first.",
         "supply_permission_self": "Your own missions do not require supplier permission.",
-        "supply_city_not_found": "The supplier city is unavailable in this world."
+        "supply_city_not_found": "The supplier city is unavailable in this world.",
+        "diplomacy_not_active": "Diplomacy is unavailable in this world.",
+        "diplomacy_city_not_found": "That city is unavailable or has not been discovered.",
+        "diplomatic_state_conflict": "The diplomatic state changed or this action is not permitted. Refresh the relation and try again.",
+        "diplomatic_proposal_capacity": "The outgoing proposal limit is reached. Resolve an existing proposal first.",
+        "invalid_diplomatic_action": "Invalid diplomatic action."
       },
       "survivalUI": {
         "title": "Survival and production",
@@ -1295,6 +1300,49 @@
         "chooseRecipient": "Choose a shared mission",
         "reference": "Mission {{reference}}",
         "preview": "Cross-player field supply preview"
+      },
+      "diplomacyUI": {
+        "title": "Diplomacy",
+        "explanation": "Political relations do not grant alliance membership, shared intelligence, treasury access, supply consent or railway rights. Those permissions are separate.",
+        "protection": "Your protection",
+        "protected": "Beginner protection: {{remaining}} real time remaining. Expiry at world time {{time}}.",
+        "forfeited": "Protection forfeited at world time {{time}}. Making peace does not restore it.",
+        "expired": "No active beginner protection.",
+        "protectionHelp": "Declaring war forfeits your protection. The other city keeps any protection it has. Political declarations do not dispatch armies.",
+        "selection": "Choose a city",
+        "discovery": "Use a remembered city discovered through scouting, or respond to an existing diplomatic contact.",
+        "city": "Other city",
+        "chooseCity": "Choose a diplomatic contact",
+        "noContacts": "No known cities on this page. Scout other settlements before making first contact.",
+        "current": "Recorded relations",
+        "noRelations": "No recorded relations on this page.",
+        "pending": "Pending terms: {{terms}}",
+        "inspect": "Open negotiations",
+        "negotiation": "Negotiations",
+        "yourProposal": "Your proposal: {{terms}}. Waiting for the other city.",
+        "receivedProposal": "{{name}} proposes: {{terms}}.",
+        "terms": "Proposed relationship",
+        "consentHelp": "A proposal grants no rights until accepted by the other city. Accepted terms replace the current relationship. Outgoing proposal limit: {{limit}}.",
+        "warHelp": "War forfeits your protection and cancels pending proposals with this city. It does not remove the other city’s protection or send an army.",
+        "warConfirm": "Declare war on {{name}}? Your protection is forfeited immediately. Their protection remains. Pending proposals between you are cancelled. No army is dispatched.",
+        "confirm": "{{action}} — {{name}} — {{terms}}?",
+        "loadError": "Diplomacy could not be loaded. You can still use the other screens. Reload the game to retry."
+      },
+      "diplomaticRelations": {
+        "neutral": "Neutral / peace",
+        "hostile": "Hostile",
+        "war": "War",
+        "non_aggression": "Non-aggression pact",
+        "trade_agreement": "Trade agreement",
+        "allied": "Allied relationship"
+      },
+      "diplomacyActions": {
+        "propose": "Send proposal",
+        "accept": "Accept proposal",
+        "reject": "Reject proposal",
+        "withdraw": "Withdraw proposal",
+        "terminate": "End treaty",
+        "declare_war": "Declare war"
       }
     }
   },
@@ -1627,7 +1675,12 @@
         "friendly_supply_not_active": "Udostępniane dostawy nie są dostępne na tym świecie.",
         "supply_permission_capacity": "Osiągnięto limit aktywnych uprawnień dostaw. Najpierw odwołaj nieużywane uprawnienie.",
         "supply_permission_self": "Twoje własne misje nie wymagają uprawnienia dostawcy.",
-        "supply_city_not_found": "Miasto dostawcy nie jest dostępne na tym świecie."
+        "supply_city_not_found": "Miasto dostawcy nie jest dostępne na tym świecie.",
+        "diplomacy_not_active": "Dyplomacja nie jest dostępna na tym świecie.",
+        "diplomacy_city_not_found": "Miasto jest niedostępne lub nie zostało odkryte.",
+        "diplomatic_state_conflict": "Stan dyplomatyczny się zmienił lub ta czynność jest niedozwolona. Odśwież relację i spróbuj ponownie.",
+        "diplomatic_proposal_capacity": "Osiągnięto limit wysłanych propozycji. Najpierw rozstrzygnij istniejącą propozycję.",
+        "invalid_diplomatic_action": "Nieprawidłowa czynność dyplomatyczna."
       },
       "survivalUI": {
         "title": "Przetrwanie i produkcja",
@@ -2594,6 +2647,49 @@
         "chooseRecipient": "Wybierz udostępnioną misję",
         "reference": "Misja {{reference}}",
         "preview": "Dostawy między graczami (podgląd)"
+      },
+      "diplomacyUI": {
+        "title": "Dyplomacja",
+        "explanation": "Relacje polityczne nie nadają członkostwa w sojuszu, dostępu do wspólnego zwiadu lub skarbca ani zgód na zaopatrzenie i kolej. Te uprawnienia są oddzielne.",
+        "protection": "Twoja ochrona",
+        "protected": "Ochrona początkującego: pozostało {{remaining}} czasu rzeczywistego. Wygaśnięcie w czasie świata: {{time}}.",
+        "forfeited": "Utracono ochronę w czasie świata {{time}}. Zawarcie pokoju jej nie przywraca.",
+        "expired": "Brak aktywnej ochrony początkującego.",
+        "protectionHelp": "Wypowiedzenie wojny odbiera twoją ochronę. Drugie miasto zachowuje swoją ochronę. Deklaracje polityczne nie wysyłają armii.",
+        "selection": "Wybierz miasto",
+        "discovery": "Wybierz zapamiętane miasto odkryte zwiadem lub odpowiedz na istniejący kontakt dyplomatyczny.",
+        "city": "Drugie miasto",
+        "chooseCity": "Wybierz kontakt dyplomatyczny",
+        "noContacts": "Na tej stronie nie ma znanych miast. Odkryj inne osady zwiadem, aby nawiązać pierwszy kontakt.",
+        "current": "Zapisane relacje",
+        "noRelations": "Na tej stronie nie ma zapisanych relacji.",
+        "pending": "Oczekujące warunki: {{terms}}",
+        "inspect": "Otwórz negocjacje",
+        "negotiation": "Negocjacje",
+        "yourProposal": "Twoja propozycja: {{terms}}. Oczekiwanie na drugie miasto.",
+        "receivedProposal": "Miasto {{name}} proponuje: {{terms}}.",
+        "terms": "Proponowana relacja",
+        "consentHelp": "Propozycja nie nadaje uprawnień przed przyjęciem przez drugie miasto. Przyjęte warunki zastępują obecną relację. Limit wysłanych propozycji: {{limit}}.",
+        "warHelp": "Wojna odbiera twoją ochronę i anuluje oczekujące propozycje wobec tego miasta. Nie znosi ochrony drugiego miasta i nie wysyła armii.",
+        "warConfirm": "Wypowiedzieć wojnę miastu {{name}}? Natychmiast utracisz ochronę. Jego ochrona pozostaje. Wzajemne oczekujące propozycje zostaną anulowane. Armia nie zostanie wysłana.",
+        "confirm": "{{action}} — {{name}} — {{terms}}?",
+        "loadError": "Nie udało się wczytać dyplomacji. Pozostałe ekrany są dostępne. Wczytaj grę ponownie, aby spróbować jeszcze raz."
+      },
+      "diplomaticRelations": {
+        "neutral": "Neutralność / pokój",
+        "hostile": "Wrogość",
+        "war": "Wojna",
+        "non_aggression": "Pakt o nieagresji",
+        "trade_agreement": "Umowa handlowa",
+        "allied": "Relacja sprzymierzona"
+      },
+      "diplomacyActions": {
+        "propose": "Wyślij propozycję",
+        "accept": "Przyjmij propozycję",
+        "reject": "Odrzuć propozycję",
+        "withdraw": "Wycofaj propozycję",
+        "terminate": "Zakończ traktat",
+        "declare_war": "Wypowiedz wojnę"
       }
     }
   }

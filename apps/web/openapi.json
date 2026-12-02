@@ -5877,6 +5877,21 @@
               }
             ]
           },
+          "diplomacy_available": {
+            "type": "boolean",
+            "title": "Diplomacy Available",
+            "default": false
+          },
+          "diplomacy_rules": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DiplomacyRules"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "military_available": {
             "type": "boolean",
             "title": "Military Available",
@@ -6785,6 +6800,28 @@
           "count"
         ],
         "title": "DemobilizeUnits"
+      },
+      "DiplomacyRules": {
+        "properties": {
+          "algorithm": {
+            "type": "string",
+            "const": "diplomacy-1",
+            "title": "Algorithm"
+          },
+          "maximum_pending_proposals": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Maximum Pending Proposals"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "algorithm",
+          "maximum_pending_proposals"
+        ],
+        "title": "DiplomacyRules"
       },
       "DispatchBossClaim": {
         "properties": {

@@ -67,6 +67,8 @@ def listing(client, wid, other=None):
 def test_real_bilateral_proposal_peace_war_and_once_only_forfeiture_are_private_and_durable():
     with player(admin=True) as operator, player() as owner, player() as peer, player() as third:
         wid, (a, b, c) = setup(operator, owner, peer, third)
+        city = owner.get(f'/api/v1/worlds/{wid}/city').json()
+        assert city['diplomacy_available'] and city['diplomacy_rules'] == load_catalog('diplomacy-1').diplomacy.model_dump()
         assert listing(owner, wid, b).status_code == 404
         assert act(owner, wid, b, 'declare_war', 0).status_code == 404
         discover(wid, owner, b)
@@ -183,3 +185,5 @@ def test_same_account_world_isolation_and_old_catalog_inactivity():
         assert command(owner, f'/{old}/join', {'city_name': 'Legacy political city', 'faction': 'foundry'}).status_code == 200
         assert listing(owner, old).status_code == 409
         assert act(owner, old, b, 'declare_war', 0).status_code == 409
+        old_city = owner.get(f'/api/v1/worlds/{old}/city').json()
+        assert old_city['diplomacy_available'] is False and old_city['diplomacy_rules'] is None

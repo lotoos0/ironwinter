@@ -241,3 +241,22 @@ are explicit; this is not normal scouting/browser/operator activation evidence.
 Main0028, test/fresh0030; v24 remains unselectable. Next qualifying combat recovery,
 actual accepted physical-hostility forfeiture, PL/EN UI and ordinary-player
 scouting/browser journeys, then protected interception and all other M7 gates.
+
+## Source-gated diplomacy controls (2026-12-02)
+
+PL/EN lazy Diplomacy screen now exposes actual own protection, known contacts,
+party history and validated proposal/accept/reject/withdraw/terminate/war controls.
+Exact pair/world revisions, shared uncertain-command retry and current ownership
+are preserved. Failed/stale detail or protection reads disable mutations. Real
+browser detail transport interruption/retry passes via the permanent helper.
+Two independent ordinary-player browser sessions verify NAP acceptance/war block,
+termination/declaration, actor-only forfeiture, peace without renewal, withdrawal
+and rejection. Independent SQL confirms10exact immutable events, revisions1..10
+and final neutral/no proposal. Mobile EN/PL screenshots visually checked.
+
+This journey uses explicit source/discovery fixtures, not normal paid scouting.
+Normal paid two-player scouting/progression, module-load recovery and explicit
+operator/new-world selector activation remain pending. Full combat recovery,
+physical hostile mission consequences/protected interception, alliances,
+chat/moderation and all other M7 gates remain required. Main stays0028, source
+v24 remains unselectable; no catalog/default promotion or full M7 acceptance.
