@@ -50,3 +50,6 @@ Friendly preview activation (2026-12-02): explicit friendly-supply-1/v22 GM/API/
 
 
 M7 protection anchor update (2026-12-02): source protection-1/v23 records immutable exact city-join simulation boundaries and provides private read-only beginner status without legacy backfill or player controls. Join rollback/idempotency andx1/x5/x10 expiry/scope tests pass;33-case shared legality/activation regression green. Migration0029 passes retained/fresh tests; main remains0028 and source selector is gated. Next durable relations/treaty consent, accepted-hostility forfeiture and qualifying combat recovery events, then physical legal interception/PvP with UI. Authored recovery24hours alone is not implemented recovery; all other M7–M10 requirements remain.
+
+
+M7 treaty policy update (2026-12-02): immutable canonical city-pair/proposal transitions now enforce bilateral acceptance/peace, rejection/withdrawal ownership, no pending proposal overwrite, current proposal/revision and blocking treaties before war.10new cases;39-case shared protection/hostility Docker regression passed. No public diplomatic/hostile command is activated. Next implement scoped durable pairs/events and authenticated ordinary-player treaty lifecycle with protection consequences, then real UI and legal physical interception. Alliances/permissions remain distinct; full M6/M7/1.0 remain incomplete.

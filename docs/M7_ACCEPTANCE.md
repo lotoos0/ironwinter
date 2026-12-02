@@ -200,3 +200,23 @@ actual qualifying combat and once-only event integration. Next durable relation/
 treaty events and accepted-hostility forfeiture/recovery, then physical validated
 PvP/interception/loot/capture/UI and every preserved M7 requirement. Existing NPC
 protection stays independent. Complete M6/M7/1.0 remain unaccepted.
+
+
+## Bilateral treaty state transitions (2026-12-02, domain only)
+
+app/diplomacy/treaties.py implements immutable canonical city-pair state,
+proposal identity and current-pair revision. Propose does not change relation;
+only the recipient accepts/rejects, proposer withdraws. Proposals cannot silently
+replace each other, and stale/wrong/foreign acceptance fails. Each change advances
+revision. Accepting replaces the single current relation, including bilateral
+peace from war. Explicit termination ends a non-aggression/trade/allied relation
+and clears proposals; direct war is blocked while non-aggression/allied is
+current. War cannot be ended unilaterally using termination. These policies do
+not create alliance membership, shared intel/treasury or movement/supply rights.
+
+Ten new cases plus existing hostility/protection regression39cases pass in Docker.
+No database, authenticated declaration/treaty service, API or UI is implemented
+by this pure slice. Next persist canonical scoped pairs and immutable proposal/
+relation events, use ordinary-player commands with discovery/ownership/revision/
+idempotency and once-only protection consequences, then real PL/EN UI and actual
+multiplayer journeys. All M6 legal interception and complete M7–M10 remain open.
