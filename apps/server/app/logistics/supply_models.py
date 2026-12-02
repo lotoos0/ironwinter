@@ -16,6 +16,11 @@ class SupplyDelivery(Base):
             ['missions.world_id', 'missions.id', 'missions.city_id', 'missions.account_id', 'missions.kind']),
         ForeignKeyConstraint(['world_id', 'recipient_id', 'recipient_city_id', 'recipient_account_id', 'recipient_kind'],
             ['missions.world_id', 'missions.id', 'missions.city_id', 'missions.account_id', 'missions.kind']),
+        ForeignKeyConstraint(['world_id', 'permission_id', 'recipient_id', 'city_id'],
+            ['supply_permits.world_id', 'supply_permits.id', 'supply_permits.recipient_id', 'supply_permits.beneficiary_city_id'],
+            name='fk_supply_permission_target'),
+        CheckConstraint('(city_id=recipient_city_id AND permission_id IS NULL) OR '
+            '(city_id<>recipient_city_id AND permission_id IS NOT NULL)', name='supply_permission_required'),
         CheckConstraint("courier_kind='field_supply' AND recipient_kind<>'field_supply' AND mission_id<>recipient_id",
             name='supply_distinct_missions'),
         CheckConstraint('meeting_us>0 AND recipient_step>=0 AND x BETWEEN 0 AND 255 AND y BETWEEN 0 AND 255',
@@ -34,6 +39,7 @@ class SupplyDelivery(Base):
     account_id: Mapped[UUID]
     courier_kind: Mapped[str] = mapped_column(String(16), default='field_supply')
     recipient_id: Mapped[UUID]
+    permission_id: Mapped[UUID | None]
     recipient_city_id: Mapped[UUID]
     recipient_account_id: Mapped[UUID]
     recipient_kind: Mapped[str] = mapped_column(String(16))

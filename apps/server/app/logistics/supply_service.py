@@ -9,6 +9,7 @@ from app.cities.models import City
 from app.cities.service import notify, own_city, world_clock
 from app.combat.snapshot import fingerprint
 from app.content import Catalog
+from app.diplomacy import supply_permissions
 from app.economy.engine import INVENTORY_DENOMINATOR as Q
 from app.economy.kernel import replan_city
 from app.exploration.mission_queue import decode, plan_adapter
@@ -41,7 +42,10 @@ def view(row: SupplyDelivery) -> FieldSupplyView:
 
 def recipient(db: Session, world: World, city: City, identifier: UUID) -> Mission:
     target = db.get(Mission, identifier)
-    if target is None or (target.world_id, target.city_id, target.account_id) != (world.id, city.id, city.account_id):
+    if target is None or target.world_id != world.id:
+        raise HTTPException(404, 'mission_not_found')
+    if (target.city_id, target.account_id) != (city.id, city.account_id) and not supply_permissions.allowed(
+            db, world, target, city):
         raise HTTPException(404, 'mission_not_found')
     if target.status == 'completed' or target.kind == 'field_supply' or target.recall_requested_us is not None:
         raise HTTPException(409, 'field_supply_recipient_unavailable')
@@ -140,6 +144,7 @@ def dispatch(db: Session, world: World, owner: UUID, key: UUID, body: DispatchSu
     db.flush()
     db.add(SupplyDelivery(mission_id=identifier, world_id=world.id, catalog_id=world.catalog_id,
         city_id=city.id, account_id=owner, recipient_id=target.id, recipient_city_id=target.city_id,
+        permission_id=(permit.id if (permit := supply_permissions.grant(db, world, target, city)) else None),
         recipient_account_id=target.account_id, recipient_kind=target.kind, recipient_step=arrival.step,
         recipient_plan_hash=target.return_plan_hash or target.plan_hash, x=arrival.point[0], y=arrival.point[1],
         meeting_us=arrival.at_us, goods=dict(body.goods), accepted={}, outcome='pending'))

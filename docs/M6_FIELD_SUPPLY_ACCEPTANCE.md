@@ -55,3 +55,22 @@ Actual built localhost8080 browser verified the PL field-supply option and uncha
 A usage-limit automatic approval review failure prevented the final SQL/cleanup command from executing on2026-12-01; it was not a safety rejection or a passed check. Resumed2026-12-02: preserved working source, started stopped Docker Desktop, confirmed running healthy API/db/Redis and loopback-only8080, main0026 and no Alembic differences. Independent SQL proved exactly one world_created audit, zero missions, only the normal garrison,28total worlds, and all27 retained ID/catalog pairs unchanged with exactly the one expected addition. Browser CLI reports field-main is not open; no temporary source API/Vite was started. Documentation script initially stopped at README's pre-existing non-UTF8 encoding; resumed with encoding preservation, without changing game code. No user data deleted/reset or external push/public deployment.
 
 Changed: world schemas/operator choices, GM option/PL-EN labels, generated API/types, existing service/paid progression tests, new activation/boundary tests; API/CONTENT_CATALOG/DATABASE/DECISIONS/ROADMAP/M6_FIELD_SUPPLY_ACCEPTANCE/PROGRESS/README. Full M6 and1.0 remain incomplete. Next implement M7 explicit friendly/protection/diplomacy foundations required by cross-player field supply and legal interception; retain M6 acceptance open until those integrate. M7–M10 remain required. Do not treat this local finite preview as full release acceptance.
+
+
+## Friendly recipient integration (2026-12-02, source-only v22)
+
+Foreign recipients now require actual exact-mission/supplier-city consent at
+quote, dispatch and physical meeting. Source HTTP permission commands/read lists
+and minimal recipient discovery are authenticated and party-scoped. Accepted
+couriers retain immutable original permit provenance through migration0028.
+Revoke prevents handover and cargo returns physically; renewed explicit consent
+can authorize the fixed meeting without changing original provenance. A late
+revoke never reverses completed transfer. Existing v21/own-army behavior remains.
+
+Boundary tests prove actual ordinary-player HTTP handover/return, revoke/renew,
+private lists, strict auth/input, stale quote rejection without debit/deployment,
+conserved cargo and immutable/native FK provenance. Explicit source/army/nearby
+city/shortage fixtures are not normal paid foreign or browser acceptance. Source
+v22 remains unselectable until PL/EN UI and actual normal paid two-party/browser
+acceptance. Protected interception and complete M7 permissions/diplomacy remain
+required; full M6/1.0 is not accepted. Exact executed suites/results are in PROGRESS.

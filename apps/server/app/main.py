@@ -21,6 +21,7 @@ from app.research.routes import router as research_router
 from app.commanders.routes import router as commanders_router
 from app.market.routes import router as market_router
 from app.logistics.routes import router as logistics_router
+from app.diplomacy.routes import router as diplomacy_router
 
 app = FastAPI(title="IRONWINTER", version="0.1.0")
 app.include_router(worlds_router)
@@ -32,6 +33,7 @@ app.include_router(research_router)
 app.include_router(commanders_router)
 app.include_router(market_router)
 app.include_router(logistics_router)
+app.include_router(diplomacy_router)
 hasher = PasswordHasher()
 dummy_hash = hasher.hash(secrets.token_urlsafe(32))
 

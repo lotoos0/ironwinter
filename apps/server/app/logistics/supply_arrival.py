@@ -2,7 +2,9 @@
 from sqlalchemy.orm import Session
 
 from app.commanders.loot_persistence import carried_bulk
+from app.cities.models import City
 from app.content import Catalog
+from app.diplomacy import supply_permissions
 from app.economy.engine import FACTOR, INVENTORY_DENOMINATOR as Q, ceil_div
 from app.exploration.mission_queue import decode
 from app.exploration.mission_stock import save_stock, stock_state
@@ -37,10 +39,12 @@ def arrive(db: Session, world: World, catalog: Catalog, courier: Mission) -> Non
         raise RuntimeError('Field courier attempted to repeat its handover')
     now = courier.settled_us
     target = db.get(Mission, row.recipient_id)
+    supplier = db.get(City, courier.city_id)
     if (target is None or now != row.meeting_us or target.status == 'completed'
             or target.settled_us != now or target.step != row.recipient_step
             or (target.world_id, target.city_id, target.account_id, target.catalog_id) != (
-                world.id, courier.city_id, courier.account_id, world.catalog_id)
+                world.id, row.recipient_city_id, row.recipient_account_id, world.catalog_id)
+            or supplier is None or not supply_permissions.allowed(db, world, target, supplier)
             or target.recall_requested_us is not None
             or (target.return_plan_hash or target.plan_hash) != row.recipient_plan_hash):
         close(db, world, courier, 'missed')

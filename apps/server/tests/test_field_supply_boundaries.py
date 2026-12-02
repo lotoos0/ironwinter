@@ -127,8 +127,12 @@ def test_database_foreign_keys_reject_cross_world_supply_links(wrong_link):
                 values = {column.name: copy.deepcopy(getattr(original, column.name))
                     for column in SupplyDelivery.__table__.columns}
                 values.update(mission_id=clone.id, recipient_id=other_target, recipient_city_id=other_cid)
+                # Preserve the same-owner/no-permit invariant so this fixture
+                # reaches the intended native mission FK, not the scope CHECK.
+                values['recipient_city_id'] = cid
                 if wrong_link == 'courier':
                     values['world_id'] = other_wid
+                    values['city_id'] = values['recipient_city_id'] = other_cid
                 db.add(SupplyDelivery(**values))
                 db.flush()
         assert rejected.value.orig.sqlstate == '23503'

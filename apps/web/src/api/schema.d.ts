@@ -1094,6 +1094,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/worlds/{world_id}/supply/permissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Supply Permissions */
+        get: operations["supply_permissions_api_v1_worlds__world_id__supply_permissions_get"];
+        put?: never;
+        /** Set Supply Permission */
+        post: operations["set_supply_permission_api_v1_worlds__world_id__supply_permissions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worlds/{world_id}/supply/recipients": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Supply Recipients */
+        get: operations["supply_recipients_api_v1_worlds__world_id__supply_recipients_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health/live": {
         parameters: {
             query?: never;
@@ -3409,6 +3444,23 @@ export interface components {
             /** Allowed */
             allowed: boolean;
         };
+        /** SetSupplyPermission */
+        SetSupplyPermission: {
+            /** Expected Revision */
+            expected_revision?: number | null;
+            /**
+             * Recipient Id
+             * Format: uuid
+             */
+            recipient_id: string;
+            /**
+             * Beneficiary City Id
+             * Format: uuid
+             */
+            beneficiary_city_id: string;
+            /** Allowed */
+            allowed: boolean;
+        };
         /** Side */
         Side: {
             /** Stacks */
@@ -3551,6 +3603,35 @@ export interface components {
             /** Technology */
             technology: string;
         };
+        /** SupplyPermissionView */
+        SupplyPermissionView: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Recipient Id
+             * Format: uuid
+             */
+            recipient_id: string;
+            /**
+             * Owner City Id
+             * Format: uuid
+             */
+            owner_city_id: string;
+            /**
+             * Beneficiary City Id
+             * Format: uuid
+             */
+            beneficiary_city_id: string;
+            /** Allowed */
+            allowed: boolean;
+            /** Issued Us */
+            issued_us: number;
+            /** Revision */
+            revision: number;
+        };
         /** SupplyQuote */
         SupplyQuote: {
             /**
@@ -3587,6 +3668,21 @@ export interface components {
             goods_milli: {
                 [key: string]: number;
             };
+        };
+        /** SupplyRecipientView */
+        SupplyRecipientView: {
+            /**
+             * Recipient Id
+             * Format: uuid
+             */
+            recipient_id: string;
+            /**
+             * Owner City Id
+             * Format: uuid
+             */
+            owner_city_id: string;
+            /** Owner City Name */
+            owner_city_name: string;
         };
         /** SurvivalCommand */
         SurvivalCommand: {
@@ -6282,6 +6378,112 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CommandResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    supply_permissions_api_v1_worlds__world_id__supply_permissions_get: {
+        parameters: {
+            query?: {
+                direction?: "incoming" | "outgoing";
+                offset?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplyPermissionView"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_supply_permission_api_v1_worlds__world_id__supply_permissions_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetSupplyPermission"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    supply_recipients_api_v1_worlds__world_id__supply_recipients_get: {
+        parameters: {
+            query?: {
+                offset?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplyRecipientView"][];
                 };
             };
             /** @description Validation Error */

@@ -92,3 +92,28 @@ physical handover revalidation, authenticated consent API/minimal recipient
 sharing and complete PL/EN journeys before source selector activation. The prior
 kernel-only no-schema statement above describes the earlier slice; this section
 records its additive schema/service successor. All remaining M7 gates stand.
+
+
+## Consent-aware foreign supply and HTTP integration (2026-12-02)
+
+Authenticated GET/POST supply/permissions and GET supply/recipients reuse the
+normal session/Origin/CSRF/idempotency/revision/world transaction. Current exact
+mission/supplier consent gates foreign quote/dispatch and actual physical
+handover. SQL filters/paginates prospective recipients without fetching private
+armies/routes; only granted mission ID and owner city ID/name are shared.
+Migration0028 stores immutable original permit provenance under a scoped FK.
+
+Ordinary-account HTTP/worker boundary fixtures prove real foreign handover,
+revoke-before-meeting with physical return, explicit renewal with original
+provenance retained, irrevocable completed transfer, denied stale dispatch after
+revocation, exactly retried commands after revoke, private lists, auth/CSRF/origin
+and strict input denial, and native provenance FK/immutable trigger. These are
+explicit synthetic army/nearby-source/shortage boundaries, not normal paid
+foreign recruitment, natural city placement, browser or selector acceptance.
+The existing normal paid own-army/new-worker path is separately regression-tested.
+
+Main remains0026; retained test and fresh isolated schemas are0028. No content or
+GM/default selector promotion and no public hostile endpoint. Required next:
+complete PL/EN consent/foreign delivery UI and normal paid two-player/browser
+acceptance, then continue all preserved M7 requirements. Earlier same-owner-only
+source notes describe previous slices; this section records their successor.

@@ -34,6 +34,12 @@ class SupplyPermissionView(BaseModel):
     revision: int
 
 
+class SupplyRecipientView(BaseModel):
+    recipient_id: UUID
+    owner_city_id: UUID
+    owner_city_name: str
+
+
 def current(db: Session, world: World, *, owner: UUID | None = None,
             beneficiary: UUID | None = None) -> list[SupplyPermit]:
     query = select(SupplyPermit).where(SupplyPermit.world_id == world.id)
@@ -52,13 +58,19 @@ def allowed(db: Session, world: World, target: Mission, supplier: City) -> bool:
         return False
     if (target.city_id, target.account_id) == (supplier.id, supplier.account_id):
         return True
+    return grant(db, world, target, supplier) is not None
+
+
+def grant(db: Session, world: World, target: Mission, supplier: City) -> SupplyPermit | None:
+    if target.world_id != world.id or supplier.world_id != world.id or target.catalog_id != world.catalog_id:
+        return None
     catalog = world_catalog(db, world)
     if catalog.field_supply is None or catalog.field_supply.friendly is None:
-        return False
+        return None
     row = db.scalar(select(SupplyPermit).where(SupplyPermit.world_id == world.id,
         SupplyPermit.recipient_id == target.id, SupplyPermit.beneficiary_city_id == supplier.id)
         .order_by(SupplyPermit.revision.desc()).limit(1))
-    return row is not None and row.allowed
+    return row if row is not None and row.allowed else None
 
 
 def set_permission(db: Session, world: World, account_id: UUID, key: UUID,
@@ -124,3 +136,25 @@ def overview(db: Session, world: World, account_id: UUID, direction: Literal['in
     return [SupplyPermissionView(id=p.id, recipient_id=p.recipient_id, owner_city_id=p.owner_city_id,
         beneficiary_city_id=p.beneficiary_city_id, allowed=p.allowed, issued_us=p.issued_us,
         revision=p.revision) for p in rows[offset:offset+limit]]
+
+
+def recipients(db: Session, world: World, account_id: UUID, offset: int = 0,
+               limit: int = 25) -> list[SupplyRecipientView]:
+    # Filtering precedes pagination: revoked/completed/recalling permissions
+    # never turn into arbitrary mission lookup or fresh private intelligence.
+    member(db, world.id, account_id)
+    supplier = own_city(db, world.id, account_id)
+    catalog = world_catalog(db, world)
+    if catalog.field_supply is None or catalog.field_supply.friendly is None:
+        raise HTTPException(409, 'friendly_supply_not_active')
+    if not 0 <= offset <= 100000 or not 1 <= limit <= 50:
+        raise ValueError('Invalid supply recipient page')
+    latest = select(SupplyPermit.recipient_id, SupplyPermit.allowed, SupplyPermit.revision).where(
+        SupplyPermit.world_id == world.id, SupplyPermit.beneficiary_city_id == supplier.id).distinct(
+            SupplyPermit.recipient_id).order_by(SupplyPermit.recipient_id, SupplyPermit.revision.desc()).subquery()
+    rows = db.execute(select(Mission.id, City.id, City.name).select_from(latest)
+        .join(Mission, Mission.id == latest.c.recipient_id).join(City, City.id == Mission.city_id)
+        .where(latest.c.allowed.is_(True), Mission.world_id == world.id, Mission.catalog_id == world.catalog_id,
+            Mission.status != 'completed', Mission.recall_requested_us.is_(None))
+        .order_by(latest.c.revision.desc()).offset(offset).limit(limit))
+    return [SupplyRecipientView(recipient_id=mid, owner_city_id=cid, owner_city_name=name) for mid, cid, name in rows]

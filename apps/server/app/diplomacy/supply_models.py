@@ -16,6 +16,7 @@ class SupplyPermit(Base):
         ForeignKeyConstraint(['world_id', 'beneficiary_city_id', 'beneficiary_account_id'],
             ['cities.world_id', 'cities.id', 'cities.account_id']),
         UniqueConstraint('world_id', 'revision', name='uq_supply_permit_revision'),
+        UniqueConstraint('world_id', 'id', 'recipient_id', 'beneficiary_city_id', name='uq_supply_permit_target'),
         CheckConstraint("recipient_kind<>'field_supply' AND owner_city_id<>beneficiary_city_id "
             'AND owner_account_id<>beneficiary_account_id AND issued_us>=0 AND revision>=0',
             name='supply_permit_scope'),
