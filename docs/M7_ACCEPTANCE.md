@@ -282,3 +282,18 @@ Explicit new-world selector/operator/retained-binding gates remain pending;
 main remains0028 and v24 unselectable. Recovery qualification/physical hostility,
 protected interception and all alliance/chat/moderation gates remain required.
 Full M6/M7/1.0 remain incomplete.
+
+## Explicit diplomacy preview activation (2026-12-06)
+
+GM/API/local operator CLI can now select diplomacy-1/v24 for new worlds after
+paid acquisition/worker-restart/two-session/recovery gates. Default-cap tests use
+actual selection; only isolated reduced-quota tests override policy. New tests
+prove x1/x5/x10 exact joining protection, real CLI x10, one audited idempotent
+creation, ordinary-player world/time denial, unchanged default and every retained
+world binding. Shared paid/HTTP/protection/policy/courier activation suite53passes.
+
+Backed-up compatible local main0028→0030 and real built PL/EN GM creation/join
+pass. All29older bindings remain identical; exactly one audited development x5
+preview added. No legacy protection backfill. Full M6/M7 remain incomplete;
+qualifying recovery, actual dispatch/arrival physical hostility/interception and
+alliance/chat/moderation gates remain required. See PROGRESS.md for exact evidence.

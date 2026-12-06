@@ -1,0 +1,75 @@
+"""Explicit political preview: no combat activation, old bindings/default intact."""
+import json
+import subprocess
+import sys
+from uuid import UUID, uuid4
+
+import pytest
+from sqlalchemy import func, select
+
+from app.admin.models import AdminAudit
+from app.content import catalog_id, load_catalog
+from app.database import sessions
+from app.diplomacy.protection_models import ProtectionAnchor
+from app.worlds.models import World
+from tests.test_city import admin_command, command, player
+
+DIPLOMACY = 'c509fbcd8650dbaed1c1a0cc68ae2ff30fee74df231e623942bc6b9a72603f3a'
+DEFAULT = '9918fb2752e4b0f5bbb761c330a4555cb20a6bfa7db2d3931da3c2494da4f9dc'
+HOUR_US = 3600 * 1000000
+
+
+@pytest.mark.parametrize('speed', [1, 5, 10])
+def test_actual_diplomacy_selection_join_protection_and_all_retained_worlds(speed):
+    assert catalog_id(load_catalog('diplomacy-1')) == DIPLOMACY
+    with sessions() as db:
+        retained = dict(db.execute(select(World.id, World.catalog_id)).all())
+    with player(admin=True) as operator, player() as ordinary:
+        body = {'name': 'Explicit diplomatic preview', 'mode': 'public', 'speed': speed,
+                'ruleset': 'diplomacy-1', 'reason': 'Verify actual political preview activation'}
+        assert admin_command(ordinary, '/worlds', body).status_code == 403
+        key = uuid4()
+        created = admin_command(operator, '/worlds', body, key)
+        assert created.status_code == 201, created.text
+        assert admin_command(operator, '/worlds', body, key).json() == created.json()
+        wid = UUID(created.json()['world_id'])
+        joined = command(ordinary, f'/{wid}/join', {'city_name': 'Ordinary Diplomatic City', 'faction': 'foundry'})
+        assert joined.status_code == 200, joined.text
+        city = ordinary.get(f'/api/v1/worlds/{wid}/city').json()
+        assert city['diplomacy_available'] and city['clock']['speed'] == speed
+        assert city['diplomacy_rules'] == load_catalog('diplomacy-1').diplomacy.model_dump()
+        assert city['field_supply_available'] and city['rail_available']
+        protection = ordinary.get(f'/api/v1/worlds/{wid}/diplomacy/protection').json()
+        assert protection['kind'] == 'beginner' and protection['forfeited_us'] is None
+        assert 71 * HOUR_US < protection['remaining_real_us'] <= 72 * HOUR_US
+        assert ordinary.get(f'/api/v1/worlds/{wid}/diplomacy/relations').json() == []
+        assert ordinary.get(f'/api/v1/worlds/{wid}/missions').json() == []
+        assert admin_command(ordinary, f'/worlds/{wid}/advance',
+            {'seconds': 1, 'reason': 'Forbidden ordinary player time control'}).status_code == 403
+        # Intermediate source-only policy is not accidentally made selectable.
+        assert admin_command(operator, '/worlds', {**body, 'ruleset': 'protection-1'}).status_code == 422
+        default = operator.post('/api/v1/admin/worlds', json={'name': 'Retained M5 default',
+            'reason': 'Verify political preview preserves default'}, headers={'Idempotency-Key': str(uuid4())})
+        assert default.status_code == 201, default.text
+        with sessions() as db:
+            assert db.get(World, wid).catalog_id == DIPLOMACY
+            assert db.get(World, UUID(default.json()['world_id'])).catalog_id == DEFAULT
+            assert all(db.get(World, identifier).catalog_id == binding for identifier, binding in retained.items())
+            anchor = db.get(ProtectionAnchor, (wid, UUID(city['id'])))
+            assert anchor.beginner_until_us - anchor.started_us == 72 * HOUR_US * speed
+            assert db.scalar(select(func.count()).select_from(AdminAudit).where(
+                AdminAudit.world_id == wid, AdminAudit.action == 'world_created')) == 1
+
+
+def test_actual_cli_selects_diplomacy_for_fixed_speed_development_world():
+    with player(admin=True) as operator:
+        email = operator.get('/api/v1/auth/session').json()['email']
+        result = subprocess.run([sys.executable, '-m', 'app.admin.bootstrap', 'create-world', '--actor', email,
+            '--name', 'Explicit CLI diplomatic preview', '--ruleset', 'diplomacy-1', '--speed', '10',
+            '--mode', 'development', '--reason', 'Verify actual political operator selection'],
+            capture_output=True, text=True, check=True)
+        receipt = json.loads(result.stdout)
+        assert receipt['clock']['speed'] == 10
+        with sessions() as db:
+            world = db.get(World, UUID(receipt['world_id']))
+            assert world.mode == 'development' and world.catalog_id == DIPLOMACY

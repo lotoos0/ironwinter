@@ -1,7 +1,7 @@
-"""Authored paid scouts unlock real diplomacy; only source/clock fixtures apply.
+"""Authored paid scouts unlock real diplomacy; only clock fixtures apply.
 
-No observation, unit, stock, city-position or research grants. The source v24
-selector is deliberately still gated; setup injects that exact authored catalog.
+No observation, unit, stock, city-position, catalog or research grants. Actual
+operator API selection binds the authored diplomacy-1 snapshot.
 """
 import json
 import subprocess

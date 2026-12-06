@@ -1326,7 +1326,8 @@
         "warHelp": "War forfeits your protection and cancels pending proposals with this city. It does not remove the other city’s protection or send an army.",
         "warConfirm": "Declare war on {{name}}? Your protection is forfeited immediately. Their protection remains. Pending proposals between you are cancelled. No army is dispatched.",
         "confirm": "{{action}} — {{name}} — {{terms}}?",
-        "loadError": "Diplomacy could not be loaded. You can still use the other screens. Reload the game to retry."
+        "loadError": "Diplomacy could not be loaded. You can still use the other screens. Reload the game to retry.",
+        "preview": "Treaties and beginner protection (preview)"
       },
       "diplomaticRelations": {
         "neutral": "Neutral / peace",
@@ -2673,7 +2674,8 @@
         "warHelp": "Wojna odbiera twoją ochronę i anuluje oczekujące propozycje wobec tego miasta. Nie znosi ochrony drugiego miasta i nie wysyła armii.",
         "warConfirm": "Wypowiedzieć wojnę miastu {{name}}? Natychmiast utracisz ochronę. Jego ochrona pozostaje. Wzajemne oczekujące propozycje zostaną anulowane. Armia nie zostanie wysłana.",
         "confirm": "{{action}} — {{name}} — {{terms}}?",
-        "loadError": "Nie udało się wczytać dyplomacji. Pozostałe ekrany są dostępne. Wczytaj grę ponownie, aby spróbować jeszcze raz."
+        "loadError": "Nie udało się wczytać dyplomacji. Pozostałe ekrany są dostępne. Wczytaj grę ponownie, aby spróbować jeszcze raz.",
+        "preview": "Traktaty i ochrona początkujących (podgląd)"
       },
       "diplomaticRelations": {
         "neutral": "Neutralność / pokój",
