@@ -260,3 +260,25 @@ operator/new-world selector activation remain pending. Full combat recovery,
 physical hostile mission consequences/protected interception, alliances,
 chat/moderation and all other M7 gates remain required. Main stays0028, source
 v24 remains unselectable; no catalog/default promotion or full M7 acceptance.
+
+## Paid diplomatic contact acquisition and recovery (2026-12-06)
+
+Normal ordinary-player HTTP progression now pays authored city/barracks/recruitment
+costs and scouts both natural city positions; actual worker subprocesses complete
+and return both armies and persist remembered observations. Unknown diplomacy
+fails before scouting; discovered contacts unlock the real bilateral lifecycle,
+including exact retry, NAP war blocking, actor forfeiture and peace persistence.
+Source/clock fixtures remain explicit; no stock/unit/observation/position grants.
+New paid test plus existing API/protection/policy suites:45passed67.03s.
+
+Actual two-session PL/EN browser on that paid world proposes/accepts trade,
+verifies mobile/no-overflow and continuing protection semantics. Permanent lazy
+module recovery now passes alongside existing failed-detail retry. Independent
+SQL verifies authored v24 binding, paid ledger, two completed scouts and exact
+immutable relation revisions. See PROGRESS.md for IDs and commands.
+
+This supersedes the pending normal paid acquisition/module recovery items above.
+Explicit new-world selector/operator/retained-binding gates remain pending;
+main remains0028 and v24 unselectable. Recovery qualification/physical hostility,
+protected interception and all alliance/chat/moderation gates remain required.
+Full M6/M7/1.0 remain incomplete.
