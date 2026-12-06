@@ -15,3 +15,10 @@ class DiplomacyRules(BaseModel):
     model_config = ConfigDict(extra='forbid', frozen=True, strict=True)
     algorithm: Literal['diplomacy-1']
     maximum_pending_proposals: int = Field(ge=1, le=100)
+
+
+class RecoveryRules(BaseModel):
+    model_config = ConfigDict(extra='forbid', frozen=True, strict=True)
+    algorithm: Literal['recovery-1']
+    minimum_lost_hp_permille: int = Field(ge=1, le=1000)
+    minimum_lost_manpower: int = Field(ge=1, le=1000000)

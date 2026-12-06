@@ -297,3 +297,20 @@ pass. All29older bindings remain identical; exactly one audited development x5
 preview added. No legacy protection backfill. Full M6/M7 remain incomplete;
 qualifying recovery, actual dispatch/arrival physical hostility/interception and
 alliance/chat/moderation gates remain required. See PROGRESS.md for exact evidence.
+
+## Heavy city-defeat qualification policy (2026-12-06, not activated)
+
+app/diplomacy/recovery.py derives integer HP/manpower loss from a matching frozen
+snapshot and resolver result. Strict recovery-1 rules support provisional500permille
+troop HP loss plus10killed manpower, lost defending garrison only. Real wounded
+starting HP is the denominator; buildings do not count as troops. Development,
+expedition/field, victory/draw and small sacrifices are ineligible. Context labels
+for future PvP do not implement a player attack, target lookup or combat dispatch.
+
+32new cases include actual deterministic simulated defeat and explicit synthetic
+threshold boundaries, malformed/foreign/healing survivor rejection and result/
+content identity. Shared combat/hostility/actual NPC raid regression77passes.
+This policy creates no event or protection window and is bound to no active
+catalog. Next persist scoped actual-battle recovery receipts and ordered accepted
+hostility/war consequences, prove atomic interruption/retry and private status,
+then actual dispatch/arrival interception/PvP with UI and all remaining M7 gates.
