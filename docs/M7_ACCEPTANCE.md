@@ -341,3 +341,21 @@ single-receipt SQL and stable DOM/no-overflow evidence. This verifies actual
 receipt/status/display, not normal paid heavy-defense acquisition or physical
 PvP. That acquisition, repeated natural grants/activation and legal PvP remain
 pending. Exact commands, earlier fixture failures and cleanup are in PROGRESS.md.
+
+## Paid natural NPC defense boundary (2026-12-06)
+
+Normal ordinary-player progression now pays authored city/industry/barracks and
+20Frost Riflemen, waits for actual warning/departure/arrival and defends against
+the naturally grown raider camp. Only exact source selection/seed/test clock are
+fixtures; troops/resources/population/morale/raid strength/results are untouched.
+Actual stage4 camp sends2soldiers; this paid defense wins with20survivors, normal
+100%morale/supply and no killed manpower. No recovery receipt is created, including
+after independent worker/replay. This is a real negative eligibility gate, not a
+positive heavy-defeat acquisition claim.41shared paid/persistence/policy tests pass.
+
+Actual ordinary-player EN report/replay and PL no-protection mobile screens pass;
+independent SQL proves paid recruitment/no administrator grant and no duplicate
+battle effect. The small authored raid does not justify reducing the heavy-loss
+threshold or fabricating a large arrival. Prioritize actual protected PvP and
+owned encounter recording next to close the positive heavy-defeat path. Do not
+activate v25 or mark full recovery/M6/M7 accepted from this bounded evidence.
