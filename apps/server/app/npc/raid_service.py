@@ -112,6 +112,7 @@ def apply_raid_event(db: Session, world: World, city: City, catalog: Catalog, ra
     if (raid.world_id,raid.city_id,raid.account_id)!=(world.id,city.id,city.account_id) or raid.phase=="completed":
         raise RuntimeError("Invalid raid event")
     raid.changed_us = raid.due_us
+    arriving = raid.phase == 'outbound'
     if raid.phase=="watching":
         camp = select_source(db,world,city,catalog)
         if camp is None:
@@ -132,5 +133,11 @@ def apply_raid_event(db: Session, world: World, city: City, catalog: Catalog, ra
         consume_return(catalog,raid)
         return_to_camp(db,world,city,catalog,raid)
     clock.revision += 1
+    if arriving and raid.battle_id is not None and catalog.recovery is not None:
+        from app.combat.models import Battle
+        from app.diplomacy.recovery_service import record
+        battle = db.get(Battle, raid.battle_id)
+        assert battle is not None
+        record(db, world, city, catalog, battle, clock.revision)
     notify(db,city,clock,"npc_raid_changed",raid.id)
     db.flush()

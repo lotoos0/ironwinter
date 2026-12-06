@@ -314,3 +314,30 @@ This policy creates no event or protection window and is bound to no active
 catalog. Next persist scoped actual-battle recovery receipts and ordered accepted
 hostility/war consequences, prove atomic interruption/retry and private status,
 then actual dispatch/arrival interception/PvP with UI and all remaining M7 gates.
+
+## Durable source city-raid recovery (2026-12-06)
+
+Source recovery-1/v25 and migration0031 bind actual owned city-raid battle/round
+integrity, immutable receipt, current event revision and actual loss evidence.
+The receipt is created inside raid settlement after the existing event revision
+advances. Failure after receipt rolls back battle/casualties/loot/history together;
+retry/restarted worker cannot extend or duplicate the grant. New-policy projection
+preserves permanent beginner forfeiture, grants24real-hour scaled recovery and
+uses world revisions to apply a later same-time war. Peace does not resurrect
+forfeited recovery. Older snapshots keep their original projection and no grant.
+
+Private status and PL/EN display distinguish recovery; there is no player write
+route. Tests explicitly inject source/strength/population/morale/clock/discovery
+boundaries. They prove real resolver/raid/receipt/replay/transaction semantics,
+not normal paid heavy-defeat acquisition or PvP. Main remains0030; v25 selection
+and full physical hostility, recovery loot/capture consequences, alliances/chat/
+moderation and all other M6/M7 gates remain open. See PROGRESS.md for verification.
+
+Source recovery verification:8actual integration cases pass, plus87shared raid/
+protection/diplomacy/policy/activation cases. Retained/fresh test migrations/checks
+pass on0031; main remains0030. Actual ordinary-player PL/EN mobile view on a
+labelled arrival fixture reads recovery and24real hours atx5, with independent
+single-receipt SQL and stable DOM/no-overflow evidence. This verifies actual
+receipt/status/display, not normal paid heavy-defense acquisition or physical
+PvP. That acquisition, repeated natural grants/activation and legal PvP remain
+pending. Exact commands, earlier fixture failures and cleanup are in PROGRESS.md.

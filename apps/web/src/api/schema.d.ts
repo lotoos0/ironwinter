@@ -3143,7 +3143,7 @@ export interface components {
             /** Available */
             available: boolean;
             /** Kind */
-            kind?: "beginner" | null;
+            kind?: ("beginner" | "recovery") | null;
             /** Until Us */
             until_us?: number | null;
             /**

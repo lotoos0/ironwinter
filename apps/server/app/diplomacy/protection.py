@@ -4,13 +4,13 @@ from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.cities.models import City
 from app.content import Catalog
 from app.diplomacy.hostility import Party, Protection, protection_end, timestamp
-from app.diplomacy.protection_models import ProtectionAnchor
+from app.diplomacy.protection_models import BattleRecovery, ProtectionAnchor
 from app.diplomacy.models import RelationEvent
 from app.simulation.clock import game_time
 from app.worlds.models import World, WorldClock
@@ -18,7 +18,7 @@ from app.worlds.models import World, WorldClock
 
 class ProtectionView(BaseModel):
     available: bool
-    kind: Literal['beginner'] | None = None
+    kind: Literal['beginner', 'recovery'] | None = None
     until_us: int | None = None
     remaining_real_us: int = 0
     forfeited_us: int | None = None
@@ -45,6 +45,18 @@ def party(db: Session, world: World, city: City, catalog: Catalog) -> Party:
     row = db.get(ProtectionAnchor, (world.id, city.id))
     if row is None or (row.account_id, row.catalog_id) != (city.account_id, world.catalog_id):
         raise RuntimeError('Enabled city has no correctly scoped protection anchor')
+    if catalog.recovery is not None:
+        # World revisions order same-time battle/command boundaries. Permanent
+        # beginner forfeiture survives recovery; a later war cancels older grants.
+        war = db.scalar(select(RelationEvent).where(RelationEvent.world_id == world.id,
+            RelationEvent.actor_city_id == city.id, RelationEvent.action == 'declare_war')
+            .order_by(RelationEvent.world_revision.desc()).limit(1))
+        recovery_end = db.scalar(select(func.max(BattleRecovery.until_us)).where(
+            BattleRecovery.world_id == world.id, BattleRecovery.city_id == city.id,
+            BattleRecovery.world_revision > (war.world_revision if war else 0))) or 0
+        return Party(world.id, city.id, city.account_id, Protection(
+            0 if war else row.beginner_until_us, recovery_end,
+            forfeited_us=war.issued_us if war and not recovery_end else None))
     forfeited = None
     if catalog.diplomacy is not None:
         forfeited = db.scalar(select(RelationEvent.issued_us).where(RelationEvent.world_id == world.id,
@@ -64,7 +76,9 @@ def overview(db: Session, world: World, account_id: UUID) -> ProtectionView:
     clock = world_clock(db, world)
     state = party(db, world, city, catalog).protection
     now = game_time(clock, datetime.now(UTC))
-    remaining = max(0, state.beginner_until_us-now) if state.active(now) else 0
-    return ProtectionView(available=True, kind='beginner' if remaining else None,
-        until_us=state.beginner_until_us, remaining_real_us=(remaining+clock.speed-1)//clock.speed,
+    active = state.active(now)
+    until = state.recovery_until_us if active == 'recovery' else state.beginner_until_us
+    remaining = max(0, until-now) if active else 0
+    return ProtectionView(available=True, kind=active,
+        until_us=until, remaining_real_us=(remaining+clock.speed-1)//clock.speed,
         forfeited_us=state.forfeited_us)

@@ -1307,7 +1307,7 @@
         "protection": "Your protection",
         "protected": "Beginner protection: {{remaining}} real time remaining. Expiry at world time {{time}}.",
         "forfeited": "Protection forfeited at world time {{time}}. Making peace does not restore it.",
-        "expired": "No active beginner protection.",
+        "expired": "No active player protection.",
         "protectionHelp": "Declaring war forfeits your protection. The other city keeps any protection it has. Political declarations do not dispatch armies.",
         "selection": "Choose a city",
         "discovery": "Use a remembered city discovered through scouting, or respond to an existing diplomatic contact.",
@@ -1327,7 +1327,8 @@
         "warConfirm": "Declare war on {{name}}? Your protection is forfeited immediately. Their protection remains. Pending proposals between you are cancelled. No army is dispatched.",
         "confirm": "{{action}} — {{name}} — {{terms}}?",
         "loadError": "Diplomacy could not be loaded. You can still use the other screens. Reload the game to retry.",
-        "preview": "Treaties and beginner protection (preview)"
+        "preview": "Treaties and beginner protection (preview)",
+        "recoveryProtected": "Recovery protection: {{remaining}} real time remaining. Expiry at world time {{time}}."
       },
       "diplomaticRelations": {
         "neutral": "Neutral / peace",
@@ -2655,7 +2656,7 @@
         "protection": "Twoja ochrona",
         "protected": "Ochrona początkującego: pozostało {{remaining}} czasu rzeczywistego. Wygaśnięcie w czasie świata: {{time}}.",
         "forfeited": "Utracono ochronę w czasie świata {{time}}. Zawarcie pokoju jej nie przywraca.",
-        "expired": "Brak aktywnej ochrony początkującego.",
+        "expired": "Brak aktywnej ochrony gracza.",
         "protectionHelp": "Wypowiedzenie wojny odbiera twoją ochronę. Drugie miasto zachowuje swoją ochronę. Deklaracje polityczne nie wysyłają armii.",
         "selection": "Wybierz miasto",
         "discovery": "Wybierz zapamiętane miasto odkryte zwiadem lub odpowiedz na istniejący kontakt dyplomatyczny.",
@@ -2675,7 +2676,8 @@
         "warConfirm": "Wypowiedzieć wojnę miastu {{name}}? Natychmiast utracisz ochronę. Jego ochrona pozostaje. Wzajemne oczekujące propozycje zostaną anulowane. Armia nie zostanie wysłana.",
         "confirm": "{{action}} — {{name}} — {{terms}}?",
         "loadError": "Nie udało się wczytać dyplomacji. Pozostałe ekrany są dostępne. Wczytaj grę ponownie, aby spróbować jeszcze raz.",
-        "preview": "Traktaty i ochrona początkujących (podgląd)"
+        "preview": "Traktaty i ochrona początkujących (podgląd)",
+        "recoveryProtected": "Ochrona po porażce: pozostało {{remaining}} czasu rzeczywistego. Wygaśnięcie w czasie świata: {{time}}."
       },
       "diplomaticRelations": {
         "neutral": "Neutralność / pokój",

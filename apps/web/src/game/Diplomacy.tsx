@@ -55,7 +55,7 @@ export function Diplomacy({ city, identity, command, stale, refreshing }: {
       <ErrorNotice error={protection.error} retry={() => void protection.refetch()}/>
       {protection.isPending && <p role="status">{t('waiting')}</p>}
       {protection.data?.available && <>
-        {protection.data.kind === 'beginner' ? <p>{t('diplomacyUI.protected', {
+        {protection.data.kind ? <p>{t(protection.data.kind === 'recovery' ? 'diplomacyUI.recoveryProtected' : 'diplomacyUI.protected', {
           remaining: duration(protection.data.remaining_real_us), time: gameDate(protection.data.until_us!, i18n.language) })}</p>
           : protection.data.forfeited_us != null ? <p className="notice">{t('diplomacyUI.forfeited', {
             time: gameDate(protection.data.forfeited_us, i18n.language) })}</p> : <p>{t('diplomacyUI.expired')}</p>}

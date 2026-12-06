@@ -9433,7 +9433,10 @@
             "anyOf": [
               {
                 "type": "string",
-                "const": "beginner"
+                "enum": [
+                  "beginner",
+                  "recovery"
+                ]
               },
               {
                 "type": "null"

@@ -14,6 +14,7 @@ class Battle(Base):
         ForeignKeyConstraint(["world_id", "army_id", "city_id", "account_id"],
                              ["armies.world_id", "armies.id", "armies.city_id", "armies.account_id"]),
         UniqueConstraint("world_id", "id"),
+        UniqueConstraint('world_id', 'id', 'city_id', 'account_id', name='uq_battle_owner'),
         CheckConstraint("game_us >= 0 AND kind IN ('development','pve','raid')", name="battle_bounds"),
         Index("ix_battles_owner_time", "world_id", "account_id", "game_us", "id"),
     )

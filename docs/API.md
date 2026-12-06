@@ -93,3 +93,5 @@ own protection and authorized contacts/relations, then posts the existing treaty
 commands with expected_pair_revision and expected_revision through the normal
 idempotent command envelope. These controls do not authorize any physical attack. New worlds can explicitly
 select diplomacy-1 without changing retained worlds or the M5 default. See M7_ACCEPTANCE.md for remaining gates.
+
+Source recovery integration (2026-12-06): ProtectionView.kind additionally accepts recovery when immutable recovery-1 policy is enabled and an actual qualifying owned city-raid receipt remains after the latest accepted war. until_us then names recovery expiry; remaining_real_us already accounts for fixed server speed and must not be divided again by clients. Endpoint remains own-member read-only; there is no player recovery/loss submission endpoint. Source v25 is not selectable in world creation. A later war forfeits recovery even at the same simulation timestamp because authoritative world revisions order events; peace does not renew either window. Old snapshots retain beginner-only behavior. PL/EN UI distinguishes recovery from beginner protection.
