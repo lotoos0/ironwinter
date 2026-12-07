@@ -71,7 +71,7 @@ function AttackHistory({ city, identity, direction, onReport }: {
       <p>{t('cityAttackUI.planned', { time: gameDate(row.scheduled_arrival_us, i18n.language) })}</p>
       <p>{t(`cityAttackOutcomes.${row.outcome || 'pending'}`)}</p>
       {row.battle_id && <button className="secondary" disabled={query.isError || query.isFetching}
-        onClick={() => onReport(row.battle_id!)}>{t('raidUI.report')}</button>}
+        onClick={() => onReport(row.battle_id!)}>{t('expeditionUI.report')}</button>}
     </article>)}
     <Pagination offset={offset} count={query.data?.length || 0} size={25} onChange={setOffset}/>
   </section>;
