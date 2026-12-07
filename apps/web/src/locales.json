@@ -1370,7 +1370,8 @@
         "outgoing": "Your city attacks",
         "incoming": "Incoming city attacks",
         "empty": "No city attack orders on this page.",
-        "planned": "Planned arrival: {{time}}."
+        "planned": "Planned arrival: {{time}}.",
+        "preview": "City combat and defeat recovery preview"
       },
       "cityAttackOutcomes": {
         "pending": "The order is travelling; no arrival outcome is settled.",
@@ -2752,7 +2753,8 @@
         "outgoing": "Twoje ataki na miasta",
         "incoming": "Nadchodzące ataki na miasta",
         "empty": "Na tej stronie nie ma rozkazów ataku na miasto.",
-        "planned": "Planowane przybycie: {{time}}."
+        "planned": "Planowane przybycie: {{time}}.",
+        "preview": "Podgląd walk o miasta i ochrony po porażce"
       },
       "cityAttackOutcomes": {
         "pending": "Rozkaz jest w podróży; nie rozliczono jeszcze wyniku przybycia.",

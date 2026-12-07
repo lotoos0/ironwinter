@@ -21,15 +21,15 @@ from app.worlds.models import World, WorldClock
 from tests.test_city import admin_command, command, player
 
 
-def setup(operator, owner, peer, third=None, *, cap=16):
-    data = load_catalog('diplomacy-1').model_dump(exclude_unset=True)
+def setup(operator, owner, peer, third=None, *, cap=16, ruleset='diplomacy-1'):
+    data = load_catalog(ruleset).model_dump(exclude_unset=True)
     data['diplomacy']['maximum_pending_proposals'] = cap
     # Default authored policy uses actual API selection. Only quota boundaries
     # inject reduced limits; no source override is needed for normal gameplay.
     override = patch('app.worlds.service.load_catalog', return_value=Catalog.model_validate(data)) if cap != 16 else nullcontext()
     with override:
         response = admin_command(operator, '/worlds', {'name': 'Diplomacy source boundary', 'mode': 'public',
-            'ruleset': 'diplomacy-1', 'reason': 'Isolated diplomatic transaction acceptance'})
+            'ruleset': ruleset, 'reason': 'Isolated diplomatic transaction acceptance'})
     assert response.status_code == 201, response.text
     wid = UUID(response.json()['world_id'])
     with sessions.begin() as db:

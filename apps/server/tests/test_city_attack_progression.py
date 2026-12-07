@@ -1,4 +1,4 @@
-"""Paid PvP progression; only new-world source, seed and clock are fixtures.
+"""Paid PvP progression; only natural seed and clock are fixtures.
 
 No stock, units, population, morale, observations, positions, combat results or
 recovery grants. Both ordinary players pay authored costs and use real commands.
@@ -13,7 +13,6 @@ from sqlalchemy import func, select
 
 from app.cities.models import Ledger
 from app.combat.models import Battle
-from app.content import load_catalog
 from app.database import sessions
 from app.diplomacy.attack_models import CityAttack
 from app.diplomacy.protection_models import BattleRecovery
@@ -50,11 +49,9 @@ def new_worker_at(wid, timestamp):
 
 def test_paid_two_city_heavy_defeat_grants_recovery_and_returns_real_loot_after_restart():
     with player(admin=True) as operator, player() as attacker, player() as defender:
-        # V26 remains unselectable. Inject its unchanged authored source only
-        # at creation; no rule, price, protection or unit overrides.
-        with patch('app.worlds.service.load_catalog', return_value=load_catalog('city-combat-1')), \
-                patch('app.worlds.service.secrets.randbits', return_value=46):
-            wid, (a, d) = setup(operator, attacker, defender)
+        # Actual operator API selection; no source/rule/price/unit overrides.
+        with patch('app.worlds.service.secrets.randbits', return_value=46):
+            wid, (a, d) = setup(operator, attacker, defender, ruleset='city-combat-1')
         assert listing(attacker, wid, d).status_code == listing(defender, wid, a).status_code == 404
         for client in [attacker, defender]:
             build(client, wid, 0, 'generator')

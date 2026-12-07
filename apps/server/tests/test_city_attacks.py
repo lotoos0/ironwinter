@@ -1,10 +1,11 @@
-"""Actual PvP transport/settlement with explicit source/force/dispatch-sight fixtures.
+"""Actual PvP transport/settlement with explicit force/dispatch-sight fixtures.
 
 No battle outcomes, casualty numbers or carried loot are mocked. These boundary
 tests are not normal paid army/scouting or full PvP acceptance evidence.
 """
 import subprocess
 import sys
+from contextlib import nullcontext
 from concurrent.futures import ThreadPoolExecutor
 from unittest.mock import patch
 from uuid import UUID, uuid4
@@ -43,9 +44,10 @@ def prepared(operator, attacker, defender, third=None, *, cap=16):
         data = catalog.model_dump(exclude_unset=True)
         data['city_combat']['maximum_active_orders'] = cap
         catalog = Catalog.model_validate(data)
-    with patch('app.worlds.service.load_catalog', return_value=catalog), \
+    override = patch('app.worlds.service.load_catalog', return_value=catalog) if cap != 16 else nullcontext()
+    with override, \
             patch('app.worlds.service.secrets.randbits', return_value=46):
-        wid, ids = setup(operator, attacker, defender, third)
+        wid, ids = setup(operator, attacker, defender, third, ruleset='city-combat-1')
     a, d = ids[:2]
     discover(wid, attacker, d)
     discover(wid, defender, a)
@@ -365,8 +367,8 @@ def test_real_quota_native_mission_kind_cross_world_and_retained_catalog_gates()
 
 def admin_command_source_gate(operator):
     from tests.test_city import admin_command
-    return admin_command(operator, '/worlds', {'name': 'Unactivated city combat source',
-        'ruleset': 'city-combat-1', 'reason': 'Source policy must remain gated'})
+    return admin_command(operator, '/worlds', {'name': 'Unactivated intermediate recovery source',
+        'ruleset': 'recovery-1', 'reason': 'Intermediate source policy must remain gated'})
 
 
 def test_concurrent_pact_acceptance_and_hostile_dispatch_serialize_without_bypassing_treaty():

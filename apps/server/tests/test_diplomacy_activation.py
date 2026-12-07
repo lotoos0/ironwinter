@@ -1,4 +1,4 @@
-"""Explicit political preview: no combat activation, old bindings/default intact."""
+"""Explicit political/city-combat previews keep old bindings and default intact."""
 import json
 import subprocess
 import sys
@@ -15,18 +15,21 @@ from app.worlds.models import World
 from tests.test_city import admin_command, command, player
 
 DIPLOMACY = 'c509fbcd8650dbaed1c1a0cc68ae2ff30fee74df231e623942bc6b9a72603f3a'
+CITY_COMBAT = '0c6f0c19f8087c57048d0a63d1a9f23688cc983fbd378c5c86e188c6d9d24fd1'
 DEFAULT = '9918fb2752e4b0f5bbb761c330a4555cb20a6bfa7db2d3931da3c2494da4f9dc'
 HOUR_US = 3600 * 1000000
 
 
 @pytest.mark.parametrize('speed', [1, 5, 10])
-def test_actual_diplomacy_selection_join_protection_and_all_retained_worlds(speed):
-    assert catalog_id(load_catalog('diplomacy-1')) == DIPLOMACY
+@pytest.mark.parametrize('ruleset,binding,combat', [('diplomacy-1', DIPLOMACY, False),
+                                                ('city-combat-1', CITY_COMBAT, True)])
+def test_actual_diplomacy_selection_join_protection_and_all_retained_worlds(speed, ruleset, binding, combat):
+    assert catalog_id(load_catalog(ruleset)) == binding
     with sessions() as db:
         retained = dict(db.execute(select(World.id, World.catalog_id)).all())
     with player(admin=True) as operator, player() as ordinary:
         body = {'name': 'Explicit diplomatic preview', 'mode': 'public', 'speed': speed,
-                'ruleset': 'diplomacy-1', 'reason': 'Verify actual political preview activation'}
+                'ruleset': ruleset, 'reason': 'Verify actual explicit preview activation'}
         assert admin_command(ordinary, '/worlds', body).status_code == 403
         key = uuid4()
         created = admin_command(operator, '/worlds', body, key)
@@ -37,6 +40,8 @@ def test_actual_diplomacy_selection_join_protection_and_all_retained_worlds(spee
         assert joined.status_code == 200, joined.text
         city = ordinary.get(f'/api/v1/worlds/{wid}/city').json()
         assert city['diplomacy_available'] and city['clock']['speed'] == speed
+        assert city['city_combat_available'] is combat
+        assert city['city_combat_rules'] == (load_catalog(ruleset).city_combat.model_dump() if combat else None)
         assert city['diplomacy_rules'] == load_catalog('diplomacy-1').diplomacy.model_dump()
         assert city['field_supply_available'] and city['rail_available']
         protection = ordinary.get(f'/api/v1/worlds/{wid}/diplomacy/protection').json()
@@ -48,11 +53,12 @@ def test_actual_diplomacy_selection_join_protection_and_all_retained_worlds(spee
             {'seconds': 1, 'reason': 'Forbidden ordinary player time control'}).status_code == 403
         # Intermediate source-only policy is not accidentally made selectable.
         assert admin_command(operator, '/worlds', {**body, 'ruleset': 'protection-1'}).status_code == 422
+        assert admin_command(operator, '/worlds', {**body, 'ruleset': 'recovery-1'}).status_code == 422
         default = operator.post('/api/v1/admin/worlds', json={'name': 'Retained M5 default',
             'reason': 'Verify political preview preserves default'}, headers={'Idempotency-Key': str(uuid4())})
         assert default.status_code == 201, default.text
         with sessions() as db:
-            assert db.get(World, wid).catalog_id == DIPLOMACY
+            assert db.get(World, wid).catalog_id == binding
             assert db.get(World, UUID(default.json()['world_id'])).catalog_id == DEFAULT
             assert all(db.get(World, identifier).catalog_id == binding for identifier, binding in retained.items())
             anchor = db.get(ProtectionAnchor, (wid, UUID(city['id'])))
@@ -61,15 +67,16 @@ def test_actual_diplomacy_selection_join_protection_and_all_retained_worlds(spee
                 AdminAudit.world_id == wid, AdminAudit.action == 'world_created')) == 1
 
 
-def test_actual_cli_selects_diplomacy_for_fixed_speed_development_world():
+@pytest.mark.parametrize('ruleset,binding', [('diplomacy-1', DIPLOMACY), ('city-combat-1', CITY_COMBAT)])
+def test_actual_cli_selects_diplomacy_for_fixed_speed_development_world(ruleset, binding):
     with player(admin=True) as operator:
         email = operator.get('/api/v1/auth/session').json()['email']
         result = subprocess.run([sys.executable, '-m', 'app.admin.bootstrap', 'create-world', '--actor', email,
-            '--name', 'Explicit CLI diplomatic preview', '--ruleset', 'diplomacy-1', '--speed', '10',
+            '--name', 'Explicit CLI diplomatic preview', '--ruleset', ruleset, '--speed', '10',
             '--mode', 'development', '--reason', 'Verify actual political operator selection'],
             capture_output=True, text=True, check=True)
         receipt = json.loads(result.stdout)
         assert receipt['clock']['speed'] == 10
         with sessions() as db:
             world = db.get(World, UUID(receipt['world_id']))
-            assert world.mode == 'development' and world.catalog_id == DIPLOMACY
+            assert world.mode == 'development' and world.catalog_id == binding
