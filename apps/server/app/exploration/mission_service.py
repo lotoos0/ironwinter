@@ -132,6 +132,48 @@ def boss_claim_quote(db: Session, world: World, account_id: UUID, army_id: UUID,
     return result
 
 
+def launch(db: Session, world: World, city: City, catalog: Catalog, account_id: UUID,
+           army: Army, key: UUID, plan: TravelPlan, started: int, *, kind: str,
+           camp_id: UUID | None = None, boss_reward_id: UUID | None = None) -> Mission:
+    """Reserve a validated physical trip inside the caller's world transaction."""
+    if (kind not in {'scout', 'expedition', 'boss_claim', 'city_attack'}
+            or (army.world_id, army.city_id, army.account_id) != (world.id, city.id, account_id)
+            or army.status != 'stationed' or army.kind != 'field'
+            or (kind == 'city_attack' and catalog.city_combat is None)):
+        raise ValueError('Invalid owned physical mission launch')
+    # Release unused city military buffers before reserving the carried stock;
+    # civilian emergency allocations remain unavailable to this command.
+    army.status = "deployed"
+    db.flush()
+    state = replan_city(db, world, city, catalog)
+    assert state.plan is not None
+    civilian_target = state.plan.food_need * state.reserve_hours * state.speed * Q
+    protected_food = max(0, civilian_target - state.plan.buffers["food"].remaining)
+    balances = {r: db.get(Balance, (world.id, city.id, r)) for r in plan.costs}
+    if (state.stocks["food"] - protected_food < plan.costs["food"] * Q
+            or any(b is None or b.amount < plan.costs[r] for r, b in balances.items())):
+        raise HTTPException(409, "mission_insufficient_supplies")
+    mission_id = uuid5(world.id, kind+":" + str(account_id) + ":" + str(key))
+    for resource, cost in plan.costs.items():
+        balance = balances[resource]
+        assert balance is not None
+        balance.amount -= cost
+        if cost:
+            db.add(Ledger(world_id=world.id, city_id=city.id, resource=resource, delta=-cost,
+                reason="mission_supply_reservation", correlation_id=mission_id, game_us=started))
+    payload = plan_adapter.dump_python(plan, mode="json")
+    mission = Mission(id=mission_id, world_id=world.id, city_id=city.id, account_id=account_id, army_id=army.id,
+        catalog_id=world.catalog_id, kind=kind, status="outbound", started_us=started, settled_us=started,camp_id=camp_id,
+        due_us=started + plan.durations_us[0], step=0, plan=payload, plan_hash=fingerprint(payload),
+        supplies=initial_supplies(plan), returned={},boss_reward_id=boss_reward_id)
+    from app.logistics.routing import stamp
+    mission.operation = stamp(db, world, city, catalog, plan, mission.plan_hash, started)
+    db.add(mission)
+    db.flush()
+    replan_city(db, world, city, catalog)
+    return mission
+
+
 def dispatch(db: Session, world: World, account_id: UUID, key: UUID, body: DispatchScout | DispatchExpedition | DispatchBossClaim) -> CommandResult:
     city, catalog, now = prepare(db, world, account_id, body)
     camp=None
@@ -149,37 +191,9 @@ def dispatch(db: Session, world: World, account_id: UUID, key: UUID, body: Dispa
     if reward is not None and started+sum(plan.durations_us[:plan.turn_index])>=reward.expires_us:
         raise HTTPException(409,"boss_claim_too_late")
     army = own_army(db, city, body.army_id)
-    # Release unused city military buffers before reserving the carried stock;
-    # civilian emergency allocations remain unavailable to this command.
-    army.status = "deployed"
-    db.flush()
-    state = replan_city(db, world, city, catalog)
-    assert state.plan is not None
-    civilian_target = state.plan.food_need * state.reserve_hours * state.speed * Q
-    protected_food = max(0, civilian_target - state.plan.buffers["food"].remaining)
-    balances = {r: db.get(Balance, (world.id, city.id, r)) for r in plan.costs}
-    if (state.stocks["food"] - protected_food < plan.costs["food"] * Q
-            or any(b is None or b.amount < plan.costs[r] for r, b in balances.items())):
-        raise HTTPException(409, "mission_insufficient_supplies")
-    kind="boss_claim" if reward else "expedition" if camp else "scout"
-    mission_id = uuid5(world.id, kind+":" + str(account_id) + ":" + str(key))
-    for resource, cost in plan.costs.items():
-        balance = balances[resource]
-        assert balance is not None
-        balance.amount -= cost
-        if cost:
-            db.add(Ledger(world_id=world.id, city_id=city.id, resource=resource, delta=-cost,
-                reason="mission_supply_reservation", correlation_id=mission_id, game_us=started))
-    payload = plan_adapter.dump_python(plan, mode="json")
-    mission = Mission(id=mission_id, world_id=world.id, city_id=city.id, account_id=account_id, army_id=army.id,
-        catalog_id=world.catalog_id, kind=kind, status="outbound", started_us=started, settled_us=started,camp_id=camp.id if camp else None,
-        due_us=started + plan.durations_us[0], step=0, plan=payload, plan_hash=fingerprint(payload),
-        supplies=initial_supplies(plan), returned={},boss_reward_id=reward.id if reward else None)
-    from app.logistics.routing import stamp
-    mission.operation = stamp(db, world, city, catalog, plan, mission.plan_hash, started)
-    db.add(mission)
-    db.flush()
-    replan_city(db, world, city, catalog)
+    kind = "boss_claim" if reward else "expedition" if camp else "scout"
+    mission = launch(db, world, city, catalog, account_id, army, key, plan, started, kind=kind,
+        camp_id=camp.id if camp else None, boss_reward_id=reward.id if reward else None)
     clock = world_clock(db, world)
     clock.revision += 1
     notify(db, city, clock, "mission_dispatched", mission.id)

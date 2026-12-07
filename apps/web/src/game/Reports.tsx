@@ -48,7 +48,7 @@ function ReportDetail({ worldId, battleId, identity }: { worldId: string; battle
       const initial = side === 'attacker' ? data.attacker_initial : data.defender_initial;
       const survivors = side === 'attacker' ? data.attacker_survivors : data.defender_survivors;
       const recon = side === 'attacker' ? data.attacker_recon : data.defender_recon;
-      return <section key={side}><h3>{t(`battleSides.${side}`)} · {t(side === data.source_side ? 'battleUI.yourArmy' : data.kind === 'pve' || data.kind === 'raid' ? 'expeditionUI.opponent' : 'battleUI.opponent')}</h3>
+      return <section key={side}><h3>{t(`battleSides.${side}`)} · {t(side === data.source_side ? 'battleUI.yourArmy' : data.kind === 'pvp' ? 'battleUI.playerOpponent' : data.kind === 'pve' || data.kind === 'raid' ? 'expeditionUI.opponent' : 'battleUI.opponent')}</h3>
         <p className="muted">{t('battleUI.initialModifiers', { morale: format(initial.morale / 10), supply: format(initial.supply_permille / 10), recon: format(recon) })}</p>
         {initial.stacks.length === 0 ? <p className="notice">{t('battleUI.emptyForce')}</p> : <div className="table-scroll"><table><thead><tr><th>{t('militaryUI.unit')}</th><th>{t('battleUI.initial')}</th><th>{t('battleUI.surviving')}</th><th>{t('battleUI.carriedDamage')}</th></tr></thead>
           <tbody>{initial.stacks.map(stack => { const remaining = survivors.find(item => item.identifier === stack.identifier)!;

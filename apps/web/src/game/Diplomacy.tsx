@@ -5,13 +5,15 @@ import { api, type City, type Identity } from '../api/client';
 import type { components } from '../api/schema';
 import { duration, ErrorNotice, gameDate, Pagination } from './common';
 import type { GameCommand } from './useCommand';
+import { CityAttacks } from './CityAttacks';
 
 type PoliticalCommand = components['schemas']['RelationCommand'];
 type Peaceful = NonNullable<PoliticalCommand['relation']>;
 const peaceful: Peaceful[] = ['neutral', 'non_aggression', 'trade_agreement', 'allied'];
 
-export function Diplomacy({ city, identity, command, stale, refreshing }: {
+export function Diplomacy({ city, identity, command, stale, refreshing, onReport }: {
   city: City; identity: Identity; command: GameCommand; stale: boolean; refreshing: boolean;
+  onReport: (id: string) => void;
 }) {
   const { t, i18n } = useTranslation();
   const wid = city.world.id;
@@ -109,5 +111,8 @@ export function Diplomacy({ city, identity, command, stale, refreshing }: {
         </>}
       </>}
     </section>}
+    {city.city_combat_available && <CityAttacks city={city} identity={identity} command={command} target={selected}
+      blocked={stale || refreshing || protection.isError || protection.isFetching || !protection.data?.available
+        || (!!selected && (detail.isError || detail.isFetching || !current))} onReport={onReport}/>}
   </section>;
 }

@@ -22,3 +22,10 @@ class RecoveryRules(BaseModel):
     algorithm: Literal['recovery-1']
     minimum_lost_hp_permille: int = Field(ge=1, le=1000)
     minimum_lost_manpower: int = Field(ge=1, le=1000000)
+
+
+class CityCombatRules(BaseModel):
+    model_config = ConfigDict(extra='forbid', frozen=True, strict=True)
+    algorithm: Literal['city-combat-1']
+    maximum_active_orders: int = Field(ge=1, le=100)
+    loot_permille: int = Field(ge=0, le=100)

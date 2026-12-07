@@ -50,6 +50,10 @@ export const api = {
   factions: (world: string) => request<Record<string, components['schemas']['FactionRules']>>(`/worlds/${world}/factions`),
   city: (world: string) => request<City>(`/worlds/${world}/city`),
   protection: (world: string) => request<components['schemas']['ProtectionView']>(`/worlds/${world}/diplomacy/protection`),
+  cityAttackQuote: (world: string, army: string, target: string) => request<components['schemas']['AttackQuote']>(
+    `/worlds/${world}/missions/city-attack-quote?army_id=${army}&target_city_id=${target}`),
+  cityAttacks: (world: string, direction: 'incoming' | 'outgoing', offset: number) => request<components['schemas']['AttackView'][]>(
+    `/worlds/${world}/city-attacks?direction=${direction}&offset=${offset}&limit=25`),
   relations: (world: string, offset: number, other?: string) => request<components['schemas']['RelationView'][]>(
     `/worlds/${world}/diplomacy/relations?offset=${offset}&limit=25${other ? `&other_city_id=${other}` : ''}`),
   rail: (world: string) => request<components['schemas']['RailOverview']>(`/worlds/${world}/rail`),

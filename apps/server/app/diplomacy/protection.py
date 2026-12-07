@@ -49,7 +49,7 @@ def party(db: Session, world: World, city: City, catalog: Catalog) -> Party:
         # World revisions order same-time battle/command boundaries. Permanent
         # beginner forfeiture survives recovery; a later war cancels older grants.
         war = db.scalar(select(RelationEvent).where(RelationEvent.world_id == world.id,
-            RelationEvent.actor_city_id == city.id, RelationEvent.action == 'declare_war')
+            RelationEvent.actor_city_id == city.id, RelationEvent.action.in_(['declare_war', 'hostile_dispatch']))
             .order_by(RelationEvent.world_revision.desc()).limit(1))
         recovery_end = db.scalar(select(func.max(BattleRecovery.until_us)).where(
             BattleRecovery.world_id == world.id, BattleRecovery.city_id == city.id,

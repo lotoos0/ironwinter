@@ -17,12 +17,13 @@ class RelationEvent(Base):
             ['cities.world_id', 'cities.id', 'cities.account_id']),
         UniqueConstraint('world_id', 'first_city_id', 'second_city_id', 'pair_revision', name='uq_relation_pair_revision'),
         UniqueConstraint('world_id', 'world_revision', name='uq_relation_world_revision'),
+        UniqueConstraint('world_id', 'id', 'actor_city_id', 'actor_account_id', name='uq_relation_event_actor'),
         CheckConstraint('first_city_id<second_city_id AND actor_city_id IN (first_city_id,second_city_id) '
             'AND pair_revision>0 AND world_revision>0 AND issued_us>=0', name='relation_identity'),
         CheckConstraint("relation IN ('neutral','hostile','war','non_aggression','trade_agreement','allied') "
-            "AND action IN ('propose','accept','reject','withdraw','terminate','declare_war')", name='relation_state'),
+            "AND action IN ('propose','accept','reject','withdraw','terminate','declare_war','hostile_dispatch')", name='relation_state'),
         CheckConstraint("((action='propose' AND proposal_id IS NOT NULL AND proposer_city_id=actor_city_id) "
-            "OR (action<>'propose' AND proposal_id IS NULL)) AND (action<>'declare_war' OR relation='war')",
+            "OR (action<>'propose' AND proposal_id IS NULL)) AND (action<>'declare_war' OR relation='war') AND (action<>'hostile_dispatch' OR relation IN ('hostile','war'))",
             name='relation_action'),
         CheckConstraint('(proposal_id IS NULL AND proposer_city_id IS NULL AND proposed_relation IS NULL) OR '
             "(proposal_id IS NOT NULL AND proposer_city_id IS NOT NULL AND proposed_relation IS NOT NULL "

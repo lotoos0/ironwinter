@@ -1164,6 +1164,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/worlds/{world_id}/missions/city-attack-quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Quote */
+        get: operations["quote_api_v1_worlds__world_id__missions_city_attack_quote_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worlds/{world_id}/missions/city-attack": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Dispatch */
+        post: operations["dispatch_api_v1_worlds__world_id__missions_city_attack_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worlds/{world_id}/city-attacks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** History */
+        get: operations["history_api_v1_worlds__world_id__city_attacks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health/live": {
         parameters: {
             query?: never;
@@ -1311,6 +1362,86 @@ export interface components {
             status: string;
             /** Units */
             units: components["schemas"]["StackView"][];
+        };
+        /** AttackCommand */
+        AttackCommand: {
+            /** Expected Revision */
+            expected_revision?: number | null;
+            /**
+             * Army Id
+             * Format: uuid
+             */
+            army_id: string;
+            /**
+             * Target City Id
+             * Format: uuid
+             */
+            target_city_id: string;
+            /** Expected Pair Revision */
+            expected_pair_revision: number;
+            /**
+             * Confirm Losses
+             * @constant
+             */
+            confirm_losses: true;
+        };
+        /** AttackQuote */
+        AttackQuote: {
+            /**
+             * Army Id
+             * Format: uuid
+             */
+            army_id: string;
+            target: components["schemas"]["Position"];
+            /** Duration Us */
+            duration_us: number;
+            /** Outward Us */
+            outward_us: number;
+            /** Cost */
+            cost: {
+                [key: string]: number;
+            };
+            /** Cargo Milli */
+            cargo_milli: number;
+            /** Vision */
+            vision: number;
+            /** Speed */
+            speed: number;
+            modifiers?: components["schemas"]["TravelModifiers"];
+            /**
+             * Target City Id
+             * Format: uuid
+             */
+            target_city_id: string;
+            /** Target City Name */
+            target_city_name: string;
+            /** Pair Revision */
+            pair_revision: number;
+            /** World Revision */
+            world_revision: number;
+        };
+        /** AttackView */
+        AttackView: {
+            /**
+             * Mission Id
+             * Format: uuid
+             */
+            mission_id: string;
+            /**
+             * Other City Id
+             * Format: uuid
+             */
+            other_city_id: string;
+            /** Other City Name */
+            other_city_name: string;
+            /** Issued Us */
+            issued_us: number;
+            /** Scheduled Arrival Us */
+            scheduled_arrival_us: number;
+            /** Outcome */
+            outcome: string | null;
+            /** Battle Id */
+            battle_id: string | null;
         };
         /** AuditView */
         AuditView: {
@@ -1610,6 +1741,18 @@ export interface components {
             /** Slot */
             slot?: ("armor" | "weapon" | "helmet" | "radio" | "medal" | "equipment") | null;
         };
+        /** CityCombatRules */
+        CityCombatRules: {
+            /**
+             * Algorithm
+             * @constant
+             */
+            algorithm: "city-combat-1";
+            /** Maximum Active Orders */
+            maximum_active_orders: number;
+            /** Loot Permille */
+            loot_permille: number;
+        };
         /** CityView */
         CityView: {
             /**
@@ -1681,6 +1824,12 @@ export interface components {
              */
             diplomacy_available: boolean;
             diplomacy_rules?: components["schemas"]["DiplomacyRules"] | null;
+            /**
+             * City Combat Available
+             * @default false
+             */
+            city_combat_available: boolean;
+            city_combat_rules?: components["schemas"]["CityCombatRules"] | null;
             /**
              * Military Available
              * @default false
@@ -2681,7 +2830,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "scout" | "expedition" | "boss_claim" | "outpost_found" | "outpost_supply" | "outpost_collect" | "outpost_upgrade" | "market_delivery" | "field_supply";
+            kind: "scout" | "expedition" | "boss_claim" | "outpost_found" | "outpost_supply" | "outpost_collect" | "outpost_upgrade" | "market_delivery" | "field_supply" | "city_attack";
             /**
              * Status
              * @enum {string}
@@ -6715,6 +6864,112 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SupplyRecipientView"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    quote_api_v1_worlds__world_id__missions_city_attack_quote_get: {
+        parameters: {
+            query: {
+                army_id: string;
+                target_city_id: string;
+            };
+            header?: never;
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttackQuote"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dispatch_api_v1_worlds__world_id__missions_city_attack_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttackCommand"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    history_api_v1_worlds__world_id__city_attacks_get: {
+        parameters: {
+            query?: {
+                direction?: "outgoing" | "incoming";
+                offset?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttackView"][];
                 };
             };
             /** @description Validation Error */

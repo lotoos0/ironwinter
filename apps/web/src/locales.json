@@ -333,7 +333,11 @@
         "diplomacy_city_not_found": "That city is unavailable or has not been discovered.",
         "diplomatic_state_conflict": "The diplomatic state changed or this action is not permitted. Refresh the relation and try again.",
         "diplomatic_proposal_capacity": "The outgoing proposal limit is reached. Resolve an existing proposal first.",
-        "invalid_diplomatic_action": "Invalid diplomatic action."
+        "invalid_diplomatic_action": "Invalid diplomatic action.",
+        "city_combat_not_active": "Physical city combat is not enabled in this world.",
+        "attack_target_not_found": "This city is not an authorized current visible target. Refresh your scouting information.",
+        "hostile_action_denied": "Current treaties or target protection prohibit hostility.",
+        "city_attack_capacity": "Your active city attack order limit has been reached."
       },
       "survivalUI": {
         "title": "Survival and production",
@@ -585,7 +589,8 @@
         "optionalSeed": "Optional reproducible seed",
         "realLosses": "This battle consumes real units and can reduce population or damage defenses. Changes remain on this development server.",
         "confirm": "Resolve this battle with {{army}} and apply its real losses?",
-        "resolve": "Resolve and record battle"
+        "resolve": "Resolve and record battle",
+        "playerOpponent": "Opposing player army"
       },
       "battleReasons": {
         "mutual_annihilation": "Both forces were destroyed simultaneously.",
@@ -716,7 +721,8 @@
         "outpost_collect": "Outpost collection",
         "outpost_upgrade": "Outpost upgrade",
         "market_delivery": "Trade delivery",
-        "field_supply": "Field supply courier"
+        "field_supply": "Field supply courier",
+        "city_attack": "City attack"
       },
       "raidUI": {
         "title": "NPC threats",
@@ -789,7 +795,11 @@
         "field_supply_delivered": "Supplies were handed over at the actual meeting. Unaccepted supplies remain on the courier.",
         "field_supply_full": "The recipient needed no supplies or had no free cargo space. The load remains on the courier.",
         "field_supply_missed": "The fixed meeting was missed. The load remains on the courier.",
-        "field_supply_lost": "The delivery was lost before handover. No recipient stock was credited."
+        "field_supply_lost": "The delivery was lost before handover. No recipient stock was credited.",
+        "city_attack_victory": "City attack won; survivors carry bounded loot home.",
+        "city_attack_defeat": "City attack defeated; survivors return home.",
+        "city_attack_draw": "City battle ended in a draw; survivors return.",
+        "city_attack_blocked": "The current arrival rules blocked combat; survivors return."
       },
       "outpostUI": {
         "crewInTransit": "Workers travelling: {{count}}",
@@ -1345,6 +1355,29 @@
         "withdraw": "Withdraw proposal",
         "terminate": "End treaty",
         "declare_war": "Declare war"
+      },
+      "cityAttackUI": {
+        "title": "Physical city attacks",
+        "rules": "Only a currently visible city can be targeted. Treaties and protection are checked again at arrival. Loot is limited to {{cap}}% per resource and actual surviving cargo space; civilian food reserves are protected. Active order limit: {{limit}}.",
+        "warning": "An accepted launch forfeits your protection and cancels pending proposals with this city. Recall or a later blocked arrival does not undo that consequence. Main cities cannot be permanently captured.",
+        "army": "Attacking field army",
+        "chooseArmy": "Choose a stationed field army",
+        "chooseTarget": "Choose a diplomatic city above. Remembered intelligence is not current sight; use a travelling scout or other authorized vision.",
+        "travel": "Planned outward travel: {{outward}} simulation time. Full journey: {{total}}.",
+        "dispatch": "Dispatch city attack",
+        "confirm": "Attack {{name}} with this army? Real casualties, building damage and bounded loot may occur. Launching forfeits your protection and cancels pending proposals. Survivors and loot must physically return.",
+        "returnHelp": "Track your own army and request recall from World map. Incoming history shares only public party names, planned arrival and your own report; no foreign troops or routes.",
+        "outgoing": "Your city attacks",
+        "incoming": "Incoming city attacks",
+        "empty": "No city attack orders on this page.",
+        "planned": "Planned arrival: {{time}}."
+      },
+      "cityAttackOutcomes": {
+        "pending": "The order is travelling; no arrival outcome is settled.",
+        "battle": "The battle was resolved. Open your own report.",
+        "blocked": "Arrival was blocked by the current rules. Survivors return physically.",
+        "recalled": "The attack was recalled; the army returns physically.",
+        "lost": "The army was lost before combat."
       }
     }
   },
@@ -1682,7 +1715,11 @@
         "diplomacy_city_not_found": "Miasto jest niedostępne lub nie zostało odkryte.",
         "diplomatic_state_conflict": "Stan dyplomatyczny się zmienił lub ta czynność jest niedozwolona. Odśwież relację i spróbuj ponownie.",
         "diplomatic_proposal_capacity": "Osiągnięto limit wysłanych propozycji. Najpierw rozstrzygnij istniejącą propozycję.",
-        "invalid_diplomatic_action": "Nieprawidłowa czynność dyplomatyczna."
+        "invalid_diplomatic_action": "Nieprawidłowa czynność dyplomatyczna.",
+        "city_combat_not_active": "Fizyczna walka między miastami nie jest aktywna w tym świecie.",
+        "attack_target_not_found": "To miasto nie jest uprawnionym, obecnie widocznym celem. Odśwież informacje ze zwiadu.",
+        "hostile_action_denied": "Bieżące traktaty lub ochrona celu zabraniają wrogości.",
+        "city_attack_capacity": "Osiągnięto limit twoich aktywnych rozkazów ataku na miasta."
       },
       "survivalUI": {
         "title": "Przetrwanie i produkcja",
@@ -1934,7 +1971,8 @@
         "optionalSeed": "Opcjonalne ziarno odtwarzania",
         "realLosses": "Ta bitwa zużywa rzeczywiste jednostki i może zmniejszyć ludność lub uszkodzić obronę. Zmiany pozostają w tym świecie deweloperskim.",
         "confirm": "Rozstrzygnąć bitwę z armią {{army}} i zastosować rzeczywiste straty?",
-        "resolve": "Rozstrzygnij i zapisz bitwę"
+        "resolve": "Rozstrzygnij i zapisz bitwę",
+        "playerOpponent": "Wojska przeciwnego gracza"
       },
       "battleReasons": {
         "mutual_annihilation": "Obie siły zostały zniszczone jednocześnie.",
@@ -2065,7 +2103,8 @@
         "outpost_collect": "Odbiór produkcji posterunku",
         "outpost_upgrade": "Rozbudowa posterunku",
         "market_delivery": "Dostawa handlowa",
-        "field_supply": "Kurier zaopatrzeniowy"
+        "field_supply": "Kurier zaopatrzeniowy",
+        "city_attack": "Atak na miasto"
       },
       "raidUI": {
         "title": "Zagrożenia NPC",
@@ -2138,7 +2177,11 @@
         "field_supply_delivered": "Zapasy przekazano podczas rzeczywistego spotkania. Nieprzyjęta reszta pozostaje u kuriera.",
         "field_supply_full": "Odbiorca nie potrzebował zapasów lub nie miał miejsca. Ładunek pozostaje u kuriera.",
         "field_supply_missed": "Nie doszło do ustalonego spotkania. Ładunek pozostaje u kuriera.",
-        "field_supply_lost": "Dostawę utracono przed przekazaniem zapasów. Nie dodano zapasów odbiorcy."
+        "field_supply_lost": "Dostawę utracono przed przekazaniem zapasów. Nie dodano zapasów odbiorcy.",
+        "city_attack_victory": "Atak na miasto wygrany; ocalali niosą ograniczony łup do domu.",
+        "city_attack_defeat": "Atak na miasto odparty; ocalali wracają do domu.",
+        "city_attack_draw": "Walka o miasto zakończyła się remisem; ocalali wracają.",
+        "city_attack_blocked": "Bieżące zasady przybycia zablokowały walkę; ocalali wracają."
       },
       "outpostUI": {
         "crewInTransit": "Pracownicy w drodze: {{count}}",
@@ -2694,6 +2737,29 @@
         "withdraw": "Wycofaj propozycję",
         "terminate": "Zakończ traktat",
         "declare_war": "Wypowiedz wojnę"
+      },
+      "cityAttackUI": {
+        "title": "Fizyczne ataki na miasta",
+        "rules": "Celem może być tylko obecnie widoczne miasto. Traktaty i ochrona są sprawdzane ponownie przy przybyciu. Łup jest ograniczony do {{cap}}% każdego zasobu i rzeczywistej ładowności ocalałych; rezerwy żywności cywilów są chronione. Limit aktywnych rozkazów: {{limit}}.",
+        "warning": "Przyjęte wysłanie odbiera twoją ochronę i anuluje oczekujące propozycje wobec tego miasta. Odwołanie lub późniejsza blokada przybycia nie cofa tego skutku. Głównego miasta nie można trwale przejąć.",
+        "army": "Atakująca armia polowa",
+        "chooseArmy": "Wybierz stacjonującą armię polową",
+        "chooseTarget": "Wybierz miasto dyplomatyczne powyżej. Zapamiętany zwiad nie oznacza bieżącej widoczności; użyj podróżującego zwiadowcy lub innego uprawnionego źródła widzenia.",
+        "travel": "Planowany marsz do celu: {{outward}} czasu symulacji. Cała podróż: {{total}}.",
+        "dispatch": "Wyślij atak na miasto",
+        "confirm": "Zaatakować miasto {{name}} tą armią? Mogą wystąpić rzeczywiste straty, uszkodzenia budynków i ograniczony rabunek. Wysłanie odbiera twoją ochronę i anuluje oczekujące propozycje. Ocalali i łup muszą fizycznie wrócić.",
+        "returnHelp": "Śledź własną armię i zlecaj odwołanie na Mapie świata. Historia nadchodzących ataków ujawnia tylko publiczne nazwy stron, planowane przybycie i twój raport; bez obcych wojsk ani tras.",
+        "outgoing": "Twoje ataki na miasta",
+        "incoming": "Nadchodzące ataki na miasta",
+        "empty": "Na tej stronie nie ma rozkazów ataku na miasto.",
+        "planned": "Planowane przybycie: {{time}}."
+      },
+      "cityAttackOutcomes": {
+        "pending": "Rozkaz jest w podróży; nie rozliczono jeszcze wyniku przybycia.",
+        "battle": "Walka została rozliczona. Otwórz swój raport.",
+        "blocked": "Bieżące zasady zablokowały przybycie. Ocalali wracają fizycznie.",
+        "recalled": "Atak odwołano; armia wraca fizycznie.",
+        "lost": "Armię utracono przed walką."
       }
     }
   }

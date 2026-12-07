@@ -1,4 +1,4 @@
-"""Once-only actual city-raid recovery, within the existing world transaction."""
+"""Once-only actual city-defense recovery, within the existing world transaction."""
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -7,6 +7,7 @@ from app.combat.models import Battle
 from app.combat.service import decoded
 from app.content import Catalog, catalog_id
 from app.diplomacy.hostility import protection_end
+from app.diplomacy.attack_models import CityAttack
 from app.diplomacy.protection_models import BattleRecovery
 from app.diplomacy.recovery import qualifying_defeat
 from app.npc.raids import Raid
@@ -18,7 +19,9 @@ def record(db: Session, world: World, city: City, catalog: Catalog, battle: Batt
     if (battle.world_id, battle.city_id, battle.account_id, battle.catalog_id) != (
             world.id, city.id, city.account_id, world.catalog_id) or city.world_id != world.id or catalog_id(catalog) != world.catalog_id:
         raise ValueError('Recovery requires the actual battle owner and world')
-    if catalog.recovery is None or battle.kind != 'raid':
+    if catalog.recovery is None or battle.kind not in {'raid', 'pvp'}:
+        return None
+    if battle.kind == 'pvp' and catalog.city_combat is None:
         return None
     existing = db.get(BattleRecovery, (world.id, battle.id))
     if existing is not None:
@@ -28,9 +31,15 @@ def record(db: Session, world: World, city: City, catalog: Catalog, battle: Batt
     if clock is None or type(revision) is not int or clock.revision != revision:
         raise ValueError('Recovery must use the current world event revision')
     # An arbitrary recorded/development battle cannot manufacture a receipt.
-    if db.scalar(select(Raid.id).where(Raid.world_id == world.id, Raid.city_id == city.id,
-            Raid.account_id == city.account_id, Raid.battle_id == battle.id)) is None:
-        raise ValueError('Recovery requires the linked actual city raid')
+    if battle.kind == 'raid':
+        linked = db.scalar(select(Raid.id).where(Raid.world_id == world.id, Raid.city_id == city.id,
+            Raid.account_id == city.account_id, Raid.battle_id == battle.id))
+    else:
+        linked = db.scalar(select(CityAttack.mission_id).where(CityAttack.world_id == world.id,
+            CityAttack.target_city_id == city.id, CityAttack.target_account_id == city.account_id,
+            CityAttack.defender_battle_id == battle.id, CityAttack.outcome == 'battle'))
+    if linked is None:
+        raise ValueError('Recovery requires the linked actual city encounter')
     snapshot, result = decoded(db, battle)
     loss = qualifying_defeat(snapshot, result, catalog.recovery, kind=battle.kind)
     if loss is None:

@@ -71,6 +71,8 @@ def apply_step(db: Session, world: World, city: City, catalog: Catalog, mission:
         raise RuntimeError('Train mission requires its immutable rail world rules')
     if mission.kind == 'field_supply' and catalog.field_supply is None:
         raise RuntimeError('Field courier requires its immutable supply world rules')
+    if mission.kind == 'city_attack' and catalog.city_combat is None:
+        raise RuntimeError('City attack requires its immutable combat policy')
     army = db.get(Army, mission.army_id)
     if army is None or army.status != "deployed" or army.account_id != city.account_id:
         raise RuntimeError("Mission army state changed")
@@ -131,9 +133,15 @@ def apply_step(db: Session, world: World, city: City, catalog: Catalog, mission:
     if survivors and not recalling and mission.kind == 'field_supply' and mission.step == plan.turn_index:
         from app.logistics.supply_arrival import arrive as supply_arrival
         supply_arrival(db, world, catalog, mission)
+    if survivors and not recalling and mission.kind == 'city_attack' and mission.step == plan.turn_index:
+        from app.diplomacy.attack_arrival import arrive as attack_arrival
+        survivors = attack_arrival(db, world, city, catalog, army, mission, stock)
     if survivors:
         observe(db, world, city.account_id, circle(plan.points[mission.step], current_vision(db, world, catalog, mission)), due)
     if recalling:
+        if mission.kind == 'city_attack':
+            from app.diplomacy.attack_arrival import close as close_attack
+            close_attack(db, world, mission, 'recalled')
         from app.logistics.supply_arrival import close as close_supply
         close_supply(db, world, mission, 'recalled')
         from app.market.shipments import undelivered
@@ -142,6 +150,9 @@ def apply_step(db: Session, world: World, city: City, catalog: Catalog, mission:
         plan = turn_home(db, world, catalog, mission, plan, due)
         clear_wait(mission)
     if not survivors:
+        if mission.kind == 'city_attack':
+            from app.diplomacy.attack_arrival import close as close_attack
+            close_attack(db, world, mission, 'lost')
         from app.logistics.supply_arrival import close as close_supply
         close_supply(db, world, mission, 'lost')
         clear_wait(mission)
@@ -205,4 +216,7 @@ def apply_step(db: Session, world: World, city: City, catalog: Catalog, mission:
     clock.revision += 1
     db.add(Outbox(world_id=world.id, account_id=city.account_id, revision=clock.revision,
         kind=kind, payload={"entity_id": str(mission.id)}, published=False))
+    if mission.kind == 'city_attack':
+        from app.diplomacy.attack_arrival import finalize
+        finalize(db, world, catalog, mission, clock.revision)
     db.flush()

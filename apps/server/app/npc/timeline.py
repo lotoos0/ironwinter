@@ -95,6 +95,9 @@ def settle_events(db: Session, world: World, catalog: Catalog, target_us: int,
                     from app.market.shipments import settle_destination as settle_trade_destination
                     if settle_trade_destination(db, world, catalog, mission, max_segments=max_segments):
                         return True
+                    from app.diplomacy.attack_arrival import settle_destination as settle_attack_destination
+                    if settle_attack_destination(db, world, catalog, mission, max_segments=max_segments):
+                        return True
                 apply_step(db,world,city,catalog,mission)
             else:
                 from app.npc.raid_service import apply_raid_event

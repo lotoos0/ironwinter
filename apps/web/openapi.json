@@ -4678,6 +4678,217 @@
         }
       }
     },
+    "/api/v1/worlds/{world_id}/missions/city-attack-quote": {
+      "get": {
+        "tags": [
+          "city-combat"
+        ],
+        "summary": "Quote",
+        "operationId": "quote_api_v1_worlds__world_id__missions_city_attack_quote_get",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "army_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Army Id"
+            }
+          },
+          {
+            "name": "target_city_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Target City Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttackQuote"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/worlds/{world_id}/missions/city-attack": {
+      "post": {
+        "tags": [
+          "city-combat"
+        ],
+        "summary": "Dispatch",
+        "operationId": "dispatch_api_v1_worlds__world_id__missions_city_attack_post",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttackCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/worlds/{world_id}/city-attacks": {
+      "get": {
+        "tags": [
+          "city-combat"
+        ],
+        "summary": "History",
+        "operationId": "history_api_v1_worlds__world_id__city_attacks_get",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "outgoing",
+                "incoming"
+              ],
+              "type": "string",
+              "default": "outgoing",
+              "title": "Direction"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 25,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AttackView"
+                  },
+                  "title": "Response History Api V1 Worlds  World Id  City Attacks Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/health/live": {
       "get": {
         "summary": "Live",
@@ -4968,6 +5179,186 @@
           "units"
         ],
         "title": "ArmyView"
+      },
+      "AttackCommand": {
+        "properties": {
+          "expected_revision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Revision"
+          },
+          "army_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Army Id"
+          },
+          "target_city_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Target City Id"
+          },
+          "expected_pair_revision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Expected Pair Revision"
+          },
+          "confirm_losses": {
+            "type": "boolean",
+            "const": true,
+            "title": "Confirm Losses"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "army_id",
+          "target_city_id",
+          "expected_pair_revision",
+          "confirm_losses"
+        ],
+        "title": "AttackCommand"
+      },
+      "AttackQuote": {
+        "properties": {
+          "army_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Army Id"
+          },
+          "target": {
+            "$ref": "#/components/schemas/Position"
+          },
+          "duration_us": {
+            "type": "integer",
+            "title": "Duration Us"
+          },
+          "outward_us": {
+            "type": "integer",
+            "title": "Outward Us"
+          },
+          "cost": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Cost"
+          },
+          "cargo_milli": {
+            "type": "integer",
+            "title": "Cargo Milli"
+          },
+          "vision": {
+            "type": "integer",
+            "title": "Vision"
+          },
+          "speed": {
+            "type": "integer",
+            "title": "Speed"
+          },
+          "modifiers": {
+            "$ref": "#/components/schemas/TravelModifiers"
+          },
+          "target_city_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Target City Id"
+          },
+          "target_city_name": {
+            "type": "string",
+            "title": "Target City Name"
+          },
+          "pair_revision": {
+            "type": "integer",
+            "title": "Pair Revision"
+          },
+          "world_revision": {
+            "type": "integer",
+            "title": "World Revision"
+          }
+        },
+        "type": "object",
+        "required": [
+          "army_id",
+          "target",
+          "duration_us",
+          "outward_us",
+          "cost",
+          "cargo_milli",
+          "vision",
+          "speed",
+          "target_city_id",
+          "target_city_name",
+          "pair_revision",
+          "world_revision"
+        ],
+        "title": "AttackQuote"
+      },
+      "AttackView": {
+        "properties": {
+          "mission_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Mission Id"
+          },
+          "other_city_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Other City Id"
+          },
+          "other_city_name": {
+            "type": "string",
+            "title": "Other City Name"
+          },
+          "issued_us": {
+            "type": "integer",
+            "title": "Issued Us"
+          },
+          "scheduled_arrival_us": {
+            "type": "integer",
+            "title": "Scheduled Arrival Us"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcome"
+          },
+          "battle_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Battle Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mission_id",
+          "other_city_id",
+          "other_city_name",
+          "issued_us",
+          "scheduled_arrival_us",
+          "outcome",
+          "battle_id"
+        ],
+        "title": "AttackView"
       },
       "AuditView": {
         "properties": {
@@ -5748,6 +6139,35 @@
         ],
         "title": "ChangeCommander"
       },
+      "CityCombatRules": {
+        "properties": {
+          "algorithm": {
+            "type": "string",
+            "const": "city-combat-1",
+            "title": "Algorithm"
+          },
+          "maximum_active_orders": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Maximum Active Orders"
+          },
+          "loot_permille": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Loot Permille"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "algorithm",
+          "maximum_active_orders",
+          "loot_permille"
+        ],
+        "title": "CityCombatRules"
+      },
       "CityView": {
         "properties": {
           "id": {
@@ -5886,6 +6306,21 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/DiplomacyRules"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "city_combat_available": {
+            "type": "boolean",
+            "title": "City Combat Available",
+            "default": false
+          },
+          "city_combat_rules": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CityCombatRules"
               },
               {
                 "type": "null"
@@ -8317,7 +8752,8 @@
               "outpost_collect",
               "outpost_upgrade",
               "market_delivery",
-              "field_supply"
+              "field_supply",
+              "city_attack"
             ],
             "title": "Kind"
           },
