@@ -719,6 +719,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/worlds/{world_id}/commanders/captures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Capture History */
+        get: operations["capture_history_api_v1_worlds__world_id__commanders_captures_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worlds/{world_id}/commanders/captures/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resolve Capture */
+        post: operations["resolve_capture_api_v1_worlds__world_id__commanders_captures_resolve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/worlds/{world_id}/commanders": {
         parameters: {
             query?: never;
@@ -1715,6 +1749,42 @@ export interface components {
             credits_milli: number;
             /** Recruited */
             recruited: boolean;
+        };
+        /** CaptureView */
+        CaptureView: {
+            /**
+             * Capture Id
+             * Format: uuid
+             */
+            capture_id: string;
+            /** Commander Id */
+            commander_id: string | null;
+            /** Call Sign */
+            call_sign: string;
+            /**
+             * Other City Id
+             * Format: uuid
+             */
+            other_city_id: string;
+            /** Other City Name */
+            other_city_name: string;
+            /** Captured Us */
+            captured_us: number;
+            /** Release Due Us */
+            release_due_us: number;
+            /** Remaining Real Us */
+            remaining_real_us: number;
+            /** Ransom Quantity */
+            ransom_quantity: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "held" | "ransom" | "released" | "expired";
+            /** Resolved Us */
+            resolved_us: number | null;
+            /** Paid Quantity */
+            paid_quantity: number;
         };
         /** ChangeCommander */
         ChangeCommander: {
@@ -3661,6 +3731,26 @@ export interface components {
             options: components["schemas"]["ResearchOption"][];
             /** Jobs */
             jobs: components["schemas"]["ResearchJob"][];
+        };
+        /** ResolveCapture */
+        ResolveCapture: {
+            /** Expected Revision */
+            expected_revision?: number | null;
+            /**
+             * Capture Id
+             * Format: uuid
+             */
+            capture_id: string;
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "ransom" | "release";
+            /**
+             * Confirm
+             * @constant
+             */
+            confirm: true;
         };
         /** ResourceFlowView */
         ResourceFlowView: {
@@ -5823,6 +5913,78 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["StartResearch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    capture_history_api_v1_worlds__world_id__commanders_captures_get: {
+        parameters: {
+            query?: {
+                direction?: "owned" | "held";
+                offset?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaptureView"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resolve_capture_api_v1_worlds__world_id__commanders_captures_resolve_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResolveCapture"];
             };
         };
         responses: {

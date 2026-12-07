@@ -2769,6 +2769,154 @@
         }
       }
     },
+    "/api/v1/worlds/{world_id}/commanders/captures": {
+      "get": {
+        "tags": [
+          "commanders"
+        ],
+        "summary": "Capture History",
+        "operationId": "capture_history_api_v1_worlds__world_id__commanders_captures_get",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "owned",
+                "held"
+              ],
+              "type": "string",
+              "default": "owned",
+              "title": "Direction"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 25,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CaptureView"
+                  },
+                  "title": "Response Capture History Api V1 Worlds  World Id  Commanders Captures Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/worlds/{world_id}/commanders/captures/resolve": {
+      "post": {
+        "tags": [
+          "commanders"
+        ],
+        "summary": "Resolve Capture",
+        "operationId": "resolve_capture_api_v1_worlds__world_id__commanders_captures_resolve_post",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolveCapture"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/worlds/{world_id}/commanders": {
       "get": {
         "tags": [
@@ -6027,6 +6175,97 @@
           "recruited"
         ],
         "title": "CandidateView"
+      },
+      "CaptureView": {
+        "properties": {
+          "capture_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Capture Id"
+          },
+          "commander_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Commander Id"
+          },
+          "call_sign": {
+            "type": "string",
+            "title": "Call Sign"
+          },
+          "other_city_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Other City Id"
+          },
+          "other_city_name": {
+            "type": "string",
+            "title": "Other City Name"
+          },
+          "captured_us": {
+            "type": "integer",
+            "title": "Captured Us"
+          },
+          "release_due_us": {
+            "type": "integer",
+            "title": "Release Due Us"
+          },
+          "remaining_real_us": {
+            "type": "integer",
+            "title": "Remaining Real Us"
+          },
+          "ransom_quantity": {
+            "type": "integer",
+            "title": "Ransom Quantity"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "held",
+              "ransom",
+              "released",
+              "expired"
+            ],
+            "title": "Status"
+          },
+          "resolved_us": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolved Us"
+          },
+          "paid_quantity": {
+            "type": "integer",
+            "title": "Paid Quantity"
+          }
+        },
+        "type": "object",
+        "required": [
+          "capture_id",
+          "commander_id",
+          "call_sign",
+          "other_city_id",
+          "other_city_name",
+          "captured_us",
+          "release_due_us",
+          "remaining_real_us",
+          "ransom_quantity",
+          "status",
+          "resolved_us",
+          "paid_quantity"
+        ],
+        "title": "CaptureView"
       },
       "ChangeCommander": {
         "properties": {
@@ -10903,6 +11142,48 @@
           "jobs"
         ],
         "title": "ResearchView"
+      },
+      "ResolveCapture": {
+        "properties": {
+          "expected_revision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Revision"
+          },
+          "capture_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Capture Id"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "ransom",
+              "release"
+            ],
+            "title": "Action"
+          },
+          "confirm": {
+            "type": "boolean",
+            "const": true,
+            "title": "Confirm"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "capture_id",
+          "action",
+          "confirm"
+        ],
+        "title": "ResolveCapture"
       },
       "ResourceFlowView": {
         "properties": {

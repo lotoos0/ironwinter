@@ -10,6 +10,8 @@ from app.database import Base
 class CommanderCapture(Base):
     __tablename__ = 'commander_captures'
     __table_args__ = (
+        UniqueConstraint('world_id', 'id', 'city_id', 'account_id', 'captor_city_id', 'captor_account_id',
+            'captured_us', 'release_due_us', 'ransom_quantity', name='uq_capture_resolution_scope'),
         UniqueConstraint('world_id', 'commander_id', 'losing_battle_id', name='uq_capture_battle_commander'),
         ForeignKeyConstraint(['world_id', 'catalog_id'], ['worlds.id', 'worlds.catalog_id']),
         ForeignKeyConstraint(['world_id', 'commander_id', 'city_id', 'account_id'],
@@ -52,3 +54,35 @@ class CommanderCapture(Base):
     initial_hp_milli: Mapped[int] = mapped_column(BigInteger)
     lost_manpower: Mapped[int]
     world_revision: Mapped[int] = mapped_column(BigInteger)
+
+
+class CaptureResolution(Base):
+    __tablename__ = 'commander_capture_resolutions'
+    __table_args__ = (
+        ForeignKeyConstraint(['world_id', 'capture_id', 'city_id', 'account_id', 'captor_city_id', 'captor_account_id',
+            'captured_us', 'release_due_us', 'ransom_quantity'],
+            ['commander_captures.world_id', 'commander_captures.id', 'commander_captures.city_id',
+             'commander_captures.account_id', 'commander_captures.captor_city_id', 'commander_captures.captor_account_id',
+             'commander_captures.captured_us', 'commander_captures.release_due_us', 'commander_captures.ransom_quantity']),
+        UniqueConstraint('world_id', 'actor_account_id', 'command_id', name='uq_capture_resolution_command'),
+        CheckConstraint('captured_us<=resolved_us AND resolved_us<release_due_us AND world_revision>=0 AND '
+            "((reason='ransom' AND actor_city_id=city_id AND actor_account_id=account_id AND paid_quantity=ransom_quantity) OR "
+            "(reason='released' AND actor_city_id=captor_city_id AND actor_account_id=captor_account_id AND paid_quantity=0))",
+            name='capture_resolution_bounds'),
+    )
+    world_id: Mapped[UUID] = mapped_column(primary_key=True)
+    capture_id: Mapped[UUID] = mapped_column(primary_key=True)
+    city_id: Mapped[UUID]
+    account_id: Mapped[UUID]
+    captor_city_id: Mapped[UUID]
+    captor_account_id: Mapped[UUID]
+    captured_us: Mapped[int] = mapped_column(BigInteger)
+    release_due_us: Mapped[int] = mapped_column(BigInteger)
+    ransom_quantity: Mapped[int] = mapped_column(BigInteger)
+    actor_city_id: Mapped[UUID]
+    actor_account_id: Mapped[UUID]
+    command_id: Mapped[UUID]
+    resolved_us: Mapped[int] = mapped_column(BigInteger)
+    world_revision: Mapped[int] = mapped_column(BigInteger)
+    reason: Mapped[str] = mapped_column(String(16))
+    paid_quantity: Mapped[int] = mapped_column(BigInteger)
