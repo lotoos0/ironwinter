@@ -1,6 +1,8 @@
 import secrets
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
+from alembic.script import ScriptDirectory
 from argon2 import PasswordHasher
 from argon2.exceptions import VerificationError
 from fastapi import FastAPI, HTTPException, Request, Response
@@ -38,6 +40,11 @@ app.include_router(diplomacy_router)
 app.include_router(attack_router)
 hasher = PasswordHasher()
 dummy_hash = hasher.hash(secrets.token_urlsafe(32))
+# Derive the expected revision from this image, never a manually copied number
+# or whichever older migrator happened to run most recently.
+schema_heads = frozenset(ScriptDirectory(str(Path(__file__).resolve().parents[1] / 'migrations')).get_heads())
+if not schema_heads:
+    raise RuntimeError('Application image has no migration head')
 
 
 @app.middleware("http")
@@ -65,6 +72,8 @@ def live() -> dict[str, str]:
 def ready(db: DB) -> dict[str, str]:
     try:
         db.execute(text("SELECT 1"))
+        if frozenset(db.scalars(text('SELECT version_num FROM alembic_version'))) != schema_heads:
+            raise HTTPException(503, 'dependencies_unavailable')
         db.execute(select(Account.id).limit(1))
         cache.ping()
     except (SQLAlchemyError, RedisError) as exc:
