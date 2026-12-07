@@ -113,6 +113,10 @@ def arrive(db: Session, world: World, city: City, catalog: Catalog, army: Army,
     abid, dbid = uuid5(mission.id, 'attacker-battle'), uuid5(mission.id, 'defender-battle')
     aeffects = apply_effects(db, world, city, army.id, abid, asnapshot, result, mission.settled_us, [], reward_source='pvp_city')
     deffects = apply_effects(db, world, target, defenders.id, dbid, dsnapshot, result, mission.settled_us, plots, reward_source='pvp_city')
+    if catalog.commander_capture is not None:
+        from app.commanders.custody import prepare as prepare_capture
+        prepare_capture(db, world, city, catalog, abid, asnapshot, result, mission.settled_us, aeffects)
+        prepare_capture(db, world, target, catalog, dbid, dsnapshot, result, mission.settled_us, deffects)
     survivors = refresh_rates(db, world, catalog, mission, stock)
     replan_city(db, world, city, catalog)
     replan_city(db, world, target, catalog)
@@ -156,6 +160,12 @@ def finalize(db: Session, world: World, catalog: Catalog, mission: Mission, revi
     assert target is not None
     from app.cities.service import world_clock
     if order.defender_battle_id is not None:
+        if catalog.commander_capture is not None:
+            from app.commanders.custody import record as record_capture
+            for identifier in [order.attacker_battle_id, order.defender_battle_id]:
+                owned_battle = db.get(Battle, identifier)
+                assert owned_battle is not None
+                record_capture(db, world, catalog, order, owned_battle, revision)
         from app.diplomacy.recovery_service import record
         battle = db.get(Battle, order.defender_battle_id)
         assert battle is not None

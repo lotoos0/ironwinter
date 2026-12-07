@@ -38,7 +38,7 @@ from tests.test_rail_intercity import finish
 from tests.test_relations_api import act, discover, setup
 
 
-def prepared(operator, attacker, defender, third=None, *, cap=16):
+def prepared(operator, attacker, defender, third=None, *, cap=16, speed=1):
     catalog = load_catalog('city-combat-1')
     if cap != 16:
         data = catalog.model_dump(exclude_unset=True)
@@ -47,7 +47,7 @@ def prepared(operator, attacker, defender, third=None, *, cap=16):
     override = patch('app.worlds.service.load_catalog', return_value=catalog) if cap != 16 else nullcontext()
     with override, \
             patch('app.worlds.service.secrets.randbits', return_value=46):
-        wid, ids = setup(operator, attacker, defender, third, ruleset='city-combat-1')
+        wid, ids = setup(operator, attacker, defender, third, ruleset='city-combat-1', speed=speed)
     a, d = ids[:2]
     discover(wid, attacker, d)
     discover(wid, defender, a)

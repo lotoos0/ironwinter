@@ -11,7 +11,7 @@ from app.npc.rules import NpcRules
 from app.outposts.rules import OutpostRules
 from app.research.rules import ResearchRules
 from app.factions.rules import FactionRules
-from app.commanders.rules import CommanderRules
+from app.commanders.rules import CaptureRules, CommanderRules
 from app.market.rules import MarketRules
 from app.logistics.rules import FieldSupplyRules, RailRules
 from app.diplomacy.rules import CityCombatRules, DiplomacyRules, ProtectionRules, RecoveryRules
@@ -108,9 +108,12 @@ class Catalog(BaseModel):
     diplomacy: DiplomacyRules | None = None
     recovery: RecoveryRules | None = None
     city_combat: CityCombatRules | None = None
+    commander_capture: CaptureRules | None = None
 
     @model_validator(mode="after")
     def validate_references(self) -> "Catalog":
+        if self.commander_capture is not None and (self.city_combat is None or self.commanders is None):
+            raise ValueError('Commander capture requires city combat and commanders')
         if self.city_combat is not None and self.recovery is None:
             raise ValueError('City combat requires complete versioned protection/recovery')
         if self.recovery is not None and (self.protection is None or self.diplomacy is None
@@ -292,7 +295,7 @@ def load_catalog(version: str = "foundation-1") -> Catalog:
     filename = {"foundation-1": "catalog-v1.json", "survival-1": "catalog-v2.json",
                 "military-1": "catalog-v3.json", "exploration-1": "catalog-v4.json", "frontier-1": "catalog-v5.json",
                 "raids-1": "catalog-v6.json", "expeditions-1": "catalog-v7.json", "outposts-1": "catalog-v8.json",
-                "research-1": "catalog-v9.json", "research-2": "catalog-v10.json", "research-3": "catalog-v11.json", "factions-1": "catalog-v12.json", "research-posts-1": "catalog-v13.json", "commanders-1": "catalog-v14.json", "equipment-1": "catalog-v15.json", "special-commanders-1": "catalog-v16.json", "building-research-1": "catalog-v17.json", "civic-progression-1": "catalog-v18.json", "market-1": "catalog-v19.json", "rail-1": "catalog-v20.json", "field-supply-1": "catalog-v21.json", "friendly-supply-1": "catalog-v22.json", "protection-1": "catalog-v23.json", "diplomacy-1": "catalog-v24.json", "recovery-1": "catalog-v25.json", "city-combat-1": "catalog-v26.json"}.get(version)
+                "research-1": "catalog-v9.json", "research-2": "catalog-v10.json", "research-3": "catalog-v11.json", "factions-1": "catalog-v12.json", "research-posts-1": "catalog-v13.json", "commanders-1": "catalog-v14.json", "equipment-1": "catalog-v15.json", "special-commanders-1": "catalog-v16.json", "building-research-1": "catalog-v17.json", "civic-progression-1": "catalog-v18.json", "market-1": "catalog-v19.json", "rail-1": "catalog-v20.json", "field-supply-1": "catalog-v21.json", "friendly-supply-1": "catalog-v22.json", "protection-1": "catalog-v23.json", "diplomacy-1": "catalog-v24.json", "recovery-1": "catalog-v25.json", "city-combat-1": "catalog-v26.json", "commander-capture-1": "catalog-v27.json"}.get(version)
     if filename is None:
         raise ValueError("Unsupported catalog version")
     path = Path(os.environ.get("CATALOG_PATH", "game-data/" + filename))

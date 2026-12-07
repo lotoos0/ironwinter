@@ -1,7 +1,7 @@
 """Frozen hostile dispatch and once-only owned city-battle resolution."""
 from uuid import UUID
 
-from sqlalchemy import BigInteger, CheckConstraint, ForeignKeyConstraint, Index, String
+from sqlalchemy import BigInteger, CheckConstraint, ForeignKeyConstraint, Index, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base
@@ -10,6 +10,7 @@ from app.database import Base
 class CityAttack(Base):
     __tablename__ = 'city_attacks'
     __table_args__ = (
+        UniqueConstraint('world_id', 'mission_id', 'attacker_battle_id', 'defender_battle_id', name='uq_city_attack_battles'),
         ForeignKeyConstraint(['world_id', 'mission_id', 'city_id', 'account_id', 'mission_kind'],
             ['missions.world_id', 'missions.id', 'missions.city_id', 'missions.account_id', 'missions.kind']),
         ForeignKeyConstraint(['world_id', 'target_city_id', 'target_account_id'],

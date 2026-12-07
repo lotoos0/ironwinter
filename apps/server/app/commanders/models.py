@@ -7,6 +7,7 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base
+from app.commanders import custody_models  # noqa: F401
 
 _ATTRS = ("warfare", "engineering", "logistics", "leadership", "survival", "intelligence")
 _ARRAY = "ARRAY[" + ",".join(f"'{a}'" for a in _ATTRS) + "]"
@@ -28,6 +29,7 @@ class Commander(Base):
         ForeignKeyConstraint(["world_id", "army_id", "city_id", "account_id"],
             ["armies.world_id", "armies.id", "armies.city_id", "armies.account_id"]),
         UniqueConstraint("world_id", "id"),
+        UniqueConstraint('world_id', 'id', 'city_id', 'account_id', name='uq_commander_owner'),
         CheckConstraint("rarity IN ('common','uncommon','rare','epic','legendary','mythic')", name="commander_rarity"),
         CheckConstraint("experience BETWEEN 0 AND 240100 AND recruited_us >= 0", name="commander_progress"),
         CheckConstraint(_ATTRIBUTE_CHECK, name="commander_attributes"),
