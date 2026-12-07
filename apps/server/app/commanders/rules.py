@@ -16,6 +16,12 @@ class Rule(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
 
 
+class CaptureRules(Rule):
+    algorithm: Literal['commander-capture-1']
+    release_real_hours: int = Field(ge=1, le=72)
+    ransom_credits_per_level: int = Field(ge=1, le=100000)
+
+
 class Skill(Rule):
     attribute: Attribute
     required_level: int = Field(ge=1, le=50)
