@@ -36,8 +36,8 @@ def build(client, wid, plot, kind):
     finish_job(wid, UUID(result.json()['result']['job_id']))
 
 
-def finish_job(wid, jid):
-    for _ in range(80):
+def finish_job(wid, jid, *, batches=80):
+    for _ in range(batches):
         with sessions() as db:
             job = db.get(Job, jid)
             if job.status == 'completed':

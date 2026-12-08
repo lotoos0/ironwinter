@@ -1,5 +1,7 @@
 # Milestones — multiplayer-first 1.0
 
+Paid capture checkpoint (2026-12-08): normal authored full commander/capture/ransom progression, original paid PvP regression and actual paid-world two-account PL/EN mobile history/roster now pass. Next v27 explicit operator selectors/default/retained-binding tests and actual browser/backed-up compatible local activation. Source remains unselectable; do not skip remaining M6/M7 or M8–M10 work.
+
 2026-12-08 checkpoint: source custody PL/EN UI and actual two-account browser ransom/free-release/retry/mobile flows are verified; immutable-world availability keeps older worlds unchanged. Continue normal paid full commander acquisition/capture/ransom progression and explicit v27 activation gates. Preserve all remaining M6/M7 protected interception/reinforcement/escort/alliance/chat/moderation and M8–M10 requirements.
 
 Every milestone delivers real UI + domain + persistence + tests; update PROGRESS.md with actual evidence. Dependencies accumulate in order. Add cross-cutting security/admin functionality when first needed. M0–M5 are verified locally; continue M6 without restarting. See PROGRESS.md for exact results and remaining release gates.
