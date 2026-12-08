@@ -1,5 +1,7 @@
 # Milestones — multiplayer-first 1.0
 
+Interception domain (2026-12-08): physical identity/time/ambush/fresh-hostility policy passes37new/92shared cases. Continue native owned transport discovery/orders, versioned rules, actual dispatch/patrol/world events/combat and conserved cargo/escrow/capture/recovery, then private PL/EN paid/browser/activation gates. This policy does not activate an action or close M6/M7; preserve full reinforcement/escort/alliance/chat/moderation and M8–M10 scope.
+
 Local custody activation verified (2026-12-08): commander-capture-1 is now explicit new-world API/CLI/GM choice; M5 remains default. Actual paid progression uses real selection, x1/x5/x10/retained/default/ordinary-denial/CLI tests pass, full isolated backup restore/upgrade and compatible main0034 rollout pass, actual compiled GM creation/join succeeds on one developmentx10 world. All31older bindings preserved, final32worlds. Continue protected interception, reinforcement/escort and complete alliances/chat/moderation; full M6/M7 and M8–M10 remain required. No public deployment.
 
 Paid capture checkpoint (2026-12-08): normal authored full commander/capture/ransom progression, original paid PvP regression and actual paid-world two-account PL/EN mobile history/roster now pass. Next v27 explicit operator selectors/default/retained-binding tests and actual browser/backed-up compatible local activation. Source remains unselectable; do not skip remaining M6/M7 or M8–M10 work.
