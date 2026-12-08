@@ -63,7 +63,7 @@ export function Game({ identity, logout, loggingOut }: { identity: Identity; log
     {page === 'city' && city.data && <City key={city.data.id} city={city.data} identity={identity} command={command} stale={city.isError}/>}
     {page === 'map' && city.data?.exploration_available && <WorldMap key={city.data.id} city={city.data} identity={identity} command={command} stale={city.isError} refreshing={city.isFetching} onReport={id => {setReportId(id);setPage('reports');}}/>}
     {page === 'research' && city.data?.research_available && <Research key={city.data.id} city={city.data} identity={identity} command={command} stale={city.isError}/>}
-    {page === 'commanders' && city.data?.commanders_available && <Commanders key={city.data.id} city={city.data} identity={identity} command={command} stale={city.isError}/>}
+    {page === 'commanders' && city.data?.commanders_available && <Commanders key={city.data.id} city={city.data} identity={identity} command={command} stale={city.isError} refreshing={city.isFetching}/>}
     {page === 'market' && city.data?.market_available && <MarketBoundary key={city.data.id} fallback={<div className="notice error" role="alert"><p>{t('marketUI.loadError')}</p><button disabled={command.pending} onClick={() => window.location.reload()}>{t('marketUI.reloadGame')}</button></div>}>
       <Suspense fallback={<p role="status">{t('waiting')}</p>}><Market city={city.data} identity={identity} command={command} stale={city.isError} onCity={() => setPage('city')} onMilitary={() => setPage('military')}/></Suspense>
     </MarketBoundary>}

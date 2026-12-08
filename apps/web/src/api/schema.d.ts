@@ -1750,6 +1750,18 @@ export interface components {
             /** Recruited */
             recruited: boolean;
         };
+        /** CaptureRules */
+        CaptureRules: {
+            /**
+             * Algorithm
+             * @constant
+             */
+            algorithm: "commander-capture-1";
+            /** Release Real Hours */
+            release_real_hours: number;
+            /** Ransom Credits Per Level */
+            ransom_credits_per_level: number;
+        };
         /** CaptureView */
         CaptureView: {
             /**
@@ -1900,6 +1912,12 @@ export interface components {
              */
             city_combat_available: boolean;
             city_combat_rules?: components["schemas"]["CityCombatRules"] | null;
+            /**
+             * Commander Capture Available
+             * @default false
+             */
+            commander_capture_available: boolean;
+            commander_capture_rules?: components["schemas"]["CaptureRules"] | null;
             /**
              * Military Available
              * @default false

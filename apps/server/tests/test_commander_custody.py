@@ -94,6 +94,9 @@ def scenario(operator, attacker, defender, *, speed=1, source='commander-capture
 def test_actual_capture_is_owned_immutable_once_only_and_expires_at_fixed_real_deadline(speed):
     with player(admin=True) as operator, player() as attacker, player() as defender:
         wid, a, d, cid, mid, due = scenario(operator, attacker, defender, speed=speed)
+        view = defender.get(f'/api/v1/worlds/{wid}/city').json()
+        assert view['commander_capture_available'] is True
+        assert view['commander_capture_rules']['release_real_hours'] == 24
         with sessions() as db:
             row = db.get(Commander, cid)
             original = (row.account_id, row.city_id, dict(row.base_attributes), dict(row.equipment))
@@ -172,6 +175,9 @@ def test_retained_v26_actual_defeat_wounds_but_does_not_capture_or_change_catalo
     assert catalog_id(load_catalog('city-combat-1')) == '0c6f0c19f8087c57048d0a63d1a9f23688cc983fbd378c5c86e188c6d9d24fd1'
     with player(admin=True) as operator, player() as attacker, player() as defender:
         wid, a, d, cid, mid, due = scenario(operator, attacker, defender, source='city-combat-1')
+        view = defender.get(f'/api/v1/worlds/{wid}/city').json()
+        assert view['commander_capture_available'] is False
+        assert view['commander_capture_rules'] is None
         at(wid, due)
         with sessions() as db:
             assert db.get(Commander, cid).condition == 'wounded'

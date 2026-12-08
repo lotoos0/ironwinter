@@ -5,6 +5,7 @@ import { api, type City, type Identity, type MilitaryState } from '../api/client
 import type { components } from '../api/schema';
 import { duration, ErrorNotice } from './common';
 import { TravelEffects } from './TravelEffects';
+import { Captivity } from './Captivity';
 import type { GameCommand } from './useCommand';
 
 type Roster = components['schemas']['CommandersView'];
@@ -79,8 +80,8 @@ function OfficerCard({ officer, data, armies, city, command, blocked }: {
   </article>;
 }
 
-export function Commanders({ city, identity, command, stale }: {
-  city: City; identity: Identity; command: GameCommand; stale: boolean;
+export function Commanders({ city, identity, command, stale, refreshing }: {
+  city: City; identity: Identity; command: GameCommand; stale: boolean; refreshing: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const query = useQuery({queryKey: ['game', identity.email, 'commanders', city.world.id],
@@ -91,10 +92,12 @@ export function Commanders({ city, identity, command, stale }: {
   const blocked = stale || query.isError || military.isError || command.busy || !data || !military.data
     || city.catching_up || !!data?.catching_up;
   const format = (amount: number) => new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 3 }).format(amount / city.quantity_scale);
-  return <main><h1>{t('commanderUI.title')}</h1><p>{t('commanderUI.explanation')}</p>
+  return <div><h1>{t('commanderUI.title')}</h1><p>{t('commanderUI.explanation')}</p>
     <ErrorNotice error={query.error} retry={() => void query.refetch()}/>
     <ErrorNotice error={military.error} retry={() => void military.refetch()}/>
     {query.isPending && <p role="status">{t('waiting')}</p>}
+    {city.commander_capture_available && <Captivity city={city} identity={identity} command={command}
+      blocked={blocked || refreshing || query.isFetching || military.isFetching}/>}
     {data && <>
       {data.catching_up && <p className="notice">{t('catchingUp')}</p>}
       <section className="panel"><h2>{t('commanderUI.availableResources')}</h2><dl className="cost-list">
@@ -156,5 +159,5 @@ export function Commanders({ city, identity, command, stale }: {
           onClick={() => void command.run(`/worlds/${city.world.id}/equipment/craft`, { item: name, expected_revision: data.clock.revision })}>{t('commanderUI.craft')}</button>
       </section>)}</div>
     </>}
-  </main>;
+  </div>;
 }

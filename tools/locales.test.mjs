@@ -7,8 +7,8 @@ function leaves(value, prefix = '') {
     ? leaves(child, prefix + key + '.') : [[prefix + key, child]]);
 }
 
-test('city attack controls resolve every literal translation in both languages', () => {
-  const source = readFileSync(new URL('../apps/web/src/game/CityAttacks.tsx', import.meta.url), 'utf8');
+for (const component of ['CityAttacks', 'Captivity']) test(`${component} controls resolve every literal translation in both languages`, () => {
+  const source = readFileSync(new URL(`../apps/web/src/game/${component}.tsx`, import.meta.url), 'utf8');
   const keys = [...source.matchAll(/\bt\(['"]([^'"]+)['"]/g)].map(match => match[1]);
   assert.ok(keys.length > 0);
   for (const [language, resource] of Object.entries(resources)) {

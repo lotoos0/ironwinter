@@ -6176,6 +6176,35 @@
         ],
         "title": "CandidateView"
       },
+      "CaptureRules": {
+        "properties": {
+          "algorithm": {
+            "type": "string",
+            "const": "commander-capture-1",
+            "title": "Algorithm"
+          },
+          "release_real_hours": {
+            "type": "integer",
+            "maximum": 72.0,
+            "minimum": 1.0,
+            "title": "Release Real Hours"
+          },
+          "ransom_credits_per_level": {
+            "type": "integer",
+            "maximum": 100000.0,
+            "minimum": 1.0,
+            "title": "Ransom Credits Per Level"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "algorithm",
+          "release_real_hours",
+          "ransom_credits_per_level"
+        ],
+        "title": "CaptureRules"
+      },
       "CaptureView": {
         "properties": {
           "capture_id": {
@@ -6560,6 +6589,21 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/CityCombatRules"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "commander_capture_available": {
+            "type": "boolean",
+            "title": "Commander Capture Available",
+            "default": false
+          },
+          "commander_capture_rules": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CaptureRules"
               },
               {
                 "type": "null"

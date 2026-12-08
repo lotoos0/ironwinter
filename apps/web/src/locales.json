@@ -337,7 +337,12 @@
         "city_combat_not_active": "Physical city combat is not enabled in this world.",
         "attack_target_not_found": "This city is not an authorized current visible target. Refresh your scouting information.",
         "hostile_action_denied": "Current treaties or target protection prohibit hostility.",
-        "city_attack_capacity": "Your active city attack order limit has been reached."
+        "city_attack_capacity": "Your active city attack order limit has been reached.",
+        "commander_capture_not_active": "Captivity is unavailable in this world.",
+        "capture_not_found": "Captivity record not found.",
+        "capture_action_forbidden": "You cannot perform this captivity action.",
+        "capture_not_active": "This commander is no longer held captive. Refresh the history.",
+        "ransom_capacity": "The recipient has insufficient capacity for the full ransom."
       },
       "survivalUI": {
         "title": "Survival and production",
@@ -1379,6 +1384,28 @@
         "blocked": "Arrival was blocked by the current rules. Survivors return physically.",
         "recalled": "The attack was recalled; the army returns physically.",
         "lost": "The army was lost before combat."
+      },
+      "captivityUI": {
+        "title": "Captivity",
+        "owned": "Your captured commanders",
+        "held": "Commanders in your custody",
+        "explanation": "Commanders return automatically when captivity ends. Their experience and equipment are preserved. The owner may pay the fixed ransom; the captor may release them for free.",
+        "empty": "No captivity records.",
+        "captured": "Captured: {{time}}",
+        "deadline": "Automatic release: {{time}}",
+        "price": "Fixed ransom: {{price}} credits",
+        "remaining": "Real time remaining: {{time}}",
+        "pay": "Pay ransom",
+        "release": "Release for free",
+        "resolved": "Released: {{time}} · Paid: {{price}} credits",
+        "confirmRansom": "Pay {{price}} credits to {{city}} to release {{name}}?",
+        "confirmRelease": "Release {{name}} to {{city}} without payment?"
+      },
+      "captureStatuses": {
+        "held": "Held captive",
+        "ransom": "Ransom paid",
+        "released": "Released for free",
+        "expired": "Captivity ended"
       }
     }
   },
@@ -1720,7 +1747,12 @@
         "city_combat_not_active": "Fizyczna walka między miastami nie jest aktywna w tym świecie.",
         "attack_target_not_found": "To miasto nie jest uprawnionym, obecnie widocznym celem. Odśwież informacje ze zwiadu.",
         "hostile_action_denied": "Bieżące traktaty lub ochrona celu zabraniają wrogości.",
-        "city_attack_capacity": "Osiągnięto limit twoich aktywnych rozkazów ataku na miasta."
+        "city_attack_capacity": "Osiągnięto limit twoich aktywnych rozkazów ataku na miasta.",
+        "commander_capture_not_active": "Niewola jest niedostępna na tym świecie.",
+        "capture_not_found": "Nie znaleziono wpisu o niewoli.",
+        "capture_action_forbidden": "Nie możesz wykonać tej akcji dotyczącej niewoli.",
+        "capture_not_active": "Ten dowódca nie jest już w niewoli. Odśwież historię.",
+        "ransom_capacity": "Odbiorca nie ma miejsca na pełną kwotę okupu."
       },
       "survivalUI": {
         "title": "Przetrwanie i produkcja",
@@ -2762,6 +2794,28 @@
         "blocked": "Bieżące zasady zablokowały przybycie. Ocalali wracają fizycznie.",
         "recalled": "Atak odwołano; armia wraca fizycznie.",
         "lost": "Armię utracono przed walką."
+      },
+      "captivityUI": {
+        "title": "Niewola",
+        "owned": "Twoi pojmani dowódcy",
+        "held": "Dowódcy w Twojej niewoli",
+        "explanation": "Dowódcy wracają automatycznie po zakończeniu niewoli. Zachowują doświadczenie i wyposażenie. Właściciel może zapłacić ustalony okup, a zwycięzca uwolnić ich bezpłatnie.",
+        "empty": "Brak wpisów o niewoli.",
+        "captured": "Pojmanie: {{time}}",
+        "deadline": "Automatyczne uwolnienie: {{time}}",
+        "price": "Ustalony okup: {{price}} kredytów",
+        "remaining": "Pozostały czas rzeczywisty: {{time}}",
+        "pay": "Zapłać okup",
+        "release": "Uwolnij bezpłatnie",
+        "resolved": "Uwolnienie: {{time}} · Zapłacono: {{price}} kredytów",
+        "confirmRansom": "Zapłacić {{price}} kredytów miastu {{city}}, aby uwolnić dowódcę {{name}}?",
+        "confirmRelease": "Uwolnić bezpłatnie dowódcę {{name}} do miasta {{city}}?"
+      },
+      "captureStatuses": {
+        "held": "W niewoli",
+        "ransom": "Okup zapłacony",
+        "released": "Uwolniono bezpłatnie",
+        "expired": "Niewola zakończona"
       }
     }
   }

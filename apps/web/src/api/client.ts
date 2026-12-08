@@ -65,6 +65,8 @@ export const api = {
     { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf }, body: JSON.stringify(body) }),
   research: (world: string) => request<components['schemas']['ResearchView']>(`/worlds/${world}/research`),
   commanders: (world: string) => request<components['schemas']['CommandersView']>(`/worlds/${world}/commanders`),
+  captures: (world: string, direction: 'owned' | 'held', offset: number) => request<components['schemas']['CaptureView'][]>(
+    `/worlds/${world}/commanders/captures?direction=${direction}&offset=${offset}&limit=25`),
   market: (world: string, resource: string, book: number, own: number, orders: number) =>
     request<components['schemas']['MarketView']>(`/worlds/${world}/market?book_offset=${book}&offer_offset=${own}&order_offset=${orders}&limit=25${resource ? `&resource=${encodeURIComponent(resource)}` : ''}`),
   tradeQuote: (world: string, order: string, army: string) =>

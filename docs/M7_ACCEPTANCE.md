@@ -1,5 +1,7 @@
 # M7 diplomacy, protection and legal multiplayer interactions
 
+Source custody UI verified (2026-12-08): private paginated owner/captor PL/EN histories, server-fixed price/deadline/real timer, native confirmation and actual ransom/free-release controls are implemented. Failed cached reads, refresh/catch-up/stale data and uncertain commands disable mutation. Actual two-session source-fixture browser checks cover failed read/retry, paid response loss/original-key retry, mutual histories, free release and mobile390px; independent SQL proves one paired100-credit transfer and zero free-release fee. Commanders now reuses the application main landmark. Source v27 remains unselectable; normal paid full acquisition/capture/ransom progression and explicit activation remain required. This is not full M6/M7/1.0 acceptance.
+
 In implementation, not accepted. M6 field supply and protected interception
 require these foundations before their full acceptance. M6 previews and all
 previous worlds remain available; no existing catalog is promoted or rewritten.
