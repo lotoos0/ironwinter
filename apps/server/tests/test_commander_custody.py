@@ -143,8 +143,8 @@ def test_actual_capture_is_owned_immutable_once_only_and_expires_at_fixed_real_d
         with sessions() as db:
             assert db.get(Commander, cid).condition == 'ready' and db.get(Commander, cid).role == 'industry'
             assert db.scalar(select(func.count()).select_from(CommanderCapture).where(CommanderCapture.world_id == wid)) == 1
-        assert admin_command(operator, '/worlds', {'name': 'Still gated capture source', 'ruleset': 'commander-capture-1',
-            'reason': 'Source capture requires ransom and UI acceptance'}).status_code == 422
+        assert admin_command(attacker, '/worlds', {'name': 'Forbidden player capture world', 'ruleset': 'commander-capture-1',
+            'reason': 'Ordinary players cannot create capture worlds'}).status_code == 403
 
 
 def test_post_capture_interruption_rolls_back_battle_commander_and_receipt_before_retry():

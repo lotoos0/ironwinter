@@ -1,5 +1,7 @@
 # Approved decisions (49 original decisions, amended below)
 
+- Commander custody preview selection (2026-12-08): after source/API/paid/browser verification, expose commander-capture-1/v27 only as an explicit administrator choice for new multiplayer/development worlds through API/CLI/GM. Keep civic-progression-1 as default and every retained world bound to its unchanged catalog. This adds the previously documented actual PvP custody/fixed ransom/free release policy; it does not change numeric defaults or imply interception/alliances/chat/season completion. Compatible local schema upgrade, backup/restore and actual operator-browser gates must pass before claiming local runtime activation. No public deployment is authorized.
+
 ## Approved scope change — Multiplayer First — 2026-11-26
 
 The project owner explicitly approved multiplayer-only IRONWINTER 1.0. This supersedes the Solo portions of original I.6, III.6 and V.3, plus all earlier 1.0 Solo requirements and acceptance gates. All other approved decisions remain binding.

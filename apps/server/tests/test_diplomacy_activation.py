@@ -16,13 +16,15 @@ from tests.test_city import admin_command, command, player
 
 DIPLOMACY = 'c509fbcd8650dbaed1c1a0cc68ae2ff30fee74df231e623942bc6b9a72603f3a'
 CITY_COMBAT = '0c6f0c19f8087c57048d0a63d1a9f23688cc983fbd378c5c86e188c6d9d24fd1'
+CAPTURE = '7dd753d01685a4429b9378dfa1119816d374397fc80b2e8b960455f520efad3e'
 DEFAULT = '9918fb2752e4b0f5bbb761c330a4555cb20a6bfa7db2d3931da3c2494da4f9dc'
 HOUR_US = 3600 * 1000000
 
 
 @pytest.mark.parametrize('speed', [1, 5, 10])
 @pytest.mark.parametrize('ruleset,binding,combat', [('diplomacy-1', DIPLOMACY, False),
-                                                ('city-combat-1', CITY_COMBAT, True)])
+                                                ('city-combat-1', CITY_COMBAT, True),
+                                                ('commander-capture-1', CAPTURE, True)])
 def test_actual_diplomacy_selection_join_protection_and_all_retained_worlds(speed, ruleset, binding, combat):
     assert catalog_id(load_catalog(ruleset)) == binding
     with sessions() as db:
@@ -42,6 +44,15 @@ def test_actual_diplomacy_selection_join_protection_and_all_retained_worlds(spee
         assert city['diplomacy_available'] and city['clock']['speed'] == speed
         assert city['city_combat_available'] is combat
         assert city['city_combat_rules'] == (load_catalog(ruleset).city_combat.model_dump() if combat else None)
+        captures = load_catalog(ruleset).commander_capture
+        assert city['commander_capture_available'] is (captures is not None)
+        assert city['commander_capture_rules'] == (captures.model_dump() if captures else None)
+        for direction in ['owned', 'held']:
+            history = ordinary.get(f'/api/v1/worlds/{wid}/commanders/captures', params={'direction': direction})
+            if captures:
+                assert history.status_code == 200 and history.json() == []
+            else:
+                assert history.status_code == 409 and history.json()['detail'] == 'commander_capture_not_active'
         assert city['diplomacy_rules'] == load_catalog('diplomacy-1').diplomacy.model_dump()
         assert city['field_supply_available'] and city['rail_available']
         protection = ordinary.get(f'/api/v1/worlds/{wid}/diplomacy/protection').json()
@@ -67,7 +78,8 @@ def test_actual_diplomacy_selection_join_protection_and_all_retained_worlds(spee
                 AdminAudit.world_id == wid, AdminAudit.action == 'world_created')) == 1
 
 
-@pytest.mark.parametrize('ruleset,binding', [('diplomacy-1', DIPLOMACY), ('city-combat-1', CITY_COMBAT)])
+@pytest.mark.parametrize('ruleset,binding', [('diplomacy-1', DIPLOMACY), ('city-combat-1', CITY_COMBAT),
+                                          ('commander-capture-1', CAPTURE)])
 def test_actual_cli_selects_diplomacy_for_fixed_speed_development_world(ruleset, binding):
     with player(admin=True) as operator:
         email = operator.get('/api/v1/auth/session').json()['email']

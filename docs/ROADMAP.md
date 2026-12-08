@@ -1,5 +1,7 @@
 # Milestones — multiplayer-first 1.0
 
+Local custody activation verified (2026-12-08): commander-capture-1 is now explicit new-world API/CLI/GM choice; M5 remains default. Actual paid progression uses real selection, x1/x5/x10/retained/default/ordinary-denial/CLI tests pass, full isolated backup restore/upgrade and compatible main0034 rollout pass, actual compiled GM creation/join succeeds on one developmentx10 world. All31older bindings preserved, final32worlds. Continue protected interception, reinforcement/escort and complete alliances/chat/moderation; full M6/M7 and M8–M10 remain required. No public deployment.
+
 Paid capture checkpoint (2026-12-08): normal authored full commander/capture/ransom progression, original paid PvP regression and actual paid-world two-account PL/EN mobile history/roster now pass. Next v27 explicit operator selectors/default/retained-binding tests and actual browser/backed-up compatible local activation. Source remains unselectable; do not skip remaining M6/M7 or M8–M10 work.
 
 2026-12-08 checkpoint: source custody PL/EN UI and actual two-account browser ransom/free-release/retry/mobile flows are verified; immutable-world availability keeps older worlds unchanged. Continue normal paid full commander acquisition/capture/ransom progression and explicit v27 activation gates. Preserve all remaining M6/M7 protected interception/reinforcement/escort/alliance/chat/moderation and M8–M10 requirements.

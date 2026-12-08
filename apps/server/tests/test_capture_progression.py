@@ -1,9 +1,8 @@
-"""Paid capture/ransom progression: only source-at-creation, seed and clock fixtures.
+"""Paid capture/ransom progression: only natural seed and clock fixtures.
 
 No stock, units, equipment, population, observations or combat outcome grants.
-The source remains deliberately unavailable in production selectors.
+The operator selects the actual immutable capture rules through the real API.
 """
-from unittest.mock import patch
 from uuid import UUID, uuid4
 
 from sqlalchemy import func, select
@@ -28,9 +27,8 @@ from tests.test_relations_api import act
 
 def test_paid_commander_gear_army_scouting_capture_and_ransom_survive_worker_restart():
     with player(admin=True) as operator, player() as attacker, player() as defender:
-        # Versioned source boundary only; no rule edits or selector promotion.
-        with patch('app.worlds.service.load_catalog', return_value=load_catalog('commander-capture-1')):
-            wid, a, d, aid, _ = paid_prepared(operator, attacker, defender, attacker_recruits=201, extra_housing=10)
+        wid, a, d, aid, _ = paid_prepared(operator, attacker, defender,
+            ruleset='commander-capture-1', attacker_recruits=201, extra_housing=10)
         roster = listing(defender, wid)
         candidate = min(roster['candidates'], key=lambda row: row['credits_milli'])
         fund(defender, wid, {'credits': candidate['credits_milli'] + 600000})

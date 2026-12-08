@@ -1399,7 +1399,8 @@
         "release": "Release for free",
         "resolved": "Released: {{time}} · Paid: {{price}} credits",
         "confirmRansom": "Pay {{price}} credits to {{city}} to release {{name}}?",
-        "confirmRelease": "Release {{name}} to {{city}} without payment?"
+        "confirmRelease": "Release {{name}} to {{city}} without payment?",
+        "preview": "Commander captivity and ransom preview"
       },
       "captureStatuses": {
         "held": "Held captive",
@@ -2809,7 +2810,8 @@
         "release": "Uwolnij bezpłatnie",
         "resolved": "Uwolnienie: {{time}} · Zapłacono: {{price}} kredytów",
         "confirmRansom": "Zapłacić {{price}} kredytów miastu {{city}}, aby uwolnić dowódcę {{name}}?",
-        "confirmRelease": "Uwolnić bezpłatnie dowódcę {{name}} do miasta {{city}}?"
+        "confirmRelease": "Uwolnić bezpłatnie dowódcę {{name}} do miasta {{city}}?",
+        "preview": "Podgląd niewoli dowódców i okupu"
       },
       "captureStatuses": {
         "held": "W niewoli",
