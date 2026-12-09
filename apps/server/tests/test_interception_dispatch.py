@@ -55,7 +55,7 @@ def acquire_equipped(client, wid, city_id):
 
 
 def setup(operator, attacker, defender, *, visible=True, enabled=True, active=16,
-          target_count=1, target_commander=False, target_trade=False):
+          target_count=1, target_commander=False, target_trade=False, trade_quantity=1000):
     wid, cid, did, aid = quoted_setup(operator, attacker, defender, enabled=enabled, active=active)
     for client in (attacker, defender):
         response = command(client, f'/{wid}/city/survival', {'setting': 1, 'automation': True, 'reserve_hours': 1,
@@ -77,8 +77,8 @@ def setup(operator, attacker, defender, *, visible=True, enabled=True, active=16
             world = db.scalar(select(World).where(World.id == wid).with_for_update())
             catalog = world_catalog(db, world)
             seller, buyer = db.get(City, did), db.get(City, cid)
-            offer = persistence.create_offer(db, world, seller, catalog, uuid4(), 'steel', 1000, 750, 0)
-            order = persistence.reserve_order(db, world, buyer, catalog, offer, uuid4(), 1000, 0)
+            offer = persistence.create_offer(db, world, seller, catalog, uuid4(), 'steel', trade_quantity, 750, 0)
+            order = persistence.reserve_order(db, world, buyer, catalog, offer, uuid4(), trade_quantity, 0)
             result = shipments.dispatch(db, world, seller.account_id, uuid4(),
                 shipments.DispatchTrade(order_id=order.id, army_id=target_army))
             tid = UUID(result.result['mission_id'])
