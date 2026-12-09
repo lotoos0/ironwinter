@@ -342,7 +342,10 @@
         "capture_not_found": "Captivity record not found.",
         "capture_action_forbidden": "You cannot perform this captivity action.",
         "capture_not_active": "This commander is no longer held captive. Refresh the history.",
-        "ransom_capacity": "The recipient has insufficient capacity for the full ransom."
+        "ransom_capacity": "The recipient has insufficient capacity for the full ransom.",
+        "interception_not_active": "Interception is unavailable in this world.",
+        "interception_target_not_found": "The formation is no longer visible or available. Refresh contacts and choose a current target.",
+        "interception_capacity": "The active interception order limit has been reached."
       },
       "survivalUI": {
         "title": "Survival and production",
@@ -1408,6 +1411,45 @@
         "ransom": "Ransom paid",
         "released": "Released for free",
         "expired": "Captivity ended"
+      },
+      "interceptionUI": {
+        "title": "Intercept a formation",
+        "rules": "Up to {{limit}} active orders. Patrol for 0–{{seconds}} simulation seconds after actual arrival.",
+        "risk": "Dispatch forfeits your protection immediately. Troops may die. The target keeps moving; combat requires the same target at the chosen point, current visibility and legal hostility. A miss does not reverse dispatch consequences.",
+        "scanHelp": "Search a 32×32 area around the chosen map centre. Leave both coordinates empty to search around your city. Only currently visible formations appear.",
+        "scanX": "Search centre X",
+        "scanY": "Search centre Y",
+        "invalidScan": "Enter both centre coordinates as integers from 0 to 255, or leave both empty.",
+        "target": "Visible formation",
+        "chooseTarget": "Choose a visible formation",
+        "emptyContacts": "No visible formations in this area.",
+        "x": "Ambush point X",
+        "y": "Ambush point Y",
+        "seconds": "Patrol duration (simulation seconds)",
+        "invalidPlan": "Choose a point with integer coordinates 0–255 and a patrol duration within the world limit.",
+        "observed": "Observed at ({{x}}, {{y}}), {{time}}. This is not a predicted route.",
+        "dispatch": "Dispatch interception patrol",
+        "confirm": "Attack the formation from {{name}} at ({{x}}, {{y}}), waiting up to {{seconds}} simulation seconds? You immediately forfeit protection and risk troop losses. The target may never reach this point.",
+        "returnHelp": "Track your army, recall it or arrange supply on World map. Survivors and carried loot must return physically. Incoming history appears only after a real battle and links your own report.",
+        "outgoing": "Your interception patrols",
+        "incoming": "Battles against your formations",
+        "emptyHistory": "No entries on this page.",
+        "point": "Point ({{x}}, {{y}})",
+        "expires": "Patrol window ends: {{time}}"
+      },
+      "interceptionPhases": {
+        "outbound": "Approaching the ambush point",
+        "patrol": "Patrolling the chosen point",
+        "returning": "Returning home",
+        "completed": "Mission completed"
+      },
+      "interceptionOutcomes": {
+        "missed": "No encounter before the patrol window ended.",
+        "blocked": "The encounter was blocked by current rules.",
+        "recalled": "The patrol was recalled.",
+        "lost": "The patrol was lost.",
+        "battle": "An actual field battle took place.",
+        "interrupted": "The patrol was interrupted."
       }
     }
   },
@@ -1754,7 +1796,10 @@
         "capture_not_found": "Nie znaleziono wpisu o niewoli.",
         "capture_action_forbidden": "Nie możesz wykonać tej akcji dotyczącej niewoli.",
         "capture_not_active": "Ten dowódca nie jest już w niewoli. Odśwież historię.",
-        "ransom_capacity": "Odbiorca nie ma miejsca na pełną kwotę okupu."
+        "ransom_capacity": "Odbiorca nie ma miejsca na pełną kwotę okupu.",
+        "interception_not_active": "Przechwytywanie jest niedostępne w tym świecie.",
+        "interception_target_not_found": "Formacja nie jest już widoczna lub dostępna. Odśwież kontakty i wybierz aktualny cel.",
+        "interception_capacity": "Osiągnięto limit aktywnych rozkazów przechwytywania."
       },
       "survivalUI": {
         "title": "Przetrwanie i produkcja",
@@ -2820,6 +2865,45 @@
         "ransom": "Okup zapłacony",
         "released": "Uwolniono bezpłatnie",
         "expired": "Niewola zakończona"
+      },
+      "interceptionUI": {
+        "title": "Przechwyć formację",
+        "rules": "Do {{limit}} aktywnych rozkazów. Patrol trwa 0–{{seconds}} sekund symulacji od rzeczywistego dotarcia.",
+        "risk": "Wysłanie natychmiast odbiera ci ochronę. Żołnierze mogą zginąć. Cel nadal się porusza; walka wymaga jego obecności na wybranym polu, bieżącej widoczności i dozwolonej wrogości. Nieudana zasadzka nie cofa skutków wysłania.",
+        "scanHelp": "Przeszukaj obszar 32×32 wokół wybranego środka mapy. Pozostaw obie współrzędne puste, aby szukać wokół miasta. Lista zawiera tylko aktualnie widoczne formacje.",
+        "scanX": "Środek wyszukiwania X",
+        "scanY": "Środek wyszukiwania Y",
+        "invalidScan": "Podaj obie współrzędne środka jako liczby całkowite od 0 do 255 albo pozostaw obie puste.",
+        "target": "Widoczna formacja",
+        "chooseTarget": "Wybierz widoczną formację",
+        "emptyContacts": "Brak widocznych formacji w tym obszarze.",
+        "x": "Pole zasadzki X",
+        "y": "Pole zasadzki Y",
+        "seconds": "Czas patrolu (sekundy symulacji)",
+        "invalidPlan": "Wybierz pole o całkowitych współrzędnych 0–255 i czas patrolu w limicie świata.",
+        "observed": "Zaobserwowano na ({{x}}, {{y}}), {{time}}. To nie jest przewidywana trasa.",
+        "dispatch": "Wyślij patrol przechwytujący",
+        "confirm": "Zaatakować formację z {{name}} na ({{x}}, {{y}}), czekając do {{seconds}} sekund symulacji? Natychmiast tracisz ochronę i ryzykujesz utratę żołnierzy. Cel może nigdy nie dotrzeć na to pole.",
+        "returnHelp": "Śledź armię, odwołaj ją lub zaplanuj zaopatrzenie na Mapie świata. Ocalali i przewożone łupy muszą fizycznie wrócić. Historia przychodząca pojawia się dopiero po rzeczywistej walce i prowadzi do twojego raportu.",
+        "outgoing": "Twoje patrole przechwytujące",
+        "incoming": "Walki przeciw twoim formacjom",
+        "emptyHistory": "Brak wpisów na tej stronie.",
+        "point": "Pole ({{x}}, {{y}})",
+        "expires": "Koniec okna patrolu: {{time}}"
+      },
+      "interceptionPhases": {
+        "outbound": "W drodze na pole zasadzki",
+        "patrol": "Patrol na wybranym polu",
+        "returning": "Powrót do domu",
+        "completed": "Misja zakończona"
+      },
+      "interceptionOutcomes": {
+        "missed": "Brak spotkania przed końcem okna patrolu.",
+        "blocked": "Spotkanie zablokowały bieżące zasady.",
+        "recalled": "Patrol odwołano.",
+        "lost": "Patrol utracono.",
+        "battle": "Doszło do rzeczywistej walki polowej.",
+        "interrupted": "Patrol został przerwany."
       }
     }
   }

@@ -46,6 +46,12 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 }
 
 export const api = {
+  formations: (world: string, offset: number, x?: number, y?: number) => request<components['schemas']['FormationSight']>(
+    `/worlds/${world}/formations?width=32&height=32&offset=${offset}&limit=25${x == null || y == null ? '' : `&x=${Math.max(0, Math.min(224, x - 16))}&y=${Math.max(0, Math.min(224, y - 16))}`}`),
+  interceptionQuote: (world: string, army: string, target: string, x: number, y: number, seconds: number) =>
+    request<components['schemas']['InterceptionQuote']>(`/worlds/${world}/missions/interception-quote?army_id=${army}&target_mission_id=${target}&x=${x}&y=${y}&patrol_seconds=${seconds}`),
+  interceptions: (world: string, direction: 'incoming' | 'outgoing', offset: number) => request<components['schemas']['InterceptionHistory'][]>(
+    `/worlds/${world}/interceptions?direction=${direction}&offset=${offset}&limit=25`),
   worlds: (offset = 0) => request<World[]>(`/worlds?offset=${offset}&limit=50`),
   factions: (world: string) => request<Record<string, components['schemas']['FactionRules']>>(`/worlds/${world}/factions`),
   city: (world: string) => request<City>(`/worlds/${world}/city`),

@@ -2,6 +2,15 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { api, ApiError } from './client';
 
 afterEach(() => vi.unstubAllGlobals());
+
+test('formation search centres stay within the physical map at both edges', async () => {
+  const fetch = vi.fn<typeof globalThis.fetch>().mockImplementation(async () => new Response(JSON.stringify({ contacts: [] })));
+  vi.stubGlobal('fetch', fetch);
+  await api.formations('world', 0, 0, 255);
+  expect(fetch.mock.calls[0][0]).toBe('/api/v1/worlds/world/formations?width=32&height=32&offset=0&limit=25&x=0&y=224');
+  await api.formations('world', 25);
+  expect(fetch.mock.calls[1][0]).toBe('/api/v1/worlds/world/formations?width=32&height=32&offset=25&limit=25');
+});
 const envelope = { path: '/worlds/test/city/construction', key: 'original-key', body: { plot: 2, building: 'coal_mine' } };
 
 test('a lost command response retries with the identical idempotency key and payload', async () => {

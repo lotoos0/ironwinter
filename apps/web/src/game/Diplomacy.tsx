@@ -6,6 +6,7 @@ import type { components } from '../api/schema';
 import { duration, ErrorNotice, gameDate, Pagination } from './common';
 import type { GameCommand } from './useCommand';
 import { CityAttacks } from './CityAttacks';
+import { Interceptions } from './Interceptions';
 
 type PoliticalCommand = components['schemas']['RelationCommand'];
 type Peaceful = NonNullable<PoliticalCommand['relation']>;
@@ -114,5 +115,8 @@ export function Diplomacy({ city, identity, command, stale, refreshing, onReport
     {city.city_combat_available && <CityAttacks city={city} identity={identity} command={command} target={selected}
       blocked={stale || refreshing || protection.isError || protection.isFetching || !protection.data?.available
         || (!!selected && (detail.isError || detail.isFetching || !current))} onReport={onReport}/>}
+    {city.interception_available && <Interceptions city={city} identity={identity} command={command}
+      blocked={stale || refreshing || protection.isError || protection.isFetching || !protection.data?.available}
+      onReport={onReport}/>}
   </section>;
 }
