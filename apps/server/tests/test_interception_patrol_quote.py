@@ -18,12 +18,12 @@ from tests.test_city import command, player
 from tests.test_city_attacks import prepared
 
 
-def setup(operator, attacker, defender, *, enabled=True, maximum=3600):
+def setup(operator, attacker, defender, *, enabled=True, maximum=3600, active=16):
     base = load_catalog('commander-capture-1')
     if enabled:
         data = base.model_dump(exclude_unset=True)
-        data['version'] = f'interception-patrol-quote-{maximum}-fixture'
-        data['interception'] = {'algorithm': 'interception-1', 'maximum_active_orders': 16,
+        data['version'] = f'interception-patrol-quote-{maximum}-{active}-fixture'
+        data['interception'] = {'algorithm': 'interception-1', 'maximum_active_orders': active,
             'maximum_patrol_seconds': maximum}
         base = Catalog.model_validate(data)
     with patch('app.worlds.service.load_catalog', return_value=base):

@@ -150,10 +150,11 @@ def launch(db: Session, world: World, city: City, catalog: Catalog, account_id: 
            army: Army, key: UUID, plan: TravelPlan, started: int, *, kind: str,
            camp_id: UUID | None = None, boss_reward_id: UUID | None = None) -> Mission:
     """Reserve a validated physical trip inside the caller's world transaction."""
-    if (kind not in {'scout', 'expedition', 'boss_claim', 'city_attack'}
+    if (kind not in {'scout', 'expedition', 'boss_claim', 'city_attack', 'intercept'}
             or (army.world_id, army.city_id, army.account_id) != (world.id, city.id, account_id)
             or army.status != 'stationed' or army.kind != 'field'
-            or (kind == 'city_attack' and catalog.city_combat is None)):
+            or (kind == 'city_attack' and catalog.city_combat is None)
+            or (kind == 'intercept' and catalog.interception is None)):
         raise ValueError('Invalid owned physical mission launch')
     # Release unused city military buffers before reserving the carried stock;
     # civilian emergency allocations remain unavailable to this command.
