@@ -29,3 +29,10 @@ class CityCombatRules(BaseModel):
     algorithm: Literal['city-combat-1']
     maximum_active_orders: int = Field(ge=1, le=100)
     loot_permille: int = Field(ge=0, le=100)
+
+
+class InterceptionRules(BaseModel):
+    model_config = ConfigDict(extra='forbid', frozen=True, strict=True)
+    algorithm: Literal['interception-1']
+    maximum_active_orders: int = Field(ge=1, le=100)
+    maximum_patrol_seconds: int = Field(ge=0, le=86400)

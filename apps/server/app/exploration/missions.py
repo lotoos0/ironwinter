@@ -13,6 +13,7 @@ from app.outposts import models as outpost_models  # noqa: F401 - register physi
 from app.logistics import supply_models  # noqa: F401 - register physical recipient links
 from app.diplomacy import supply_models as supply_permit_models  # noqa: F401 - scoped friendly consent
 from app.diplomacy import attack_models  # noqa: F401 - native accepted-order owner references
+from app.diplomacy import interception_models  # noqa: F401 - native intercepted mission provenance
 
 
 class Mission(Base):
@@ -24,11 +25,13 @@ class Mission(Base):
         ForeignKeyConstraint(["world_id","battle_id"],["battles.world_id","battles.id"]),
         ForeignKeyConstraint(["world_id","boss_reward_id"],["boss_rewards.world_id","boss_rewards.id"]),
         ForeignKeyConstraint(["world_id","outpost_id"],["outposts.world_id","outposts.id"]),
-        CheckConstraint("kind IN ('scout','expedition','boss_claim','outpost_found','outpost_supply','outpost_collect','outpost_upgrade','market_delivery','field_supply','city_attack') AND status IN ('outbound','returning','completed')", name="mission_state"),
+        CheckConstraint("kind IN ('scout','expedition','boss_claim','outpost_found','outpost_supply','outpost_collect','outpost_upgrade','market_delivery','field_supply','city_attack','intercept') AND status IN ('outbound','returning','completed')", name="mission_state"),
         CheckConstraint("personnel BETWEEN 0 AND 10 AND lost_personnel BETWEEN 0 AND 10", name="mission_personnel"),
         CheckConstraint("jsonb_typeof(equipment_cargo) = 'object'", name="mission_equipment_cargo"),
         CheckConstraint("started_us >= 0 AND settled_us >= started_us AND due_us >= settled_us AND step >= 0", name="mission_time"),
         UniqueConstraint("world_id", "id", "city_id", "account_id", "kind", name="uq_mission_owner_kind"),
+        UniqueConstraint('world_id', 'id', 'city_id', 'account_id', 'army_id', 'catalog_id', 'kind', 'started_us',
+            'plan_hash', name='uq_mission_interception_scope'),
         Index("ix_missions_due", "world_id", "status", "due_us", "id"),
         Index("ix_missions_city", "world_id", "city_id", "started_us", "id"),
         Index("ix_mission_army_active", "world_id", "army_id", unique=True,
@@ -40,7 +43,7 @@ class Mission(Base):
     account_id: Mapped[UUID]
     army_id: Mapped[UUID]
     catalog_id: Mapped[str] = mapped_column(String(64), ForeignKey("catalog_versions.id"))
-    kind: Mapped[Literal["scout","expedition","boss_claim","outpost_found","outpost_supply","outpost_collect","outpost_upgrade","market_delivery","field_supply","city_attack"]] = mapped_column(String(16))
+    kind: Mapped[Literal["scout","expedition","boss_claim","outpost_found","outpost_supply","outpost_collect","outpost_upgrade","market_delivery","field_supply","city_attack","intercept"]] = mapped_column(String(16))
     status: Mapped[Literal["outbound", "returning", "completed"]] = mapped_column(String(16))
     started_us: Mapped[int] = mapped_column(BigInteger)
     settled_us: Mapped[int] = mapped_column(BigInteger)

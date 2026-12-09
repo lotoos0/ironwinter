@@ -9038,7 +9038,8 @@
               "outpost_upgrade",
               "market_delivery",
               "field_supply",
-              "city_attack"
+              "city_attack",
+              "intercept"
             ],
             "title": "Kind"
           },

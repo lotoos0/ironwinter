@@ -727,7 +727,8 @@
         "outpost_upgrade": "Outpost upgrade",
         "market_delivery": "Trade delivery",
         "field_supply": "Field supply courier",
-        "city_attack": "City attack"
+        "city_attack": "City attack",
+        "intercept": "Interception"
       },
       "raidUI": {
         "title": "NPC threats",
@@ -2138,7 +2139,8 @@
         "outpost_upgrade": "Rozbudowa posterunku",
         "market_delivery": "Dostawa handlowa",
         "field_supply": "Kurier zaopatrzeniowy",
-        "city_attack": "Atak na miasto"
+        "city_attack": "Atak na miasto",
+        "intercept": "Przechwycenie"
       },
       "raidUI": {
         "title": "Zagrożenia NPC",

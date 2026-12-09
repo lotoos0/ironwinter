@@ -66,6 +66,10 @@ def apply_step(db: Session, world: World, city: City, catalog: Catalog, mission:
     from app.economy.kernel import replan_city
     if mission.world_id != world.id or mission.city_id != city.id or mission.catalog_id != world.catalog_id:
         raise RuntimeError("Cross-world mission settlement")
+    if mission.kind == 'intercept':
+        # Native accepted-order persistence is not an implemented encounter.
+        # Never silently execute an unfinished interceptor as an ordinary scout.
+        raise RuntimeError('Interception encounter settlement is not integrated')
     plan = decode(mission)
     if plan.algorithm == 'rail-travel-1' and catalog.rail is None:
         raise RuntimeError('Train mission requires its immutable rail world rules')
