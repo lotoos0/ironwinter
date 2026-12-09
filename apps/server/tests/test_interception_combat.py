@@ -76,6 +76,8 @@ def reports(wid, mid, attacker, defender):
         assert not a.effects['buildings'] and not d.effects['buildings']
         assert db.scalar(select(func.count()).select_from(BattleRecovery).where(BattleRecovery.world_id == wid)) == 0
     for client, own, foreign in [(attacker, abid, dbid), (defender, dbid, abid)]:
+        detail = client.get(f'/api/v1/worlds/{wid}/reports/{own}')
+        assert detail.status_code == 200 and detail.json()['field_encounter'] is True
         assert client.get(f'/api/v1/worlds/{wid}/reports/{own}/replay').json()['matches']
         assert client.get(f'/api/v1/worlds/{wid}/reports/{foreign}').status_code == 404
     return abid, dbid

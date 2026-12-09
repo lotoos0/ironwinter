@@ -67,7 +67,7 @@ function ReportDetail({ worldId, battleId, identity }: { worldId: string; battle
       <ul>{Object.entries(data.effects.equipment_collected || {}).map(([item, count]) => <li key={item}>{t(`commanderItems.${item}`)}: {count}</li>)}</ul>
     </section>}
     {data.effects.boss_reward_pending && <p className="notice">{t('bossUI.awarded')}</p>}
-    {Object.keys(data.effects.resources_lost_milli || {}).length > 0 && <><h3>{t('raidUI.losses')}</h3><ul>
+    {Object.keys(data.effects.resources_lost_milli || {}).length > 0 && <><h3>{t(data.field_encounter ? 'interceptionUI.cargoLost' : 'raidUI.losses')}</h3><ul>
       {Object.entries(data.effects.resources_lost_milli || {}).map(([resource,amount]) => <li key={resource}>{t(`resourcesNames.${resource}`)}: {format(amount / 1000)}</li>)}</ul></>}
     {Object.keys(data.effects.loot_collected_milli || {}).length > 0 && <><h3>{t('expeditionUI.carriedLoot')}</h3><p className="muted">{t('expeditionUI.lootExplanation')}</p>
       <ul>{Object.entries(data.effects.loot_collected_milli || {}).map(([resource,amount]) => <li key={resource}>{t(`resourcesNames.${resource}`)}: {format(amount / 1000)}</li>)}</ul></>}

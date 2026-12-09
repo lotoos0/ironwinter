@@ -12,7 +12,7 @@ test('stationary patrol and field encounter map outcomes resolve in both languag
     for (const outcome of ['missed', 'blocked', 'lost', 'interrupted', 'victory', 'defeat', 'draw']) {
       assert.equal(typeof resource.translation.expeditionOutcomes['interception_' + outcome], 'string', outcome);
     }
-    for (const key of ['nextCheck', 'recallConfirm', 'supplyMeeting']) assert.equal(typeof resource.translation.interceptionUI[key], 'string', key);
+    for (const key of ['nextCheck', 'recallConfirm', 'supplyMeeting', 'cargoLost']) assert.equal(typeof resource.translation.interceptionUI[key], 'string', key);
   }
 });
 

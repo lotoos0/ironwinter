@@ -141,6 +141,7 @@ def test_actual_two_city_battle_recovery_private_replays_and_physical_loot_retur
         assert defender.get(protection).json()['kind'] == 'recovery'
         assert defender.get(protection).json()['remaining_real_us'] == 24*3600*1000000
         for client, own, foreign in [(attacker, abid, dbid), (defender, dbid, abid)]:
+            assert client.get(f'/api/v1/worlds/{wid}/reports/{own}').json()['field_encounter'] is False
             assert client.get(f'/api/v1/worlds/{wid}/reports/{own}/replay').json()['matches']
             assert client.get(f'/api/v1/worlds/{wid}/reports/{foreign}').status_code == 404
             assert third.get(f'/api/v1/worlds/{wid}/reports/{own}').status_code == 404

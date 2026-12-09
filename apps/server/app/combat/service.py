@@ -205,7 +205,15 @@ def detail(db: Session, battle: Battle) -> BattleDetail:
     values = summary(battle, len(result.rounds)).model_dump()
     profiles = {**snapshot.military.units, **snapshot.military.defenses}
     used = {stack.unit for stack in (*snapshot.attacker.stacks, *snapshot.defender.stacks)}
-    return BattleDetail(**values, seed=str(snapshot.seed), catalog_id=battle.catalog_id,
+    field_encounter = False
+    if battle.kind == 'pvp':
+        from app.diplomacy.interception_battles import InterceptionBattle
+        field_encounter = db.scalar(select(InterceptionBattle.mission_id).where(
+            InterceptionBattle.world_id == battle.world_id,
+            ((InterceptionBattle.attacker_battle_id == battle.id) & (InterceptionBattle.account_id == battle.account_id))
+            | ((InterceptionBattle.defender_battle_id == battle.id) & (InterceptionBattle.target_account_id == battle.account_id))
+        ).limit(1)) is not None
+    return BattleDetail(**values, field_encounter=field_encounter, seed=str(snapshot.seed), catalog_id=battle.catalog_id,
         military_content_hash=result.military_content_hash, environment=result.environment,
         attacker_initial=result.attacker_initial, defender_initial=result.defender_initial,
         attacker_survivors=result.attacker_survivors, defender_survivors=result.defender_survivors,

@@ -1607,6 +1607,11 @@ export interface components {
             units_lost: number;
             /** Population Lost */
             population_lost: number;
+            /**
+             * Field Encounter
+             * @default false
+             */
+            field_encounter: boolean;
             /** Seed */
             seed: string;
             /** Catalog Id */

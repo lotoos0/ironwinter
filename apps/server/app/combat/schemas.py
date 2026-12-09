@@ -86,6 +86,7 @@ class BattleEffects(BaseModel):
 
 
 class BattleDetail(BattleSummary):
+    field_encounter: bool = False
     seed: str
     catalog_id: str
     military_content_hash: str

@@ -1445,7 +1445,8 @@
         "expires": "Patrol window ends: {{time}}",
         "nextCheck": "Next stationary patrol check: {{time}}",
         "recallConfirm": "End this stationary patrol now and begin the physical return home? Carried supplies and any return journey are still required.",
-        "supplyMeeting": "Stationary patrol handover at ({{x}}, {{y}}), world time {{time}}. The patrol does not move to meet the courier."
+        "supplyMeeting": "Stationary patrol handover at ({{x}}, {{y}}), world time {{time}}. The patrol does not move to meet the courier.",
+        "cargoLost": "Carried cargo taken by the opposing army"
       },
       "interceptionPhases": {
         "outbound": "Approaching the ambush point",
@@ -2909,7 +2910,8 @@
         "expires": "Koniec okna patrolu: {{time}}",
         "nextCheck": "Następne sprawdzenie stacjonarnego patrolu: {{time}}",
         "recallConfirm": "Zakończyć stacjonarny patrol teraz i rozpocząć fizyczny powrót do domu? Nadal potrzebne są przewożone zapasy i rzeczywista podróż powrotna.",
-        "supplyMeeting": "Przekazanie zapasów stacjonarnemu patrolowi na ({{x}}, {{y}}), czas świata {{time}}. Patrol nie przemieszcza się na spotkanie z kurierem."
+        "supplyMeeting": "Przekazanie zapasów stacjonarnemu patrolowi na ({{x}}, {{y}}), czas świata {{time}}. Patrol nie przemieszcza się na spotkanie z kurierem.",
+        "cargoLost": "Przewożony ładunek zabrany przez przeciwną armię"
       },
       "interceptionPhases": {
         "outbound": "W drodze na pole zasadzki",

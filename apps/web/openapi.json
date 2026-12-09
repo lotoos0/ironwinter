@@ -5990,6 +5990,11 @@
             "type": "integer",
             "title": "Population Lost"
           },
+          "field_encounter": {
+            "type": "boolean",
+            "title": "Field Encounter",
+            "default": false
+          },
           "seed": {
             "type": "string",
             "title": "Seed"
