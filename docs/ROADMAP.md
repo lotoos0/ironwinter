@@ -1,5 +1,7 @@
 # Milestones — multiplayer-first 1.0
 
+Interception patrol planning (2026-12-09): real road/air/rail approach, provisioned hold, post-hold return weather and owned quote validation pass20new/41shared cases plus3native rail cases. Next actual atomic dispatch, persistent bounded patrol/world-event encounters and real combat/cargo/escrow/capture/recovery, then private PL/EN and paid/restart/concurrency/all-mode/browser gates. No player action is enabled; full M6/M7 and M8–M10 remain required.
+
 Interception native facts (2026-12-08): immutable full-owned accepted orders and native frame/route-point/event identity guards exist in source0035; retained/empty migrations,26rejection variants, durable movement-independent facts and concurrent uniqueness pass. Main stays0034; no public action/policy is activated. Continue real launch/provisioned bounded patrol/world encounters, actual field combat and cargo/escrow/capture/recovery, private PL/EN and paid/restart/concurrency/all-mode/browser gates. Full M6/M7 and M8–M10 remain required.
 
 Interception native sight (2026-12-08): internal current-visible formation query now uses native owned missions, actual fog, recall geometry and filtered SQL pagination, with18new/61shared cases. Continue full-owned immutable interception orders and versioned rules/source, actual physical launch/provisioned patrol/encounter/world events, combat/cargo/escrow/capture/recovery and private PL/EN paid/restart/concurrency/all-mode/browser gates. No action is active and full M6/M7/1.0 remain incomplete.

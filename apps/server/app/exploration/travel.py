@@ -146,6 +146,33 @@ def plan_rendezvous(seed: int, rules: ExplorationRules, military: MilitaryCatalo
     return replace(planned, durations_us=(*outward[:-1], outward[-1] + wait, *returning))
 
 
+def plan_patrol(seed: int, rules: ExplorationRules, military: MilitaryCatalog, stacks: tuple[Stack, ...],
+                start: Point, target: Point, started_us: int, patrol_seconds: int, *,
+                maximum_patrol_seconds: int, modifiers: TravelModifiers | None = None,
+                rail_path: tuple[Point, ...] | None = None) -> TravelPlan:
+    """Reserve approach, stationary patrol and actual post-patrol return costs.
+
+    Geometry/algorithm stay compatible with ordinary road/air/rail plans. The
+    first return stage contains hold+movement, not a delayed outward arrival.
+    An interception scheduler MUST split that stationary window from motion;
+    ordinary scout execution must never be used to implement this mission.
+    Runtime delays/encounters still need an actual-time return replan.
+    """
+    if (type(patrol_seconds) is not int or type(maximum_patrol_seconds) is not int
+            or not 0 <= patrol_seconds <= maximum_patrol_seconds <= 86400):
+        raise ValueError('interception_patrol_bounds')
+    planned = plan_travel(seed, rules, military, stacks, start, target, started_us,
+        modifiers=modifiers, rail_path=rail_path)
+    outward = planned.durations_us[:planned.turn_index]
+    wait = patrol_seconds*1_000_000
+    definitions = [military.units[s.unit] for s in stacks]
+    returning = segment_durations(seed, rules, planned.points[planned.turn_index:], planned.speed,
+        min(d.frost_resistance for d in definitions) + planned.modifiers.frost_resistance,
+        all(d.movement == 'air' for d in definitions), started_us+sum(outward)+wait,
+        speed_permille=planned.modifiers.speed_permille, rail=planned.algorithm == 'rail-travel-1')
+    return replace(planned, durations_us=(*outward, returning[0]+wait, *returning[1:]))
+
+
 def consume(plan: TravelPlan, supplies: dict[str, int], elapsed_us: int) -> dict[str, int]:
     """Amounts use the same Q numerator as city stock, so refunds retain fractions."""
     if (type(elapsed_us) is not int or elapsed_us < 0 or set(supplies) != {"food", "fuel"}

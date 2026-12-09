@@ -17,7 +17,7 @@ from app.exploration.mission_schemas import DispatchBossClaim, DispatchExpeditio
 from app.exploration.missions import Mission
 from app.exploration.models import CityPosition, Observation
 from app.exploration.schemas import Position
-from app.exploration.travel import TravelModifiers, TravelPlan, initial_supplies, plan_rendezvous, plan_travel
+from app.exploration.travel import TravelModifiers, TravelPlan, initial_supplies, plan_patrol, plan_rendezvous, plan_travel
 from app.exploration.provisions import consume_carried
 from app.exploration.mission_stock import stock_state
 from app.npc.models import Camp
@@ -31,9 +31,17 @@ from app.worlds.service import clock_view, member, world_catalog
 
 
 def quoted_plan(db: Session, world: World, city: City, catalog: Catalog, body: DispatchScout, now_us: int,
-                *, meeting_us: int | None = None, maximum_wait_us: int = 0) -> TravelPlan:
+                *, meeting_us: int | None = None, maximum_wait_us: int = 0,
+                patrol_seconds: int | None = None) -> TravelPlan:
     if catalog.exploration is None or catalog.military is None:
         raise HTTPException(409, "exploration_not_active")
+    if patrol_seconds is not None:
+        if catalog.interception is None:
+            raise HTTPException(409, 'interception_not_active')
+        if type(patrol_seconds) is not int or not 0 <= patrol_seconds <= catalog.interception.maximum_patrol_seconds:
+            raise HTTPException(422, 'interception_patrol_bounds')
+        if meeting_us is not None:
+            raise ValueError('Interception patrol and friendly approach wait cannot be combined')
     army = own_army(db, city, body.army_id)
     if army.kind != "field":
         raise HTTPException(409, "mission_field_army_required")
@@ -68,7 +76,13 @@ def quoted_plan(db: Session, world: World, city: City, catalog: Catalog, body: D
         if rail:
             from app.logistics.routing import path
             rail_path = path(db, world, city, catalog, (position.x, position.y), (body.x, body.y), now_us)
-        if meeting_us is None:
+        if patrol_seconds is not None:
+            assert catalog.interception is not None
+            plan = plan_patrol(world.seed, catalog.exploration, catalog.military, stacks,
+                (position.x, position.y), (body.x, body.y), now_us, patrol_seconds,
+                maximum_patrol_seconds=catalog.interception.maximum_patrol_seconds,
+                modifiers=modifiers, rail_path=rail_path)
+        elif meeting_us is None:
             plan = plan_travel(world.seed, catalog.exploration, catalog.military, stacks,
                 (position.x, position.y), (body.x, body.y), now_us, modifiers=modifiers, rail_path=rail_path)
         else:
