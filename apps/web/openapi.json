@@ -5037,6 +5037,377 @@
         }
       }
     },
+    "/api/v1/worlds/{world_id}/formations": {
+      "get": {
+        "tags": [
+          "interception"
+        ],
+        "summary": "Formations",
+        "operationId": "formations_api_v1_worlds__world_id__formations_get",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "x",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 255,
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X"
+            }
+          },
+          {
+            "name": "y",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 255,
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Y"
+            }
+          },
+          {
+            "name": "width",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 32,
+              "minimum": 1,
+              "default": 16,
+              "title": "Width"
+            }
+          },
+          {
+            "name": "height",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 32,
+              "minimum": 1,
+              "default": 16,
+              "title": "Height"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 25,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormationSight"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/worlds/{world_id}/missions/interception-quote": {
+      "get": {
+        "tags": [
+          "interception"
+        ],
+        "summary": "Quote",
+        "operationId": "quote_api_v1_worlds__world_id__missions_interception_quote_get",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "army_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Army Id"
+            }
+          },
+          {
+            "name": "target_mission_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Target Mission Id"
+            }
+          },
+          {
+            "name": "x",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 255,
+              "minimum": 0,
+              "title": "X"
+            }
+          },
+          {
+            "name": "y",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 255,
+              "minimum": 0,
+              "title": "Y"
+            }
+          },
+          {
+            "name": "patrol_seconds",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 86400,
+              "minimum": 0,
+              "title": "Patrol Seconds"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterceptionQuote"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/worlds/{world_id}/missions/interception": {
+      "post": {
+        "tags": [
+          "interception"
+        ],
+        "summary": "Dispatch",
+        "operationId": "dispatch_api_v1_worlds__world_id__missions_interception_post",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InterceptionCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/worlds/{world_id}/interceptions": {
+      "get": {
+        "tags": [
+          "interception"
+        ],
+        "summary": "Own History",
+        "operationId": "own_history_api_v1_worlds__world_id__interceptions_get",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "outgoing",
+                "incoming"
+              ],
+              "type": "string",
+              "default": "outgoing",
+              "title": "Direction"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 25,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InterceptionHistory"
+                  },
+                  "title": "Response Own History Api V1 Worlds  World Id  Interceptions Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/health/live": {
       "get": {
         "summary": "Live",
@@ -6589,6 +6960,21 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/CityCombatRules"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "interception_available": {
+            "type": "boolean",
+            "title": "Interception Available",
+            "default": false
+          },
+          "interception_rules": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InterceptionRules"
               },
               {
                 "type": "null"
@@ -8185,6 +8571,66 @@
         ],
         "title": "ForecastView"
       },
+      "FormationContact": {
+        "properties": {
+          "mission_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Mission Id"
+          },
+          "city_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "City Id"
+          },
+          "city_name": {
+            "type": "string",
+            "title": "City Name"
+          },
+          "position": {
+            "$ref": "#/components/schemas/Position"
+          },
+          "observed_us": {
+            "type": "integer",
+            "title": "Observed Us"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mission_id",
+          "city_id",
+          "city_name",
+          "position",
+          "observed_us"
+        ],
+        "title": "FormationContact"
+      },
+      "FormationSight": {
+        "properties": {
+          "observed_us": {
+            "type": "integer",
+            "title": "Observed Us"
+          },
+          "catching_up": {
+            "type": "boolean",
+            "title": "Catching Up"
+          },
+          "contacts": {
+            "items": {
+              "$ref": "#/components/schemas/FormationContact"
+            },
+            "type": "array",
+            "title": "Contacts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "observed_us",
+          "catching_up",
+          "contacts"
+        ],
+        "title": "FormationSight"
+      },
       "FoundOutpost": {
         "properties": {
           "expected_revision": {
@@ -8499,6 +8945,385 @@
           "damage_milli"
         ],
         "title": "Hit"
+      },
+      "InterceptionCommand": {
+        "properties": {
+          "expected_revision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Revision"
+          },
+          "army_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Army Id"
+          },
+          "target_mission_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Target Mission Id"
+          },
+          "x": {
+            "type": "integer",
+            "maximum": 255.0,
+            "minimum": 0.0,
+            "title": "X"
+          },
+          "y": {
+            "type": "integer",
+            "maximum": 255.0,
+            "minimum": 0.0,
+            "title": "Y"
+          },
+          "patrol_seconds": {
+            "type": "integer",
+            "maximum": 86400.0,
+            "minimum": 0.0,
+            "title": "Patrol Seconds"
+          },
+          "expected_pair_revision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Expected Pair Revision"
+          },
+          "confirm_losses": {
+            "type": "boolean",
+            "const": true,
+            "title": "Confirm Losses"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "army_id",
+          "target_mission_id",
+          "x",
+          "y",
+          "patrol_seconds",
+          "expected_pair_revision",
+          "confirm_losses"
+        ],
+        "title": "InterceptionCommand"
+      },
+      "InterceptionHistory": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "mission_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Mission Id"
+          },
+          "target_mission_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Mission Id"
+          },
+          "other_city_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Other City Id"
+          },
+          "other_city_name": {
+            "type": "string",
+            "title": "Other City Name"
+          },
+          "position": {
+            "$ref": "#/components/schemas/Position"
+          },
+          "observed_target": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Position"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "issued_us": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issued Us"
+          },
+          "patrol_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Patrol Seconds"
+          },
+          "arrived_us": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Arrived Us"
+          },
+          "expires_us": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires Us"
+          },
+          "closed_us": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed Us"
+          },
+          "resolution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolution"
+          },
+          "phase": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "outbound",
+                  "patrol",
+                  "returning",
+                  "completed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phase"
+          },
+          "mission_status": {
+            "type": "string",
+            "enum": [
+              "outbound",
+              "returning",
+              "completed"
+            ],
+            "title": "Mission Status"
+          },
+          "battle_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Battle Id"
+          },
+          "battle_result": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "victory",
+                  "defeat",
+                  "draw"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Battle Result"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "mission_id",
+          "target_mission_id",
+          "other_city_id",
+          "other_city_name",
+          "position",
+          "observed_target",
+          "issued_us",
+          "patrol_seconds",
+          "arrived_us",
+          "expires_us",
+          "closed_us",
+          "resolution",
+          "phase",
+          "mission_status",
+          "battle_id",
+          "battle_result"
+        ],
+        "title": "InterceptionHistory"
+      },
+      "InterceptionQuote": {
+        "properties": {
+          "army_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Army Id"
+          },
+          "target": {
+            "$ref": "#/components/schemas/Position"
+          },
+          "duration_us": {
+            "type": "integer",
+            "title": "Duration Us"
+          },
+          "outward_us": {
+            "type": "integer",
+            "title": "Outward Us"
+          },
+          "cost": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Cost"
+          },
+          "cargo_milli": {
+            "type": "integer",
+            "title": "Cargo Milli"
+          },
+          "vision": {
+            "type": "integer",
+            "title": "Vision"
+          },
+          "speed": {
+            "type": "integer",
+            "title": "Speed"
+          },
+          "modifiers": {
+            "$ref": "#/components/schemas/TravelModifiers"
+          },
+          "target_mission_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Target Mission Id"
+          },
+          "target_city_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Target City Id"
+          },
+          "target_city_name": {
+            "type": "string",
+            "title": "Target City Name"
+          },
+          "observed_target": {
+            "$ref": "#/components/schemas/Position"
+          },
+          "observed_us": {
+            "type": "integer",
+            "title": "Observed Us"
+          },
+          "patrol_seconds": {
+            "type": "integer",
+            "title": "Patrol Seconds"
+          },
+          "pair_revision": {
+            "type": "integer",
+            "title": "Pair Revision"
+          },
+          "world_revision": {
+            "type": "integer",
+            "title": "World Revision"
+          }
+        },
+        "type": "object",
+        "required": [
+          "army_id",
+          "target",
+          "duration_us",
+          "outward_us",
+          "cost",
+          "cargo_milli",
+          "vision",
+          "speed",
+          "target_mission_id",
+          "target_city_id",
+          "target_city_name",
+          "observed_target",
+          "observed_us",
+          "patrol_seconds",
+          "pair_revision",
+          "world_revision"
+        ],
+        "title": "InterceptionQuote"
+      },
+      "InterceptionRules": {
+        "properties": {
+          "algorithm": {
+            "type": "string",
+            "const": "interception-1",
+            "title": "Algorithm"
+          },
+          "maximum_active_orders": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Maximum Active Orders"
+          },
+          "maximum_patrol_seconds": {
+            "type": "integer",
+            "maximum": 86400.0,
+            "minimum": 0.0,
+            "title": "Maximum Patrol Seconds"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "algorithm",
+          "maximum_active_orders",
+          "maximum_patrol_seconds"
+        ],
+        "title": "InterceptionRules"
       },
       "JobView": {
         "properties": {

@@ -1,9 +1,10 @@
-"""Atomic internal interception launch; public activation awaits encounter runtime.
+"""Validated interception quotes/launch; world selection remains source gated.
 
 Only actual currently visible deployed formations can anchor an order. The
 chosen patrol point is independent of the target's private future itinerary.
-The caller owns commit/rollback and, eventually, the HTTP command receipt.
+The caller owns commit/rollback and the HTTP command receipt.
 """
+from datetime import UTC, datetime
 from typing import Literal
 from uuid import UUID, uuid5
 
@@ -13,7 +14,9 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.cities.models import City
-from app.cities.service import notify, world_clock
+from app.cities.service import notify, own_city, world_clock
+from app.content import Catalog
+from app.diplomacy.hostility import Authorization
 from app.diplomacy.interception import Transit, dispatch as authorize_dispatch
 from app.diplomacy.interception_models import InterceptionOrder
 from app.diplomacy.models import RelationEvent
@@ -21,25 +24,31 @@ from app.diplomacy.patrol_models import InterceptionPatrol
 from app.diplomacy.protection import party
 from app.diplomacy.relations import latest, state
 from app.diplomacy.targeting import visible_at
+from app.diplomacy.treaties import Pair
 from app.exploration.mission_queue import decode
-from app.exploration.mission_schemas import DispatchScout
+from app.exploration.mission_schemas import DispatchScout, MissionQuote
+from app.exploration.schemas import Position
 from app.exploration.mission_service import launch, quoted_plan
 from app.exploration.missions import Mission
 from app.military.models import Army, UnitStack
 from app.military.service import own_army, prepare
+from app.npc.timeline import next_event
 from app.simulation.clock import game_time
 from app.worlds.models import World
 from app.worlds.schemas import Command, CommandResult
-from app.worlds.service import clock_view, visible_world
+from app.worlds.service import clock_view, member, visible_world, world_catalog
 
 
-class InterceptionCommand(Command):
+class InterceptionPlan(Command):
     expected_revision: int | None = Field(default=None, strict=True, ge=0)
     army_id: UUID
     target_mission_id: UUID
     x: int = Field(strict=True, ge=0, le=255)
     y: int = Field(strict=True, ge=0, le=255)
     patrol_seconds: int = Field(strict=True, ge=0, le=86400)
+
+
+class InterceptionCommand(InterceptionPlan):
     expected_pair_revision: int = Field(strict=True, ge=0)
     confirm_losses: Literal[True]
 
@@ -51,15 +60,30 @@ class InterceptionCommand(Command):
         return True
 
 
-def dispatch(db: Session, world: World, actor: UUID, key: UUID, body: InterceptionCommand) -> CommandResult:
-    # Serialize even internal callers; do not rely on a future transport wrapper
-    # for the world lock, current fog, quota or relation revision.
-    world = visible_world(db, world.id, actor, lock=True)
-    city, catalog, now = prepare(db, world, actor, body)
+class InterceptionQuote(MissionQuote):
+    target_mission_id: UUID
+    target_city_id: UUID
+    target_city_name: str
+    observed_target: Position
+    observed_us: int
+    patrol_seconds: int
+    pair_revision: int
+    world_revision: int
+
+
+def available(db: Session, world: World, actor: UUID) -> tuple[City, Catalog]:
+    member(db, world.id, actor)
+    city, catalog = own_city(db, world.id, actor), world_catalog(db, world)
     if catalog.interception is None:
         raise HTTPException(409, 'interception_not_active')
-    clock = world_clock(db, world)
-    at = game_time(clock, now)
+    return city, catalog
+
+
+def target_at(db: Session, world: World, city: City, catalog: Catalog, body: InterceptionPlan,
+              at: int) -> tuple[Mission, City, Pair, Authorization]:
+    if catalog.interception is None:
+        raise HTTPException(409, 'interception_not_active')
+    actor = city.account_id
     target = db.scalar(select(Mission).where(Mission.id == body.target_mission_id,
         Mission.world_id == world.id, Mission.catalog_id == world.catalog_id, Mission.account_id != actor,
         Mission.status != 'completed', Mission.settled_us <= at, Mission.due_us > at))
@@ -82,6 +106,38 @@ def dispatch(db: Session, world: World, actor: UUID, key: UUID, body: Intercepti
         visible=True, meeting_point=(body.x, body.y))
     if not decision.allowed:
         raise HTTPException(409, 'hostile_action_denied')
+    assert decision.authorization is not None
+    return target, other, pair, decision.authorization
+
+
+def quote(db: Session, world: World, actor: UUID, body: InterceptionPlan) -> InterceptionQuote:
+    world = visible_world(db, world.id, actor, lock=True)
+    city, catalog = available(db, world, actor)
+    clock = world_clock(db, world)
+    at = game_time(clock, datetime.now(UTC))
+    event = next_event(db, world, catalog)
+    if event is not None and event.due_us <= at:
+        raise HTTPException(409, 'catchup_pending')
+    target, other, pair, _ = target_at(db, world, city, catalog, body, at)
+    plan = quoted_plan(db, world, city, catalog, DispatchScout(army_id=body.army_id, x=body.x, y=body.y), at,
+        patrol_seconds=body.patrol_seconds)
+    observed = decode(target).points[target.step]
+    return InterceptionQuote(army_id=body.army_id, target=Position(x=body.x, y=body.y), duration_us=plan.duration_us,
+        outward_us=sum(plan.durations_us[:plan.turn_index]), cost=plan.costs, cargo_milli=plan.cargo_milli,
+        vision=plan.vision, speed=plan.speed, modifiers=plan.modifiers, target_mission_id=target.id,
+        target_city_id=other.id, target_city_name=other.name, observed_target=Position(x=observed[0], y=observed[1]),
+        observed_us=at, patrol_seconds=body.patrol_seconds, pair_revision=pair.revision, world_revision=clock.revision)
+
+
+def dispatch(db: Session, world: World, actor: UUID, key: UUID, body: InterceptionCommand) -> CommandResult:
+    # Serialize even internal callers; the frame/legality and paid reservation
+    # must remain one authoritative transaction with the command receipt.
+    world = visible_world(db, world.id, actor, lock=True)
+    city, catalog, now = prepare(db, world, actor, body)
+    clock = world_clock(db, world)
+    at = game_time(clock, now)
+    target, other, pair, allowed = target_at(db, world, city, catalog, body, at)
+    assert catalog.interception is not None
     if body.expected_pair_revision != pair.revision:
         raise HTTPException(409, 'diplomatic_state_conflict')
     active = db.scalar(select(func.count()).select_from(InterceptionOrder).join(Mission,
@@ -96,13 +152,12 @@ def dispatch(db: Session, world: World, actor: UUID, key: UUID, body: Intercepti
     mission = launch(db, world, city, catalog, actor, army, key, plan, at, kind='intercept')
     clock.revision += 1
     event_id = uuid5(mission.id, 'hostile-dispatch')
-    allowed = decision.authorization
-    assert allowed is not None
     db.add(RelationEvent(id=event_id, world_id=world.id, catalog_id=world.catalog_id,
         first_city_id=pair.first, second_city_id=pair.second, actor_city_id=city.id, actor_account_id=actor,
         relation=allowed.relation_after, action='hostile_dispatch', pair_revision=pair.revision+1,
         world_revision=clock.revision, issued_us=at, proposal_id=None, proposer_city_id=None, proposed_relation=None))
     db.flush()
+    point = decode(target).points[target.step]
     db.add(InterceptionOrder(world_id=world.id, mission_id=mission.id, city_id=city.id, account_id=actor,
         army_id=army.id, catalog_id=world.catalog_id, plan_hash=mission.plan_hash,
         target_mission_id=target.id, target_city_id=other.id, target_account_id=other.account_id,

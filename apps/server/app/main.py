@@ -25,6 +25,7 @@ from app.market.routes import router as market_router
 from app.logistics.routes import router as logistics_router
 from app.diplomacy.routes import router as diplomacy_router
 from app.diplomacy.attack_routes import router as attack_router
+from app.diplomacy.interception_routes import router as interception_router
 
 app = FastAPI(title="IRONWINTER", version="0.1.0")
 app.include_router(worlds_router)
@@ -38,6 +39,7 @@ app.include_router(market_router)
 app.include_router(logistics_router)
 app.include_router(diplomacy_router)
 app.include_router(attack_router)
+app.include_router(interception_router)
 hasher = PasswordHasher()
 dummy_hash = hasher.hash(secrets.token_urlsafe(32))
 # Derive the expected revision from this image, never a manually copied number

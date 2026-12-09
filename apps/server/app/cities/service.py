@@ -343,6 +343,8 @@ def city_view(db: Session, world: World, account_id: UUID) -> CityView:
         diplomacy_rules=catalog.diplomacy,
         city_combat_available=catalog.city_combat is not None,
         city_combat_rules=catalog.city_combat,
+        interception_available=catalog.interception is not None,
+        interception_rules=catalog.interception,
         commander_capture_available=catalog.commander_capture is not None,
         commander_capture_rules=catalog.commander_capture,
         construction_workers=(projected.plan.workers["construction"] if projected and projected.plan else

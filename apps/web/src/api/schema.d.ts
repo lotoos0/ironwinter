@@ -1249,6 +1249,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/worlds/{world_id}/formations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Formations */
+        get: operations["formations_api_v1_worlds__world_id__formations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worlds/{world_id}/missions/interception-quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Quote */
+        get: operations["quote_api_v1_worlds__world_id__missions_interception_quote_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worlds/{world_id}/missions/interception": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Dispatch */
+        post: operations["dispatch_api_v1_worlds__world_id__missions_interception_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worlds/{world_id}/interceptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Own History */
+        get: operations["own_history_api_v1_worlds__world_id__interceptions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health/live": {
         parameters: {
             query?: never;
@@ -1913,6 +1981,12 @@ export interface components {
             city_combat_available: boolean;
             city_combat_rules?: components["schemas"]["CityCombatRules"] | null;
             /**
+             * Interception Available
+             * @default false
+             */
+            interception_available: boolean;
+            interception_rules?: components["schemas"]["InterceptionRules"] | null;
+            /**
              * Commander Capture Available
              * @default false
              */
@@ -2571,6 +2645,33 @@ export interface components {
             /** High */
             high: number;
         };
+        /** FormationContact */
+        FormationContact: {
+            /**
+             * Mission Id
+             * Format: uuid
+             */
+            mission_id: string;
+            /**
+             * City Id
+             * Format: uuid
+             */
+            city_id: string;
+            /** City Name */
+            city_name: string;
+            position: components["schemas"]["Position"];
+            /** Observed Us */
+            observed_us: number;
+        };
+        /** FormationSight */
+        FormationSight: {
+            /** Observed Us */
+            observed_us: number;
+            /** Catching Up */
+            catching_up: boolean;
+            /** Contacts */
+            contacts: components["schemas"]["FormationContact"][];
+        };
         /** FoundOutpost */
         FoundOutpost: {
             /** Expected Revision */
@@ -2693,6 +2794,138 @@ export interface components {
             damage_milli: number;
             /** Faction */
             faction?: number | null;
+        };
+        /** InterceptionCommand */
+        InterceptionCommand: {
+            /** Expected Revision */
+            expected_revision?: number | null;
+            /**
+             * Army Id
+             * Format: uuid
+             */
+            army_id: string;
+            /**
+             * Target Mission Id
+             * Format: uuid
+             */
+            target_mission_id: string;
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+            /** Patrol Seconds */
+            patrol_seconds: number;
+            /** Expected Pair Revision */
+            expected_pair_revision: number;
+            /**
+             * Confirm Losses
+             * @constant
+             */
+            confirm_losses: true;
+        };
+        /** InterceptionHistory */
+        InterceptionHistory: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Mission Id
+             * Format: uuid
+             */
+            mission_id: string;
+            /** Target Mission Id */
+            target_mission_id: string | null;
+            /**
+             * Other City Id
+             * Format: uuid
+             */
+            other_city_id: string;
+            /** Other City Name */
+            other_city_name: string;
+            position: components["schemas"]["Position"];
+            observed_target: components["schemas"]["Position"] | null;
+            /** Issued Us */
+            issued_us: number | null;
+            /** Patrol Seconds */
+            patrol_seconds: number | null;
+            /** Arrived Us */
+            arrived_us: number | null;
+            /** Expires Us */
+            expires_us: number | null;
+            /** Closed Us */
+            closed_us: number | null;
+            /** Resolution */
+            resolution: string | null;
+            /** Phase */
+            phase: ("outbound" | "patrol" | "returning" | "completed") | null;
+            /**
+             * Mission Status
+             * @enum {string}
+             */
+            mission_status: "outbound" | "returning" | "completed";
+            /** Battle Id */
+            battle_id: string | null;
+            /** Battle Result */
+            battle_result: ("victory" | "defeat" | "draw") | null;
+        };
+        /** InterceptionQuote */
+        InterceptionQuote: {
+            /**
+             * Army Id
+             * Format: uuid
+             */
+            army_id: string;
+            target: components["schemas"]["Position"];
+            /** Duration Us */
+            duration_us: number;
+            /** Outward Us */
+            outward_us: number;
+            /** Cost */
+            cost: {
+                [key: string]: number;
+            };
+            /** Cargo Milli */
+            cargo_milli: number;
+            /** Vision */
+            vision: number;
+            /** Speed */
+            speed: number;
+            modifiers?: components["schemas"]["TravelModifiers"];
+            /**
+             * Target Mission Id
+             * Format: uuid
+             */
+            target_mission_id: string;
+            /**
+             * Target City Id
+             * Format: uuid
+             */
+            target_city_id: string;
+            /** Target City Name */
+            target_city_name: string;
+            observed_target: components["schemas"]["Position"];
+            /** Observed Us */
+            observed_us: number;
+            /** Patrol Seconds */
+            patrol_seconds: number;
+            /** Pair Revision */
+            pair_revision: number;
+            /** World Revision */
+            world_revision: number;
+        };
+        /** InterceptionRules */
+        InterceptionRules: {
+            /**
+             * Algorithm
+             * @constant
+             */
+            algorithm: "interception-1";
+            /** Maximum Active Orders */
+            maximum_active_orders: number;
+            /** Maximum Patrol Seconds */
+            maximum_patrol_seconds: number;
         };
         /** JobView */
         JobView: {
@@ -7150,6 +7383,153 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AttackView"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    formations_api_v1_worlds__world_id__formations_get: {
+        parameters: {
+            query?: {
+                x?: number | null;
+                y?: number | null;
+                width?: number;
+                height?: number;
+                offset?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FormationSight"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    quote_api_v1_worlds__world_id__missions_interception_quote_get: {
+        parameters: {
+            query: {
+                army_id: string;
+                target_mission_id: string;
+                x: number;
+                y: number;
+                patrol_seconds: number;
+            };
+            header?: never;
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InterceptionQuote"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dispatch_api_v1_worlds__world_id__missions_interception_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InterceptionCommand"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    own_history_api_v1_worlds__world_id__interceptions_get: {
+        parameters: {
+            query?: {
+                direction?: "outgoing" | "incoming";
+                offset?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InterceptionHistory"][];
                 };
             };
             /** @description Validation Error */

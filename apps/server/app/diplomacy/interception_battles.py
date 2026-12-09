@@ -1,7 +1,7 @@
 """Immutable owned field encounter evidence, separate from city attack history."""
 from uuid import UUID
 
-from sqlalchemy import BigInteger, CheckConstraint, ForeignKeyConstraint, String, UniqueConstraint
+from sqlalchemy import BigInteger, CheckConstraint, ForeignKeyConstraint, Index, String, UniqueConstraint
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -11,6 +11,7 @@ from app.database import Base
 class InterceptionBattle(Base):
     __tablename__ = 'interception_battles'
     __table_args__ = (
+        Index('ix_interception_battle_target', 'world_id', 'target_city_id', 'settled_us'),
         ForeignKeyConstraint(['world_id', 'mission_id'],
             ['interception_orders.world_id', 'interception_orders.mission_id']),
         ForeignKeyConstraint(['world_id', 'catalog_id'], ['worlds.id', 'worlds.catalog_id']),
