@@ -50,8 +50,9 @@ def waiting(mission: Mission, plan: TravelPlan) -> bool:
     return mission.kind == 'intercept' and not mission.return_plan and mission.step == plan.turn_index
 
 
-def probe(db: Session, world: World, city: City, catalog: Catalog, mission: Mission, at: int) -> bool:
-    """Return blocked; a legal physical encounter fails closed until combat exists.
+def probe(db: Session, world: World, city: City, catalog: Catalog, mission: Mission, at: int,
+          stock: Provisions, *, target_stock: Provisions | None = None) -> str | None:
+    """Resolve an actual legal encounter or return blocked/no contact.
 
     Invisible/moved/completed targets do not shorten the paid window and disclose
     hidden progress through the interceptor's return timing.
@@ -61,23 +62,24 @@ def probe(db: Session, world: World, city: City, catalog: Catalog, mission: Miss
     if (patrol.closed_us is not None or target is None or target.status == 'completed'
             or not target.settled_us <= at < target.due_us
             or decode(target).points[target.step] != (order.x, order.y)):
-        return False
+        return None
     if not visible_at(db, world, city, catalog, (order.x, order.y), at):
-        return False
+        return None
     other, army = db.get(City, order.target_city_id), db.get(Army, order.target_army_id)
     if (other is None or army is None or army.status != 'deployed'
             or db.scalar(select(UnitStack.unit).where(UnitStack.world_id == world.id,
                 UnitStack.army_id == army.id, UnitStack.count > 0).limit(1)) is None):
-        return False
+        return None
     pair = state(city.id, other.id, latest(db, world, city.id, other.id))
     decision = authorize_arrival(party(db, world, city, catalog), mission.army_id, order.anchor(),
         Transit(party(db, world, other, catalog), target.id, target.army_id, (order.x, order.y),
             target.settled_us, target.due_us, target.status), (order.x, order.y), pair.relation, at, visible=True)
     if decision.miss is not None:
-        return False
+        return None
     if not decision.allowed:
-        return True
-    raise RuntimeError('Interception combat settlement is not integrated')
+        return 'blocked'
+    from app.diplomacy.field_encounter import resolve
+    return 'battle' if resolve(db, world, city, catalog, mission, target, stock, target_stock=target_stock) else None
 
 
 def return_home(db: Session, world: World, catalog: Catalog, mission: Mission,
@@ -99,7 +101,10 @@ def arrive(db: Session, world: World, city: City, catalog: Catalog, mission: Mis
     patrol.arrived_us = mission.settled_us
     patrol.expires_us = mission.settled_us + order.patrol_seconds*1000000
     db.flush([patrol])
-    if probe(db, world, city, catalog, mission, mission.settled_us):
+    contact = probe(db, world, city, catalog, mission, mission.settled_us, stock)
+    if contact == 'battle':
+        return False
+    if contact == 'blocked':
         return_home(db, world, catalog, mission, plan, stock, 'blocked')
         return False
     if order.patrol_seconds == 0:
@@ -111,7 +116,8 @@ def arrive(db: Session, world: World, city: City, catalog: Catalog, mission: Mis
 
 
 def settle_wait(db: Session, world: World, city: City, catalog: Catalog, mission: Mission,
-                at: int, *, recalled: bool = False, announce: bool = True) -> None:
+                at: int, *, recalled: bool = False, announce: bool = True,
+                target_stock: Provisions | None = None) -> None:
     plan = decode(mission)
     _, patrol = owned(db, world, catalog, mission)
     if (not waiting(mission, plan) or patrol.arrived_us is None or patrol.expires_us is None
@@ -128,8 +134,12 @@ def settle_wait(db: Session, world: World, city: City, catalog: Catalog, mission
     if population != city.population:
         replan_city(db, world, city, catalog)
     if survivors:
+        contact = None if recalled or at == patrol.expires_us else probe(
+            db, world, city, catalog, mission, at, stock, target_stock=target_stock)
+        if contact == 'battle':
+            return
         outcome = ('recalled' if recalled else 'missed' if at == patrol.expires_us else
-            'blocked' if probe(db, world, city, catalog, mission, at) else None)
+            'blocked' if contact == 'blocked' else None)
         if outcome is None:
             mission.due_us = patrol.expires_us
             kind = 'interception_patrol_observed'
@@ -155,7 +165,7 @@ def recall_waiting(db: Session, world: World, city: City, catalog: Catalog, miss
         settle_wait(db, world, city, catalog, mission, at, recalled=True, announce=False)
 
 
-def moving_target(db: Session, world: World, catalog: Catalog, target: Mission, at: int) -> None:
+def moving_target(db: Session, world: World, catalog: Catalog, target: Mission, at: int, stock: Provisions) -> None:
     if catalog.interception is None or target.due_us <= at:
         return
     point = decode(target).points[target.step]
@@ -169,12 +179,15 @@ def moving_target(db: Session, world: World, catalog: Catalog, target: Mission, 
         InterceptionOrder.target_mission_id == target.id, InterceptionOrder.x == point[0],
         InterceptionOrder.y == point[1], InterceptionPatrol.closed_us.is_(None),
         InterceptionPatrol.arrived_us <= at, InterceptionPatrol.expires_us > at)
-    # Until actual field combat and counterpart-economy barriers are integrated,
-    # refuse a legal collision before ANY destination/cargo settlement. Blocked
-    # exits are ordinary budgeted interceptor events, not remote target damage.
-    for mission, city in db.execute(select(Mission, City).join(City, City.id == Mission.city_id).where(
-            Mission.world_id == world.id, Mission.status == 'outbound', Mission.id.in_(matching))):
-        probe(db, world, city, catalog, mission, at)
+    # One encounter at this movement boundary. Further occupants become normal
+    # budgeted same-time interceptor events; never loop over unbounded battles.
+    occupant = db.execute(select(Mission, City).join(City, City.id == Mission.city_id).where(
+        Mission.world_id == world.id, Mission.status == 'outbound', Mission.id.in_(matching))
+        .order_by(Mission.id).limit(1)).first()
+    if occupant is not None:
+        mission, city = occupant
+        mission.due_us = at
+        settle_wait(db, world, city, catalog, mission, at, target_stock=stock)
     db.execute(update(Mission).where(Mission.world_id == world.id, Mission.status == 'outbound',
         Mission.id.in_(matching), Mission.due_us > at).values(due_us=at)
         .execution_options(synchronize_session='fetch'))

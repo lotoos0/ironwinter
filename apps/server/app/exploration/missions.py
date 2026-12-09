@@ -15,6 +15,7 @@ from app.diplomacy import supply_models as supply_permit_models  # noqa: F401 - 
 from app.diplomacy import attack_models  # noqa: F401 - native accepted-order owner references
 from app.diplomacy import interception_models  # noqa: F401 - native intercepted mission provenance
 from app.diplomacy import patrol_models  # noqa: F401 - durable bounded patrol state
+from app.diplomacy import interception_battles  # noqa: F401 - actual owned field reports
 
 
 class Mission(Base):

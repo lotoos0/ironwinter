@@ -16,9 +16,9 @@ class InterceptionPatrol(Base):
             '(arrived_us IS NOT NULL AND expires_us IS NOT NULL AND arrived_us>=0 AND expires_us>=arrived_us)',
             name='patrol_window'),
         CheckConstraint("(closed_us IS NULL AND outcome IS NULL) OR (closed_us IS NOT NULL AND outcome IS NOT NULL "
-            "AND closed_us>=0 AND outcome IN ('missed','blocked','recalled','lost') "
+            "AND closed_us>=0 AND outcome IN ('missed','blocked','recalled','lost','battle','interrupted') "
             'AND (arrived_us IS NULL OR closed_us BETWEEN arrived_us AND expires_us) '
-            "AND (outcome IN ('recalled','lost') OR arrived_us IS NOT NULL))", name='patrol_resolution'),
+            "AND (outcome IN ('recalled','lost','interrupted') OR arrived_us IS NOT NULL))", name='patrol_resolution'),
         CheckConstraint("outcome IS DISTINCT FROM 'missed' OR closed_us=expires_us", name='patrol_missed_deadline'),
     )
     world_id: Mapped[UUID] = mapped_column(primary_key=True)

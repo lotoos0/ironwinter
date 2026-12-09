@@ -40,17 +40,22 @@ def request_recall(db: Session, world: World, account_id: UUID, mission_id: UUID
 
 def turn_home(db: Session, world: World, catalog: Catalog, mission: Mission, plan: TravelPlan, due_us: int,
               *, outcome: str = 'recalled') -> TravelPlan:
-    from app.exploration.mission_queue import plan_adapter
+    from app.exploration.mission_queue import dispatch_plan, plan_adapter
     assert catalog.exploration is not None and catalog.military is not None
     stacks = tuple(Stack(s.unit, s.unit, s.count, s.wound_milli) for s in db.scalars(select(UnitStack).where(
         UnitStack.world_id == world.id, UnitStack.army_id == mission.army_id, UnitStack.count > 0).order_by(UnitStack.unit)))
-    rail_path = tuple(reversed(plan.points[:mission.step + 1])) if plan.algorithm == 'rail-travel-1' else None
-    if rail_path is not None and len(rail_path) == 1:
-        returning = TravelPlan('rail-travel-1', rail_path, (), 0, plan.food_per_hour,
+    original = dispatch_plan(mission)
+    home, position = original.points[0], plan.points[mission.step]
+    rail_path = None
+    if plan.algorithm == 'rail-travel-1':
+        rail_path = (plan.points[mission.step:] if mission.return_plan or mission.step >= original.turn_index
+            else tuple(reversed(plan.points[:mission.step + 1])))
+    if position == home:
+        returning = TravelPlan(plan.algorithm, (home,), (), 0, plan.food_per_hour,
                                plan.fuel_per_hour, plan.cargo_milli, plan.vision, plan.speed, plan.modifiers)
     else:
         returning = plan_return(world.seed, catalog.exploration, catalog.military, stacks,
-                                plan.points[mission.step], plan.points[0], due_us, modifiers=plan.modifiers,
+                                position, home, due_us, modifiers=plan.modifiers,
                                 rail_path=rail_path)
     payload = plan_adapter.dump_python(returning, mode="json")
     mission.return_plan, mission.return_plan_hash = payload, fingerprint(payload)

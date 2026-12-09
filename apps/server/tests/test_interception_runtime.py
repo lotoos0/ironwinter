@@ -11,6 +11,8 @@ from sqlalchemy.exc import DBAPIError
 from app.cities.models import City
 from app.database import sessions
 from app.diplomacy.interception_dispatch import dispatch
+from app.diplomacy.interception_battles import InterceptionBattle
+from app.combat.models import Battle
 from app.diplomacy.patrol_models import InterceptionPatrol
 from app.exploration.mission_queue import decode
 from app.exploration.mission_service import mission_view
@@ -204,7 +206,7 @@ def test_native_patrol_rejects_forged_arrival_extensions_partial_nulls_and_histo
 
 
 @pytest.mark.parametrize('blocked', [False, True])
-def test_actual_target_movement_into_waiting_patrol_checks_fresh_legality_and_fails_closed_for_combat(blocked):
+def test_actual_target_movement_into_waiting_patrol_checks_fresh_legality_and_resolves_real_combat(blocked):
     with player(admin=True) as operator, player() as attacker, player() as defender:
         wid, cid, did, actor, body = setup(operator, attacker, defender)
         with sessions.begin() as db:
@@ -233,8 +235,7 @@ def test_actual_target_movement_into_waiting_patrol_checks_fresh_legality_and_fa
         with sessions() as db:
             assert db.get(InterceptionPatrol, (wid, mid)).closed_us is None
             assert db.get(Mission, mid).step == 1
-        # A legal real collision must not silently become scout success or let
-        # the moving target commit past an unimplemented encounter.
+        # A legal real collision resolves before the moving target continues.
         if blocked:
             at(wid, target_arrival)
             with sessions() as db:
@@ -244,14 +245,12 @@ def test_actual_target_movement_into_waiting_patrol_checks_fresh_legality_and_fa
                 assert mission.outcome == 'interception_blocked'
             complete(wid, mid)
             return
-        with pytest.raises(RuntimeError, match='combat settlement is not integrated'):
-            at(wid, target_arrival)
-        with sessions.begin() as db:
+        at(wid, target_arrival)
+        with sessions() as db:
             patrol = db.get(InterceptionPatrol, (wid, mid))
-            assert patrol.closed_us is None
-            assert db.get(Mission, body.target_mission_id).step < 2
-            # Explicit failed-collision cleanup only, not a claimed return. All
-            # successful-runtime tests above complete real physical journeys.
-            mission = db.get(Mission, mid)
-            mission.status, mission.outcome = 'completed', 'collision_fixture_cleanup'
-            db.get(Army, mission.army_id).status = 'stationed'
+            receipt = db.get(InterceptionBattle, (wid, mid))
+            assert patrol.closed_us == target_arrival and patrol.outcome == 'battle'
+            assert receipt is not None and receipt.settled_us == target_arrival
+            assert db.get(Battle, receipt.attacker_battle_id).result['winner'] == 'attacker'
+            assert db.get(Mission, body.target_mission_id).status == 'completed'
+        complete(wid, mid)

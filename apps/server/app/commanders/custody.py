@@ -1,4 +1,4 @@
-"""Atomic actual-city-battle capture preparation and immutable owned evidence."""
+"""Atomic actual city/field capture preparation and immutable owned evidence."""
 from typing import Any
 from uuid import UUID, uuid5
 
@@ -15,14 +15,16 @@ from app.commanders.custody_models import CommanderCapture
 from app.commanders.models import Commander, CommanderReward
 from app.content import Catalog, catalog_id
 from app.diplomacy.attack_models import CityAttack
+from app.diplomacy.interception_battles import InterceptionBattle
 from app.worlds.models import World, WorldClock
 
 
 def prepare(db: Session, world: World, city: City, catalog: Catalog, battle_id: UUID,
-            snapshot: Snapshot, result: BattleResult, game_us: int, effects: dict[str, Any]) -> None:
+            snapshot: Snapshot, result: BattleResult, game_us: int, effects: dict[str, Any],
+            *, reward_source: str = 'pvp_city') -> None:
     """Finalize already awarded/wounded effects before immutable battle recording.
 
-    Only the real city resolver calls this; record() must succeed in that SAME
+    Only real city/field resolvers call this; record() must succeed in that SAME
     transaction after both reports and the resolved encounter have been saved.
     """
     if catalog.commander_capture is None or 'commander' not in effects:
@@ -36,7 +38,7 @@ def prepare(db: Session, world: World, city: City, catalog: Catalog, battle_id: 
     effect = effects['commander']
     row = persistence.own(db, world, city, UUID(effect['id']))
     reward = db.get(CommanderReward, (world.id, row.id, battle_id))
-    if (reward is None or reward.source != 'pvp_city' or reward.game_us != game_us
+    if (reward_source not in {'pvp_city', 'pvp_field'} or reward is None or reward.source != reward_source or reward.game_us != game_us
             or reward.details.get('battle_effect') != effect or row.condition != 'wounded'
             or row.unavailable_until_us != effect['unavailable_until_us']):
         raise ValueError('Capture requires the actual losing commander battle effect')
@@ -55,7 +57,7 @@ def prepare(db: Session, world: World, city: City, catalog: Catalog, battle_id: 
     db.flush()
 
 
-def record(db: Session, world: World, catalog: Catalog, order: CityAttack,
+def record(db: Session, world: World, catalog: Catalog, order: CityAttack | InterceptionBattle,
            battle: Battle, revision: int) -> CommanderCapture | None:
     if catalog.commander_capture is None:
         return None
@@ -91,7 +93,8 @@ def record(db: Session, world: World, catalog: Catalog, order: CityAttack,
     clock = db.get(WorldClock, world.id)
     if (row is None or (row.world_id, row.city_id, row.account_id, row.catalog_id) != (world.id, *owner, world.catalog_id)
             or clock is None or type(revision) is not int or clock.revision != revision
-            or reward is None or reward.source != 'pvp_city' or reward.details.get('battle_effect') != effect
+            or reward is None or reward.source != ('pvp_field' if isinstance(order, InterceptionBattle) else 'pvp_city')
+            or reward.details.get('battle_effect') != effect
             or row.condition != 'captured' or effect['condition'] != 'captured'
             or row.role is not None or row.army_id is not None):
         raise ValueError('Capture lost its owned commander reward or world event')
@@ -106,7 +109,8 @@ def record(db: Session, world: World, catalog: Catalog, order: CityAttack,
         raise ValueError('Capture terms changed after the battle')
     receipt = CommanderCapture(world_id=world.id, id=identifier, catalog_id=world.catalog_id,
         commander_id=commander_id, city_id=owner[0], account_id=owner[1], captor_city_id=captor[0],
-        captor_account_id=captor[1], mission_id=order.mission_id, losing_battle_id=battle.id,
+        captor_account_id=captor[1], mission_id=None if isinstance(order, InterceptionBattle) else order.mission_id,
+        interception_mission_id=order.mission_id if isinstance(order, InterceptionBattle) else None, losing_battle_id=battle.id,
         winning_battle_id=winner.id, attacker_battle_id=order.attacker_battle_id,
         defender_battle_id=order.defender_battle_id, captured_us=battle.game_us,
         release_due_us=price.release_due_us, ransom_quantity=price.ransom_quantity, level=captured_level,

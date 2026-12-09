@@ -1,5 +1,6 @@
 """Atomic tile arrivals; the city timeline must stop at these boundaries."""
 from uuid import UUID
+from typing import cast
 
 from pydantic import TypeAdapter
 from sqlalchemy import select
@@ -16,7 +17,7 @@ from app.exploration.service import observe
 from app.exploration.travel import TravelPlan
 from app.exploration.provisions import Provisions, consume_carried
 from app.exploration.mission_stock import abandon_all, attrition, current_vision, save_stock, stock_state
-from app.military.models import Army
+from app.military.models import Army, UnitStack
 from app.simulation.models import Outbox
 from app.worlds.models import World, WorldClock
 
@@ -121,7 +122,7 @@ def apply_step(db: Session, world: World, city: City, catalog: Catalog, mission:
     rail = plan.algorithm == 'rail-travel-1'
     waiting = rail and waiting_since(mission) is not None
     can_move = not rail or usable(db, world, catalog, mission, plan)
-    if not waiting and can_move:
+    if not waiting and can_move and len(plan.points) > 1:
         mission.step += 1
     population_before=city.population
     survivors=attrition(db,world,city,catalog,mission,stock)
@@ -151,36 +152,44 @@ def apply_step(db: Session, world: World, city: City, catalog: Catalog, mission:
         return
     if catalog.interception is not None and survivors and mission.step < len(plan.points)-1:
         # A newly occupied tile is a fresh half-open physical interval before
-        # destination cargo/escrow effects. Legal unimplemented combat must fail
-        # here, rather than allowing a convoy to deliver first.
+        # destination cargo/escrow effects. Resolve physical interception before
+        # allowing a convoy to deliver, and never move twice after a retreat.
         mission.due_us = due + plan.durations_us[mission.step]*(2 if stock.slow else 1)
         from app.diplomacy.patrols import moving_target
-        moving_target(db, world, catalog, mission, due)
+        moving_target(db, world, catalog, mission, due, stock)
+        if cast(str, mission.status) == 'completed':
+            return
+        plan = decode(mission)
+        survivors = sum(s.count for s in db.scalars(select(UnitStack).where(
+            UnitStack.world_id == world.id, UnitStack.army_id == mission.army_id)))
+        recalling = survivors and mission.recall_requested_us is not None and mission.recalled_us is None
     patrolling = False
     if (survivors and not recalling and mission.kind == 'intercept' and not mission.return_plan
             and mission.step == plan.turn_index):
         from app.diplomacy.patrols import arrive as patrol_arrival
         patrolling = patrol_arrival(db, world, city, catalog, mission, plan, stock)
+        if mission.battle_id is not None:
+            return
         plan = decode(mission)
-    if survivors and not recalling and mission.kind=="expedition" and mission.step==plan.turn_index:
+    if survivors and not recalling and not mission.return_plan and mission.kind=="expedition" and mission.step==plan.turn_index:
         from app.npc.encounters import encounter
         survivors=encounter(db,world,city,catalog,army,mission,stock)
-    if survivors and not recalling and mission.kind=="boss_claim" and mission.step==plan.turn_index:
+    if survivors and not recalling and not mission.return_plan and mission.kind=="boss_claim" and mission.step==plan.turn_index:
         from app.npc.boss_rewards import collect
         collect(db,world,city,catalog,mission,stock)
-    if survivors and not recalling and mission.kind=="outpost_found" and mission.step==plan.turn_index:
+    if survivors and not recalling and not mission.return_plan and mission.kind=="outpost_found" and mission.step==plan.turn_index:
         from app.outposts.founding import arrive
         arrive(db, world, city, catalog, mission, stock)
-    if survivors and not recalling and mission.kind in {"outpost_supply", "outpost_collect", "outpost_upgrade"} and mission.step==plan.turn_index:
+    if survivors and not recalling and not mission.return_plan and mission.kind in {"outpost_supply", "outpost_collect", "outpost_upgrade"} and mission.step==plan.turn_index:
         from app.outposts.transfers import arrive as transfer_arrival
         transfer_arrival(db, world, city, catalog, mission, stock)
-    if survivors and not recalling and mission.kind == 'market_delivery' and mission.step == plan.turn_index:
+    if survivors and not recalling and not mission.return_plan and mission.kind == 'market_delivery' and mission.step == plan.turn_index:
         from app.market.shipments import arrive as trade_arrival
         trade_arrival(db, world, city, catalog, mission)
-    if survivors and not recalling and mission.kind == 'field_supply' and mission.step == plan.turn_index:
+    if survivors and not recalling and not mission.return_plan and mission.kind == 'field_supply' and mission.step == plan.turn_index:
         from app.logistics.supply_arrival import arrive as supply_arrival
         supply_arrival(db, world, catalog, mission)
-    if survivors and not recalling and mission.kind == 'city_attack' and mission.step == plan.turn_index:
+    if survivors and not recalling and not mission.return_plan and mission.kind == 'city_attack' and mission.step == plan.turn_index:
         from app.diplomacy.attack_arrival import arrive as attack_arrival
         survivors = attack_arrival(db, world, city, catalog, army, mission, stock)
     if survivors:

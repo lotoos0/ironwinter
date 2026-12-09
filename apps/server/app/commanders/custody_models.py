@@ -24,6 +24,11 @@ class CommanderCapture(Base):
             ['battles.world_id', 'battles.id', 'battles.city_id', 'battles.account_id']),
         ForeignKeyConstraint(['world_id', 'mission_id', 'attacker_battle_id', 'defender_battle_id'],
             ['city_attacks.world_id', 'city_attacks.mission_id', 'city_attacks.attacker_battle_id', 'city_attacks.defender_battle_id']),
+        ForeignKeyConstraint(['world_id', 'interception_mission_id', 'attacker_battle_id', 'defender_battle_id'],
+            ['interception_battles.world_id', 'interception_battles.mission_id',
+             'interception_battles.attacker_battle_id', 'interception_battles.defender_battle_id'], name='fk_capture_interception'),
+        CheckConstraint('(mission_id IS NOT NULL AND interception_mission_id IS NULL) OR '
+            '(mission_id IS NULL AND interception_mission_id IS NOT NULL)', name='capture_origin'),
         CheckConstraint('city_id<>captor_city_id AND account_id<>captor_account_id AND captured_us>=0 AND release_due_us>captured_us '
             'AND level BETWEEN 1 AND 50 AND ransom_quantity BETWEEN 1 AND 5000000000000 AND initial_units BETWEEN 1 AND 1000000 '
             'AND initial_hp_milli>0 AND lost_manpower>0 AND world_revision>=0', name='capture_bounds'),
@@ -41,7 +46,8 @@ class CommanderCapture(Base):
     account_id: Mapped[UUID]
     captor_city_id: Mapped[UUID]
     captor_account_id: Mapped[UUID]
-    mission_id: Mapped[UUID]
+    mission_id: Mapped[UUID | None]
+    interception_mission_id: Mapped[UUID | None]
     losing_battle_id: Mapped[UUID]
     winning_battle_id: Mapped[UUID]
     attacker_battle_id: Mapped[UUID]

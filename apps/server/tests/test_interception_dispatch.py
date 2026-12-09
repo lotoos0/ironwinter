@@ -37,7 +37,25 @@ from tests.test_interception_patrol_quote import setup as quoted_setup
 from tests.test_relations_api import act
 
 
-def setup(operator, attacker, defender, *, visible=True, enabled=True, active=16):
+def acquire_equipped(client, wid, city_id):
+    """Real recruitment/equip commands with an explicit initial gear fixture."""
+    from tests.test_commanders_api import acquire, listing
+    from app.commanders.persistence import save_inventory
+    bought = acquire(client, wid, listing(client, wid)['candidates'][0]['id'])
+    assert bought.status_code == 200, bought.text
+    identifier = bought.json()['result']['commander_id']
+    with sessions.begin() as db:
+        world, city = db.get(World, wid), db.get(City, city_id)
+        rules = world_catalog(db, world).commanders
+        item = next(iter(rules.equipment))
+        save_inventory(db, city, rules, {item: 1}, reason='field_gear_fixture', correlation_id=uuid4(), game_us=0)
+    equipped = command(client, f'/{wid}/commanders/change', {'commander_id': identifier, 'action': 'equip', 'item': item})
+    assert equipped.status_code == 200, equipped.text
+    return identifier
+
+
+def setup(operator, attacker, defender, *, visible=True, enabled=True, active=16,
+          target_count=1, target_commander=False, target_trade=False):
     wid, cid, did, aid = quoted_setup(operator, attacker, defender, enabled=enabled, active=active)
     for client in (attacker, defender):
         response = command(client, f'/{wid}/city/survival', {'setting': 1, 'automation': True, 'reserve_hours': 1,
@@ -47,11 +65,28 @@ def setup(operator, attacker, defender, *, visible=True, enabled=True, active=16
         gid = db.scalar(select(Army.id).where(Army.world_id == wid, Army.city_id == did, Army.kind == 'garrison'))
         pos = db.get(CityPosition, (wid, cid))
         destination = (pos.x, pos.y)
-    target_army = owned_army(defender, wid, gid, 1, 'Visible target force')
-    sent = command(defender, f'/{wid}/missions/scout',
-        {'army_id': target_army, 'x': destination[0], 'y': destination[1]})
-    assert sent.status_code == 200, sent.text
-    tid = UUID(sent.json()['result']['mission_id'])
+    target_army = owned_army(defender, wid, gid, target_count, 'Visible target force')
+    if target_commander:
+        commander_id = acquire_equipped(defender, wid, did)
+        assigned = command(defender, f'/{wid}/commanders/change', {'commander_id': commander_id,
+            'action': 'assign', 'role': 'army', 'target_id': target_army})
+        assert assigned.status_code == 200, assigned.text
+    if target_trade:
+        from app.market import persistence, shipments
+        with sessions.begin() as db:
+            world = db.scalar(select(World).where(World.id == wid).with_for_update())
+            catalog = world_catalog(db, world)
+            seller, buyer = db.get(City, did), db.get(City, cid)
+            offer = persistence.create_offer(db, world, seller, catalog, uuid4(), 'steel', 1000, 750, 0)
+            order = persistence.reserve_order(db, world, buyer, catalog, offer, uuid4(), 1000, 0)
+            result = shipments.dispatch(db, world, seller.account_id, uuid4(),
+                shipments.DispatchTrade(order_id=order.id, army_id=target_army))
+            tid = UUID(result.result['mission_id'])
+    else:
+        sent = command(defender, f'/{wid}/missions/scout',
+            {'army_id': target_army, 'x': destination[0], 'y': destination[1]})
+        assert sent.status_code == 200, sent.text
+        tid = UUID(sent.json()['result']['mission_id'])
     with sessions.begin() as db:
         target = db.get(Mission, tid)
         point = decode(target).points[target.step]
