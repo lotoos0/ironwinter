@@ -92,6 +92,9 @@ def settle_events(db: Session, world: World, catalog: Catalog, target_us: int,
                 # Shared infrastructure is now correct before later train steps.
                 pass
             elif isinstance(mission,Mission):
+                from app.diplomacy.interception_economy import settle_counterparts
+                if settle_counterparts(db, world, catalog, mission, max_segments=max_segments):
+                    return True
                 from app.exploration.mission_queue import decode
                 from app.logistics.disruption import arrives
                 if arrives(db, world, catalog, mission, decode(mission)):
