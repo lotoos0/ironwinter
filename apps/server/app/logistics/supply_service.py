@@ -26,6 +26,7 @@ from app.logistics.routing import stamp
 from app.logistics.supply import Arrival, Rendezvous, rendezvous, validate_goods
 from app.logistics.supply_models import SupplyDelivery
 from app.logistics.supply_schemas import DispatchSupply, SupplyQuote
+from app.logistics.patrol_supply import active_window, next_wake
 from app.market.persistence import debit
 from app.military.service import own_army, prepare
 from app.simulation.clock import game_time
@@ -49,12 +50,6 @@ def recipient(db: Session, world: World, city: City, identifier: UUID) -> Missio
         raise HTTPException(404, 'mission_not_found')
     if target.status == 'completed' or target.kind == 'field_supply' or target.recall_requested_us is not None:
         raise HTTPException(409, 'field_supply_recipient_unavailable')
-    if target.kind == 'intercept' and not target.return_plan:
-        # A paid patrol stage is hold+motion, not the next tile arrival assumed
-        # by courier rendezvous. Do not quote a fictitious moving rendezvous.
-        # Physical return plans remain eligible; stationary patrol handovers
-        # require explicit event integration before public interception opens.
-        raise HTTPException(409, 'field_supply_recipient_unavailable')
     return target
 
 
@@ -68,7 +63,8 @@ def arrivals(target: Mission, catalog: Catalog) -> list[Arrival]:
     stock, carried = stock_state(target, plan), dict(target.supplies)
     at_us, previous = target.due_us, target.settled_us
     result = []
-    for step in range(target.step+1, min(len(plan.points)-1, target.step+1+catalog.field_supply.maximum_rendezvous_steps)):
+    end = plan.turn_index+1 if target.kind == 'intercept' and not target.return_plan else len(plan.points)-1
+    for step in range(target.step+1, min(end, target.step+1+catalog.field_supply.maximum_rendezvous_steps)):
         carried = consume_carried(stock, carried, at_us-previous)
         result.append(Arrival(step, plan.points[step], at_us))
         previous, at_us = at_us, at_us+plan.durations_us[step]*(2 if stock.slow else 1)
@@ -91,6 +87,16 @@ def planned(db: Session, world: World, city: City, catalog: Catalog, body: Dispa
     if home is None:
         raise RuntimeError('Supply city has no physical position')
     candidates = [a for a in arrivals(target, catalog) if a.point != (home.x, home.y)]
+    patrol = active_window(db, world, catalog, target)
+    if patrol is not None:
+        from app.logistics.supply import Arrival
+        point = decode(target).points[target.step]
+        if point == (home.x, home.y):
+            raise HTTPException(409, 'field_supply_no_rendezvous')
+        natural = quoted_plan(db, world, city, catalog, DispatchScout(army_id=body.army_id, x=point[0], y=point[1]), now_us)
+        meeting_us = now_us+sum(natural.durations_us[:natural.turn_index])
+        candidates = [Arrival(target.step, point, meeting_us)] if (
+            patrol.expires_us is not None and meeting_us < patrol.expires_us) else []
 
     def planner(point: tuple[int, int], at_us: int, maximum_wait_us: int) -> TravelPlan:
         try:
@@ -152,8 +158,13 @@ def dispatch(db: Session, world: World, owner: UUID, key: UUID, body: DispatchSu
         city_id=city.id, account_id=owner, recipient_id=target.id, recipient_city_id=target.city_id,
         permission_id=(permit.id if (permit := supply_permissions.grant(db, world, target, city)) else None),
         recipient_account_id=target.account_id, recipient_kind=target.kind, recipient_step=arrival.step,
+        recipient_phase='patrol' if (patrol := active_window(db, world, catalog, target)) is not None else 'moving',
+        patrol_arrived_us=patrol.arrived_us if patrol else None, patrol_expires_us=patrol.expires_us if patrol else None,
         recipient_plan_hash=target.return_plan_hash or target.plan_hash, x=arrival.point[0], y=arrival.point[1],
         meeting_us=arrival.at_us, goods=dict(body.goods), accepted={}, outcome='pending'))
+    db.flush()
+    if patrol is not None:
+        target.due_us = next_wake(db, world, target, patrol)
     replan_city(db, world, city, catalog)
     clock.revision += 1
     notify(db, city, clock, 'field_supply_dispatched', identifier)

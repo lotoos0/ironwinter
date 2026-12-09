@@ -12,6 +12,7 @@ from app.exploration.missions import Mission
 from app.logistics.disruption import waiting_since
 from app.logistics.supply import exchange
 from app.logistics.supply_models import SupplyDelivery
+from app.logistics.patrol_supply import active_window, remaining_us
 from app.worlds.models import World
 
 
@@ -51,6 +52,12 @@ def arrive(db: Session, world: World, catalog: Catalog, courier: Mission) -> Non
         courier.outcome = 'field_supply_missed'
         return
     plan = decode(target)
+    patrol = active_window(db, world, catalog, target)
+    if row.recipient_phase == 'patrol' and (patrol is None or patrol.expires_us is None or now >= patrol.expires_us
+            or (patrol.arrived_us, patrol.expires_us) != (row.patrol_arrived_us, row.patrol_expires_us)):
+        close(db, world, courier, 'missed')
+        courier.outcome = 'field_supply_missed'
+        return
     if plan.points[target.step] != (row.x, row.y):
         close(db, world, courier, 'missed')
         courier.outcome = 'field_supply_missed'
@@ -62,6 +69,8 @@ def arrive(db: Session, world: World, catalog: Catalog, courier: Mission) -> Non
         return
     stock, supplies = stock_state(target, plan), dict(target.supplies)
     remaining = max(0, target.due_us-now)+sum(plan.durations_us[target.step+1:])*(2 if stock.slow else 1)
+    if patrol is not None:
+        remaining = remaining_us(db, world, catalog, target, patrol, now, slow=stock.slow)
     # Do not overfill a fully provisioned army simply to route supplies home.
     offered = {r: min(goods.get(r, 0), max(0, ceil_div(rate*remaining*FACTOR-supplies[r], Q)))
         for r, rate in [('food', stock.food_rate), ('fuel', stock.fuel_rate)]}
@@ -78,6 +87,6 @@ def arrive(db: Session, world: World, catalog: Catalog, courier: Mission) -> Non
         stock.slow = False
         # A new physical leg began at this same recipient boundary. A restored
         # fuel supply may remove its shortage penalty; no elapsed leg is erased.
-        if waiting_since(target) is None:
+        if patrol is None and waiting_since(target) is None:
             target.due_us = now+plan.durations_us[target.step]
     save_stock(target, stock)

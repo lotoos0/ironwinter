@@ -1,7 +1,7 @@
 """Durable bounded runtime window for an immutable accepted interception."""
 from uuid import UUID
 
-from sqlalchemy import BigInteger, CheckConstraint, ForeignKeyConstraint, String
+from sqlalchemy import BigInteger, CheckConstraint, ForeignKeyConstraint, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base
@@ -10,6 +10,7 @@ from app.database import Base
 class InterceptionPatrol(Base):
     __tablename__ = 'interception_patrols'
     __table_args__ = (
+        UniqueConstraint('world_id', 'mission_id', 'arrived_us', 'expires_us', name='uq_patrol_supply_window'),
         ForeignKeyConstraint(['world_id', 'mission_id'],
             ['interception_orders.world_id', 'interception_orders.mission_id']),
         CheckConstraint('(arrived_us IS NULL AND expires_us IS NULL) OR '

@@ -110,7 +110,8 @@ def arrive(db: Session, world: World, city: City, catalog: Catalog, mission: Mis
     if order.patrol_seconds == 0:
         return_home(db, world, catalog, mission, plan, stock, 'missed')
         return False
-    mission.due_us = patrol.expires_us
+    from app.logistics.patrol_supply import next_wake
+    mission.due_us = next_wake(db, world, mission, patrol)
     mission.status = 'outbound'
     return True
 
@@ -127,7 +128,8 @@ def settle_wait(db: Session, world: World, city: City, catalog: Catalog, mission
     if load_state(db, world, city, catalog).time_us != at:
         raise RuntimeError('Interception wait skipped its economy boundary')
     stock = stock_state(mission, plan)
-    mission.supplies = consume_carried(stock, mission.supplies, at-mission.settled_us)
+    if at > mission.settled_us:
+        mission.supplies = consume_carried(stock, mission.supplies, at-mission.settled_us)
     mission.settled_us = at
     population = city.population
     survivors = attrition(db, world, city, catalog, mission, stock)
@@ -141,7 +143,8 @@ def settle_wait(db: Session, world: World, city: City, catalog: Catalog, mission
         outcome = ('recalled' if recalled else 'missed' if at == patrol.expires_us else
             'blocked' if contact == 'blocked' else None)
         if outcome is None:
-            mission.due_us = patrol.expires_us
+            from app.logistics.patrol_supply import next_wake
+            mission.due_us = next_wake(db, world, mission, patrol)
             kind = 'interception_patrol_observed'
         else:
             return_home(db, world, catalog, mission, plan, stock, outcome)

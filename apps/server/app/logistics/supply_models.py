@@ -16,6 +16,13 @@ class SupplyDelivery(Base):
             ['missions.world_id', 'missions.id', 'missions.city_id', 'missions.account_id', 'missions.kind']),
         ForeignKeyConstraint(['world_id', 'recipient_id', 'recipient_city_id', 'recipient_account_id', 'recipient_kind'],
             ['missions.world_id', 'missions.id', 'missions.city_id', 'missions.account_id', 'missions.kind']),
+        ForeignKeyConstraint(['world_id', 'recipient_id', 'patrol_arrived_us', 'patrol_expires_us'],
+            ['interception_patrols.world_id', 'interception_patrols.mission_id',
+             'interception_patrols.arrived_us', 'interception_patrols.expires_us'], name='fk_supply_patrol_window'),
+        CheckConstraint("(recipient_phase='moving' AND patrol_arrived_us IS NULL AND patrol_expires_us IS NULL) OR "
+            "(recipient_phase='patrol' AND recipient_kind='intercept' AND patrol_arrived_us IS NOT NULL "
+            'AND patrol_expires_us IS NOT NULL AND 0<=patrol_arrived_us '
+            'AND patrol_arrived_us<=meeting_us AND meeting_us<patrol_expires_us)', name='supply_recipient_phase'),
         ForeignKeyConstraint(['world_id', 'permission_id', 'recipient_id', 'city_id'],
             ['supply_permits.world_id', 'supply_permits.id', 'supply_permits.recipient_id', 'supply_permits.beneficiary_city_id'],
             name='fk_supply_permission_target'),
@@ -43,6 +50,9 @@ class SupplyDelivery(Base):
     recipient_city_id: Mapped[UUID]
     recipient_account_id: Mapped[UUID]
     recipient_kind: Mapped[str] = mapped_column(String(16))
+    recipient_phase: Mapped[str] = mapped_column(String(16), default='moving', server_default='moving')
+    patrol_arrived_us: Mapped[int | None] = mapped_column(BigInteger)
+    patrol_expires_us: Mapped[int | None] = mapped_column(BigInteger)
     recipient_step: Mapped[int]
     recipient_plan_hash: Mapped[str] = mapped_column(String(64))
     x: Mapped[int]

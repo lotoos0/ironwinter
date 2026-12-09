@@ -4,7 +4,6 @@ import sys
 from uuid import UUID, uuid4
 
 import pytest
-from fastapi import HTTPException
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 
@@ -79,9 +78,7 @@ def test_actual_patrol_waits_at_ambush_until_exclusive_expiry_and_physically_ret
                 assert mission.due_us == patrol.expires_us and patrol.closed_us is None
                 assert decode(mission).points[mission.step] == original.points[original.turn_index]
                 assert mission_view(mission, db.get(Army, mission.army_id), arrival).return_us is None
-                with pytest.raises(HTTPException) as unavailable:
-                    recipient(db, db.get(World, wid), db.get(City, cid), mid)
-                assert unavailable.value.detail == 'field_supply_recipient_unavailable'
+                assert recipient(db, db.get(World, wid), db.get(City, cid), mid).id == mid
             else:
                 assert patrol.outcome == 'missed' and mission.status == 'returning'
                 assert mission.due_us > arrival and decode(mission).points[0] == original.points[original.turn_index]
