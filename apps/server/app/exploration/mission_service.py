@@ -234,6 +234,7 @@ def mission_view(mission: Mission, army: Army, now_us: int) -> MissionView:
     return MissionView(id=mission.id, army_id=army.id, army_name=army.name, kind=mission.kind, status=mission.status,
         target=Position(x=target[0], y=target[1]), position=Position(x=at[0], y=at[1]), started_us=mission.started_us,
         next_due_us=mission.due_us, return_us=None if rail_wait is not None or patrol else eta, observed_us=until,
+        patrolling=patrol,
         step=mission.step, total_steps=len(plan.durations_us), catching_up=mission.status != "completed" and mission.due_us <= now_us,
         supplies_milli={r: amount // Q for r, amount in supplies.items()}, reserved_milli=original.costs,
         returned_milli={r: amount // Q for r, amount in mission.returned.items()},battle_id=mission.battle_id,outcome=mission.outcome,

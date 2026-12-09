@@ -44,6 +44,8 @@ def test_http_supply_is_scoped_authenticated_idempotent_and_exposes_only_own_rec
         own = next(row for row in rows if row['id'] == str(mid))
         receipt = own['field_supply']
         assert receipt['recipient_id'] == str(target) and receipt['outcome'] == 'pending'
+        assert receipt['recipient_phase'] == 'moving' and receipt['patrol_expires_us'] is None
+        assert quote.json()['recipient_phase'] == 'moving' and quote.json()['patrol_expires_us'] is None
         assert not receipt['accepted_milli']
         assert not peer.get(f'/api/v1/worlds/{wid}/missions').json()
         city = owner.get(f'/api/v1/worlds/{wid}/city').json()
@@ -54,7 +56,7 @@ def test_http_supply_is_scoped_authenticated_idempotent_and_exposes_only_own_rec
         assert own['field_supply']['outcome'] == 'delivered'
         assert own['field_supply']['accepted_milli']['food'] > 0
         assert set(own['field_supply']) == {'recipient_id', 'recipient_step', 'target', 'meeting_us',
-            'goods_milli', 'accepted_milli', 'outcome', 'settled_us'}
+            'goods_milli', 'accepted_milli', 'outcome', 'settled_us', 'recipient_phase', 'patrol_expires_us'}
         with sessions() as db:
             assert db.scalar(select(func.count()).select_from(SupplyDelivery).where(SupplyDelivery.world_id == wid)) == 1
 

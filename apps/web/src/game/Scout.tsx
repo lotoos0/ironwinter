@@ -72,13 +72,13 @@ export function Missions({ city, identity, onReport, command, stale = false, ref
       <button className="secondary" disabled={command.busy} onClick={() => setSupplyTarget(null)}>{t('close')}</button></div>}
     <div className="mission-list">{missions.data?.map(mission => <article className="panel" data-mission-id={mission.id} key={mission.id}>
       <p className="eyebrow">{t(`missionKinds.${mission.kind}`)}</p>
-      <div className="section-heading"><h3>{mission.army_name}</h3><strong>{t(`missionStates.${mission.outcome === 'destroyed' ? 'destroyed' : mission.status}`)}</strong></div>
+      <div className="section-heading"><h3>{mission.army_name}</h3><strong>{mission.patrolling ? t('interceptionPhases.patrol') : t(`missionStates.${mission.outcome === 'destroyed' ? 'destroyed' : mission.status}`)}</strong></div>
       <p>{t('missionUI.destination', { x: mission.target.x, y: mission.target.y })} · {t('missionUI.progress', { done: mission.step, total: mission.total_steps })}</p>
       {(mission.personnel || 0) > 0 && <p>{t('outpostUI.crewInTransit', { count: mission.personnel })}</p>}
       {(mission.lost_personnel || 0) > 0 && <p className="shortage">{t('outpostUI.crewLost', { count: mission.lost_personnel })}</p>}
       <TravelEffects effects={mission.modifiers}/>
       {mission.status !== 'completed' && <><p>{t('missionUI.position', { x: mission.position.x, y: mission.position.y })}</p>
-        <p>{t(mission.rail_blocked ? 'missionUI.trackCheck' : 'missionUI.nextArrival', { time: gameDate(mission.next_due_us, i18n.language) })}</p>
+        <p>{t(mission.patrolling ? 'interceptionUI.nextCheck' : mission.rail_blocked ? 'missionUI.trackCheck' : 'missionUI.nextArrival', { time: gameDate(mission.next_due_us, i18n.language) })}</p>
         {mission.return_us != null && <p>{t('missionUI.plannedReturn', { time: gameDate(mission.return_us, i18n.language) })}</p>}
         {mission.rail_blocked && <p role="status" className="notice">{t('missionUI.railWaiting')}</p>}
         <p>{t('missionUI.carried', { food: format(mission.supplies_milli.food), fuel: format(mission.supplies_milli.fuel) })}</p>
@@ -87,7 +87,7 @@ export function Missions({ city, identity, onReport, command, stale = false, ref
       {mission.recall_requested_us != null && mission.recalled_us == null && <p role="status" className="notice">{t('missionUI.recallPending')}</p>}
       {mission.status === 'outbound' && mission.recall_requested_us == null && <button className="secondary"
         disabled={command.busy || stale || refreshing || missions.isError || missions.isFetching || city.catching_up || mission.catching_up} onClick={() => {
-          if (window.confirm(t('missionUI.recallConfirm'))) command.run(`/worlds/${city.world.id}/missions/${mission.id}/recall`, { expected_revision: city.clock.revision });
+          if (window.confirm(t(mission.patrolling ? 'interceptionUI.recallConfirm' : 'missionUI.recallConfirm'))) command.run(`/worlds/${city.world.id}/missions/${mission.id}/recall`, { expected_revision: city.clock.revision });
         }}>{t('missionUI.recall')}</button>}
       {city.field_supply_available && mission.status !== 'completed' && mission.kind !== 'field_supply' && mission.recall_requested_us == null
         && <button className="secondary" disabled={command.busy || stale || missions.isError || refreshing || missions.isFetching || city.catching_up || mission.catching_up}

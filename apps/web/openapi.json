@@ -8489,6 +8489,26 @@
       },
       "FieldSupplyView": {
         "properties": {
+          "recipient_phase": {
+            "type": "string",
+            "enum": [
+              "moving",
+              "patrol"
+            ],
+            "title": "Recipient Phase",
+            "default": "moving"
+          },
+          "patrol_expires_us": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Patrol Expires Us"
+          },
           "recipient_id": {
             "type": "string",
             "format": "uuid",
@@ -9837,6 +9857,11 @@
       },
       "MissionView": {
         "properties": {
+          "patrolling": {
+            "type": "boolean",
+            "title": "Patrolling",
+            "default": false
+          },
           "id": {
             "type": "string",
             "format": "uuid",
@@ -12686,6 +12711,26 @@
           },
           "modifiers": {
             "$ref": "#/components/schemas/TravelModifiers"
+          },
+          "recipient_phase": {
+            "type": "string",
+            "enum": [
+              "moving",
+              "patrol"
+            ],
+            "title": "Recipient Phase",
+            "default": "moving"
+          },
+          "patrol_expires_us": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Patrol Expires Us"
           },
           "recipient_id": {
             "type": "string",

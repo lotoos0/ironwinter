@@ -37,6 +37,7 @@ from app.worlds.service import clock_view, member, world_catalog
 
 def view(row: SupplyDelivery) -> FieldSupplyView:
     return FieldSupplyView(recipient_id=row.recipient_id, recipient_step=row.recipient_step,
+        recipient_phase='patrol' if row.recipient_phase == 'patrol' else 'moving', patrol_expires_us=row.patrol_expires_us,
         target=Position(x=row.x, y=row.y), meeting_us=row.meeting_us, goods_milli=row.goods,
         accepted_milli=row.accepted, outcome=row.outcome, settled_us=row.settled_us)
 
@@ -120,7 +121,10 @@ def quote(db: Session, world: World, owner: UUID, body: DispatchSupply) -> Suppl
     city, catalog = own_city(db, world.id, owner), world_catalog(db, world)
     target, meeting = planned(db, world, city, catalog, body, game_time(world_clock(db, world), datetime.now(UTC)))
     plan, arrival = meeting.courier, meeting.recipient
+    patrol = active_window(db, world, catalog, target)
     return SupplyQuote(army_id=body.army_id, recipient_id=target.id, recipient_step=arrival.step,
+        recipient_phase='patrol' if patrol is not None else 'moving',
+        patrol_expires_us=patrol.expires_us if patrol is not None else None,
         meeting_us=arrival.at_us, goods_milli={str(r): v for r, v in body.goods.items()}, target=Position(x=arrival.point[0], y=arrival.point[1]),
         duration_us=plan.duration_us, outward_us=sum(plan.durations_us[:plan.turn_index]), cost=plan.costs,
         cargo_milli=plan.cargo_milli, vision=plan.vision, speed=plan.speed, modifiers=plan.modifiers)

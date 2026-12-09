@@ -102,6 +102,9 @@ def test_actual_stationary_handover_pays_once_keeps_tile_and_deadline_and_restor
             counters = (mission.due_us, db.get(WorldClock, wid).revision,
                 db.scalar(select(func.count()).select_from(Ledger).where(Ledger.world_id == wid)))
         q = quote(owner, wid, target, armies[0], goods)
+        assert q['recipient_phase'] == 'patrol' and q['patrol_expires_us'] == original[2]
+        projected = next(m for m in owner.get(f'/api/v1/worlds/{wid}/missions').json() if m['id'] == str(target))
+        assert projected['patrolling'] and projected['return_us'] is None
         assert q['recipient_step'] == original[0] and original[1] < q['meeting_us'] < original[2]
         assert enemy.get(f'/api/v1/worlds/{wid}/missions/supply-quote', params=params(target, armies[0], goods)).status_code == 404
         with sessions() as db:
@@ -109,6 +112,10 @@ def test_actual_stationary_handover_pays_once_keeps_tile_and_deadline_and_restor
                 db.scalar(select(func.count()).select_from(Ledger).where(Ledger.world_id == wid))) == counters
         key = uuid4()
         courier = send(owner, wid, target, armies[0], goods, key)
+        projected = next(m for m in owner.get(f'/api/v1/worlds/{wid}/missions').json() if m['id'] == str(courier))
+        assert not projected['patrolling']
+        assert projected['field_supply']['recipient_phase'] == 'patrol'
+        assert projected['field_supply']['patrol_expires_us'] == original[2]
         assert send(owner, wid, target, armies[0], goods, key) == courier
         with sessions() as db:
             row = db.get(SupplyDelivery, courier)

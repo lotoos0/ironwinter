@@ -808,7 +808,14 @@
         "city_attack_victory": "City attack won; survivors carry bounded loot home.",
         "city_attack_defeat": "City attack defeated; survivors return home.",
         "city_attack_draw": "City battle ended in a draw; survivors return.",
-        "city_attack_blocked": "The current arrival rules blocked combat; survivors return."
+        "city_attack_blocked": "The current arrival rules blocked combat; survivors return.",
+        "interception_missed": "No encounter before the patrol window ended.",
+        "interception_blocked": "The encounter was blocked by current rules.",
+        "interception_lost": "The patrol was lost.",
+        "interception_interrupted": "The patrol was interrupted.",
+        "interception_victory": "The army won the encounter.",
+        "interception_defeat": "The army lost the encounter.",
+        "interception_draw": "The encounter ended in a draw."
       },
       "outpostUI": {
         "crewInTransit": "Workers travelling: {{count}}",
@@ -1435,7 +1442,10 @@
         "incoming": "Battles against your formations",
         "emptyHistory": "No entries on this page.",
         "point": "Point ({{x}}, {{y}})",
-        "expires": "Patrol window ends: {{time}}"
+        "expires": "Patrol window ends: {{time}}",
+        "nextCheck": "Next stationary patrol check: {{time}}",
+        "recallConfirm": "End this stationary patrol now and begin the physical return home? Carried supplies and any return journey are still required.",
+        "supplyMeeting": "Stationary patrol handover at ({{x}}, {{y}}), world time {{time}}. The patrol does not move to meet the courier."
       },
       "interceptionPhases": {
         "outbound": "Approaching the ambush point",
@@ -2262,7 +2272,14 @@
         "city_attack_victory": "Atak na miasto wygrany; ocalali niosą ograniczony łup do domu.",
         "city_attack_defeat": "Atak na miasto odparty; ocalali wracają do domu.",
         "city_attack_draw": "Walka o miasto zakończyła się remisem; ocalali wracają.",
-        "city_attack_blocked": "Bieżące zasady przybycia zablokowały walkę; ocalali wracają."
+        "city_attack_blocked": "Bieżące zasady przybycia zablokowały walkę; ocalali wracają.",
+        "interception_missed": "Brak spotkania przed końcem okna patrolu.",
+        "interception_blocked": "Spotkanie zablokowały bieżące zasady.",
+        "interception_lost": "Patrol utracono.",
+        "interception_interrupted": "Patrol został przerwany.",
+        "interception_victory": "Armia wygrała starcie.",
+        "interception_defeat": "Armia przegrała starcie.",
+        "interception_draw": "Starcie zakończyło się remisem."
       },
       "outpostUI": {
         "crewInTransit": "Pracownicy w drodze: {{count}}",
@@ -2889,7 +2906,10 @@
         "incoming": "Walki przeciw twoim formacjom",
         "emptyHistory": "Brak wpisów na tej stronie.",
         "point": "Pole ({{x}}, {{y}})",
-        "expires": "Koniec okna patrolu: {{time}}"
+        "expires": "Koniec okna patrolu: {{time}}",
+        "nextCheck": "Następne sprawdzenie stacjonarnego patrolu: {{time}}",
+        "recallConfirm": "Zakończyć stacjonarny patrol teraz i rozpocząć fizyczny powrót do domu? Nadal potrzebne są przewożone zapasy i rzeczywista podróż powrotna.",
+        "supplyMeeting": "Przekazanie zapasów stacjonarnemu patrolowi na ({{x}}, {{y}}), czas świata {{time}}. Patrol nie przemieszcza się na spotkanie z kurierem."
       },
       "interceptionPhases": {
         "outbound": "W drodze na pole zasadzki",

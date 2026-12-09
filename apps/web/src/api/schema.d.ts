@@ -2614,6 +2614,14 @@ export interface components {
         /** FieldSupplyView */
         FieldSupplyView: {
             /**
+             * Recipient Phase
+             * @default moving
+             * @enum {string}
+             */
+            recipient_phase: "moving" | "patrol";
+            /** Patrol Expires Us */
+            patrol_expires_us?: number | null;
+            /**
              * Recipient Id
              * Format: uuid
              */
@@ -3135,6 +3143,11 @@ export interface components {
         };
         /** MissionView */
         MissionView: {
+            /**
+             * Patrolling
+             * @default false
+             */
+            patrolling: boolean;
             /**
              * Id
              * Format: uuid
@@ -4273,6 +4286,14 @@ export interface components {
             /** Speed */
             speed: number;
             modifiers?: components["schemas"]["TravelModifiers"];
+            /**
+             * Recipient Phase
+             * @default moving
+             * @enum {string}
+             */
+            recipient_phase: "moving" | "patrol";
+            /** Patrol Expires Us */
+            patrol_expires_us?: number | null;
             /**
              * Recipient Id
              * Format: uuid
