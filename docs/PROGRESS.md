@@ -1,5 +1,13 @@
 # Implementation status
 
+## 2026-12-09 — Low-quota verified checkpoint
+
+Owner reports 8% remaining usage and is monitoring the limit. Revalidated the saved interception patrol planner/owned quote checkpoint at0cfa2ac. Removed only this session's incomplete, uncommitted0036 patrol-window model/migration and its two registration/key additions: there was no integrated event scheduler or regression evidence for that draft, and it was never applied to a database. All previously completed functionality is retained. No interception activation, migration, main runtime change, push or deployment was performed.
+
+Current verification: Ruff on the affected interception/mission/planner/quote source and two patrol test files passes; configured strict mypy passes160source files. Command docker compose run --rm test .venv/bin/pytest -q tests/test_interception_patrol.py tests/test_interception_patrol_quote.py --tb=short passes20tests in8.24s, with the existing Starlette/AnyIO deprecation warning. The finite test process was observed exiting0. No frontend or HTTP contract changed, so no additional browser/build acceptance is claimed.
+
+Resume from the provisioned planner and immutable0035 accepted-order facts. Implement atomic native launch plus physically timed arrival/hold/expiry/recall, exact supply consumption and return replanning; then actual co-located deterministic field combat, fresh legality, cargo/escrow and capture provenance. Keep the existing worker fail-closed and public interception unavailable until these paths are implemented and verified. M0–M5 remain accepted locally; full M6/M7 and IRONWINTER1.0 remain incomplete. This checkpoint does not change the multiplayer-first scope or release acceptance criteria.
+
 ## 2026-12-09 — Provisioned interception patrol planning and owned quotes
 
 Saved the paused immutable-order checkpoint as0a14e48 after current Ruff/mypy revalidation. Continued real patrol planning, not a reduced zero-wait interception. Added plan_patrol on existing travel geometry: approach arrival is unchanged, stationary game-second wait is reserved in the first return stage, and return movement is recalculated from post-patrol weather using frozen capabilities. Road/air/rail algorithms, paths, modifiers and serialized TravelPlan shape stay unchanged; zero wait equals the original trip exactly. A runtime interception scheduler must explicitly split the hold from motion and replan actual-time returns after delays/encounters; the existing fail-closed worker remains in place until that integration, so no scout fallback/fake battle is enabled.
