@@ -49,6 +49,12 @@ def recipient(db: Session, world: World, city: City, identifier: UUID) -> Missio
         raise HTTPException(404, 'mission_not_found')
     if target.status == 'completed' or target.kind == 'field_supply' or target.recall_requested_us is not None:
         raise HTTPException(409, 'field_supply_recipient_unavailable')
+    if target.kind == 'intercept' and not target.return_plan:
+        # A paid patrol stage is hold+motion, not the next tile arrival assumed
+        # by courier rendezvous. Do not quote a fictitious moving rendezvous.
+        # Physical return plans remain eligible; stationary patrol handovers
+        # require explicit event integration before public interception opens.
+        raise HTTPException(409, 'field_supply_recipient_unavailable')
     return target
 
 

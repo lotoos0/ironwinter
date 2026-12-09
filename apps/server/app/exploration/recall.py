@@ -20,7 +20,7 @@ from app.worlds.service import clock_view
 
 
 def request_recall(db: Session, world: World, account_id: UUID, mission_id: UUID, body: Command) -> CommandResult:
-    city, _, now = prepare(db, world, account_id, body)
+    city, catalog, now = prepare(db, world, account_id, body)
     mission = db.get(Mission, mission_id)
     if mission is None or (mission.world_id, mission.city_id, mission.account_id) != (world.id, city.id, account_id):
         raise HTTPException(404, "mission_not_found")
@@ -30,12 +30,16 @@ def request_recall(db: Session, world: World, account_id: UUID, mission_id: UUID
         raise HTTPException(409, "mission_recall_requested")
     clock = world_clock(db, world)
     mission.recall_requested_us = game_time(clock, now)
+    if mission.kind == 'intercept':
+        from app.diplomacy.patrols import recall_waiting
+        recall_waiting(db, world, city, catalog, mission, mission.recall_requested_us)
     clock.revision += 1
     notify(db, city, clock, "mission_recall_requested", mission.id)
     return CommandResult(world_id=world.id, clock=clock_view(clock, now), result={"mission_id": str(mission.id)})
 
 
-def turn_home(db: Session, world: World, catalog: Catalog, mission: Mission, plan: TravelPlan, due_us: int) -> TravelPlan:
+def turn_home(db: Session, world: World, catalog: Catalog, mission: Mission, plan: TravelPlan, due_us: int,
+              *, outcome: str = 'recalled') -> TravelPlan:
     from app.exploration.mission_queue import plan_adapter
     assert catalog.exploration is not None and catalog.military is not None
     stacks = tuple(Stack(s.unit, s.unit, s.count, s.wound_milli) for s in db.scalars(select(UnitStack).where(
@@ -52,5 +56,5 @@ def turn_home(db: Session, world: World, catalog: Catalog, mission: Mission, pla
     mission.return_plan, mission.return_plan_hash = payload, fingerprint(payload)
     mission.recalled_us = due_us
     mission.step = 0
-    mission.outcome = "recalled"
+    mission.outcome = outcome
     return returning

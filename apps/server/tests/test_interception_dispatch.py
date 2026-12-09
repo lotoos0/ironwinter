@@ -16,6 +16,7 @@ from app.database import sessions
 from app.diplomacy.interception_dispatch import InterceptionCommand, dispatch
 from app.diplomacy.interception_models import InterceptionOrder
 from app.diplomacy.models import RelationEvent
+from app.diplomacy.patrol_models import InterceptionPatrol
 from app.diplomacy.protection import party
 from app.diplomacy.relations import latest
 from app.economy.engine import INVENTORY_DENOMINATOR as Q
@@ -71,7 +72,7 @@ def snapshot(db, wid, cid, aid):
     return (dict(db.execute(select(Balance.resource, Balance.amount).where(Balance.world_id == wid,
                 Balance.city_id == cid)).all()), db.get(Army, aid).status, db.get(WorldClock, wid).revision,
         tuple(db.scalar(select(func.count()).select_from(model).where(model.world_id == wid))
-            for model in (Mission, InterceptionOrder, RelationEvent, Ledger, Outbox)))
+            for model in (Mission, InterceptionOrder, InterceptionPatrol, RelationEvent, Ledger, Outbox)))
 
 
 @pytest.mark.parametrize('ambush', [False, True])

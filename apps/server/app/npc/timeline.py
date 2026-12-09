@@ -27,7 +27,11 @@ def next_event(db: Session, world: World, catalog: Catalog | None = None) -> Eve
     camp = db.scalar(select(Camp).where(Camp.world_id==world.id,Camp.next_us.is_not(None))
         .order_by(Camp.next_us,Camp.id).limit(1))
     mission_query = select(Mission).where(Mission.world_id==world.id,Mission.status!="completed")
-    if catalog.field_supply is not None:
+    if catalog.interception is not None:
+        # Settle real target movement before interception, then courier handover.
+        mission_query = mission_query.order_by(Mission.due_us, case(
+            (Mission.kind == 'field_supply', 2), (Mission.kind == 'intercept', 1), else_=0), Mission.id)
+    elif catalog.field_supply is not None:
         # Actual recipient arrivals/combat/recalls precede same-time handovers.
         mission_query = mission_query.order_by(Mission.due_us, case((Mission.kind == 'field_supply', 1), else_=0), Mission.id)
     else:
@@ -48,7 +52,9 @@ def next_event(db: Session, world: World, catalog: Catalog | None = None) -> Eve
         assert camp.next_us is not None
         candidates.append(Event(camp.next_us,0,camp))
     if mission is not None:
-        candidates.append(Event(mission.due_us,11 if mission.kind == 'field_supply' else 10,mission))
+        priority = (12 if mission.kind == 'field_supply' else 11 if mission.kind == 'intercept' else 10
+            ) if catalog.interception is not None else (11 if mission.kind == 'field_supply' else 10)
+        candidates.append(Event(mission.due_us, priority, mission))
     return min(candidates,key=lambda e:(e.due_us,e.priority,e.entity.id)) if candidates else None
 
 

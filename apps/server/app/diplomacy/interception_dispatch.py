@@ -17,6 +17,7 @@ from app.cities.service import notify, world_clock
 from app.diplomacy.interception import Transit, dispatch as authorize_dispatch
 from app.diplomacy.interception_models import InterceptionOrder
 from app.diplomacy.models import RelationEvent
+from app.diplomacy.patrol_models import InterceptionPatrol
 from app.diplomacy.protection import party
 from app.diplomacy.relations import latest, state
 from app.diplomacy.targeting import visible_at
@@ -113,5 +114,7 @@ def dispatch(db: Session, world: World, actor: UUID, key: UUID, body: Intercepti
     db.flush()
     # Ambush orders are private. Discovery and any later actual battle determine
     # what the other owner can observe; dispatch does not reveal the chosen tile.
+    db.add(InterceptionPatrol(world_id=world.id, mission_id=mission.id))
+    db.flush()
     notify(db, city, clock, 'mission_dispatched', mission.id)
     return CommandResult(world_id=world.id, clock=clock_view(clock, now), result={'mission_id': str(mission.id)})

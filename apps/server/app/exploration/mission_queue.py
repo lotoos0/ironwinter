@@ -14,7 +14,7 @@ from app.exploration.geography import circle
 from app.exploration.missions import Mission
 from app.exploration.service import observe
 from app.exploration.travel import TravelPlan
-from app.exploration.provisions import consume_carried
+from app.exploration.provisions import Provisions, consume_carried
 from app.exploration.mission_stock import abandon_all, attrition, current_vision, save_stock, stock_state
 from app.military.models import Army
 from app.simulation.models import Outbox
@@ -62,15 +62,40 @@ def next_mission(db: Session, world_id: UUID, city_id: UUID) -> Mission | None:
         Mission.status != "completed").order_by(Mission.due_us, Mission.id).limit(1))
 
 
+def destroy(db: Session, world: World, city: City, catalog: Catalog, army: Army,
+            mission: Mission, stock: Provisions) -> None:
+    from app.economy.kernel import replan_city
+    from app.logistics.disruption import clear as clear_wait
+    if mission.kind == 'city_attack':
+        from app.diplomacy.attack_arrival import close as close_attack
+        close_attack(db, world, mission, 'lost')
+    if mission.kind == 'intercept':
+        from app.diplomacy.patrols import close as close_patrol
+        close_patrol(db, world, catalog, mission, 'lost')
+    from app.logistics.supply_arrival import close as close_supply
+    close_supply(db, world, mission, 'lost')
+    clear_wait(mission)
+    from app.market.shipments import undelivered
+    undelivered(db, world, city, mission)
+    if mission.personnel:
+        city.population -= mission.personnel
+        mission.lost_personnel += mission.personnel
+        mission.personnel = 0
+    abandon_all(mission, stock)
+    mission.outcome = 'destroyed'
+    mission.status, army.status = 'completed', 'stationed'
+    db.flush()
+    replan_city(db, world, city, catalog)
+
+
 def apply_step(db: Session, world: World, city: City, catalog: Catalog, mission: Mission) -> None:
     from app.economy.kernel import replan_city
     if mission.world_id != world.id or mission.city_id != city.id or mission.catalog_id != world.catalog_id:
         raise RuntimeError("Cross-world mission settlement")
-    if mission.kind == 'intercept':
-        # Native accepted-order persistence is not an implemented encounter.
-        # Never silently execute an unfinished interceptor as an ordinary scout.
-        raise RuntimeError('Interception encounter settlement is not integrated')
     plan = decode(mission)
+    if mission.kind == 'intercept':
+        from app.diplomacy.patrols import owned
+        owned(db, world, catalog, mission)
     if plan.algorithm == 'rail-travel-1' and catalog.rail is None:
         raise RuntimeError('Train mission requires its immutable rail world rules')
     if mission.kind == 'field_supply' and catalog.field_supply is None:
@@ -84,6 +109,11 @@ def apply_step(db: Session, world: World, city: City, catalog: Catalog, mission:
     if state.time_us != mission.due_us or mission.status == "completed":
         raise RuntimeError("Mission not at its exact timeline boundary")
     due = mission.due_us
+    if mission.kind == 'intercept':
+        from app.diplomacy.patrols import settle_wait, waiting as patrol_waiting
+        if patrol_waiting(mission, plan):
+            settle_wait(db, world, city, catalog, mission, due)
+            return
     stock=stock_state(mission,plan)
     mission.supplies = consume_carried(stock,mission.supplies,due-mission.settled_us)
     mission.settled_us = due
@@ -119,6 +149,19 @@ def apply_step(db: Session, world: World, city: City, catalog: Catalog, mission:
             kind=kind, payload={'entity_id': str(mission.id)}, published=False))
         db.flush()
         return
+    if catalog.interception is not None and survivors and mission.step < len(plan.points)-1:
+        # A newly occupied tile is a fresh half-open physical interval before
+        # destination cargo/escrow effects. Legal unimplemented combat must fail
+        # here, rather than allowing a convoy to deliver first.
+        mission.due_us = due + plan.durations_us[mission.step]*(2 if stock.slow else 1)
+        from app.diplomacy.patrols import moving_target
+        moving_target(db, world, catalog, mission, due)
+    patrolling = False
+    if (survivors and not recalling and mission.kind == 'intercept' and not mission.return_plan
+            and mission.step == plan.turn_index):
+        from app.diplomacy.patrols import arrive as patrol_arrival
+        patrolling = patrol_arrival(db, world, city, catalog, mission, plan, stock)
+        plan = decode(mission)
     if survivors and not recalling and mission.kind=="expedition" and mission.step==plan.turn_index:
         from app.npc.encounters import encounter
         survivors=encounter(db,world,city,catalog,army,mission,stock)
@@ -143,6 +186,9 @@ def apply_step(db: Session, world: World, city: City, catalog: Catalog, mission:
     if survivors:
         observe(db, world, city.account_id, circle(plan.points[mission.step], current_vision(db, world, catalog, mission)), due)
     if recalling:
+        if mission.kind == 'intercept':
+            from app.diplomacy.patrols import close as close_patrol
+            close_patrol(db, world, catalog, mission, 'recalled')
         if mission.kind == 'city_attack':
             from app.diplomacy.attack_arrival import close as close_attack
             close_attack(db, world, mission, 'recalled')
@@ -154,23 +200,7 @@ def apply_step(db: Session, world: World, city: City, catalog: Catalog, mission:
         plan = turn_home(db, world, catalog, mission, plan, due)
         clear_wait(mission)
     if not survivors:
-        if mission.kind == 'city_attack':
-            from app.diplomacy.attack_arrival import close as close_attack
-            close_attack(db, world, mission, 'lost')
-        from app.logistics.supply_arrival import close as close_supply
-        close_supply(db, world, mission, 'lost')
-        clear_wait(mission)
-        from app.market.shipments import undelivered
-        undelivered(db, world, city, mission)
-        if mission.personnel:
-            city.population -= mission.personnel
-            mission.lost_personnel += mission.personnel
-            mission.personnel = 0
-        abandon_all(mission,stock)
-        mission.outcome="destroyed"
-        mission.status,army.status="completed","stationed"
-        db.flush()
-        replan_city(db,world,city,catalog)
+        destroy(db, world, city, catalog, army, mission, stock)
         kind="mission_completed"
     elif mission.step == len(plan.points) - 1:
         from app.logistics.supply_arrival import close as close_supply
@@ -210,6 +240,8 @@ def apply_step(db: Session, world: World, city: City, catalog: Catalog, mission:
         db.flush()
         replan_city(db, world, city, catalog)
         kind = "mission_completed"
+    elif patrolling:
+        kind = 'interception_patrol_started'
     else:
         mission.status = "returning" if mission.step >= plan.turn_index else "outbound"
         mission.due_us = due + plan.durations_us[mission.step]*(2 if stock.slow else 1)
