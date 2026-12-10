@@ -26,11 +26,11 @@ from tests.test_reinforcement_permissions import change
 from tests.test_relations_api import discover, setup
 
 
-def scenario(operator, host, provider, *, force=5):
+def scenario(operator, host, provider, *, force=5, maximum_orders=1):
     data = load_catalog('commander-capture-1').model_dump(exclude_unset=True)
     data['version'] = 'reinforcement-dispatch-fixture'
     data['reinforcement'] = {'algorithm': 'reinforcement-1', 'maximum_active_grants': 32,
-        'maximum_active_orders': 1, 'maximum_station_seconds': 3600}
+        'maximum_active_orders': maximum_orders, 'maximum_station_seconds': 3600}
     with patch('app.worlds.service.load_catalog', return_value=Catalog.model_validate(data)), \
             patch('app.worlds.service.secrets.randbits', return_value=46):
         wid, (recipient, owner) = setup(operator, host, provider, ruleset='commander-capture-1')

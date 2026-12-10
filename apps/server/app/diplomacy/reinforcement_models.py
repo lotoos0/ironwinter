@@ -74,7 +74,7 @@ class ReinforcementStation(Base):
             '(arrived_us IS NOT NULL AND expires_us IS NOT NULL AND arrived_us>=0 AND expires_us>=arrived_us)',
             name='reinforcement_station_window'),
         CheckConstraint("(closed_us IS NULL AND outcome IS NULL) OR (closed_us IS NOT NULL AND outcome IS NOT NULL "
-            "AND closed_us>=0 AND outcome IN ('expired','blocked','recalled','lost') "
+            "AND closed_us>=0 AND outcome IN ('expired','blocked','recalled','lost','dismissed') "
             'AND (arrived_us IS NULL OR closed_us BETWEEN arrived_us AND expires_us))', name='reinforcement_station_close'),
         CheckConstraint("outcome IS DISTINCT FROM 'expired' OR (expires_us IS NOT NULL AND closed_us=expires_us)",
             name='reinforcement_station_expiry'),
@@ -85,3 +85,20 @@ class ReinforcementStation(Base):
     expires_us: Mapped[int | None] = mapped_column(BigInteger)
     closed_us: Mapped[int | None] = mapped_column(BigInteger)
     outcome: Mapped[str | None] = mapped_column(String(24))
+
+
+class ReinforcementDismissal(Base):
+    __tablename__ = 'reinforcement_dismissals'
+    __table_args__ = (
+        ForeignKeyConstraint(['world_id', 'mission_id'], ['reinforcement_orders.world_id', 'reinforcement_orders.mission_id']),
+        ForeignKeyConstraint(['world_id', 'recipient_city_id', 'recipient_account_id'],
+            ['cities.world_id', 'cities.id', 'cities.account_id']),
+        CheckConstraint('issued_us>=0 AND revision>=0', name='reinforcement_dismissal_bounds'),
+        UniqueConstraint('world_id', 'revision', name='uq_reinforcement_dismissal_revision'),
+    )
+    world_id: Mapped[UUID] = mapped_column(primary_key=True)
+    mission_id: Mapped[UUID] = mapped_column(primary_key=True)
+    recipient_city_id: Mapped[UUID]
+    recipient_account_id: Mapped[UUID]
+    issued_us: Mapped[int] = mapped_column(BigInteger)
+    revision: Mapped[int] = mapped_column(BigInteger)

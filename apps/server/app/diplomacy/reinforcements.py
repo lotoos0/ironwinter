@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from app.cities.models import City
 from app.cities.service import notify, world_clock
 from app.content import Catalog
-from app.diplomacy.reinforcement_models import ReinforcementOrder, ReinforcementStation
+from app.diplomacy.reinforcement_models import ReinforcementDismissal, ReinforcementOrder, ReinforcementStation
 from app.diplomacy.reinforcement_permissions import permitted
 from app.economy.kernel import replan_city
 from app.economy.persistence import load_state
@@ -71,8 +71,9 @@ def on_step(db: Session, world: World, city: City, catalog: Catalog, mission: Mi
     order, station = owned(db, world, catalog, mission)
     if station.closed_us is not None:
         raise RuntimeError('Closed reinforcement cannot resume outbound travel')
-    if not valid(db, world, city, order):
-        return_home(db, world, catalog, mission, plan, stock, 'blocked')
+    dismissed = db.get(ReinforcementDismissal, (world.id, mission.id))
+    if dismissed is not None or not valid(db, world, city, order):
+        return_home(db, world, catalog, mission, plan, stock, 'dismissed' if dismissed else 'blocked')
         return False
     if mission.step != plan.turn_index:
         return False
@@ -109,6 +110,7 @@ def settle_wait(db: Session, world: World, city: City, catalog: Catalog, mission
         replan_city(db, world, city, catalog)
     if survivors:
         outcome = ('recalled' if recalled else 'expired' if at == station.expires_us else
+            'dismissed' if db.get(ReinforcementDismissal, (world.id, mission.id)) is not None else
             'blocked' if not valid(db, world, city, order) else None)
         if outcome:
             return_home(db, world, catalog, mission, plan, stock, outcome)

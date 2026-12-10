@@ -1,7 +1,7 @@
 # Reinforcement and escort acceptance
 
 Status at 2026-12-10: recipient reinforcement-consent service and immutable native
-history, provisioned acceptance and physical station/return runtime implemented in source0042. No selectable reinforcement source, public
+history, provisioned acceptance, physical station/return and selective recipient dismissal implemented in source0043. No selectable reinforcement source, public
 permission/dispatch endpoint, UI or deployed defensive participant is enabled.
 Main remains0039/33worlds. Full M6/M7 and IRONWINTER1.0 remain incomplete.
 
@@ -34,7 +34,7 @@ a deployed army, combat participation, convoy escort or normal paid progression.
 
 ## Remaining implementation
 
-1. Complete selective host dismissal, moving/stationary courier integration,
+1. Complete moving/stationary courier integration,
    broader air/rail/disruption and multiple-deployment runtime cases. Actual road
    approach, fresh-consent arrival, bounded station/expiry, owner recall,
    revocation/war return and real supply/hunger now execute through native events.
@@ -95,3 +95,23 @@ clock fixtures remain explicit; shortage adds its own discarded-food boundary.
 This is not normal paid progression, all movement modes or full reinforcement
 acceptance. Moving-journey courier receipts cannot silently become stationary
 reinforcement handovers; courier support remains guarded until integrated.
+
+## Selective recipient dismissal
+
+Source0043 records one immutable recipient-owned dismissal per accepted mission.
+Only its actual recipient city owner can issue it; unknown or another city's
+journey returns the same private not-found result. The ordinary authenticated
+world command transaction provides revision checks, exact receipts and command
+serialization. A new-key desired-state repeat is a no-op, including after return.
+The immutable fact binds the accepted mission and actual recipient account/city,
+issue time and current world revision. Native update/delete and identity forgery
+are rejected. This internal service has no new public endpoint or UI yet.
+
+Approaching troops turn at their next real tile. Standing troops wake only their
+own mission and consume elapsed carried provisions before physical return.
+Neither route teleports, changes provider ownership, revokes the pair's permit,
+sets an owner recall request or wakes another accepted deployment. Closed/expired
+or owner-recalled journeys cannot acquire a new dismissal. Normal expiry,
+starvation and provider recall retain their existing precedence and provenance.
+Actual defensive participation, courier integration and full release gates above
+remain required; this service does not make reinforcement publicly selectable.
