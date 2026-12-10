@@ -31,3 +31,36 @@ class ReinforcementPermit(Base):
     allowed: Mapped[bool] = mapped_column(Boolean)
     issued_us: Mapped[int] = mapped_column(BigInteger)
     revision: Mapped[int] = mapped_column(BigInteger)
+
+
+class ReinforcementOrder(Base):
+    __tablename__ = 'reinforcement_orders'
+    __table_args__ = (
+        ForeignKeyConstraint(['world_id', 'mission_id', 'city_id', 'account_id', 'army_id', 'catalog_id',
+            'mission_kind', 'issued_us', 'plan_hash'], ['missions.world_id', 'missions.id', 'missions.city_id',
+            'missions.account_id', 'missions.army_id', 'missions.catalog_id', 'missions.kind', 'missions.started_us', 'missions.plan_hash']),
+        ForeignKeyConstraint(['world_id', 'permission_id', 'recipient_city_id', 'city_id'],
+            ['reinforcement_permits.world_id', 'reinforcement_permits.id',
+                'reinforcement_permits.recipient_city_id', 'reinforcement_permits.provider_city_id']),
+        ForeignKeyConstraint(['world_id', 'recipient_city_id', 'recipient_account_id'],
+            ['cities.world_id', 'cities.id', 'cities.account_id']),
+        CheckConstraint("mission_kind='reinforce' AND city_id<>recipient_city_id AND account_id<>recipient_account_id "
+            'AND x BETWEEN 0 AND 255 AND y BETWEEN 0 AND 255 AND station_seconds BETWEEN 0 AND 86400 AND issued_us>=0',
+            name='reinforcement_order_bounds'),
+        Index('ix_reinforcement_order_recipient', 'world_id', 'recipient_city_id', 'issued_us'),
+    )
+    world_id: Mapped[UUID] = mapped_column(primary_key=True)
+    mission_id: Mapped[UUID] = mapped_column(primary_key=True)
+    city_id: Mapped[UUID]
+    account_id: Mapped[UUID]
+    army_id: Mapped[UUID]
+    catalog_id: Mapped[str] = mapped_column(String(64))
+    mission_kind: Mapped[str] = mapped_column(String(16), default='reinforce', server_default='reinforce')
+    issued_us: Mapped[int] = mapped_column(BigInteger)
+    plan_hash: Mapped[str] = mapped_column(String(64))
+    permission_id: Mapped[UUID]
+    recipient_city_id: Mapped[UUID]
+    recipient_account_id: Mapped[UUID]
+    x: Mapped[int]
+    y: Mapped[int]
+    station_seconds: Mapped[int]

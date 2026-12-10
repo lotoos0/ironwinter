@@ -32,9 +32,16 @@ from app.worlds.service import clock_view, member, world_catalog
 
 def quoted_plan(db: Session, world: World, city: City, catalog: Catalog, body: DispatchScout, now_us: int,
                 *, meeting_us: int | None = None, maximum_wait_us: int = 0,
-                patrol_seconds: int | None = None) -> TravelPlan:
+                patrol_seconds: int | None = None, station_seconds: int | None = None) -> TravelPlan:
     if catalog.exploration is None or catalog.military is None:
         raise HTTPException(409, "exploration_not_active")
+    if station_seconds is not None:
+        if catalog.reinforcement is None:
+            raise HTTPException(409, 'reinforcement_not_active')
+        if type(station_seconds) is not int or not 0 <= station_seconds <= catalog.reinforcement.maximum_station_seconds:
+            raise HTTPException(422, 'reinforcement_station_bounds')
+        if patrol_seconds is not None or meeting_us is not None:
+            raise ValueError('Reinforcement station cannot be combined with another meeting')
     if patrol_seconds is not None:
         if catalog.interception is None:
             raise HTTPException(409, 'interception_not_active')
@@ -76,7 +83,13 @@ def quoted_plan(db: Session, world: World, city: City, catalog: Catalog, body: D
         if rail:
             from app.logistics.routing import path
             rail_path = path(db, world, city, catalog, (position.x, position.y), (body.x, body.y), now_us)
-        if patrol_seconds is not None:
+        if station_seconds is not None:
+            assert catalog.reinforcement is not None
+            plan = plan_patrol(world.seed, catalog.exploration, catalog.military, stacks,
+                (position.x, position.y), (body.x, body.y), now_us, station_seconds,
+                maximum_patrol_seconds=catalog.reinforcement.maximum_station_seconds,
+                modifiers=modifiers, rail_path=rail_path)
+        elif patrol_seconds is not None:
             assert catalog.interception is not None
             plan = plan_patrol(world.seed, catalog.exploration, catalog.military, stacks,
                 (position.x, position.y), (body.x, body.y), now_us, patrol_seconds,
@@ -150,11 +163,12 @@ def launch(db: Session, world: World, city: City, catalog: Catalog, account_id: 
            army: Army, key: UUID, plan: TravelPlan, started: int, *, kind: str,
            camp_id: UUID | None = None, boss_reward_id: UUID | None = None) -> Mission:
     """Reserve a validated physical trip inside the caller's world transaction."""
-    if (kind not in {'scout', 'expedition', 'boss_claim', 'city_attack', 'intercept'}
+    if (kind not in {'scout', 'expedition', 'boss_claim', 'city_attack', 'intercept', 'reinforce'}
             or (army.world_id, army.city_id, army.account_id) != (world.id, city.id, account_id)
             or army.status != 'stationed' or army.kind != 'field'
             or (kind == 'city_attack' and catalog.city_combat is None)
-            or (kind == 'intercept' and catalog.interception is None)):
+            or (kind == 'intercept' and catalog.interception is None)
+            or (kind == 'reinforce' and catalog.reinforcement is None)):
         raise ValueError('Invalid owned physical mission launch')
     # Release unused city military buffers before reserving the carried stock;
     # civilian emergency allocations remain unavailable to this command.

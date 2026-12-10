@@ -3169,7 +3169,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "scout" | "expedition" | "boss_claim" | "outpost_found" | "outpost_supply" | "outpost_collect" | "outpost_upgrade" | "market_delivery" | "field_supply" | "city_attack" | "intercept";
+            kind: "scout" | "expedition" | "boss_claim" | "outpost_found" | "outpost_supply" | "outpost_collect" | "outpost_upgrade" | "market_delivery" | "field_supply" | "city_attack" | "intercept" | "reinforce";
             /**
              * Status
              * @enum {string}

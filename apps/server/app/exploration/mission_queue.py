@@ -93,6 +93,8 @@ def apply_step(db: Session, world: World, city: City, catalog: Catalog, mission:
     from app.economy.kernel import replan_city
     if mission.world_id != world.id or mission.city_id != city.id or mission.catalog_id != world.catalog_id:
         raise RuntimeError("Cross-world mission settlement")
+    if mission.kind == 'reinforce':
+        raise RuntimeError('Reinforcement arrival and defense runtime is not active')
     plan = decode(mission)
     if mission.kind == 'intercept':
         from app.diplomacy.patrols import owned

@@ -9895,7 +9895,8 @@
               "market_delivery",
               "field_supply",
               "city_attack",
-              "intercept"
+              "intercept",
+              "reinforce"
             ],
             "title": "Kind"
           },

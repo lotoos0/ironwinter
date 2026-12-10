@@ -1,7 +1,7 @@
 # Reinforcement and escort acceptance
 
 Status at 2026-12-10: recipient reinforcement-consent service and immutable native
-history implemented in source0040. No selectable reinforcement source, public
+history plus provisioned native order acceptance implemented in source0041. No selectable reinforcement source, public
 permission/dispatch endpoint, UI or deployed defensive participant is enabled.
 Main remains0039/33worlds. Full M6/M7 and IRONWINTER1.0 remain incomplete.
 
@@ -34,9 +34,11 @@ a deployed army, combat participation, convoy escort or normal paid progression.
 
 ## Remaining implementation
 
-1. Immutable accepted orders tied to actual provider army, recipient and native
-   consent; provisioned physical travel and validated arrival with no ownership
-   transfer, teleport or automatic alliance/rail/supply permission.
+1. Wire actual physical approach/arrival to the immutable provider army,
+   recipient and native consent, without ownership transfer, teleport or
+   automatic alliance/rail/supply permission. Current source-only launch reserves
+   actual approach/hold/return but settlement deliberately fails closed before
+   any step; it must never execute as an ordinary scout.
 2. Explicit stationary defense, owner recall/host dismissal/revocation return,
    real supply/attrition and same-time event ordering. Preserve journey identity,
    goods and physical return after interruption or loss.
@@ -52,3 +54,23 @@ a deployed army, combat participation, convoy escort or normal paid progression.
 
 Full alliance membership/roles/invitations/permissions/shared intel/treasury and
 infrastructure, chat/moderation and remaining M8–M10 remain separate requirements.
+
+## Accepted order and provisioning checkpoint
+
+Source0041 adds full native mission/provider/army/catalog/recipient/permission
+identity, accepted route hash and native recipient coordinates. Insertion checks
+an initial outbound reinforcement mission, current allowed scoped grant and
+source bounds; update/delete is forbidden. `reinforcement_dispatch` validates
+current relation/consent ID and risk confirmation, then reserves actual supplies
+through the existing launch service and stores acceptance in the same transaction.
+The provider keeps ownership. Provisional source defaults are16active orders and
+86400simulation seconds maximum station time; author explicit frozen values in
+any future selectable catalog. They are not a change to any retained world.
+
+Planning uses existing physical road/air/authorized-track capabilities and
+approach/station/return supply calculation independently of hostile interception
+policy. Actual internal launch tests use explicit source/initial-force fixtures
+and roll accepted journeys back; they do not prove physical arrival or normal
+paid progression. Six launch cases plus shared consent/interception/catalog
+regressions pass42cases. Full command receipt/API/PL/EN controls, native forgery
+boundaries, moving/stationary runtime and multi-owner defense remain required.

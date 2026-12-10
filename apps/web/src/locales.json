@@ -731,7 +731,8 @@
         "market_delivery": "Trade delivery",
         "field_supply": "Field supply courier",
         "city_attack": "City attack",
-        "intercept": "Interception"
+        "intercept": "Interception",
+        "reinforce": "Reinforcement"
       },
       "raidUI": {
         "title": "NPC threats",
@@ -2197,7 +2198,8 @@
         "market_delivery": "Dostawa handlowa",
         "field_supply": "Kurier zaopatrzeniowy",
         "city_attack": "Atak na miasto",
-        "intercept": "Przechwycenie"
+        "intercept": "Przechwycenie",
+        "reinforce": "Posiłki"
       },
       "raidUI": {
         "title": "Zagrożenia NPC",

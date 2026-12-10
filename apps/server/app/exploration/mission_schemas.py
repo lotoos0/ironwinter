@@ -56,7 +56,7 @@ class MissionView(BaseModel):
     id: UUID
     army_id: UUID
     army_name: str
-    kind: Literal["scout","expedition","boss_claim","outpost_found","outpost_supply","outpost_collect","outpost_upgrade","market_delivery","field_supply","city_attack","intercept"]
+    kind: Literal["scout","expedition","boss_claim","outpost_found","outpost_supply","outpost_collect","outpost_upgrade","market_delivery","field_supply","city_attack","intercept","reinforce"]
     status: Literal["outbound", "returning", "completed"]
     target: Position
     position: Position

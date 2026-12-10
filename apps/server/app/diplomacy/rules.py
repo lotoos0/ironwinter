@@ -42,3 +42,5 @@ class ReinforcementRules(BaseModel):
     model_config = ConfigDict(extra='forbid', frozen=True, strict=True)
     algorithm: Literal['reinforcement-1']
     maximum_active_grants: int = Field(ge=1, le=100)
+    maximum_active_orders: int = Field(default=16, ge=1, le=100)
+    maximum_station_seconds: int = Field(default=86400, ge=0, le=86400)
