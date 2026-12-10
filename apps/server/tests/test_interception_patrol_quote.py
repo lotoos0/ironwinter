@@ -19,8 +19,8 @@ from tests.test_city_attacks import prepared
 
 
 def setup(operator, attacker, defender, *, enabled=True, maximum=3600, active=16):
-    base = load_catalog('commander-capture-1')
-    if enabled:
+    base = load_catalog('interception-1' if enabled else 'commander-capture-1')
+    if enabled and (maximum, active) != (3600, 16):
         data = base.model_dump(exclude_unset=True)
         data['version'] = f'interception-patrol-quote-{maximum}-{active}-fixture'
         data['interception'] = {'algorithm': 'interception-1', 'maximum_active_orders': active,

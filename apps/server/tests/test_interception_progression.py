@@ -10,7 +10,7 @@ from unittest.mock import patch
 from sqlalchemy import func, select
 
 from app.cities.models import Ledger
-from app.content import Catalog, load_catalog
+from app.content import load_catalog
 from app.database import sessions
 from app.diplomacy.interception_battles import InterceptionBattle
 from app.exploration.mission_queue import decode
@@ -45,10 +45,7 @@ def finish(wid, mid):
 
 
 def test_paid_three_party_convoy_loss_refunds_only_buyer_and_returns_real_loot_to_interceptor():
-    base = load_catalog('commander-capture-1').model_dump(exclude_unset=True)
-    base['version'] = 'interception-paid-three-party-fixture'
-    base['interception'] = {'algorithm': 'interception-1', 'maximum_active_orders': 16, 'maximum_patrol_seconds': 3600}
-    source = Catalog.model_validate(base)
+    source = load_catalog('interception-1')
     with player(admin=True) as operator, player() as attacker, player() as seller, player() as buyer:
         with patch('app.worlds.service.load_catalog', return_value=source):
             wid, aid, sid, army, _ = paid_prepared(operator, attacker, seller, ruleset='commander-capture-1')
