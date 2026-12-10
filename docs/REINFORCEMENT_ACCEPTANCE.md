@@ -200,3 +200,32 @@ record or apply a coalition battle, award commander rewards/custody or publish a
 private report. Those consumers and native encounter provenance remain required;
 existing city/NPC/field defense guards remain. No public controls, authored
 source selection or retained catalog migration is enabled by preparation.
+
+## Owned v2 effect consumer primitives
+
+`combat/losses.py` now serves both retained battle effects and v2 formation
+effects. It checks actual army/city/account ownership, complete native troop
+snapshot, survivor identity/quantities and non-healing HP, population bounds and
+host-garrison-only plot ownership before changing losses. The existing integer
+unit/wound/building residual arithmetic and casualty ledger semantics remain.
+Foreign plots, omitted troops, stale frames and creating/healing units cannot
+redirect or partially apply a loss during this preflight.
+
+`coalition_effects.apply_formation_effects` uses real calculated v2 outcomes
+without manufacturing a v1 Snapshot. World policy/catalog, content hash,
+algorithm/seed/environment, canonical owned formation/side and exact city economy
+time are checked. Actual source-stack credit must match the formation's credited
+damage. Per-army casualties affect only its owner's population; host buildings
+require that host's real garrison. The shared commander consumer uses this army's
+capped actual HP contribution for XP under existing per-source diminishing
+returns and event receipts. An independently withdrawn formation's commander
+is wounded, including when allies hold; team defeat retains existing wounds.
+This does not capture commanders or transfer equipment/ownership.
+
+These are internal transaction components, tested against real native rows with
+calculated outcomes and rollback before physical return. The owning native event
+must still provide legal encounter provenance, once-only report/event receipt,
+mission supply/capacity/return updates, replanning, owner notifications, recovery
+and PvP custody. No native v2 battle is yet recorded or exposed, and the defense
+guards remain. Retained worlds lacking reinforcement policy reject v2 effects;
+existing v1 reports/algorithms/catalogs and public API/DTOs are unchanged.

@@ -23,6 +23,28 @@ def attack(db: Session, world: World, city: City, catalog: Catalog, army_id: UUI
 def effects(db: Session, world: World, city: City, catalog: Catalog, army_id: UUID,
             battle_id: UUID, snapshot: Snapshot, result: BattleResult,
             game_us: int, source: str) -> dict[str, Any] | None:
+    if catalog.commanders is None:
+        return None
+    initial_side = snapshot.attacker if snapshot.source_side == 'attacker' else snapshot.defender
+    enemy_before = snapshot.defender.stacks if snapshot.source_side == 'attacker' else snapshot.attacker.stacks
+    enemy_after = result.defender_survivors if snapshot.source_side == 'attacker' else result.attacker_survivors
+
+    def health(stack: Stack) -> int:
+        profile = snapshot.military.units.get(stack.unit) or snapshot.military.defenses[stack.unit]
+        return stack.count*profile.hp*HP_SCALE-stack.wound_milli
+
+    damage = max(0, sum(map(health, enemy_before))-sum(map(health, enemy_after)))
+    return contribution(db, world, city, catalog, army_id, battle_id, initial_side.commander_attack_permille,
+        damage, result.winner not in {snapshot.source_side, 'draw'}, game_us, source)
+
+
+def contribution(db: Session, world: World, city: City, catalog: Catalog, army_id: UUID,
+                 battle_id: UUID, attack_factor: int, damage_milli: int, defeated: bool,
+                 game_us: int, source: str) -> dict[str, Any] | None:
+    """Event consumers supply actual credited damage; no player-selected XP."""
+    if (type(damage_milli) is not int or damage_milli < 0 or type(defeated) is not bool
+            or type(attack_factor) is not int or not 750 <= attack_factor <= 1250):
+        raise ValueError('Invalid owned commander battle contribution')
     rules = catalog.commanders
     if rules is None:
         return None
@@ -33,24 +55,15 @@ def effects(db: Session, world: World, city: City, catalog: Catalog, army_id: UU
     if prior is not None:
         return dict(prior.details["battle_effect"])
     state = persistence.load(row, rules)
-    initial_side = snapshot.attacker if snapshot.source_side == "attacker" else snapshot.defender
     factor = engine.army_attack(state, rules, game_us)
-    if initial_side.commander_attack_permille != factor:
+    if attack_factor != factor:
         raise RuntimeError("Commander changed after battle snapshot")
-    enemy_before = snapshot.defender.stacks if snapshot.source_side == "attacker" else snapshot.attacker.stacks
-    enemy_after = result.defender_survivors if snapshot.source_side == "attacker" else result.attacker_survivors
-
-    def health(stack: Stack) -> int:
-        profile = snapshot.military.units.get(stack.unit) or snapshot.military.defenses[stack.unit]
-        return stack.count * profile.hp * HP_SCALE - stack.wound_milli
-
-    damage = max(0, sum(map(health, enemy_before)) - sum(map(health, enemy_after)))
     before = engine.level(state, rules)
     recorded_attributes = engine.attributes(state, rules)
     gained = persistence.award(db, row, rules, event_id=battle_id, source=source,
-        base_xp=min(250, damage // (10 * HP_SCALE)), game_us=game_us)
+        base_xp=min(250, damage_milli // (10 * HP_SCALE)), game_us=game_us)
     state = persistence.load(row, rules)
-    if result.winner not in {snapshot.source_side, "draw"}:
+    if defeated:
         engine.incapacitate(state, rules, game_us)
         persistence.save(row, state, rules)
     effect = {"id": str(row.id), "call_sign": row.call_sign, "attack_permille": factor,

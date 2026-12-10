@@ -13,6 +13,7 @@ from app.cities.models import City, Plot
 from app.cities.service import notify, own_city, settle_command, world_clock
 from app.combat.engine import BattleResult, Environment, HP_SCALE, Side, Stack, simulate
 from app.combat.models import Battle, BattleRound
+from app.combat.losses import apply_losses, building_hp
 from app.combat.rules import MilitaryCatalog
 from app.combat.schemas import BattleDetail, BattleEffects, BattleSummary, ReplayView, SkirmishCommand
 from app.combat.recording import record_battle
@@ -23,18 +24,12 @@ from app.content import canonical
 from app.economy.engine import FACTOR, State, ceil_div
 from app.economy.kernel import replan_city
 from app.economy.persistence import load_state
-from app.military.models import UnitLedger, UnitStack
+from app.military.models import UnitStack
 from app.military.service import own_army
 from app.worlds.models import World
 from app.worlds.schemas import CommandResult
 from app.worlds.service import clock_view, world_catalog
 from app.weather.engine import weather_at
-
-
-def building_hp(plot: Plot, military: MilitaryCatalog) -> int:
-    assert plot.building is not None
-    effective = max(0, plot.condition * FACTOR - plot.combat_residual)
-    return military.defenses[plot.building].hp * plot.level * effective // FACTOR
 
 
 def defense_stacks(plots: list[Plot], military: MilitaryCatalog) -> tuple[Stack, ...]:
@@ -67,47 +62,8 @@ def apply_effects(db: Session, world: World, city: City, army_id: UUID, battle_i
                   *, reward_source: str = "development") -> dict[str, Any]:
     initial = snapshot.attacker if snapshot.source_side == "attacker" else snapshot.defender
     survivors = result.attacker_survivors if snapshot.source_side == "attacker" else result.defender_survivors
-    remaining = {stack.identifier: stack for stack in survivors}
-    effects: dict[str, Any] = {"population_before": city.population, "units_lost": {}, "buildings": []}
-    manpower_lost = 0
-    for before in initial.stacks:
-        after = remaining[before.identifier]
-        if before.identifier.startswith("unit:"):
-            row = db.get(UnitStack, (world.id, army_id, before.unit))
-            if row is None or row.count != before.count or row.wound_milli != before.wound_milli:
-                raise RuntimeError("Battle unit snapshot changed before settlement")
-            lost = before.count - after.count
-            if lost < 0:
-                raise RuntimeError("Battle cannot create units")
-            row.count, row.wound_milli = after.count, after.wound_milli
-            if lost:
-                manpower_lost += lost * snapshot.military.units[before.unit].manpower
-                effects["units_lost"][before.unit] = lost
-                db.add(UnitLedger(world_id=world.id, army_id=army_id, unit=before.unit, delta=-lost,
-                                   reason="battle_casualties", correlation_id=battle_id, game_us=game_us))
-        else:
-            profile = snapshot.military.defenses[before.unit]
-            initial_hp = before.count * profile.hp * HP_SCALE - before.wound_milli
-            final_hp = after.count * profile.hp * HP_SCALE - after.wound_milli
-            damage = initial_hp - final_hp
-            for plot in sorted((p for p in plots if p.building == before.unit), key=lambda p: p.number):
-                absorbed = min(damage, building_hp(plot, snapshot.military))
-                if absorbed:
-                    old_condition, old_residual = plot.condition, plot.combat_residual
-                    effective = max(0, old_condition * FACTOR - old_residual
-                                    - ceil_div(absorbed * FACTOR, profile.hp * plot.level))
-                    plot.condition = ceil_div(effective, FACTOR)
-                    plot.combat_residual = plot.condition * FACTOR - effective
-                    effects["buildings"].append({"plot": plot.number, "building": before.unit,
-                        "before": old_condition, "after": plot.condition,
-                        "residual_before": old_residual, "residual_after": plot.combat_residual,
-                        "damage_milli": absorbed})
-                damage -= absorbed
-    if manpower_lost > city.population:
-        raise RuntimeError("Battle population loss exceeds residents")
-    city.population -= manpower_lost
-    effects["population_after"] = city.population
-    effects["population_lost"] = manpower_lost
+    effects = apply_losses(db, world, city, army_id, battle_id, initial.stacks, survivors,
+        snapshot.military, game_us, plots)
     from app.commanders.combat import effects as commander_effects
     commander = commander_effects(db, world, city, world_catalog(db, world), army_id,
         battle_id, snapshot, result, game_us, reward_source)
