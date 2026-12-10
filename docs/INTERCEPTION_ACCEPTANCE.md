@@ -22,13 +22,14 @@ retained catalog files and all existing world bindings stay unchanged.
 | Paid approach, bounded stationary window, expiry and return | Runtime, economy and patrol-supply integration tests | Include authored source in the activation regression. |
 | Actual owned field battle, loot, escrow and capture | Combat, custody/release and report replay tests | Preserve city-only recovery separation and immutable historical report evidence. |
 | Surviving retreat and draw | Initial-morale/damage-induced retreat tests plus native no-target, round-limit and mutual-annihilation draw settlement, owned replay, cargo and refund retry in test_interception_draw.py | Additional draw reasons use explicit initial combat-profile fixtures; they prove native settlement, not ordinary acquisition or balance of those profiles. |
-| Road, air and rail travel | Interceptor-mode and moving-target-mode integration tests, including exact departure misses and frozen rail consent; test_interception_paid_air.py adds paid research/airfield/two scout balloons, reciprocal discovery, active observer, real interception/replays and physical completion without grants | Combat-capable iron_zeppelin/armored_train mode tests still use initial forces/stations/tracks. Ordinary paid rail acquisition plus interception remains outstanding; paid balloon evidence does not establish paid acquisition of every aircraft. |
+| Road, air and rail travel | Interceptor-mode and moving-target-mode integration tests, including exact departure misses and frozen rail consent; paid-air and paid-rail tests add normal infrastructure/research/recruitment, native discovery, active observer, real interception/replays and physical completion without grants | Paid cases use scout_balloon/freight_train; iron_zeppelin/armored_train mode tests still use initial forces/stations/tracks. These cases do not establish paid acquisition of every combat aircraft/train. |
 | Concurrent commands and workers | Authenticated receipt/revision races, fresh worker process and owner-recall transaction ordering tests | These are bounded transaction cases, not a release load measurement. |
 | Ordinary paid three-party convoy | test_interception_progression.py, normal construction/recruitment/scouting, distinct seller/buyer/interceptor; retained paid-world browser inspection | Source-at-creation and isolated clock remain fixtures; this is not an all-UI release E2E. |
 | PL/EN UI, mobile and failures | Native dispatch/history, both owned replays, failed-read retry, stale rejection and reload/uncertain original-envelope recovery recorded in PROGRESS.md | Repeat appropriate creation/join checks after actual selector implementation. |
 | Source selection and operator activation | Source fingerprint and creation-gate tests | Explicit API/CLI/GM selection tests, default/retained binding regression, backed-up isolated restore/upgrade, compiled GM creation/join and final native checks. No main migration/activation yet. |
 
-Complete the outstanding paid-mode boundaries before
-promoting selection. Operator activation follows selection acceptance and backup
+Paid road/air/rail mode boundaries now have actual progression evidence with the
+unit-specific limitations above. Next implement and verify explicit source
+selection. Operator activation follows selection acceptance and backup
 verification; it does not authorize public deployment. Reinforcement, escort,
 alliances, chat/moderation and remaining M8–M10 are separate required work.

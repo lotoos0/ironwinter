@@ -97,56 +97,61 @@ def finish(wid, mid):
         assert db.get(Mission, mid).status == 'completed'
 
 
+def paid_railway(operator, seller, buyer, *, ruleset='rail-1'):
+    wid = setup(operator, seller, buyer, posts=False, ruleset=ruleset)
+    sid, bid = UUID(view(seller, wid)['city_id']), UUID(view(buyer, wid)['city_id'])
+    for client in [seller, buyer]:
+        build(client, wid, 0, 'generator')
+        priorities(client, wid)
+        for plot, kind in [(1, 'command_center'), (2, 'coal_mine'),
+                               (3, 'housing'), (4, 'greenhouse'), (5, 'iron_mine'), (6, 'steelworks'),
+                               (9, 'power_plant'), (2, 'coal_mine'), (2, 'coal_mine'),
+                               (2, 'coal_mine'), (7, 'workshop'),
+                           (6, 'steelworks'), (5, 'iron_mine')]:
+            build(client, wid, plot, kind)
+    for client in [seller, buyer]:
+        build(client, wid, 1, 'command_center')
+        build(client, wid, 10, 'vehicle_factory')
+        build(client, wid, 11, 'trading_post')
+    for client in [seller, buyer]:
+        build(client, wid, 8, 'railway_station')
+    with sessions() as db:
+        source = db.get(CityPosition, (wid, sid))
+        receiver = db.get(CityPosition, (wid, bid))
+        start, target = (source.x, source.y), (receiver.x, receiver.y)
+        assert start != target and abs(start[0]-target[0])+abs(start[1]-target[1]) >= 10
+    scouts = [(seller, sid, target), (buyer, bid, start)]
+    route = None
+    for client, cid, destination in scouts:
+        aid = recruit_army(client, wid, cid, 10, 'supply_crawler')
+        sent = command(client, f'/{wid}/missions/scout', {'army_id': aid, 'x': destination[0], 'y': destination[1]})
+        assert sent.status_code == 200, sent.text
+        mid = UUID(sent.json()['result']['mission_id'])
+        if client is seller:
+            with sessions() as db:
+                plan = decode(db.get(Mission, mid))
+                route = plan.points[:plan.turn_index + 1]
+        finish(wid, mid)
+    assert route and len(route) - 1 <= load_catalog('rail-1').rail.maximum_order_edges
+    for client, other in [(seller, bid), (buyer, sid)]:
+        known = client.get(f'/api/v1/worlds/{wid}/rail/contacts').json()
+        assert any(row['city_id'] == str(other) for row in known)
+    train = recruit_army(seller, wid, sid, 10, 'freight_train')
+    for client, points in [(seller, route[:-1]), (buyer, tuple(reversed(route[-2:])) )]:
+        body = {'plot': 8, 'points': [{'x': x, 'y': y} for x, y in points]}
+        quoted_work = client.post(f'/api/v1/worlds/{wid}/rail/build-quote', json=body)
+        assert quoted_work.status_code == 200, quoted_work.text
+        fund(client, wid, quoted_work.json()['cost'])
+        reserved = command(client, f'/{wid}/rail/build', body)
+        assert reserved.status_code == 200, reserved.text
+        tick(wid, 600 * (len(points)-1) + 3600)
+        finish_job(wid, UUID(reserved.json()['result']['job_id']))
+    return wid, sid, bid, train, route
+
+
 def test_normal_two_ordinary_players_discover_build_share_and_deliver_paid_train_trade():
     with player(admin=True) as operator, player() as seller, player() as buyer:
-        wid = setup(operator, seller, buyer, posts=False, ruleset='rail-1')
-        sid, bid = UUID(view(seller, wid)['city_id']), UUID(view(buyer, wid)['city_id'])
-        for client in [seller, buyer]:
-            build(client, wid, 0, 'generator')
-            priorities(client, wid)
-            for plot, kind in [(1, 'command_center'), (2, 'coal_mine'),
-                                   (3, 'housing'), (4, 'greenhouse'), (5, 'iron_mine'), (6, 'steelworks'),
-                                   (9, 'power_plant'), (2, 'coal_mine'), (2, 'coal_mine'),
-                                   (2, 'coal_mine'), (7, 'workshop'),
-                               (6, 'steelworks'), (5, 'iron_mine')]:
-                build(client, wid, plot, kind)
-        for client in [seller, buyer]:
-            build(client, wid, 1, 'command_center')
-            build(client, wid, 10, 'vehicle_factory')
-            build(client, wid, 11, 'trading_post')
-        for client in [seller, buyer]:
-            build(client, wid, 8, 'railway_station')
-        with sessions() as db:
-            source = db.get(CityPosition, (wid, sid))
-            receiver = db.get(CityPosition, (wid, bid))
-            start, target = (source.x, source.y), (receiver.x, receiver.y)
-            assert start != target and abs(start[0]-target[0])+abs(start[1]-target[1]) >= 10
-        scouts = [(seller, sid, target), (buyer, bid, start)]
-        route = None
-        for client, cid, destination in scouts:
-            aid = recruit_army(client, wid, cid, 10, 'supply_crawler')
-            sent = command(client, f'/{wid}/missions/scout', {'army_id': aid, 'x': destination[0], 'y': destination[1]})
-            assert sent.status_code == 200, sent.text
-            mid = UUID(sent.json()['result']['mission_id'])
-            if client is seller:
-                with sessions() as db:
-                    plan = decode(db.get(Mission, mid))
-                    route = plan.points[:plan.turn_index + 1]
-            finish(wid, mid)
-        assert route and len(route) - 1 <= load_catalog('rail-1').rail.maximum_order_edges
-        for client, other in [(seller, bid), (buyer, sid)]:
-            known = client.get(f'/api/v1/worlds/{wid}/rail/contacts').json()
-            assert any(row['city_id'] == str(other) for row in known)
-        train = recruit_army(seller, wid, sid, 10, 'freight_train')
-        for client, points in [(seller, route[:-1]), (buyer, tuple(reversed(route[-2:])) )]:
-            body = {'plot': 8, 'points': [{'x': x, 'y': y} for x, y in points]}
-            quoted_work = client.post(f'/api/v1/worlds/{wid}/rail/build-quote', json=body)
-            assert quoted_work.status_code == 200, quoted_work.text
-            fund(client, wid, quoted_work.json()['cost'])
-            reserved = command(client, f'/{wid}/rail/build', body)
-            assert reserved.status_code == 200, reserved.text
-            tick(wid, 600 * (len(points)-1) + 3600)
-            finish_job(wid, UUID(reserved.json()['result']['job_id']))
+        wid, sid, bid, train, route = paid_railway(operator, seller, buyer)
         tid = buy(buyer, wid, offer(seller, wid))
         params = {'order_id': str(tid), 'army_id': train}
         denied = seller.get(f'/api/v1/worlds/{wid}/market/shipment-quote', params=params)
