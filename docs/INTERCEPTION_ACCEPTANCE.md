@@ -1,6 +1,6 @@
 # Interception source acceptance
 
-Status at 2026-12-10: explicit new-world selection implemented; operator rollout pending.
+Status at 2026-12-10: explicit new-world preview and backed-up local operator rollout verified.
 Full M6/M7 and IRONWINTER 1.0 remain incomplete. This audit supplements the
 binding scope in M7_ACCEPTANCE.md and does not replace release gates.
 
@@ -26,10 +26,10 @@ retained catalog files and all existing world bindings stay unchanged.
 | Concurrent commands and workers | Authenticated receipt/revision races, fresh worker process and owner-recall transaction ordering tests | These are bounded transaction cases, not a release load measurement. |
 | Ordinary paid three-party convoy | test_interception_progression.py, normal construction/recruitment/scouting, distinct seller/buyer/interceptor; retained paid-world browser inspection | Source-at-creation and isolated clock remain fixtures; this is not an all-UI release E2E. |
 | PL/EN UI, mobile and failures | Native dispatch/history, both owned replays, failed-read retry, stale rejection and reload/uncertain original-envelope recovery recorded in PROGRESS.md | Repeat appropriate creation/join checks after actual selector implementation. |
-| Source selection and operator activation | Source fingerprint and x1/x5/x10 API/actual CLI selection, ordinary denial, exact retry/audit and all-retained/default regression; GM PL/EN preview option | GM browser verification and backed-up isolated restore/upgrade, compiled operator rollout and final native checks. No main migration/activation yet. |
+| Source selection and operator activation | Source fingerprint, x1/x5/x10 API/CLI selection, ordinary denial/retry/audit/retained/default regression; full isolated backup restore and0034-to0039upgrade/check preserving50old tables; compiled GM PL/EN developmentx10creation/join/mobile/settled sight verification. Main0039/33worlds, all32older bindings unchanged | Preview acceptance is not full M6/M7/1.0, public launch, release load or complete disaster/crash recovery acceptance. |
 
 Paid road/air/rail mode boundaries now have actual progression evidence with the
 unit-specific limitations above. Paid scenarios now request the actual source
-through normal selection rather than injecting a catalog. Operator activation follows selection acceptance and backup
-verification; it does not authorize public deployment. Reinforcement, escort,
+through normal selection rather than injecting a catalog. Local operator activation
+is verified; it does not authorize public deployment. Reinforcement, escort,
 alliances, chat/moderation and remaining M8–M10 are separate required work.
