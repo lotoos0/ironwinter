@@ -2,7 +2,8 @@
 
 Internal event recording only. The caller must apply all effects and finalize
 the native raid/mission/recovery/notifications in this same world transaction.
-No public source or new battle/detail HTTP contract is enabled here.
+Version-aware HTTP presentation lives in combat.coalition_reports. Recording
+does not enable the guarded raid callback or a selectable reinforcement source.
 """
 import hashlib
 from dataclasses import dataclass
@@ -99,7 +100,7 @@ def record(db: Session, world: World, raid: Raid, snapshot: CoalitionSnapshot, r
            effects: dict[UUID, dict[str, Any]]) -> tuple[Battle, ...]:
     """Record calculated native-frame reports atomically; identical retry is read-only.
 
-    Once-only native event finalization and public v2 readers are still required
+    Once-only native event finalization and browser acceptance are still required
     before the raid integration guard can be removed or a source promoted.
     """
     validate_snapshot(snapshot)

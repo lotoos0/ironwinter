@@ -18,7 +18,8 @@ from app.combat.coalition_snapshot import CoalitionSnapshot, replay
 from app.combat.engine import Environment, Side, Stack
 from app.combat.models import Battle, BattleRound
 from app.combat.service import defense_stacks, effective_catalog, summary
-from app.database import sessions
+from app.database import database, sessions
+from app.main import app
 from app.diplomacy import reinforcement_raid_records as service
 from app.diplomacy.reinforcement_defense import prepare_defenders
 from app.diplomacy.reinforcement_raid_models import ReinforcementRaidBattle, ReinforcementRaidParticipant, ReinforcementRaidRound
@@ -155,6 +156,43 @@ def test_actual_native_bindings_share_rounds_keep_private_effects_replay_and_ide
                     with pytest.raises(HTTPException) as denied:
                         service.read_owned(db, world, forbidden, report.id)
                     assert denied.value.status_code == 404
+            # Real HTTP handlers/authentication and native calculated records,
+            # sharing only this rollback session, not mocked report responses.
+            previous = app.dependency_overrides.get(database)
+            app.dependency_overrides[database] = lambda: db
+            try:
+                for report in reports:
+                    owner = host if report.account_id == host_actor else provider
+                    other_client = provider if owner is host else host
+                    path = f'/api/v1/worlds/{wid}/reports/{report.id}'
+                    response = owner.get(path)
+                    assert response.status_code == 200, response.text
+                    payload = response.json()
+                    assert payload['version'] == 2 and payload['army_id'] == str(report.army_id)
+                    assert payload['seed'] == str(snapshot.seed)
+                    assert payload['formation_names'][str(report.army_id)] == report.snapshot['army_name']
+                    assert payload['effects']['damage_dealt_milli'] == effects[report.army_id]['damage_dealt_milli']
+                    assert payload['effects']['population_after'] == effects[report.army_id]['population_after']
+                    assert len(payload['round_details']) == len(result.rounds)
+                    assert 'effects' not in payload['defenders'][0]
+                    checked = owner.get(path+'/replay')
+                    assert checked.status_code == 200, checked.text
+                    assert checked.json()['matches'] is True
+                    assert checked.json()['replay_hash'] == report.result_hash
+                    for denied_client in (other_client, outsider):
+                        for suffix in ('', '/replay'):
+                            denied_response = denied_client.get(path+suffix)
+                            assert denied_response.status_code == 404, denied_response.text
+                            assert denied_response.json()['detail'] == 'battle_not_found'
+                    listed = owner.get(f'/api/v1/worlds/{wid}/reports')
+                    assert listed.status_code == 200
+                    assert {row['id'] for row in listed.json()} == {str(report.id)}
+                    assert listed.json()[0]['rounds'] == len(result.rounds)
+            finally:
+                if previous is None:
+                    del app.dependency_overrides[database]
+                else:
+                    app.dependency_overrides[database] = previous
             assert [r.id for r in service.record(db, world, raid, snapshot, result, effects)] == [r.id for r in reports]
             with pytest.raises(RuntimeError, match='receipt conflict'):
                 service.record(db, world, raid, snapshot, result, {**effects, reports[0].army_id: {}})

@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Union
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Header, Query
@@ -6,7 +6,7 @@ from sqlalchemy import and_, func, select
 
 from app.admin.service import require_admin
 from app.combat.models import Battle, BattleRound
-from app.combat.schemas import BattleDetail, BattleSummary, ReplayView, SkirmishCommand
+from app.combat.schemas import BattleDetail, BattleSummary, CoalitionBattleDetail, ReplayView, SkirmishCommand
 from app.combat.service import detail, own_battle, replay, skirmish, summary
 from app.models import LoginSession
 from app.security import DB, command_session, current_session, rate_limit
@@ -37,8 +37,8 @@ def reports(world_id: UUID, db: DB, actor: Reader, offset: Annotated[int, Query(
     return [summary(battle, count) for battle, count in rows]
 
 
-@router.get("/api/v1/worlds/{world_id}/reports/{battle_id}", response_model=BattleDetail)
-def report(world_id: UUID, battle_id: UUID, db: DB, actor: Reader) -> BattleDetail:
+@router.get("/api/v1/worlds/{world_id}/reports/{battle_id}", response_model=Union[CoalitionBattleDetail, BattleDetail])
+def report(world_id: UUID, battle_id: UUID, db: DB, actor: Reader) -> CoalitionBattleDetail | BattleDetail:
     world = visible_world(db, world_id, actor.account_id, lock=False)
     return detail(db, own_battle(db, world, actor.account_id, battle_id))
 

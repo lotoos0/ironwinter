@@ -15,7 +15,7 @@ from app.combat.engine import BattleResult, Environment, HP_SCALE, Side, Stack, 
 from app.combat.models import Battle, BattleRound
 from app.combat.losses import apply_losses, building_hp
 from app.combat.rules import MilitaryCatalog
-from app.combat.schemas import BattleDetail, BattleEffects, BattleSummary, ReplayView, SkirmishCommand
+from app.combat.schemas import BattleDetail, BattleEffects, BattleSummary, CoalitionBattleDetail, ReplayView, SkirmishCommand
 from app.combat.recording import record_battle
 from app.combat.snapshot import (
     Snapshot, fingerprint, restore_result, restore_snapshot, result_adapter,
@@ -159,7 +159,10 @@ def summary(battle: Battle, phase_count: int) -> BattleSummary:
                          population_lost=battle.effects["population_lost"])
 
 
-def detail(db: Session, battle: Battle) -> BattleDetail:
+def detail(db: Session, battle: Battle) -> BattleDetail | CoalitionBattleDetail:
+    if battle.snapshot.get('version') == 2:
+        from app.combat.coalition_reports import detail as coalition_detail
+        return coalition_detail(db, battle)
     snapshot, result = decoded(db, battle)
     values = summary(battle, len(result.rounds)).model_dump()
     profiles = {**snapshot.military.units, **snapshot.military.defenses}
@@ -181,6 +184,9 @@ def detail(db: Session, battle: Battle) -> BattleDetail:
 
 
 def replay(db: Session, battle: Battle) -> ReplayView:
+    if battle.snapshot.get('version') == 2:
+        from app.combat.coalition_reports import replay as coalition_replay
+        return coalition_replay(db, battle)
     snapshot, stored = decoded(db, battle)
     replayed = simulate(snapshot.military, snapshot.attacker, snapshot.defender, snapshot.environment, snapshot.seed)
     replay_hash = fingerprint({"result": result_adapter.dump_python(replayed, mode="json", exclude_none=True), "effects": battle.effects})

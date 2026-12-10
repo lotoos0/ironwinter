@@ -5,6 +5,7 @@ from pydantic import BaseModel, Field, model_validator
 
 from app.admin.service import AdminCommand
 from app.combat.engine import Environment, Round, Side, Stack
+from app.combat.coalition import CoalitionRound, FormationResult
 from app.combat.rules import CombatProfile
 
 
@@ -100,6 +101,26 @@ class BattleDetail(BattleSummary):
     profiles: dict[str, CombatProfile]
     round_details: list[Round]
     effects: BattleEffects
+
+
+class CoalitionEffects(BattleEffects):
+    damage_dealt_milli: int
+
+
+class CoalitionBattleDetail(BattleSummary):
+    version: Literal[2] = 2
+    seed: str
+    catalog_id: str
+    military_content_hash: str
+    environment: Environment
+    attackers: tuple[FormationResult, ...]
+    defenders: tuple[FormationResult, ...]
+    attacker_recon: int
+    defender_recon: int
+    profiles: dict[str, CombatProfile]
+    formation_names: dict[str, str]
+    round_details: list[CoalitionRound]
+    effects: CoalitionEffects
 
 
 class ReplayView(BaseModel):

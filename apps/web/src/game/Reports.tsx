@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { api, type BattleDetail, type Identity } from '../api/client';
 import { ErrorNotice, gameDate, Pagination } from './common';
+import { CoalitionReport } from './CoalitionReport';
 
 export function Reports({ worldId, identity, initialId }: { worldId: string; identity: Identity; initialId: string | null }) {
   const { t, i18n } = useTranslation();
@@ -34,6 +35,8 @@ function ReportDetail({ worldId, battleId, identity }: { worldId: string; battle
   if (report.isPending) return <p role="status">{t('waiting')}</p>;
   if (!report.data) return <ErrorNotice error={report.error} retry={() => void report.refetch()}/>;
   const data = report.data;
+  if ('version' in data) return <CoalitionReport data={data} replay={replay.data} replayError={replay.error}
+    replayPending={replay.isFetching} verify={() => void replay.refetch()}/>;
   const format = (amount: number) => new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 3 }).format(amount);
   const won = data.winner === data.source_side;
   const unitName = (unit: string) => t(data.profiles[unit]?.unit_class === 'structure' ? `buildings.${unit}` : `units.${unit}`);

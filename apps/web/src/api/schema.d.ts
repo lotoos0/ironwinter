@@ -2033,6 +2033,135 @@ export interface components {
             /** Revision */
             revision: number;
         };
+        /** CoalitionBattleDetail */
+        CoalitionBattleDetail: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Army Id
+             * Format: uuid
+             */
+            army_id: string;
+            /** Army Name */
+            army_name: string;
+            /** Army Kind */
+            army_kind: string;
+            /** City Name */
+            city_name: string;
+            /** Game Us */
+            game_us: number;
+            /** Kind */
+            kind: string;
+            /** Source Side */
+            source_side: string;
+            /** Winner */
+            winner: string;
+            /** Reason */
+            reason: string;
+            /** Rounds */
+            rounds: number;
+            /** Units Lost */
+            units_lost: number;
+            /** Population Lost */
+            population_lost: number;
+            /**
+             * Version
+             * @default 2
+             * @constant
+             */
+            version: 2;
+            /** Seed */
+            seed: string;
+            /** Catalog Id */
+            catalog_id: string;
+            /** Military Content Hash */
+            military_content_hash: string;
+            environment: components["schemas"]["Environment"];
+            /** Attackers */
+            attackers: components["schemas"]["FormationResult"][];
+            /** Defenders */
+            defenders: components["schemas"]["FormationResult"][];
+            /** Attacker Recon */
+            attacker_recon: number;
+            /** Defender Recon */
+            defender_recon: number;
+            /** Profiles */
+            profiles: {
+                [key: string]: components["schemas"]["CombatProfile"];
+            };
+            /** Formation Names */
+            formation_names: {
+                [key: string]: string;
+            };
+            /** Round Details */
+            round_details: components["schemas"]["CoalitionRound"][];
+            effects: components["schemas"]["CoalitionEffects"];
+        };
+        /** CoalitionEffects */
+        CoalitionEffects: {
+            /** Population Before */
+            population_before: number;
+            /** Population After */
+            population_after: number;
+            /** Population Lost */
+            population_lost: number;
+            /** Units Lost */
+            units_lost: {
+                [key: string]: number;
+            };
+            /** Buildings */
+            buildings: components["schemas"]["BuildingEffect"][];
+            /** Loot Collected Milli */
+            loot_collected_milli?: {
+                [key: string]: number;
+            };
+            /** Npc Kind */
+            npc_kind?: string | null;
+            /** Npc Stage */
+            npc_stage?: number | null;
+            /** Resources Lost Milli */
+            resources_lost_milli?: {
+                [key: string]: number;
+            };
+            /**
+             * Boss Reward Pending
+             * @default false
+             */
+            boss_reward_pending: boolean;
+            commander?: components["schemas"]["CommanderBattleEffect"] | null;
+            /** Equipment Collected */
+            equipment_collected?: {
+                [key: string]: number;
+            };
+            /** Damage Dealt Milli */
+            damage_dealt_milli: number;
+        };
+        /** CoalitionRound */
+        CoalitionRound: {
+            /** Phase */
+            phase: string;
+            /** Number */
+            number: number;
+            /** Attacker Hits */
+            attacker_hits: components["schemas"]["Hit"][];
+            /** Defender Hits */
+            defender_hits: components["schemas"]["Hit"][];
+            /** Attackers */
+            attackers: components["schemas"]["FormationState"][];
+            /** Defenders */
+            defenders: components["schemas"]["FormationState"][];
+            /** Attacker Damage Credit */
+            attacker_damage_credit: {
+                [key: string]: number;
+            };
+            /** Defender Damage Credit */
+            defender_damage_credit: {
+                [key: string]: number;
+            };
+        };
         /** CombatProfile */
         CombatProfile: {
             /**
@@ -2658,6 +2787,25 @@ export interface components {
             /** High */
             high: number;
         };
+        /** Formation */
+        Formation: {
+            /**
+             * Army Id
+             * Format: uuid
+             */
+            army_id: string;
+            /**
+             * City Id
+             * Format: uuid
+             */
+            city_id: string;
+            /**
+             * Account Id
+             * Format: uuid
+             */
+            account_id: string;
+            side: components["schemas"]["Side"];
+        };
         /** FormationContact */
         FormationContact: {
             /**
@@ -2676,6 +2824,18 @@ export interface components {
             /** Observed Us */
             observed_us: number;
         };
+        /** FormationResult */
+        FormationResult: {
+            initial: components["schemas"]["Formation"];
+            /** Survivors */
+            survivors: components["schemas"]["Stack"][];
+            /** Morale */
+            morale: number;
+            /** Withdrawn */
+            withdrawn: boolean;
+            /** Damage Dealt Milli */
+            damage_dealt_milli: number;
+        };
         /** FormationSight */
         FormationSight: {
             /** Observed Us */
@@ -2684,6 +2844,22 @@ export interface components {
             catching_up: boolean;
             /** Contacts */
             contacts: components["schemas"]["FormationContact"][];
+        };
+        /** FormationState */
+        FormationState: {
+            /**
+             * Army Id
+             * Format: uuid
+             */
+            army_id: string;
+            /** Morale */
+            morale: number;
+            /** Losses */
+            losses: {
+                [key: string]: number;
+            };
+            /** Withdrawn */
+            withdrawn: boolean;
         };
         /** FoundOutpost */
         FoundOutpost: {
@@ -5459,7 +5635,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BattleDetail"];
+                    "application/json": components["schemas"]["CoalitionBattleDetail"] | components["schemas"]["BattleDetail"];
                 };
             };
             /** @description Validation Error */

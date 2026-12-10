@@ -1319,7 +1319,15 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BattleDetail"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/CoalitionBattleDetail"
+                    },
+                    {
+                      "$ref": "#/components/schemas/BattleDetail"
+                    }
+                  ],
+                  "title": "Response Report Api V1 Worlds  World Id  Reports  Battle Id  Get"
                 }
               }
             }
@@ -7094,6 +7102,328 @@
         ],
         "title": "ClockView"
       },
+      "CoalitionBattleDetail": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "army_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Army Id"
+          },
+          "army_name": {
+            "type": "string",
+            "title": "Army Name"
+          },
+          "army_kind": {
+            "type": "string",
+            "title": "Army Kind"
+          },
+          "city_name": {
+            "type": "string",
+            "title": "City Name"
+          },
+          "game_us": {
+            "type": "integer",
+            "title": "Game Us"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "source_side": {
+            "type": "string",
+            "title": "Source Side"
+          },
+          "winner": {
+            "type": "string",
+            "title": "Winner"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "rounds": {
+            "type": "integer",
+            "title": "Rounds"
+          },
+          "units_lost": {
+            "type": "integer",
+            "title": "Units Lost"
+          },
+          "population_lost": {
+            "type": "integer",
+            "title": "Population Lost"
+          },
+          "version": {
+            "type": "integer",
+            "const": 2,
+            "title": "Version",
+            "default": 2
+          },
+          "seed": {
+            "type": "string",
+            "title": "Seed"
+          },
+          "catalog_id": {
+            "type": "string",
+            "title": "Catalog Id"
+          },
+          "military_content_hash": {
+            "type": "string",
+            "title": "Military Content Hash"
+          },
+          "environment": {
+            "$ref": "#/components/schemas/Environment"
+          },
+          "attackers": {
+            "items": {
+              "$ref": "#/components/schemas/FormationResult"
+            },
+            "type": "array",
+            "title": "Attackers"
+          },
+          "defenders": {
+            "items": {
+              "$ref": "#/components/schemas/FormationResult"
+            },
+            "type": "array",
+            "title": "Defenders"
+          },
+          "attacker_recon": {
+            "type": "integer",
+            "title": "Attacker Recon"
+          },
+          "defender_recon": {
+            "type": "integer",
+            "title": "Defender Recon"
+          },
+          "profiles": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/CombatProfile"
+            },
+            "type": "object",
+            "title": "Profiles"
+          },
+          "formation_names": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Formation Names"
+          },
+          "round_details": {
+            "items": {
+              "$ref": "#/components/schemas/CoalitionRound"
+            },
+            "type": "array",
+            "title": "Round Details"
+          },
+          "effects": {
+            "$ref": "#/components/schemas/CoalitionEffects"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "army_id",
+          "army_name",
+          "army_kind",
+          "city_name",
+          "game_us",
+          "kind",
+          "source_side",
+          "winner",
+          "reason",
+          "rounds",
+          "units_lost",
+          "population_lost",
+          "seed",
+          "catalog_id",
+          "military_content_hash",
+          "environment",
+          "attackers",
+          "defenders",
+          "attacker_recon",
+          "defender_recon",
+          "profiles",
+          "formation_names",
+          "round_details",
+          "effects"
+        ],
+        "title": "CoalitionBattleDetail"
+      },
+      "CoalitionEffects": {
+        "properties": {
+          "population_before": {
+            "type": "integer",
+            "title": "Population Before"
+          },
+          "population_after": {
+            "type": "integer",
+            "title": "Population After"
+          },
+          "population_lost": {
+            "type": "integer",
+            "title": "Population Lost"
+          },
+          "units_lost": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Units Lost"
+          },
+          "buildings": {
+            "items": {
+              "$ref": "#/components/schemas/BuildingEffect"
+            },
+            "type": "array",
+            "title": "Buildings"
+          },
+          "loot_collected_milli": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Loot Collected Milli"
+          },
+          "npc_kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Npc Kind"
+          },
+          "npc_stage": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Npc Stage"
+          },
+          "resources_lost_milli": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Resources Lost Milli"
+          },
+          "boss_reward_pending": {
+            "type": "boolean",
+            "title": "Boss Reward Pending",
+            "default": false
+          },
+          "commander": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CommanderBattleEffect"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "equipment_collected": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Equipment Collected"
+          },
+          "damage_dealt_milli": {
+            "type": "integer",
+            "title": "Damage Dealt Milli"
+          }
+        },
+        "type": "object",
+        "required": [
+          "population_before",
+          "population_after",
+          "population_lost",
+          "units_lost",
+          "buildings",
+          "damage_dealt_milli"
+        ],
+        "title": "CoalitionEffects"
+      },
+      "CoalitionRound": {
+        "properties": {
+          "phase": {
+            "type": "string",
+            "title": "Phase"
+          },
+          "number": {
+            "type": "integer",
+            "title": "Number"
+          },
+          "attacker_hits": {
+            "items": {
+              "$ref": "#/components/schemas/Hit"
+            },
+            "type": "array",
+            "title": "Attacker Hits"
+          },
+          "defender_hits": {
+            "items": {
+              "$ref": "#/components/schemas/Hit"
+            },
+            "type": "array",
+            "title": "Defender Hits"
+          },
+          "attackers": {
+            "items": {
+              "$ref": "#/components/schemas/FormationState"
+            },
+            "type": "array",
+            "title": "Attackers"
+          },
+          "defenders": {
+            "items": {
+              "$ref": "#/components/schemas/FormationState"
+            },
+            "type": "array",
+            "title": "Defenders"
+          },
+          "attacker_damage_credit": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Attacker Damage Credit"
+          },
+          "defender_damage_credit": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Defender Damage Credit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "phase",
+          "number",
+          "attacker_hits",
+          "defender_hits",
+          "attackers",
+          "defenders",
+          "attacker_damage_credit",
+          "defender_damage_credit"
+        ],
+        "title": "CoalitionRound"
+      },
       "CombatProfile": {
         "properties": {
           "unit_class": {
@@ -8597,6 +8927,36 @@
         ],
         "title": "ForecastView"
       },
+      "Formation": {
+        "properties": {
+          "army_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Army Id"
+          },
+          "city_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "City Id"
+          },
+          "account_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Account Id"
+          },
+          "side": {
+            "$ref": "#/components/schemas/Side"
+          }
+        },
+        "type": "object",
+        "required": [
+          "army_id",
+          "city_id",
+          "account_id",
+          "side"
+        ],
+        "title": "Formation"
+      },
       "FormationContact": {
         "properties": {
           "mission_id": {
@@ -8631,6 +8991,41 @@
         ],
         "title": "FormationContact"
       },
+      "FormationResult": {
+        "properties": {
+          "initial": {
+            "$ref": "#/components/schemas/Formation"
+          },
+          "survivors": {
+            "items": {
+              "$ref": "#/components/schemas/Stack"
+            },
+            "type": "array",
+            "title": "Survivors"
+          },
+          "morale": {
+            "type": "integer",
+            "title": "Morale"
+          },
+          "withdrawn": {
+            "type": "boolean",
+            "title": "Withdrawn"
+          },
+          "damage_dealt_milli": {
+            "type": "integer",
+            "title": "Damage Dealt Milli"
+          }
+        },
+        "type": "object",
+        "required": [
+          "initial",
+          "survivors",
+          "morale",
+          "withdrawn",
+          "damage_dealt_milli"
+        ],
+        "title": "FormationResult"
+      },
       "FormationSight": {
         "properties": {
           "observed_us": {
@@ -8656,6 +9051,38 @@
           "contacts"
         ],
         "title": "FormationSight"
+      },
+      "FormationState": {
+        "properties": {
+          "army_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Army Id"
+          },
+          "morale": {
+            "type": "integer",
+            "title": "Morale"
+          },
+          "losses": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Losses"
+          },
+          "withdrawn": {
+            "type": "boolean",
+            "title": "Withdrawn"
+          }
+        },
+        "type": "object",
+        "required": [
+          "army_id",
+          "morale",
+          "losses",
+          "withdrawn"
+        ],
+        "title": "FormationState"
       },
       "FoundOutpost": {
         "properties": {

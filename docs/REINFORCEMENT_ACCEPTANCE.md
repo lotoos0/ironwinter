@@ -260,3 +260,31 @@ this is not native v2 callback completion, normal grace/paid play or browser/UI
 acceptance. The arrival handler, public version-aware detail/replay/UI, recovery,
 mission return/capacity/notifications and remaining PvP/escort gates stay pending.
 The battle guard and source selector remain unchanged; main stays0039/33worlds.
+
+## Version-aware private HTTP reports and browser component
+
+The existing report detail route now returns either the retained v1 DTO or a
+separate `CoalitionBattleDetail` with literal version2. The existing replay
+route computes actual coalition combat again and verifies the common result
+plus exactly that report owner's hashed effects. Seed remains a string to avoid
+JavaScript integer truncation. Frozen participant labels are selected without
+foreign effects. Native shared rounds remain single-copy; v1 codecs/hashes and
+the list DTO are unchanged.
+
+Actual HTTP tests use authenticated owner/other-participant/nonparticipant
+clients against real calculated native reports in one rolled-back database
+transaction. They verify detail, list phase count, private effects and replay,
+and404 for both foreign detail and replay. Only the database dependency is
+shared to expose the uncommitted native records; responses/combat/auth are not
+mocked. This supersedes the pending HTTP-reader note above.
+
+The PL/EN component selects the v2 shape after unconditional query hooks. It
+shows per-formation initial/surviving/wounded units, independent morale and
+withdrawal, actual capped damage credit, owned population/commander/building/
+resource effects, all simultaneous rounds and hit modifiers, frozen labels,
+fingerprints and a real server replay/retry control. OpenAPI and client types
+are regenerated. Compilation is not browser acceptance: real desktop/mobile
+PL/EN/private read/replay/retry browser verification remains pending, together
+with the actual arrival callback, host-only recovery, cargo/capacity/physical
+returns/replanning/notifications and paid/restart/concurrency gates. No guard,
+source selection, main schema or retained world binding changes.

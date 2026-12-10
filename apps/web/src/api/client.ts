@@ -8,6 +8,7 @@ export type AuditEntry = components['schemas']['AuditView'];
 export type MilitaryState = components['schemas']['MilitaryView'];
 export type BattleSummary = components['schemas']['BattleSummary'];
 export type BattleDetail = components['schemas']['BattleDetail'];
+export type CoalitionBattleDetail = components['schemas']['CoalitionBattleDetail'];
 export type BattleReplay = components['schemas']['ReplayView'];
 export type WorldMap = components['schemas']['MapView'];
 export type Mission = components['schemas']['MissionView'];
@@ -95,7 +96,7 @@ export const api = {
   foundingQuote: (world: string, army: string, kind: OutpostKind, x: number, y: number) => request<components['schemas']['FoundQuote']>(`/worlds/${world}/outposts/founding-quote?army_id=${army}&kind=${kind}&x=${x}&y=${y}`),
   outpostOrderQuote: (world: string, army: string, post: string, operation: OutpostOperation, goods: Record<string, number>, target?: number) => request<components['schemas']['OutpostOrderQuote']>(`/worlds/${world}/outposts/order-quote?army_id=${army}&outpost_id=${post}&operation=${operation}&goods=${encodeURIComponent(JSON.stringify(goods))}${target == null ? '' : `&target_level=${target}`}`),
   reports: (world: string, offset: number) => request<BattleSummary[]>(`/worlds/${world}/reports?offset=${offset}&limit=25`),
-  report: (world: string, battle: string) => request<BattleDetail>(`/worlds/${world}/reports/${battle}`),
+  report: (world: string, battle: string) => request<BattleDetail | CoalitionBattleDetail>(`/worlds/${world}/reports/${battle}`),
   replay: (world: string, battle: string) => request<BattleReplay>(`/worlds/${world}/reports/${battle}/replay`),
   ledger: (world: string, offset: number) => request<LedgerEntry[]>(`/worlds/${world}/city/ledger?offset=${offset}&limit=25`),
   audit: (offset: number) => request<AuditEntry[]>(`/admin/audit?offset=${offset}&limit=25`),
