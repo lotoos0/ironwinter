@@ -4,6 +4,8 @@ Status at 2026-12-10: recipient reinforcement-consent service and immutable nati
 history, provisioned acceptance, physical station/return and selective recipient dismissal implemented in source0043. No selectable reinforcement source, public
 permission/dispatch endpoint, UI or deployed defensive participant is enabled.
 Main remains0039/33worlds. Full M6/M7 and IRONWINTER1.0 remain incomplete.
+An independent coalition-combat-1 domain resolver and v2 codec now calculate
+multi-owner battles; native arrival/effects/report consumers remain unconnected.
 
 ## Recipient consent
 
@@ -46,7 +48,10 @@ a deployed army, combat participation, convoy escort or normal paid progression.
 3. Multiple owned defensive contributors with correct per-army faction,
    commander, supply, casualties, rewards/custody and private replay. Existing
    single-owner Side cannot be populated by merging foreign stacks under one
-   owner's bonuses or applying their losses to its garrison.
+   owner's bonuses or applying their losses to its garrison. The new domain
+   resolver keeps separate formations and independent morale/withdrawal, plus
+   capped actual damage attribution; native effects/rewards/custody and private
+   version-aware reports still require actual transaction integration.
 4. Physical convoy escort using validated transport/co-location and explicit
    consent; retain separate providers, supplies, loss and command authority.
 5. Authenticated private API/PL/EN controls, read/stale/uncertain errors,
@@ -115,3 +120,35 @@ or owner-recalled journeys cannot acquire a new dismissal. Normal expiry,
 starvation and provider recall retain their existing precedence and provenance.
 Actual defensive participation, courier integration and full release gates above
 remain required; this service does not make reinforcement publicly selectable.
+
+## Multi-owner combat domain and versioned codec
+
+`combat/coalition.py` calculates actual deterministic rounds over stable army,
+city and account identities. Formations preserve their own faction, commander,
+supply, initial HP, accumulated damage, morale, wounds and survivors. Multiple
+armies may share one owner/city, including identical local unit-stack names;
+internal hit identities qualify each stack by its army UUID. Duplicate armies,
+conflicting city ownership or an account fighting on both sides are rejected.
+Actual world/mission/permission/treaty/protection admission is still the job of
+the future native arrival service; these domain checks do not authorize a fight.
+
+All active formations fire from the same pre-round snapshot. Each stack splits
+one attack budget over all eligible active enemy stacks, using the target owner's
+armor and the source owner's supply/commander/faction/weather modifiers. Each
+formation independently withdraws below the existing retreat threshold and
+ceases firing/being targeted in subsequent rounds; allies can keep defending.
+Only initially active troops contribute to the initial coalition recon advantage.
+Raw hits remain explanatory evidence, while credited damage is capped to actual
+remaining target HP. Proportional integer shares use largest remainder with a
+stable source identity tie-break; total allied credit equals actual HP loss.
+This does not yet award XP or decide multi-owner commander custody.
+
+The independent v2 snapshot/result codec includes the algorithm, catalog, owned
+formations, source army, environment and seed. It verifies payload/effect hashes,
+strict types, environment and participant/source identity and replays actual
+rounds. Retained combat-1 engine, v1 codec, battle DTOs and authored catalogs are
+unchanged. No native Battle row or public endpoint consumes v2 yet. No migration,
+selector, existing world upgrade or defense guard removal is implied. The domain
+formation ceiling matches the current policy schema hard maxima (100x100+host),
+not an accepted operational capacity; the actual smaller world caps still govern
+admission and release-scale workload measurements remain mandatory.
