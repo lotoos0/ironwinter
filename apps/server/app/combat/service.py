@@ -148,6 +148,9 @@ def decoded(db: Session, battle: Battle) -> tuple[Snapshot, BattleResult]:
 
 
 def summary(battle: Battle, phase_count: int) -> BattleSummary:
+    if battle.snapshot.get('version') == 2:
+        # V2 rounds belong to one shared encounter, not copied per report.
+        phase_count = int(battle.snapshot['phase_count'])
     return BattleSummary(id=battle.id, army_id=battle.army_id, army_name=battle.snapshot["army_name"],
                          army_kind=battle.snapshot.get("army_kind", "garrison"),
                          city_name=battle.snapshot["city_name"], game_us=battle.game_us, kind=battle.kind,

@@ -229,3 +229,34 @@ mission supply/capacity/return updates, replanning, owner notifications, recover
 and PvP custody. No native v2 battle is yet recorded or exposed, and the defense
 guards remain. Retained worlds lacking reinforcement policy reject v2 effects;
 existing v1 reports/algorithms/catalogs and public API/DTOs are unchanged.
+
+## Shared raid history and internal private report reader
+
+Source0044 adds append-only `reinforcement_raid_battles`, shared
+`reinforcement_raid_rounds` and actual-owner `reinforcement_raid_participants`.
+One native NPC raid owns one common v2 snapshot/result/ordered round sequence.
+Existing `Battle` rows retain separately hashed owner effects and frozen report
+names/summary metadata; rounds are not copied per owner. The summary counts
+shared phases correctly without changing the existing list DTO or v1 behavior.
+
+Recording validates real world policy, server-derived seed/replay, decoded raid
+target/actual terrain/weather, native garrison plus complete physical support
+roster, applied surviving unit/population effects and each commander's actual
+owned reward receipt. Native triggers bind outbound raid arrival and prospective
+event revision, actual incoming NPC units, real garrison and accepted currently
+held provider mission/window. Unknown source/owner, false host role, stale or
+invented NPC force and edits/deletes are rejected. Identical recording retries
+return original reports; changed snapshot/result/owner effects cannot replace
+history. Shared and per-owner checksums are verified on restore.
+
+`read_owned` is an internal membership/owner-filtered reader, not a new HTTP
+endpoint. It restores complete shared rounds and participants while returning
+only that report's private effects. A participant cannot read another's report;
+a nonparticipant cannot read either. Component tests use actual camp inventory
+departure/travel and real calculated/appended records inside a rolled-back
+arrival transaction, then physically complete the existing journeys. Initial
+camp position/force/warning and player force/contact/time boundaries are explicit;
+this is not native v2 callback completion, normal grace/paid play or browser/UI
+acceptance. The arrival handler, public version-aware detail/replay/UI, recovery,
+mission return/capacity/notifications and remaining PvP/escort gates stay pending.
+The battle guard and source selector remain unchanged; main stays0039/33worlds.
