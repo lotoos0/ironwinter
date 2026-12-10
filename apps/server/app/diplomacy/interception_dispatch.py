@@ -172,4 +172,6 @@ def dispatch(db: Session, world: World, actor: UUID, key: UUID, body: Intercepti
     db.add(InterceptionPatrol(world_id=world.id, mission_id=mission.id))
     db.flush()
     notify(db, city, clock, 'mission_dispatched', mission.id)
+    from app.diplomacy.reinforcements import wake_pair
+    wake_pair(db, world, catalog, city.id, other.id, at)
     return CommandResult(world_id=world.id, clock=clock_view(clock, now), result={'mission_id': str(mission.id)})

@@ -33,6 +33,11 @@ def request_recall(db: Session, world: World, account_id: UUID, mission_id: UUID
     if mission.kind == 'intercept':
         from app.diplomacy.patrols import recall_waiting
         recall_waiting(db, world, city, catalog, mission, mission.recall_requested_us)
+    if mission.kind == 'reinforce':
+        from app.diplomacy.reinforcements import settle_wait, waiting
+        from app.exploration.mission_queue import decode
+        if waiting(mission, decode(mission)):
+            settle_wait(db, world, city, catalog, mission, mission.recall_requested_us, recalled=True, announce=False)
     clock.revision += 1
     notify(db, city, clock, "mission_recall_requested", mission.id)
     return CommandResult(world_id=world.id, clock=clock_view(clock, now), result={"mission_id": str(mission.id)})

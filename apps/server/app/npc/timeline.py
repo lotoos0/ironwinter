@@ -27,13 +27,14 @@ def next_event(db: Session, world: World, catalog: Catalog | None = None) -> Eve
     camp = db.scalar(select(Camp).where(Camp.world_id==world.id,Camp.next_us.is_not(None))
         .order_by(Camp.next_us,Camp.id).limit(1))
     mission_query = select(Mission).where(Mission.world_id==world.id,Mission.status!="completed")
-    if catalog.interception is not None:
+    if catalog.interception is not None or catalog.reinforcement is not None:
         # A stationary wake does not vacate its tile. Refresh that occupancy
         # before other movements/encounters, then perform courier handover.
-        holding = (Mission.kind == 'intercept') & (Mission.return_plan == {}) & (
+        holding = Mission.kind.in_(['intercept', 'reinforce']) & (Mission.return_plan == {}) & (
             Mission.step == Mission.plan['turn_index'].as_integer())
         mission_query = mission_query.order_by(Mission.due_us, case(
-            (holding, -1), (Mission.kind == 'field_supply', 2), (Mission.kind == 'intercept', 1), else_=0), Mission.id)
+            (holding, -2), (Mission.kind == 'reinforce', -1),
+            (Mission.kind == 'field_supply', 2), (Mission.kind == 'intercept', 1), else_=0), Mission.id)
     elif catalog.field_supply is not None:
         # Actual recipient arrivals/combat/recalls precede same-time handovers.
         mission_query = mission_query.order_by(Mission.due_us, case((Mission.kind == 'field_supply', 1), else_=0), Mission.id)
@@ -57,7 +58,7 @@ def next_event(db: Session, world: World, catalog: Catalog | None = None) -> Eve
     if mission is not None:
         priority = (12 if mission.kind == 'field_supply' else 11 if mission.kind == 'intercept' else 10
             ) if catalog.interception is not None else (11 if mission.kind == 'field_supply' else 10)
-        if (catalog.interception is not None and mission.kind == 'intercept' and not mission.return_plan
+        if (mission.kind in {'intercept', 'reinforce'} and not mission.return_plan
                 and mission.step == mission.plan.get('turn_index')):
             priority = 9
         candidates.append(Event(mission.due_us, priority, mission))

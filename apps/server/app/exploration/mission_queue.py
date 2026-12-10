@@ -73,6 +73,9 @@ def destroy(db: Session, world: World, city: City, catalog: Catalog, army: Army,
     if mission.kind == 'intercept':
         from app.diplomacy.patrols import close as close_patrol
         close_patrol(db, world, catalog, mission, 'lost')
+    if mission.kind == 'reinforce':
+        from app.diplomacy.reinforcements import close as close_reinforcement
+        close_reinforcement(db, world, catalog, mission, 'lost')
     from app.logistics.supply_arrival import close as close_supply
     close_supply(db, world, mission, 'lost')
     clear_wait(mission)
@@ -94,7 +97,8 @@ def apply_step(db: Session, world: World, city: City, catalog: Catalog, mission:
     if mission.world_id != world.id or mission.city_id != city.id or mission.catalog_id != world.catalog_id:
         raise RuntimeError("Cross-world mission settlement")
     if mission.kind == 'reinforce':
-        raise RuntimeError('Reinforcement arrival and defense runtime is not active')
+        from app.diplomacy.reinforcements import owned as owned_reinforcement
+        owned_reinforcement(db, world, catalog, mission)
     plan = decode(mission)
     if mission.kind == 'intercept':
         from app.diplomacy.patrols import owned
@@ -112,6 +116,11 @@ def apply_step(db: Session, world: World, city: City, catalog: Catalog, mission:
     if state.time_us != mission.due_us or mission.status == "completed":
         raise RuntimeError("Mission not at its exact timeline boundary")
     due = mission.due_us
+    if mission.kind == 'reinforce':
+        from app.diplomacy.reinforcements import settle_wait, waiting as reinforcement_waiting
+        if reinforcement_waiting(mission, plan):
+            settle_wait(db, world, city, catalog, mission, due)
+            return
     if mission.kind == 'intercept':
         from app.diplomacy.patrols import settle_wait, waiting as patrol_waiting
         if patrol_waiting(mission, plan):
@@ -166,12 +175,17 @@ def apply_step(db: Session, world: World, city: City, catalog: Catalog, mission:
             UnitStack.world_id == world.id, UnitStack.army_id == mission.army_id)))
         recalling = survivors and mission.recall_requested_us is not None and mission.recalled_us is None
     patrolling = False
+    reinforcing = False
     if (survivors and not recalling and mission.kind == 'intercept' and not mission.return_plan
             and mission.step == plan.turn_index):
         from app.diplomacy.patrols import arrive as patrol_arrival
         patrolling = patrol_arrival(db, world, city, catalog, mission, plan, stock)
         if mission.battle_id is not None:
             return
+        plan = decode(mission)
+    if (survivors and not recalling and mission.kind == 'reinforce' and not mission.return_plan):
+        from app.diplomacy.reinforcements import on_step
+        reinforcing = on_step(db, world, city, catalog, mission, plan, stock)
         plan = decode(mission)
     if survivors and not recalling and not mission.return_plan and mission.kind=="expedition" and mission.step==plan.turn_index:
         from app.npc.encounters import encounter
@@ -197,6 +211,9 @@ def apply_step(db: Session, world: World, city: City, catalog: Catalog, mission:
     if survivors:
         observe(db, world, city.account_id, circle(plan.points[mission.step], current_vision(db, world, catalog, mission)), due)
     if recalling:
+        if mission.kind == 'reinforce':
+            from app.diplomacy.reinforcements import close as close_reinforcement
+            close_reinforcement(db, world, catalog, mission, 'recalled')
         if mission.kind == 'intercept':
             from app.diplomacy.patrols import close as close_patrol
             close_patrol(db, world, catalog, mission, 'recalled')
@@ -253,6 +270,8 @@ def apply_step(db: Session, world: World, city: City, catalog: Catalog, mission:
         kind = "mission_completed"
     elif patrolling:
         kind = 'interception_patrol_started'
+    elif reinforcing:
+        kind = 'reinforcement_arrived'
     else:
         mission.status = "returning" if mission.step >= plan.turn_index else "outbound"
         mission.due_us = due + plan.durations_us[mission.step]*(2 if stock.slow else 1)

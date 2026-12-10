@@ -79,6 +79,8 @@ def set_permission(db: Session, world: World, actor: UUID, key: UUID,
         allowed=body.allowed, issued_us=game_time(clock, now), revision=clock.revision)
     db.add(row)
     db.flush()
+    from app.diplomacy.reinforcements import wake_pair
+    wake_pair(db, world, catalog, recipient.id, provider.id, game_time(clock, now))
     notify(db, recipient, clock, 'reinforcement_permission_changed', row.id)
     notify(db, provider, clock, 'reinforcement_permission_changed', row.id)
     return CommandResult(world_id=world.id, clock=clock_view(clock, now),

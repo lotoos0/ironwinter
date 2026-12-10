@@ -128,6 +128,8 @@ def dispatch(db: Session, world: World, actor: UUID, key: UUID, body: AttackComm
         relation_event_id=event_id, issued_us=at))
     db.flush()
     notify(db, city, clock, 'city_attack_dispatched', mission.id)
+    from app.diplomacy.reinforcements import wake_pair
+    wake_pair(db, world, catalog, city.id, other.id, at)
     notify(db, other, clock, 'city_attack_incoming', mission.id)
     return CommandResult(world_id=world.id, clock=clock_view(clock, now), result={'mission_id': str(mission.id)})
 

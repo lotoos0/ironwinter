@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from app.cities.models import City
 from app.cities.service import notify, world_clock
 from app.content import Catalog
-from app.diplomacy.reinforcement_models import ReinforcementOrder, ReinforcementPermit
+from app.diplomacy.reinforcement_models import ReinforcementOrder, ReinforcementPermit, ReinforcementStation
 from app.diplomacy.reinforcement_permissions import permitted
 from app.exploration.mission_queue import decode
 from app.exploration.mission_schemas import DispatchScout
@@ -71,6 +71,8 @@ def dispatch(db: Session, world: World, actor: UUID, key: UUID, body: Reinforcem
         account_id=actor, army_id=army.id, catalog_id=world.catalog_id, issued_us=at,
         plan_hash=mission.plan_hash, permission_id=permission.id, recipient_city_id=recipient.id,
         recipient_account_id=recipient.account_id, x=point[0], y=point[1], station_seconds=body.station_seconds))
+    db.flush()
+    db.add(ReinforcementStation(world_id=world.id, mission_id=mission.id))
     db.flush()
     clock.revision += 1
     notify(db, city, clock, 'mission_dispatched', mission.id)

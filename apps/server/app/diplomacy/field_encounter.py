@@ -57,6 +57,8 @@ def resolve(db: Session, world: World, city: City, catalog: Catalog, mission: Mi
     rather than granting an invented battle/victory. Commit/rollback is external.
     """
     assert catalog.military is not None and catalog.npc is not None
+    if mission.kind == 'reinforce' or target.kind == 'reinforce':
+        raise RuntimeError('Reinforcement field combat is not integrated')
     from app.diplomacy.patrols import close, owned, return_home
     order, _ = owned(db, world, catalog, mission)
     other, army, defenders = db.get(City, target.city_id), db.get(Army, mission.army_id), db.get(Army, target.army_id)

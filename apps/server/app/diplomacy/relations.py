@@ -113,6 +113,9 @@ def command(db: Session, world: World, actor: UUID, key: UUID, body: RelationCom
         proposer_city_id=p.proposer if p else None, proposed_relation=p.relation if p else None))
     db.flush()
     notify(db, owner, clock, 'diplomatic_relation_changed', identifier)
+    if changed.relation in {'hostile', 'war'}:
+        from app.diplomacy.reinforcements import wake_pair
+        wake_pair(db, world, catalog, owner.id, other.id, game_time(clock, now))
     notify(db, other, clock, 'diplomatic_relation_changed', identifier)
     return CommandResult(world_id=world.id, clock=clock_view(clock, now), result={'event_id': str(identifier),
         'relation': view(other, changed).model_dump(mode='json')})

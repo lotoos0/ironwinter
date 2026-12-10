@@ -15,9 +15,8 @@ from app.cities.models import Balance, City, Ledger
 from app.content import Catalog, load_catalog
 from app.database import sessions
 from app.diplomacy import reinforcement_dispatch as service
-from app.diplomacy.reinforcement_models import ReinforcementOrder
+from app.diplomacy.reinforcement_models import ReinforcementOrder, ReinforcementStation
 from app.diplomacy.reinforcement_permissions import current
-from app.exploration.mission_queue import apply_step
 from app.exploration.missions import Mission
 from app.military.models import Army, UnitLedger, UnitStack
 from app.worlds.models import World, WorldClock
@@ -27,7 +26,7 @@ from tests.test_reinforcement_permissions import change
 from tests.test_relations_api import discover, setup
 
 
-def scenario(operator, host, provider):
+def scenario(operator, host, provider, *, force=5):
     data = load_catalog('commander-capture-1').model_dump(exclude_unset=True)
     data['version'] = 'reinforcement-dispatch-fixture'
     data['reinforcement'] = {'algorithm': 'reinforcement-1', 'maximum_active_grants': 32,
@@ -42,9 +41,9 @@ def scenario(operator, host, provider):
     assert response.status_code == 200, response.text
     with sessions.begin() as db:
         db.scalar(select(World).where(World.id == wid).with_for_update())
-        db.add(UnitStack(world_id=wid, army_id=UUID(aid), unit='frost_riflemen', count=5, wound_milli=0))
+        db.add(UnitStack(world_id=wid, army_id=UUID(aid), unit='frost_riflemen', count=force, wound_milli=0))
         db.flush()
-        db.add(UnitLedger(world_id=wid, army_id=UUID(aid), unit='frost_riflemen', delta=5,
+        db.add(UnitLedger(world_id=wid, army_id=UUID(aid), unit='frost_riflemen', delta=force,
             reason='reinforcement_force_fixture', correlation_id=uuid4(), game_us=0))
     change(wid, host, owner)
     with sessions() as db:
@@ -81,8 +80,7 @@ def test_quote_is_read_only_without_hostile_policy_and_paid_launch_binds_native_
             with pytest.raises(HTTPException) as denied:
                 service.dispatch(db, world, actor, uuid4(), body)
             assert denied.value.detail == 'army_not_stationed'
-            with pytest.raises(RuntimeError, match='arrival and defense runtime is not active'):
-                apply_step(db, world, city, catalog, mission)
+            assert db.get(ReinforcementStation, (wid, mid)).arrived_us is None
             db.rollback()
         with sessions() as db:
             assert db.get(Mission, mid) is None and db.get(Army, body.army_id).status == 'stationed'

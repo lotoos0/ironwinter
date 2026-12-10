@@ -47,6 +47,8 @@ def consume_return(catalog: Catalog, raid: Raid) -> None:
 
 
 def fight(db: Session, world: World, city: City, catalog: Catalog, raid: Raid) -> None:
+    from app.diplomacy.reinforcements import require_defense_integration
+    require_defense_integration(db, world, catalog, city, raid.due_us)
     from app.npc.raid_service import finish
     assert catalog.npc is not None and catalog.npc.raids is not None and catalog.military is not None
     plan = decode_plan(raid)

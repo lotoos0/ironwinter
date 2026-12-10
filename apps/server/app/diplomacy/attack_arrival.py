@@ -82,6 +82,8 @@ def arrive(db: Session, world: World, city: City, catalog: Catalog, army: Army,
         close(db, world, mission, 'blocked')
         mission.outcome = 'city_attack_blocked'
         return refresh_rates(db, world, catalog, mission, stock)
+    from app.diplomacy.reinforcements import require_defense_integration
+    require_defense_integration(db, world, catalog, target, mission.settled_us)
     astate, dstate = load_state(db, world, city, catalog), load_state(db, world, target, catalog)
     if astate.time_us != mission.settled_us or dstate.time_us != mission.settled_us or dstate.plan is None:
         raise RuntimeError('City battle skipped an owned economy boundary')

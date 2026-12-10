@@ -64,3 +64,24 @@ class ReinforcementOrder(Base):
     x: Mapped[int]
     y: Mapped[int]
     station_seconds: Mapped[int]
+
+
+class ReinforcementStation(Base):
+    __tablename__ = 'reinforcement_stations'
+    __table_args__ = (
+        ForeignKeyConstraint(['world_id', 'mission_id'], ['reinforcement_orders.world_id', 'reinforcement_orders.mission_id']),
+        CheckConstraint('(arrived_us IS NULL AND expires_us IS NULL) OR '
+            '(arrived_us IS NOT NULL AND expires_us IS NOT NULL AND arrived_us>=0 AND expires_us>=arrived_us)',
+            name='reinforcement_station_window'),
+        CheckConstraint("(closed_us IS NULL AND outcome IS NULL) OR (closed_us IS NOT NULL AND outcome IS NOT NULL "
+            "AND closed_us>=0 AND outcome IN ('expired','blocked','recalled','lost') "
+            'AND (arrived_us IS NULL OR closed_us BETWEEN arrived_us AND expires_us))', name='reinforcement_station_close'),
+        CheckConstraint("outcome IS DISTINCT FROM 'expired' OR (expires_us IS NOT NULL AND closed_us=expires_us)",
+            name='reinforcement_station_expiry'),
+    )
+    world_id: Mapped[UUID] = mapped_column(primary_key=True)
+    mission_id: Mapped[UUID] = mapped_column(primary_key=True)
+    arrived_us: Mapped[int | None] = mapped_column(BigInteger)
+    expires_us: Mapped[int | None] = mapped_column(BigInteger)
+    closed_us: Mapped[int | None] = mapped_column(BigInteger)
+    outcome: Mapped[str | None] = mapped_column(String(24))

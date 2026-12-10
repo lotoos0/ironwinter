@@ -1,7 +1,7 @@
 # Reinforcement and escort acceptance
 
 Status at 2026-12-10: recipient reinforcement-consent service and immutable native
-history plus provisioned native order acceptance implemented in source0041. No selectable reinforcement source, public
+history, provisioned acceptance and physical station/return runtime implemented in source0042. No selectable reinforcement source, public
 permission/dispatch endpoint, UI or deployed defensive participant is enabled.
 Main remains0039/33worlds. Full M6/M7 and IRONWINTER1.0 remain incomplete.
 
@@ -34,14 +34,15 @@ a deployed army, combat participation, convoy escort or normal paid progression.
 
 ## Remaining implementation
 
-1. Wire actual physical approach/arrival to the immutable provider army,
-   recipient and native consent, without ownership transfer, teleport or
-   automatic alliance/rail/supply permission. Current source-only launch reserves
-   actual approach/hold/return but settlement deliberately fails closed before
-   any step; it must never execute as an ordinary scout.
-2. Explicit stationary defense, owner recall/host dismissal/revocation return,
-   real supply/attrition and same-time event ordering. Preserve journey identity,
-   goods and physical return after interruption or loss.
+1. Complete selective host dismissal, moving/stationary courier integration,
+   broader air/rail/disruption and multiple-deployment runtime cases. Actual road
+   approach, fresh-consent arrival, bounded station/expiry, owner recall,
+   revocation/war return and real supply/hunger now execute through native events.
+   No ownership transfer, teleport or automatic alliance/rail/supply permission.
+2. Connect actual stationary defensive participation. City/NPC combat with an
+   open station and field combat involving reinforcement deliberately fail closed
+   until multi-owner effects/reports exist; guards are unfinished work, not an
+   accepted substitute for defending the recipient.
 3. Multiple owned defensive contributors with correct per-army faction,
    commander, supply, casualties, rewards/custody and private replay. Existing
    single-owner Side cannot be populated by merging foreign stacks under one
@@ -73,4 +74,24 @@ policy. Actual internal launch tests use explicit source/initial-force fixtures
 and roll accepted journeys back; they do not prove physical arrival or normal
 paid progression. Six launch cases plus shared consent/interception/catalog
 regressions pass42cases. Full command receipt/API/PL/EN controls, native forgery
-boundaries, moving/stationary runtime and multi-owner defense remain required.
+boundaries, broader runtime modes and multi-owner defense remain required.
+
+## Physical runtime checkpoint
+
+Source0042 adds guarded pending/arrived/expires/closed station state over native
+orders. The existing per-world mission queue now performs real approach,
+consent/relation/recipient revalidation, stationary consumption, exclusive expiry
+and actual-time return. Hourly wakes bound hunger processing without extending
+the frozen window. Standing owner recall consumes only elapsed carried stock;
+approach recall turns at the next actual tile. Permission and hostility commands
+wake standing pairs immediately; no owner-recall timestamp is forged for host
+revocation/war. Regrant does not revive an old accepted permission identity.
+
+Ten runtime scenarios within50shared cases cover zero/positive station duration,
+exact before/at boundaries, fresh-worker expiry, command receipt replay after
+physical return, approach/station recall/revoke/war, native history immutability
+and last-troop starvation once without battle. Source/seed46/initial force/contact/
+clock fixtures remain explicit; shortage adds its own discarded-food boundary.
+This is not normal paid progression, all movement modes or full reinforcement
+acceptance. Moving-journey courier receipts cannot silently become stationary
+reinforcement handovers; courier support remains guarded until integrated.

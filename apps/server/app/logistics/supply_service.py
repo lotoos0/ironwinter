@@ -51,6 +51,8 @@ def recipient(db: Session, world: World, city: City, identifier: UUID) -> Missio
         raise HTTPException(404, 'mission_not_found')
     if target.status == 'completed' or target.kind == 'field_supply' or target.recall_requested_us is not None:
         raise HTTPException(409, 'field_supply_recipient_unavailable')
+    if target.kind == 'reinforce':
+        raise HTTPException(409, 'reinforcement_supply_not_active')
     return target
 
 

@@ -51,6 +51,10 @@ def arrive(db: Session, world: World, catalog: Catalog, courier: Mission) -> Non
         close(db, world, courier, 'missed')
         courier.outcome = 'field_supply_missed'
         return
+    if target.kind == 'reinforce':
+        close(db, world, courier, 'missed')
+        courier.outcome = 'field_supply_missed'
+        return
     plan = decode(target)
     patrol = active_window(db, world, catalog, target)
     if row.recipient_phase == 'patrol' and (patrol is None or patrol.expires_us is None or now >= patrol.expires_us
