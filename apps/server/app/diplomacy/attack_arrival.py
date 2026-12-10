@@ -49,8 +49,12 @@ def settle_destination(db: Session, world: World, catalog: Catalog, mission: Mis
     order = order_for(db, world, mission)
     target = db.get(City, order.target_city_id)
     assert target is not None
-    state, _ = settle_economy_timeline(db, world, target, catalog, mission.due_us, max_segments=max_segments)
-    return state.time_us < mission.due_us
+    state, trace = settle_economy_timeline(db, world, target, catalog, mission.due_us, max_segments=max_segments)
+    if state.time_us < mission.due_us:
+        return True
+    from app.diplomacy.reinforcement_economy import settle_providers
+    return settle_providers(db, world, catalog, target, mission.due_us,
+        max_segments=max(0, max_segments-trace.economy.segments))
 
 
 def close(db: Session, world: World, mission: Mission, outcome: str) -> None:

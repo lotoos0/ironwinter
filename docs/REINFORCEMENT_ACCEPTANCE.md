@@ -152,3 +152,24 @@ selector, existing world upgrade or defense guard removal is implied. The domain
 formation ceiling matches the current policy schema hard maxima (100x100+host),
 not an accepted operational capacity; the actual smaller world caps still govern
 admission and release-scale workload measurements remain mandatory.
+
+## Native provider economy boundary
+
+`reinforcement_economy.settle_providers` now drains actual arrived-window provider
+cities before native NPC arrivals and city-attack destination settlement. It uses
+one shared segment budget across providers and a bounded city page. Already
+settled checkpoints disappear from the next page, including multiple armies of
+the same provider; no world membership scan or repeated charge is needed. A zero
+remaining budget reports pending without advancement; a provider already beyond
+the event time fails closed without rewinding. Pending/future and exclusive-end
+windows do not project participation from accepted routes.
+
+City-attack destination preparation shares its budget between the actual host
+and provider checkpoints. The NPC queue drains its ordinary owner boundary first,
+then the shared provider budget before calling the raid handler. Partial work
+leaves the physical event unchanged and returns pending for normal continuation.
+Provider selection describes occupancy candidates, not permission to fight:
+native permission/treaty/protection admission and per-owner v2 effects/report
+integration are still required. No defense guard has been removed. This service
+does not consume carried mission stock, move troops, fabricate an encounter or
+resolve a battle.

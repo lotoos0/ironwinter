@@ -116,6 +116,10 @@ def settle_events(db: Session, world: World, catalog: Catalog, target_us: int,
                         return True
                 apply_step(db,world,city,catalog,mission)
             else:
+                if mission.phase == 'outbound':
+                    from app.diplomacy.reinforcement_economy import settle_providers
+                    if settle_providers(db, world, catalog, city, event.due_us, max_segments=max_segments):
+                        return True
                 from app.npc.raid_service import apply_raid_event
                 apply_raid_event(db,world,city,catalog,mission)
             from app.research.support import enabled
