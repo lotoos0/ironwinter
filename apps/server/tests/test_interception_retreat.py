@@ -28,11 +28,12 @@ from tests.test_interception_combat import battle_setup, reports
 from tests.test_interception_runtime import complete
 
 
+@pytest.mark.parametrize('damage', [False, True], ids=['initial-retreat', 'damage-induced'])
 @pytest.mark.parametrize('low', ['attacker', 'defender', 'both'])
-def test_real_surviving_field_retreat_draw_and_partial_cargo_preserve_original_home_and_escrow(low):
+def test_real_surviving_field_retreat_draw_and_partial_cargo_preserve_original_home_and_escrow(low, damage):
     with player(admin=True) as operator, player() as attacker, player() as defender:
         wid, cid, did, mid, tid, due = battle_setup(operator, attacker, defender,
-            losing='attacker', trade=True, trade_quantity=50000)
+            losing='attacker', trade=True, trade_quantity=50000, interceptor_count=20 if damage else 1)
         with sessions.begin() as db:
             world = db.scalar(select(World).where(World.id == wid).with_for_update())
             catalog = world_catalog(db, world)
@@ -41,9 +42,9 @@ def test_real_surviving_field_retreat_draw_and_partial_cargo_preserve_original_h
                     continue
                 city = db.get(City, identifier)
                 state = load_state(db, world, city, catalog)
-                # Scenario boundary only: actual economy still advances to the
-                # battle, whose real snapshots must retain sub-threshold morale.
-                state.morale = 0
+                # Scenario boundary only: damage cases START above retreat and
+                # must actually fight before native casualties reduce morale.
+                state.morale = 300 if damage else 0
                 save_state(db, world, city, catalog, state, Trace(), uuid4())
             before = {identifier: (db.get(Mission, identifier).plan_hash,
                 tuple(db.get(Mission, identifier).plan['points'][0])) for identifier in (mid, tid)}
@@ -55,8 +56,18 @@ def test_real_surviving_field_retreat_draw_and_partial_cargo_preserve_original_h
             expected = {'attacker': 'defender', 'defender': 'attacker', 'both': 'draw'}[low]
             assert battle.result['winner'] == expected
             assert battle.result['reason'] == ('mutual_retreat' if low == 'both' else 'retreat')
-            assert db.scalar(select(func.count()).select_from(BattleRound).where(
-                BattleRound.world_id == wid, BattleRound.battle_id == battle.id)) == 0
+            rounds = list(db.scalars(select(BattleRound).where(
+                BattleRound.world_id == wid, BattleRound.battle_id == battle.id).order_by(BattleRound.sequence)))
+            if damage:
+                assert rounds
+                threshold = battle.snapshot['military']['combat']['retreat_morale']
+                for role in ('attacker', 'defender'):
+                    assert battle.snapshot[role]['morale'] >= threshold
+                    if low in {role, 'both'}:
+                        assert rounds[-1].payload[f'{role}_morale'] < threshold
+                        assert any(round.payload[f'{role}_losses'] for round in rounds)
+            else:
+                assert not rounds
             order = db.scalar(select(MarketOrder).where(MarketOrder.mission_id == tid))
             interceptor, convoy = db.get(Mission, mid), db.get(Mission, tid)
             assert all(db.scalar(select(func.sum(UnitStack.count)).where(UnitStack.army_id == trip.army_id)) > 0
@@ -77,8 +88,10 @@ def test_real_surviving_field_retreat_draw_and_partial_cargo_preserve_original_h
                 assert order.buyer_refund_milli == order.payment_milli
                 if low == 'defender':
                     taken = receipt.loot['steel']
-                    assert 0 < taken < 50000
-                    assert convoy.loot['steel'] + taken == 50000
+                    assert 0 < taken <= 50000
+                    if not damage:
+                        assert taken < 50000
+                    assert convoy.loot.get('steel', 0) + taken == 50000
                     stock = stock_state(interceptor, decode(interceptor))
                     assert taken*Q + sum(interceptor.supplies.values()) <= stock.cargo_milli*Q
                     assert db.scalar(select(func.count()).select_from(Ledger).where(

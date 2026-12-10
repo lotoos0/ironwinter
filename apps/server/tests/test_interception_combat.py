@@ -37,12 +37,14 @@ from tests.test_interception_dispatch import acquire_equipped, setup
 from tests.test_interception_runtime import complete
 
 
-def battle_setup(operator, attacker, defender, *, losing='defender', commander=False, trade=False, trade_quantity=1000):
+def battle_setup(operator, attacker, defender, *, losing='defender', commander=False, trade=False,
+                 trade_quantity=1000, interceptor_count=1):
     wid, cid, did, actor, body = setup(operator, attacker, defender,
         target_count=20 if losing == 'attacker' else 1,
         target_commander=commander and losing == 'defender', target_trade=trade, trade_quantity=trade_quantity)
     if losing == 'attacker':
-        body = body.model_copy(update={'army_id': UUID(owned_army(attacker, wid, body.army_id, 1, 'Small field interceptor'))})
+        body = body.model_copy(update={'army_id': UUID(owned_army(attacker, wid, body.army_id,
+            interceptor_count, 'Small field interceptor'))})
         if commander:
             commander_id = acquire_equipped(attacker, wid, cid)
             assigned = command(attacker, f'/{wid}/commanders/change', {'commander_id': commander_id,
