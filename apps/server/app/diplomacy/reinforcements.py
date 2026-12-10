@@ -92,17 +92,19 @@ def on_step(db: Session, world: World, city: City, catalog: Catalog, mission: Mi
 
 
 def settle_wait(db: Session, world: World, city: City, catalog: Catalog, mission: Mission,
-                at: int, *, recalled: bool = False, announce: bool = True) -> None:
+                at: int, *, recalled: bool = False, announce: bool = True, defending: bool = False) -> None:
     plan = decode(mission)
     order, station = owned(db, world, catalog, mission)
     if (not waiting(mission, plan) or station.arrived_us is None or station.expires_us is None
             or station.closed_us is not None or not mission.settled_us <= at <= station.expires_us
-            or (not recalled and at != mission.due_us)):
+            or (defending and (recalled or at >= mission.due_us))
+            or (not recalled and not defending and at != mission.due_us)):
         raise RuntimeError('Reinforcement wait skipped its physical boundary')
     if load_state(db, world, city, catalog).time_us != at:
         raise RuntimeError('Reinforcement wait skipped its owned economy boundary')
     stock = stock_state(mission, plan)
-    mission.supplies = consume_carried(stock, mission.supplies, at-mission.settled_us)
+    if at > mission.settled_us:
+        mission.supplies = consume_carried(stock, mission.supplies, at-mission.settled_us)
     mission.settled_us = at
     population = city.population
     survivors = attrition(db, world, city, catalog, mission, stock)
@@ -115,7 +117,10 @@ def settle_wait(db: Session, world: World, city: City, catalog: Catalog, mission
         if outcome:
             return_home(db, world, catalog, mission, plan, stock, outcome)
         else:
-            mission.due_us = min(station.expires_us, at+HOUR_US)
+            # A battle boundary consumes elapsed stock but cannot postpone the
+            # already scheduled hourly hunger/wait callback or frozen expiry.
+            if not defending:
+                mission.due_us = min(station.expires_us, at+HOUR_US)
     else:
         from app.exploration.mission_queue import destroy
         army = db.get(Army, mission.army_id)

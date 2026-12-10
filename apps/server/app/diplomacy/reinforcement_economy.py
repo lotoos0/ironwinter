@@ -3,6 +3,8 @@
 This drains checkpoints only. It never advances a physical mission, decides
 legal combat admission, invents casualties or records an unimplemented battle.
 """
+from uuid import UUID
+
 from sqlalchemy import Select, select
 from sqlalchemy.orm import Session
 
@@ -15,10 +17,10 @@ from app.exploration.missions import Mission
 from app.worlds.models import World
 
 
-def providers(db: Session, world: World, recipient: City, at: int) -> Select[tuple[City]]:
+def occupants(world: World, recipient: City, at: int) -> Select[tuple[UUID]]:
     # Native arrived windows, actual held position and the original owned
     # mission define occupancy; accepted future routes are never participants.
-    present = select(ReinforcementOrder.city_id).join(ReinforcementStation,
+    return select(ReinforcementOrder.mission_id).join(ReinforcementStation,
         (ReinforcementStation.world_id == ReinforcementOrder.world_id) &
         (ReinforcementStation.mission_id == ReinforcementOrder.mission_id)).join(Mission,
         (Mission.world_id == ReinforcementOrder.world_id) &
@@ -30,6 +32,11 @@ def providers(db: Session, world: World, recipient: City, at: int) -> Select[tup
         ReinforcementStation.closed_us.is_(None), Mission.catalog_id == world.catalog_id,
         Mission.kind == 'reinforce', Mission.status == 'outbound', Mission.return_plan == {},
         Mission.recall_requested_us.is_(None), Mission.step == Mission.plan['turn_index'].as_integer())
+
+
+def providers(db: Session, world: World, recipient: City, at: int) -> Select[tuple[City]]:
+    present = select(ReinforcementOrder.city_id).where(ReinforcementOrder.world_id == world.id,
+        ReinforcementOrder.mission_id.in_(occupants(world, recipient, at)))
     return select(City).join(EconomyCheckpoint,
         (EconomyCheckpoint.world_id == City.world_id) & (EconomyCheckpoint.city_id == City.id)).where(
         City.world_id == world.id, City.id != recipient.id, City.id.in_(present),

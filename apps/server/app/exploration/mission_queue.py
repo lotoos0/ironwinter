@@ -117,9 +117,9 @@ def apply_step(db: Session, world: World, city: City, catalog: Catalog, mission:
         raise RuntimeError("Mission not at its exact timeline boundary")
     due = mission.due_us
     if mission.kind == 'reinforce':
-        from app.diplomacy.reinforcements import settle_wait, waiting as reinforcement_waiting
+        from app.diplomacy.reinforcements import settle_wait as settle_reinforcement_wait, waiting as reinforcement_waiting
         if reinforcement_waiting(mission, plan):
-            settle_wait(db, world, city, catalog, mission, due)
+            settle_reinforcement_wait(db, world, city, catalog, mission, due)
             return
     if mission.kind == 'intercept':
         from app.diplomacy.patrols import settle_wait, waiting as patrol_waiting

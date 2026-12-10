@@ -37,8 +37,8 @@ def send(wid, actor, body, key):
             lambda: dispatch.dispatch(db, visible_world(db, wid, actor, lock=True), actor, key, body))
 
 
-def launched(operator, host, provider, seconds=3600, *, force=5):
-    wid, cid, actor, body = scenario(operator, host, provider, force=force)
+def launched(operator, host, provider, seconds=3600, *, force=5, recipient_faction='foundry'):
+    wid, cid, actor, body = scenario(operator, host, provider, force=force, recipient_faction=recipient_faction)
     body = body.model_copy(update={'station_seconds': seconds})
     key = uuid4()
     accepted = send(wid, actor, body, key)

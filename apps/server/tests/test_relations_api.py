@@ -21,7 +21,8 @@ from app.worlds.models import World, WorldClock
 from tests.test_city import admin_command, command, player
 
 
-def setup(operator, owner, peer, third=None, *, cap=16, ruleset='diplomacy-1', speed=1):
+def setup(operator, owner, peer, third=None, *, cap=16, ruleset='diplomacy-1', speed=1,
+          factions=('foundry', 'foundry', 'foundry')):
     data = load_catalog(ruleset).model_dump(exclude_unset=True)
     data['diplomacy']['maximum_pending_proposals'] = cap
     # Default authored policy uses actual API selection. Only quota boundaries
@@ -36,10 +37,10 @@ def setup(operator, owner, peer, third=None, *, cap=16, ruleset='diplomacy-1', s
         db.get(WorldClock, wid).paused = True
         db.get(WorldClock, wid).game_us = 0
     ids = []
-    for client, name in [(owner, 'Treaty Author'), (peer, 'Treaty Receiver'), (third, 'Unrelated City')]:
+    for index, (client, name) in enumerate([(owner, 'Treaty Author'), (peer, 'Treaty Receiver'), (third, 'Unrelated City')]):
         if client is None:
             continue
-        joined = command(client, f'/{wid}/join', {'city_name': name, 'faction': 'foundry'})
+        joined = command(client, f'/{wid}/join', {'city_name': name, 'faction': factions[index]})
         assert joined.status_code == 200, joined.text
         ids.append(UUID(joined.json()['result']['city_id']))
     return wid, ids

@@ -173,3 +173,30 @@ native permission/treaty/protection admission and per-owner v2 effects/report
 integration are still required. No defense guard has been removed. This service
 does not consume carried mission stock, move troops, fabricate an encounter or
 resolve a battle.
+
+## Native stationed formation preparation
+
+`reinforcement_defense.prepare_defenders` now prepares actual friendly station
+inputs for the coalition resolver, after the host and all candidate provider
+economies have reached the exact event time. The entire native physical/economy
+frame is validated before any carried stock is consumed: real accepted order,
+owned deployed field army, integrity-checked original route/current held point,
+active half-open station and no skipped earlier/same-time mission callback.
+Recipient grant identity/relation/current position and selective dismissal use
+the existing stationary lifecycle; invalid rights start physical return and real
+hunger can remove the last troop before any formation is returned.
+
+Partial defense settlement consumes only elapsed carried stock and preserves
+the original next hourly callback and expiry. Repeating the same boundary cannot
+charge again or reset a prior fuel-shortage slow flag via zero elapsed time.
+Each returned formation uses its provider's actual surviving owned stacks,
+morale, faction, supply and assigned commander. Separate armies of the same
+provider retain separate supplies/identities/bonuses; a host's food or commander
+cannot substitute. Commander recruitment/assignment is exercised through actual
+paid API commands within the explicit initial-force source scenario.
+
+This internal world-event service does not authorize the opposing PvP pair,
+record or apply a coalition battle, award commander rewards/custody or publish a
+private report. Those consumers and native encounter provenance remain required;
+existing city/NPC/field defense guards remain. No public controls, authored
+source selection or retained catalog migration is enabled by preparation.
