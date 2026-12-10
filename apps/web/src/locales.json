@@ -1421,6 +1421,7 @@
       },
       "interceptionUI": {
         "title": "Intercept a formation",
+        "preview": "Field interception, physical cargo and commander capture (preview)",
         "rules": "Up to {{limit}} active orders. Patrol for 0–{{seconds}} simulation seconds after actual arrival.",
         "risk": "Dispatch forfeits your protection immediately. Troops may die. The target keeps moving; combat requires the same target at the chosen point, current visibility and legal hostility. A miss does not reverse dispatch consequences.",
         "scanHelp": "Search a 32×32 area around the chosen map centre. Leave both coordinates empty to search around your city. Only currently visible formations appear.",
@@ -2886,6 +2887,7 @@
       },
       "interceptionUI": {
         "title": "Przechwyć formację",
+        "preview": "Przechwytywanie w polu, fizyczny ładunek i pojmanie dowódców (podgląd)",
         "rules": "Do {{limit}} aktywnych rozkazów. Patrol trwa 0–{{seconds}} sekund symulacji od rzeczywistego dotarcia.",
         "risk": "Wysłanie natychmiast odbiera ci ochronę. Żołnierze mogą zginąć. Cel nadal się porusza; walka wymaga jego obecności na wybranym polu, bieżącej widoczności i dozwolonej wrogości. Nieudana zasadzka nie cofa skutków wysłania.",
         "scanHelp": "Przeszukaj obszar 32×32 wokół wybranego środka mapy. Pozostaw obie współrzędne puste, aby szukać wokół miasta. Lista zawiera tylko aktualnie widoczne formacje.",

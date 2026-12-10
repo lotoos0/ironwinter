@@ -7837,7 +7837,8 @@
               "friendly-supply-1",
               "diplomacy-1",
               "city-combat-1",
-              "commander-capture-1"
+              "commander-capture-1",
+              "interception-1"
             ],
             "title": "Ruleset",
             "default": "civic-progression-1"

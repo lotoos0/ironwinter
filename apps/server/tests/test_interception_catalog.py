@@ -1,7 +1,4 @@
-"""Authored source is immutable and still excluded from world creation."""
-import pytest
-from pydantic import ValidationError
-
+"""Explicit new-world source selection preserves immutable retained catalogs."""
 from app.content import catalog_id, load_catalog
 from app.worlds.schemas import CreateWorld
 
@@ -21,8 +18,7 @@ def test_interception_source_only_adds_versioned_policy_to_retained_capture_cata
     assert retained.interception is None
 
 
-def test_source_catalog_does_not_promote_world_creation_or_default():
+def test_explicit_interception_selection_preserves_the_world_creation_default():
     assert CreateWorld(name='Retained default', reason='Verify retained default').ruleset == 'civic-progression-1'
-    with pytest.raises(ValidationError) as rejected:
-        CreateWorld(name='Premature interception', reason='Verify source-only gate', ruleset='interception-1')
-    assert [(error['loc'], error['type']) for error in rejected.value.errors()] == [(('ruleset',), 'literal_error')]
+    assert CreateWorld(name='Explicit interception', reason='Verify explicit preview',
+        ruleset='interception-1').ruleset == 'interception-1'

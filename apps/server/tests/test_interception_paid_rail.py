@@ -1,16 +1,14 @@
 """Paid train, commissioned track and physical field encounter; no grants.
 
-Authored source-at-creation, seed46, isolated clock and native meeting oracle
+Seed46, isolated clock and native meeting oracle
 remain explicit fixtures. Existing track consent does not grant hostile rights.
 """
-from unittest.mock import patch
 from uuid import UUID, uuid4
 
 from fastapi import HTTPException
 from sqlalchemy import func, select
 
 from app.cities.models import City, Ledger
-from app.content import load_catalog
 from app.database import sessions
 from app.diplomacy.interception_battles import InterceptionBattle
 from app.exploration.mission_queue import decode
@@ -32,8 +30,7 @@ from tests.test_relations_api import act
 
 def test_paid_commissioned_railway_and_train_reach_real_field_interception_without_grants():
     with player(admin=True) as operator, player() as owner, player() as enemy:
-        with patch('app.worlds.service.load_catalog', return_value=load_catalog('interception-1')):
-            wid, cid, did, train, tracks = paid_railway(operator, owner, enemy)
+        wid, cid, did, train, tracks = paid_railway(operator, owner, enemy, ruleset='interception-1')
         fund(owner, wid, {'food': 20000, 'fuel': 20000})
         fund(enemy, wid, {'food': 20000, 'fuel': 20000})
         assert consent(enemy, wid, cid).status_code == 200

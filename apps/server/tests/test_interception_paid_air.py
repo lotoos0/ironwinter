@@ -1,15 +1,13 @@
 """Ordinary paid aircraft acquisition/scouting and real field interception.
 
-Only authored source-at-creation, seed46, clock and meeting oracle are fixtures.
+Only seed46, clock and meeting oracle are fixtures.
 No units, resources, observations, city coordinates or battle outcome are granted.
 """
-from unittest.mock import patch
 from uuid import UUID, uuid4
 
 from sqlalchemy import func, select
 
 from app.cities.models import City, Ledger
-from app.content import load_catalog
 from app.database import sessions
 from app.diplomacy.interception_battles import InterceptionBattle
 from app.exploration.mission_queue import decode
@@ -42,8 +40,7 @@ def finish(wid, identifier):
 
 def test_paid_aircraft_physically_scouts_then_intercepts_actual_paid_ground_formation():
     with player(admin=True) as operator, player() as owner, player() as enemy:
-        with patch('app.worlds.service.load_catalog', return_value=load_catalog('interception-1')):
-            wid, cid, aircraft = paid_aircraft(operator, owner, enemy)
+        wid, cid, aircraft = paid_aircraft(operator, owner, enemy, ruleset='interception-1')
         did = UUID(view(enemy, wid)['city_id'])
         build(enemy, wid, 5, 'barracks')
         target_army = recruit_army(enemy, wid, did, 5, 'frost_riflemen')

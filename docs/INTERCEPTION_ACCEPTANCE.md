@@ -1,6 +1,6 @@
 # Interception source acceptance
 
-Status at 2026-12-10: implemented source, not selectable or operator-activated.
+Status at 2026-12-10: explicit new-world selection implemented; operator rollout pending.
 Full M6/M7 and IRONWINTER 1.0 remain incomplete. This audit supplements the
 binding scope in M7_ACCEPTANCE.md and does not replace release gates.
 
@@ -11,7 +11,7 @@ version and optional interception policy added. Provisional limits retain the
 tested 16 active orders and 3600 simulation seconds of waiting after arrival.
 Fingerprint: `90197a69882c2a7deb0bc5e488d7364e6d33cd4490ae688346547c974ac757db`.
 Source loading is independent of permission to select a world ruleset.
-CreateWorld, operator CLI and GM choices still exclude this source. Default M5,
+CreateWorld, operator CLI and GM expose this as an explicit preview. Default M5,
 retained catalog files and all existing world bindings stay unchanged.
 
 ## Evidence and outstanding boundaries
@@ -26,10 +26,10 @@ retained catalog files and all existing world bindings stay unchanged.
 | Concurrent commands and workers | Authenticated receipt/revision races, fresh worker process and owner-recall transaction ordering tests | These are bounded transaction cases, not a release load measurement. |
 | Ordinary paid three-party convoy | test_interception_progression.py, normal construction/recruitment/scouting, distinct seller/buyer/interceptor; retained paid-world browser inspection | Source-at-creation and isolated clock remain fixtures; this is not an all-UI release E2E. |
 | PL/EN UI, mobile and failures | Native dispatch/history, both owned replays, failed-read retry, stale rejection and reload/uncertain original-envelope recovery recorded in PROGRESS.md | Repeat appropriate creation/join checks after actual selector implementation. |
-| Source selection and operator activation | Source fingerprint and creation-gate tests | Explicit API/CLI/GM selection tests, default/retained binding regression, backed-up isolated restore/upgrade, compiled GM creation/join and final native checks. No main migration/activation yet. |
+| Source selection and operator activation | Source fingerprint and x1/x5/x10 API/actual CLI selection, ordinary denial, exact retry/audit and all-retained/default regression; GM PL/EN preview option | GM browser verification and backed-up isolated restore/upgrade, compiled operator rollout and final native checks. No main migration/activation yet. |
 
 Paid road/air/rail mode boundaries now have actual progression evidence with the
-unit-specific limitations above. Next implement and verify explicit source
-selection. Operator activation follows selection acceptance and backup
+unit-specific limitations above. Paid scenarios now request the actual source
+through normal selection rather than injecting a catalog. Operator activation follows selection acceptance and backup
 verification; it does not authorize public deployment. Reinforcement, escort,
 alliances, chat/moderation and remaining M8–M10 are separate required work.

@@ -1,16 +1,14 @@
 """Three ordinary accounts: paid economy/armies/scouting/convoy/interception.
 
-Only unpublished source-at-creation, seed46 and an isolated monotonic clock are
+Only seed46 and an isolated monotonic clock are
 fixtures. Native plans select a reachable meeting as a test oracle; no public
 future-route forecast, stock/unit/position/observation/result grant is used.
 """
 from uuid import UUID, uuid4
-from unittest.mock import patch
 
 from sqlalchemy import func, select
 
 from app.cities.models import Ledger
-from app.content import load_catalog
 from app.database import sessions
 from app.diplomacy.interception_battles import InterceptionBattle
 from app.exploration.mission_queue import decode
@@ -45,10 +43,8 @@ def finish(wid, mid):
 
 
 def test_paid_three_party_convoy_loss_refunds_only_buyer_and_returns_real_loot_to_interceptor():
-    source = load_catalog('interception-1')
     with player(admin=True) as operator, player() as attacker, player() as seller, player() as buyer:
-        with patch('app.worlds.service.load_catalog', return_value=source):
-            wid, aid, sid, army, _ = paid_prepared(operator, attacker, seller, ruleset='commander-capture-1')
+        wid, aid, sid, army, _ = paid_prepared(operator, attacker, seller, ruleset='interception-1')
         joined = command(buyer, f'/{wid}/join', {'city_name': 'Independent Paid Buyer', 'faction': 'foundry'})
         assert joined.status_code == 200, joined.text
         bid = UUID(joined.json()['result']['city_id'])
