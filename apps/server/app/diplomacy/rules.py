@@ -36,3 +36,9 @@ class InterceptionRules(BaseModel):
     algorithm: Literal['interception-1']
     maximum_active_orders: int = Field(ge=1, le=100)
     maximum_patrol_seconds: int = Field(ge=0, le=86400)
+
+
+class ReinforcementRules(BaseModel):
+    model_config = ConfigDict(extra='forbid', frozen=True, strict=True)
+    algorithm: Literal['reinforcement-1']
+    maximum_active_grants: int = Field(ge=1, le=100)

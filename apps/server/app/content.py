@@ -15,6 +15,7 @@ from app.commanders.rules import CaptureRules, CommanderRules
 from app.market.rules import MarketRules
 from app.logistics.rules import FieldSupplyRules, RailRules
 from app.diplomacy.rules import CityCombatRules, DiplomacyRules, InterceptionRules, ProtectionRules, RecoveryRules
+from app.diplomacy.rules import ReinforcementRules
 
 RESOURCE_IDS = ("coal", "oil", "ore", "steel", "fuel", "food", "components", "credits")
 SECTORS = ("heating", "food", "extraction", "industry", "civic", "construction")
@@ -110,9 +111,12 @@ class Catalog(BaseModel):
     city_combat: CityCombatRules | None = None
     commander_capture: CaptureRules | None = None
     interception: InterceptionRules | None = None
+    reinforcement: ReinforcementRules | None = None
 
     @model_validator(mode="after")
     def validate_references(self) -> "Catalog":
+        if self.reinforcement is not None and self.city_combat is None:
+            raise ValueError('Reinforcement requires physical city combat and diplomacy')
         if self.interception is not None and self.city_combat is None:
             raise ValueError('Interception requires complete physical PvP and protection')
         if self.commander_capture is not None and (self.city_combat is None or self.commanders is None):
