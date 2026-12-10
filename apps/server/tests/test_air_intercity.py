@@ -19,36 +19,41 @@ from tests.test_market_api import buy, offer, setup, tick, view
 from tests.test_rail_intercity import build, finish, finish_job, fund, priorities, recruit_army
 
 
+def paid_aircraft(operator, seller, buyer, *, ruleset='rail-1'):
+    wid = setup(operator, seller, buyer, posts=False, ruleset=ruleset)
+    sid = UUID(view(seller, wid)['city_id'])
+    for client in [seller, buyer]:
+        build(client, wid, 0, 'generator')
+        priorities(client, wid)
+        build(client, wid, 1, 'command_center')
+    for plot, kind in [(2, 'coal_mine'), (3, 'greenhouse'), (2, 'coal_mine'),
+                       (4, 'trading_post')]:
+        build(buyer, wid, plot, kind)
+    # All twelve real plots, no demolished/replaced dependencies or grants.
+    for plot, kind in [(2, 'coal_mine'), (3, 'greenhouse'), (4, 'iron_mine'),
+                       (5, 'steelworks'), (2, 'coal_mine'), (2, 'coal_mine'),
+                       (2, 'coal_mine'), (6, 'workshop'), (5, 'steelworks'),
+                       (4, 'iron_mine'), (7, 'research_institute')]:
+        build(seller, wid, plot, kind)
+    for technology in ['field_optics', 'recon_aeronautics']:
+        research = seller.get(f'/api/v1/worlds/{wid}/research')
+        assert research.status_code == 200, research.text
+        option = next(row for row in research.json()['options'] if row['technology'] == technology)
+        fund(seller, wid, option['cost'])
+        started = command(seller, f'/{wid}/research', {'technology': technology})
+        assert started.status_code == 200, started.text
+        finish_job(wid, UUID(started.json()['result']['job_id']))
+    for plot, kind in [(1, 'command_center'), (8, 'oil_derrick'),
+                       (9, 'refinery'), (10, 'airfield'), (11, 'trading_post')]:
+        build(seller, wid, plot, kind)
+    balloon = recruit_army(seller, wid, sid, 10, 'scout_balloon')
+    return wid, sid, balloon
+
+
 @pytest.mark.parametrize('loss_kind', ['destroyed', 'partial'])
 def test_normal_two_ordinary_players_research_train_and_deliver_paid_air_trade(loss_kind):
     with player(admin=True) as operator, player() as seller, player() as buyer:
-        wid = setup(operator, seller, buyer, posts=False, ruleset='rail-1')
-        sid = UUID(view(seller, wid)['city_id'])
-        for client in [seller, buyer]:
-            build(client, wid, 0, 'generator')
-            priorities(client, wid)
-            build(client, wid, 1, 'command_center')
-        for plot, kind in [(2, 'coal_mine'), (3, 'greenhouse'), (2, 'coal_mine'),
-                           (4, 'trading_post')]:
-            build(buyer, wid, plot, kind)
-        # All twelve real plots, no demolished/replaced dependencies or grants.
-        for plot, kind in [(2, 'coal_mine'), (3, 'greenhouse'), (4, 'iron_mine'),
-                           (5, 'steelworks'), (2, 'coal_mine'), (2, 'coal_mine'),
-                           (2, 'coal_mine'), (6, 'workshop'), (5, 'steelworks'),
-                           (4, 'iron_mine'), (7, 'research_institute')]:
-            build(seller, wid, plot, kind)
-        for technology in ['field_optics', 'recon_aeronautics']:
-            research = seller.get(f'/api/v1/worlds/{wid}/research')
-            assert research.status_code == 200, research.text
-            option = next(row for row in research.json()['options'] if row['technology'] == technology)
-            fund(seller, wid, option['cost'])
-            started = command(seller, f'/{wid}/research', {'technology': technology})
-            assert started.status_code == 200, started.text
-            finish_job(wid, UUID(started.json()['result']['job_id']))
-        for plot, kind in [(1, 'command_center'), (8, 'oil_derrick'),
-                           (9, 'refinery'), (10, 'airfield'), (11, 'trading_post')]:
-            build(seller, wid, plot, kind)
-        balloon = recruit_army(seller, wid, sid, 10, 'scout_balloon')
+        wid, sid, balloon = paid_aircraft(operator, seller, buyer)
         tid = buy(buyer, wid, offer(seller, wid, quantity=1000), quantity=1000)
         params = {'order_id': str(tid), 'army_id': balloon}
         quoted = seller.get(f'/api/v1/worlds/{wid}/market/shipment-quote', params=params)
