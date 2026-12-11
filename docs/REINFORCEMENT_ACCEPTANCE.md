@@ -1,5 +1,7 @@
 # Reinforcement and escort acceptance
 
+Latest source0046 checkpoint (2026-12-11) supersedes city-PvP guard statements below: actual supported city arrival now has current provider admission, one immutable shared history, owned effects/reports, opposing custody pairs, native capture/ransom and physical aftermath. Shared66 regressions and actual PL/EN desktop/mobile private reports/retries/ransom pass. Field PvP reinforcement remains guarded; source selection/public controls/couriers/broader modes/paid progression/operator gates/escort remain incomplete. Main0039/33worlds preserved. Full M6/M7 and1.0 remain incomplete. See final0046 entry in PROGRESS for commands, evidence and fixture boundaries.
+
 Status at 2026-12-11: source0045 connects actual NPC arrival with separately
 owned stationed defenders, immutable v2 reports, host-only recovery and physical
 station/retreat/destruction aftermath. Real source-boundary worker/restart/

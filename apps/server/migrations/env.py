@@ -24,6 +24,7 @@ from app.diplomacy import protection_models  # noqa: F401
 from app.diplomacy import models as diplomacy_models  # noqa: F401
 from app.diplomacy import reinforcement_models  # noqa: F401
 from app.diplomacy import reinforcement_raid_models  # noqa: F401
+from app.diplomacy import coalition_city_models  # noqa: F401
 
 with engine.connect() as connection:
     context.configure(connection=connection, target_metadata=Base.metadata)

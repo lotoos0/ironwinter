@@ -13,23 +13,34 @@ from app.combat.schemas import CoalitionBattleDetail, CoalitionEffects, ReplayVi
 from app.combat.snapshot import fingerprint
 from app.diplomacy.reinforcement_raid_records import decoded
 from app.diplomacy.reinforcement_raid_models import ReinforcementRaidParticipant
+from app.diplomacy.coalition_city_records import decoded as decoded_city
+from app.diplomacy.coalition_city_models import CoalitionCityParticipant
 
 
 def detail(db: Session, battle: Battle) -> CoalitionBattleDetail:
     from app.combat.service import summary
 
-    owned = decoded(db, battle)
+    owned = decoded_city(db, battle) if battle.kind == 'pvp' else decoded(db, battle)
     snapshot, result = owned.snapshot, owned.result
     profiles = {**snapshot.military.units, **snapshot.military.defenses}
     used = {stack.unit for formation in (*result.attackers, *result.defenders)
         for stack in formation.initial.side.stacks}
     # Select only frozen public encounter labels, never another owner's effects.
-    labels = db.execute(select(Battle.army_id, Battle.snapshot, Battle.snapshot_hash)
-        .join(ReinforcementRaidParticipant,
-            (ReinforcementRaidParticipant.world_id == Battle.world_id)
-            & (ReinforcementRaidParticipant.battle_id == Battle.id))
-        .where(ReinforcementRaidParticipant.world_id == battle.world_id,
-            ReinforcementRaidParticipant.raid_id == owned.encounter.raid_id))
+    if battle.kind == 'pvp':
+        binding = db.get(CoalitionCityParticipant, (battle.world_id, battle.id))
+        assert binding is not None
+        query = select(Battle.army_id, Battle.snapshot, Battle.snapshot_hash).join(CoalitionCityParticipant,
+            (CoalitionCityParticipant.world_id == Battle.world_id) & (CoalitionCityParticipant.battle_id == Battle.id))
+        query = query.where(CoalitionCityParticipant.world_id == battle.world_id,
+            CoalitionCityParticipant.mission_id == binding.mission_id)
+    else:
+        raid_binding = db.get(ReinforcementRaidParticipant, (battle.world_id, battle.id))
+        assert raid_binding is not None
+        query = select(Battle.army_id, Battle.snapshot, Battle.snapshot_hash).join(ReinforcementRaidParticipant,
+            (ReinforcementRaidParticipant.world_id == Battle.world_id) & (ReinforcementRaidParticipant.battle_id == Battle.id))
+        query = query.where(ReinforcementRaidParticipant.world_id == battle.world_id,
+            ReinforcementRaidParticipant.raid_id == raid_binding.raid_id)
+    labels = db.execute(query)
     names = {}
     for army_id, header, header_hash in labels:
         if fingerprint(header) != header_hash:
@@ -46,7 +57,7 @@ def detail(db: Session, battle: Battle) -> CoalitionBattleDetail:
 
 
 def replay(db: Session, battle: Battle) -> ReplayView:
-    owned = decoded(db, battle)
+    owned = decoded_city(db, battle) if battle.kind == 'pvp' else decoded(db, battle)
     snapshot = owned.snapshot
     actual = simulate(snapshot.military, snapshot.attackers, snapshot.defenders,
         snapshot.environment, snapshot.seed)

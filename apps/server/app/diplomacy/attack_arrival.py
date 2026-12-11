@@ -86,6 +86,31 @@ def arrive(db: Session, world: World, city: City, catalog: Catalog, army: Army,
         close(db, world, mission, 'blocked')
         mission.outcome = 'city_attack_blocked'
         return refresh_rates(db, world, catalog, mission, stock)
+    from app.diplomacy.reinforcement_defense import prepare_defenders
+    from app.diplomacy.reinforcements import return_home
+    from app.exploration.mission_stock import save_stock, stock_state
+    from app.cities.service import world_clock
+    from app.simulation.models import Outbox
+    support = []
+    for participant in prepare_defenders(db, world, target, catalog, mission.settled_us):
+        relation = pair_state(city.id, participant.city.id, latest(db, world, city.id, participant.city.id))
+        allowed = authorize(party(db, world, city, catalog), party(db, world, participant.city, catalog),
+            relation.relation, mission.settled_us, phase='arrival', visible=True)
+        if allowed.allowed:
+            support.append(participant)
+        else:
+            # A friendly permit cannot defeat another pair's protection/treaty
+            # or make the host invulnerable. Stand down and return physically.
+            original = decode(participant.mission)
+            carried = stock_state(participant.mission, original)
+            return_home(db, world, catalog, participant.mission, original, carried, 'blocked')
+            save_stock(participant.mission, carried)
+            db.add(Outbox(world_id=world.id, account_id=participant.city.account_id,
+                revision=world_clock(db, world).revision+1, kind='reinforcement_station_updated',
+                payload={'entity_id':str(participant.mission.id)}, published=False))
+    if support:
+        from app.diplomacy.coalition_city_combat import arrive as coalition_arrive
+        return coalition_arrive(db, world, city, catalog, army, mission, stock, tuple(support))
     from app.diplomacy.reinforcements import require_defense_integration
     require_defense_integration(db, world, catalog, target, mission.settled_us)
     astate, dstate = load_state(db, world, city, catalog), load_state(db, world, target, catalog)
@@ -166,9 +191,22 @@ def finalize(db: Session, world: World, catalog: Catalog, mission: Mission, revi
     assert target is not None
     from app.cities.service import world_clock
     if order.defender_battle_id is not None:
+        identifiers = [order.attacker_battle_id, order.defender_battle_id]
+        defending_report = db.get(Battle, order.defender_battle_id)
+        assert defending_report is not None
+        if defending_report.snapshot.get('version') == 2:
+            from app.diplomacy.coalition_city_models import CoalitionCityParticipant
+            participants = list(db.scalars(select(CoalitionCityParticipant).where(
+                CoalitionCityParticipant.world_id == world.id, CoalitionCityParticipant.mission_id == mission.id)))
+            identifiers = [p.battle_id for p in participants]
+            for p in participants:
+                if p.role == 'reinforcement':
+                    provider = db.get(City, p.city_id)
+                    assert provider is not None
+                    notify(db, provider, world_clock(db, world), 'battle_completed', p.battle_id)
         if catalog.commander_capture is not None:
             from app.commanders.custody import record as record_capture
-            for identifier in [order.attacker_battle_id, order.defender_battle_id]:
+            for identifier in identifiers:
                 owned_battle = db.get(Battle, identifier)
                 assert owned_battle is not None
                 record_capture(db, world, catalog, order, owned_battle, revision)

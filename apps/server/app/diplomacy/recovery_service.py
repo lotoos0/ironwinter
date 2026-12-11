@@ -41,10 +41,15 @@ def record(db: Session, world: World, city: City, catalog: Catalog, battle: Batt
     if linked is None:
         raise ValueError('Recovery requires the linked actual city encounter')
     if battle.snapshot.get('version') == 2:
-        from app.diplomacy.reinforcement_raid_records import decoded as decoded_coalition
+        from app.diplomacy.reinforcement_raid_records import OwnedRaidReport, decoded as decoded_coalition
+        from app.diplomacy.coalition_city_records import OwnedCityReport, decoded as decoded_city
         from app.diplomacy.coalition_recovery import qualifying_defeat as coalition_defeat
-        owned = decoded_coalition(db, battle)
-        if (battle.kind != 'raid' or owned.participant.role != 'garrison'
+        owned: OwnedCityReport | OwnedRaidReport
+        if battle.kind == 'pvp':
+            owned = decoded_city(db, battle)
+        else:
+            owned = decoded_coalition(db, battle)
+        if (owned.participant.role != 'garrison'
                 or owned.snapshot.source_army_id != battle.army_id
                 or owned.encounter.army_id != battle.army_id):
             raise ValueError('Coalition recovery requires the actual host garrison')

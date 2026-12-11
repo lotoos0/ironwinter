@@ -13,13 +13,14 @@ from app.combat.snapshot import Snapshot
 from app.combat.coalition import CoalitionResult
 from app.combat.coalition_snapshot import CoalitionSnapshot
 from app.commanders import engine, persistence
-from app.commanders.capture import eligible, terms
+from app.commanders.capture import CaptureEvidence, eligible, terms
 from app.commanders.coalition_capture import CoalitionCapture, eligible as coalition_eligible
 from app.commanders.custody_models import CommanderCapture
 from app.commanders.models import Commander, CommanderReward
 from app.content import Catalog, catalog_id
 from app.diplomacy.attack_models import CityAttack
 from app.diplomacy.interception_battles import InterceptionBattle
+from app.diplomacy.coalition_city_models import CoalitionCityPair, CoalitionCityParticipant
 from app.military.models import Army, UnitStack
 from app.worlds.models import World, WorldClock
 
@@ -119,6 +120,10 @@ def record(db: Session, world: World, catalog: Catalog, order: CityAttack | Inte
             or order.outcome != 'battle' or battle.world_id != world.id or battle.catalog_id != world.catalog_id
             or battle.kind != 'pvp' or battle.game_us != order.settled_us):
         raise ValueError('Capture requires the actual owned PvP encounter')
+    if battle.snapshot.get('version') == 2:
+        if not isinstance(order, CityAttack):
+            raise ValueError('Coalition field capture provenance is not integrated')
+        return _record_coalition(db, world, catalog, order, battle, revision)
     snapshot, result = decoded(db, battle)
     evidence = eligible(snapshot, result, kind=battle.kind)
     effect = battle.effects.get('commander')
@@ -137,6 +142,42 @@ def record(db: Session, world: World, catalog: Catalog, order: CityAttack | Inte
     winning_snapshot, winning_result = decoded(db, winner)
     if winning_snapshot.source_side != result.winner or winning_result != result:
         raise ValueError('Capture requires both reports from the same actual encounter')
+    return _record_owned(db, world, catalog, order, battle, winner, effect, evidence, owner, captor, revision)
+
+
+def _record_coalition(db: Session, world: World, catalog: Catalog, order: CityAttack,
+                      battle: Battle, revision: int) -> CommanderCapture | None:
+    from app.diplomacy.coalition_city_records import decoded as decoded_city
+    owned = decoded_city(db, battle)
+    if owned.encounter.mission_id != order.mission_id or owned.encounter.world_revision != revision:
+        raise ValueError('Coalition capture lost its actual city event revision')
+    candidate = coalition_eligible(owned.snapshot, owned.result, battle.army_id, kind=battle.kind)
+    effect = battle.effects.get('commander')
+    if candidate is None or effect is None:
+        return None
+    captor_binding = db.scalar(select(CoalitionCityParticipant).where(
+        CoalitionCityParticipant.world_id == world.id, CoalitionCityParticipant.mission_id == order.mission_id,
+        CoalitionCityParticipant.army_id == candidate.captor_army_id))
+    if captor_binding is None:
+        raise ValueError('Coalition capture lost its actual surviving custodian')
+    winner = db.get(Battle, captor_binding.battle_id)
+    assert winner is not None
+    winning = decoded_city(db, winner)
+    if (winning.result != owned.result or winning.snapshot != owned.snapshot
+            or winner.snapshot['source_side'] != owned.result.winner):
+        raise ValueError('Coalition capture requires actual opposing owner reports')
+    attacking = owned.participant.role == 'attacker'
+    abid, dbid = (battle.id, winner.id) if attacking else (winner.id, battle.id)
+    pair = db.get(CoalitionCityPair, (world.id, order.mission_id, abid, dbid))
+    if pair is None:
+        raise ValueError('Coalition capture has no native opposing report pair')
+    return _record_owned(db, world, catalog, pair, battle, winner, effect, candidate.evidence,
+        (battle.city_id, battle.account_id), (winner.city_id, winner.account_id), revision)
+
+
+def _record_owned(db: Session, world: World, catalog: Catalog, order: CityAttack | InterceptionBattle | CoalitionCityPair,
+                  battle: Battle, winner: Battle, effect: dict[str, Any], evidence: CaptureEvidence,
+                  owner: tuple[UUID, UUID], captor: tuple[UUID, UUID], revision: int) -> CommanderCapture:
     commander_id = UUID(effect['id'])
     identifier = uuid5(battle.id, str(commander_id))
     previous = db.get(CommanderCapture, (world.id, identifier))
@@ -152,7 +193,7 @@ def record(db: Session, world: World, catalog: Catalog, order: CityAttack | Inte
             or row.condition != 'captured' or effect['condition'] != 'captured'
             or row.role is not None or row.army_id is not None):
         raise ValueError('Capture lost its owned commander reward or world event')
-    assert catalog.commanders is not None
+    assert catalog.commanders is not None and catalog.commander_capture is not None
     captured_level = effect['level_after']
     if engine.level(persistence.load(row, catalog.commanders), catalog.commanders) != captured_level:
         raise ValueError('Capture level differs from the actual commander progression')
@@ -163,8 +204,9 @@ def record(db: Session, world: World, catalog: Catalog, order: CityAttack | Inte
         raise ValueError('Capture terms changed after the battle')
     receipt = CommanderCapture(world_id=world.id, id=identifier, catalog_id=world.catalog_id,
         commander_id=commander_id, city_id=owner[0], account_id=owner[1], captor_city_id=captor[0],
-        captor_account_id=captor[1], mission_id=None if isinstance(order, InterceptionBattle) else order.mission_id,
+        captor_account_id=captor[1], mission_id=order.mission_id if isinstance(order, CityAttack) else None,
         interception_mission_id=order.mission_id if isinstance(order, InterceptionBattle) else None, losing_battle_id=battle.id,
+        coalition_mission_id=order.mission_id if isinstance(order, CoalitionCityPair) else None,
         winning_battle_id=winner.id, attacker_battle_id=order.attacker_battle_id,
         defender_battle_id=order.defender_battle_id, captured_us=battle.game_us,
         release_due_us=price.release_due_us, ransom_quantity=price.ransom_quantity, level=captured_level,

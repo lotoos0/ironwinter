@@ -19,7 +19,7 @@ from app.cities.service import world_clock
 from app.combat.coalition import CoalitionResult
 from app.combat.engine import Environment
 from app.combat.coalition_snapshot import (
-    CoalitionSnapshot, replay, restore_result, restore_snapshot, result_adapter, snapshot_adapter, validate_snapshot,
+    CoalitionSnapshot, replay, restore_result, restore_snapshot, result_adapter, snapshot_adapter, summary_result, validate_snapshot,
 )
 from app.combat.models import Battle
 from app.combat.snapshot import fingerprint
@@ -43,10 +43,6 @@ def battle_id(raid_id: UUID, army_id: UUID) -> UUID:
 
 def seed_for(world: World, raid: Raid) -> int:
     return int.from_bytes(hashlib.sha256(f'reinforcement-raid-1:{world.seed}:{raid.id}'.encode()).digest()[:8], 'big') % 2**63
-
-
-def summary_result(result: dict[str, Any]) -> dict[str, Any]:
-    return {key: result[key] for key in ('algorithm', 'military_content_hash', 'winner', 'reason')}
 
 
 @dataclass(frozen=True)

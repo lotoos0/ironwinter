@@ -31,6 +31,10 @@ snapshot_adapter: TypeAdapter[CoalitionSnapshot] = TypeAdapter(CoalitionSnapshot
 result_adapter: TypeAdapter[CoalitionResult] = TypeAdapter(CoalitionResult)
 
 
+def summary_result(result: dict[str, Any]) -> dict[str, Any]:
+    return {key: result[key] for key in ('algorithm', 'military_content_hash', 'winner', 'reason')}
+
+
 def validate_snapshot(value: CoalitionSnapshot) -> None:
     if value.version != 2 or value.algorithm != ALGORITHM:
         raise RuntimeError('Unsupported coalition snapshot')
