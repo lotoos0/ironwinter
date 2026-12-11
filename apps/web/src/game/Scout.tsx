@@ -72,31 +72,35 @@ export function Missions({ city, identity, onReport, command, stale = false, ref
       <button className="secondary" disabled={command.busy} onClick={() => setSupplyTarget(null)}>{t('close')}</button></div>}
     <div className="mission-list">{missions.data?.map(mission => <article className="panel" data-mission-id={mission.id} key={mission.id}>
       <p className="eyebrow">{t(`missionKinds.${mission.kind}`)}</p>
-      <div className="section-heading"><h3>{mission.army_name}</h3><strong>{mission.patrolling ? t('interceptionPhases.patrol') : t(`missionStates.${mission.outcome === 'destroyed' ? 'destroyed' : mission.status}`)}</strong></div>
+      <div className="section-heading"><h3>{mission.army_name}</h3><strong>{mission.reinforcement?.phase === 'station' ? t('reinforcementUI.stationed') : mission.patrolling ? t('interceptionPhases.patrol') : t(`missionStates.${mission.outcome === 'destroyed' ? 'destroyed' : mission.status}`)}</strong></div>
       <p>{t('missionUI.destination', { x: mission.target.x, y: mission.target.y })} · {t('missionUI.progress', { done: mission.step, total: mission.total_steps })}</p>
       {(mission.personnel || 0) > 0 && <p>{t('outpostUI.crewInTransit', { count: mission.personnel })}</p>}
       {(mission.lost_personnel || 0) > 0 && <p className="shortage">{t('outpostUI.crewLost', { count: mission.lost_personnel })}</p>}
       <TravelEffects effects={mission.modifiers}/>
       {mission.status !== 'completed' && <><p>{t('missionUI.position', { x: mission.position.x, y: mission.position.y })}</p>
-        <p>{t(mission.patrolling ? 'interceptionUI.nextCheck' : mission.rail_blocked ? 'missionUI.trackCheck' : 'missionUI.nextArrival', { time: gameDate(mission.next_due_us, i18n.language) })}</p>
+        <p>{t(mission.reinforcement?.phase === 'station' ? 'reinforcementUI.nextCheck' : mission.patrolling ? 'interceptionUI.nextCheck' : mission.rail_blocked ? 'missionUI.trackCheck' : 'missionUI.nextArrival', { time: gameDate(mission.next_due_us, i18n.language) })}</p>
         {mission.return_us != null && <p>{t('missionUI.plannedReturn', { time: gameDate(mission.return_us, i18n.language) })}</p>}
         {mission.rail_blocked && <p role="status" className="notice">{t('missionUI.railWaiting')}</p>}
         <p>{t('missionUI.carried', { food: format(mission.supplies_milli.food), fuel: format(mission.supplies_milli.fuel) })}</p>
       </>}
+      {mission.reinforcement?.arrived_us != null && <p>{t('reinforcementUI.arrived', { time: gameDate(mission.reinforcement.arrived_us, i18n.language) })}</p>}
+      {mission.reinforcement?.expires_us != null && <p>{t('reinforcementUI.deadline', { time: gameDate(mission.reinforcement.expires_us, i18n.language) })}</p>}
+      {mission.reinforcement?.closed_us != null && <p>{t('reinforcementUI.closed', { time: gameDate(mission.reinforcement.closed_us, i18n.language) })} · {t(`reinforcementOutcomes.${mission.reinforcement.outcome}`)}</p>}
       {mission.catching_up && <p role="status" className="notice">{t('catchingUp')}</p>}
       {mission.recall_requested_us != null && mission.recalled_us == null && <p role="status" className="notice">{t('missionUI.recallPending')}</p>}
       {mission.status === 'outbound' && mission.recall_requested_us == null && <button className="secondary"
         disabled={command.busy || stale || refreshing || missions.isError || missions.isFetching || city.catching_up || mission.catching_up} onClick={() => {
-          if (window.confirm(t(mission.patrolling ? 'interceptionUI.recallConfirm' : 'missionUI.recallConfirm'))) command.run(`/worlds/${city.world.id}/missions/${mission.id}/recall`, { expected_revision: city.clock.revision });
+          if (window.confirm(t(mission.reinforcement?.phase === 'station' ? 'reinforcementUI.recallConfirm' : mission.patrolling ? 'interceptionUI.recallConfirm' : 'missionUI.recallConfirm'))) command.run(`/worlds/${city.world.id}/missions/${mission.id}/recall`, { expected_revision: city.clock.revision });
         }}>{t('missionUI.recall')}</button>}
       {city.field_supply_available && mission.status !== 'completed' && mission.kind !== 'field_supply' && mission.recall_requested_us == null
         && <button className="secondary" disabled={command.busy || stale || missions.isError || refreshing || missions.isFetching || city.catching_up || mission.catching_up}
           onClick={() => setSupplyTarget(mission.id)}>{t('fieldSupplyUI.plan')}</button>}
       {mission.outcome && mission.outcome !== 'returned' && !mission.outcome.startsWith('field_supply_')
+        && !(mission.kind === 'reinforce' && mission.reinforcement?.outcome)
         && <p className={mission.outcome === 'destroyed' ? 'shortage' : ''}>{t(`expeditionOutcomes.${mission.outcome}`)}</p>}
       <SupplyReceipt mission={mission} city={city}/>
       {mission.supply_shortage && mission.status !== 'completed' && <p className="notice">{t('expeditionUI.shortage')}</p>}
-      {mission.status === 'completed' && mission.outcome !== 'destroyed' && <p>{t('missionUI.returned', { food: format(mission.returned_milli.food || 0), fuel: format(mission.returned_milli.fuel || 0) })}</p>}
+      {mission.status === 'completed' && mission.outcome !== 'destroyed' && <p>{t(mission.kind === 'reinforce' ? 'reinforcementUI.returned' : 'missionUI.returned', { food: format(mission.returned_milli.food || 0), fuel: format(mission.returned_milli.fuel || 0) })}</p>}
       {Object.keys(mission.carried_loot_milli || {}).length > 0 && <><h4>{t(mission.kind === 'field_supply' ? 'fieldSupplyUI.carried' : mission.kind === 'market_delivery' ? 'marketUI.carriedGoods' : mission.cargo_reason === 'mission_cargo_return' ? 'outpostUI.carriedMaterials' : mission.cargo_reason === 'outpost_collection' ? 'outpostUI.carriedProduction' : 'expeditionUI.carriedLoot')}</h4><ul>{Object.entries(mission.carried_loot_milli || {}).map(([r,a]) => <li key={r}>{t(`resourcesNames.${r}`)}: {format(a)}</li>)}</ul></>}
       {Object.keys(mission.delivered_loot_milli || {}).length > 0 && <><h4>{t(mission.kind === 'field_supply' ? 'fieldSupplyUI.returned' : mission.kind === 'market_delivery' ? 'marketUI.returnedGoods' : mission.cargo_reason === 'mission_cargo_return' ? 'outpostUI.returnedMaterials' : mission.cargo_reason === 'outpost_collection' ? 'outpostUI.deliveredProduction' : 'expeditionUI.deliveredLoot')}</h4><ul>{Object.entries(mission.delivered_loot_milli || {}).map(([r,a]) => <li key={r}>{t(`resourcesNames.${r}`)}: {format(a)}</li>)}</ul></>}
       {Object.values(mission.abandoned_milli || {}).some(amount => amount > 0) && <><h4>{t('expeditionUI.abandoned')}</h4><ul>{Object.entries(mission.abandoned_milli || {}).filter(([,a]) => a > 0).map(([r,a]) => <li key={r}>{t(`resourcesNames.${r}`)}: {format(a)}</li>)}</ul></>}

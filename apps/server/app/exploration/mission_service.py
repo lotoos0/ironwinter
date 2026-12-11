@@ -243,11 +243,13 @@ def mission_view(mission: Mission, army: Army, now_us: int) -> MissionView:
         eta=mission.settled_us
     from app.diplomacy.patrols import waiting as patrol_waiting
     patrol = mission.status != 'completed' and patrol_waiting(mission, plan)
+    from app.diplomacy.reinforcements import waiting as reinforcement_waiting
+    stationed = mission.status != 'completed' and reinforcement_waiting(mission, plan)
     from app.logistics.disruption import waiting_since
     rail_wait = waiting_since(mission) if plan.algorithm == 'rail-travel-1' and mission.status != 'completed' else None
     return MissionView(id=mission.id, army_id=army.id, army_name=army.name, kind=mission.kind, status=mission.status,
         target=Position(x=target[0], y=target[1]), position=Position(x=at[0], y=at[1]), started_us=mission.started_us,
-        next_due_us=mission.due_us, return_us=None if rail_wait is not None or patrol else eta, observed_us=until,
+        next_due_us=mission.due_us, return_us=None if rail_wait is not None or patrol or stationed else eta, observed_us=until,
         patrolling=patrol,
         step=mission.step, total_steps=len(plan.durations_us), catching_up=mission.status != "completed" and mission.due_us <= now_us,
         supplies_milli={r: amount // Q for r, amount in supplies.items()}, reserved_milli=original.costs,

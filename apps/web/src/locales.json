@@ -1269,6 +1269,23 @@
         "loadError": "The railway screen could not load. Other command screens remain available. Reload to fetch the current game files.",
         "preview": "Railway logistics (preview)"
       },
+      "reinforcementUI": {
+        "stationed": "Stationed with recipient",
+        "returned": "The support army returned. Remaining food {{food}} and fuel {{fuel}} were added within city storage capacity.",
+        "recallConfirm": "Recall this stationed support army? It leaves the station and returns along a physical route.",
+        "nextCheck": "Next station supply check: {{time}}",
+        "arrived": "Station reached: {{time}}",
+        "deadline": "Station deadline: {{time}}",
+        "closed": "Station closed: {{time}}"
+      },
+      "reinforcementOutcomes": {
+        "expired": "The accepted station period ended.",
+        "blocked": "The accepted support permission is no longer valid.",
+        "recalled": "The owner recalled this support army.",
+        "lost": "The support army was destroyed.",
+        "dismissed": "The recipient dismissed this support army.",
+        "retreated": "The support army retreated from combat."
+      },
       "fieldSupplyUI": {
         "title": "Field supply delivery",
         "plan": "Plan supply delivery",
@@ -2746,6 +2763,23 @@
         "cancelHelp": "Anulowanie zwraca do {{percent}}% kosztu w granicach pojemności magazynu. Rezerwacje niewybudowanych torów są zwalniane; uszkodzone tory zachowują stan.",
         "loadError": "Nie udało się wczytać ekranu kolei. Pozostałe ekrany dowodzenia nadal działają. Przeładuj grę, aby pobrać aktualne pliki.",
         "preview": "Logistyka kolejowa (podgląd)"
+      },
+      "reinforcementUI": {
+        "stationed": "Stacjonuje u odbiorcy",
+        "returned": "Armia posiłkowa wróciła. Pozostałą żywność {{food}} i paliwo {{fuel}} dodano w granicach pojemności magazynu.",
+        "recallConfirm": "Odwołać stacjonującą armię posiłkową? Opuści postój i wróci fizycznie wyznaczoną trasą.",
+        "nextCheck": "Następna kontrola zaopatrzenia na postoju: {{time}}",
+        "arrived": "Początek stacjonowania: {{time}}",
+        "deadline": "Termin zakończenia stacjonowania: {{time}}",
+        "closed": "Stacjonowanie zakończone: {{time}}"
+      },
+      "reinforcementOutcomes": {
+        "expired": "Uzgodniony czas stacjonowania minął.",
+        "blocked": "Uzgodniona zgoda na posiłki nie jest już ważna.",
+        "recalled": "Właściciel odwołał tę armię posiłkową.",
+        "lost": "Armia posiłkowa została zniszczona.",
+        "dismissed": "Odbiorca odprawił tę armię posiłkową.",
+        "retreated": "Armia posiłkowa wycofała się z walki."
       },
       "fieldSupplyUI": {
         "title": "Zaopatrzenie armii w terenie",

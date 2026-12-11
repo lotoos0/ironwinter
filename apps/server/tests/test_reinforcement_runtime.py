@@ -56,10 +56,21 @@ def test_native_arrival_exclusive_window_expiry_fresh_worker_return_and_exact_or
         wid, cid, actor, body, key, accepted, mid, plan, arrival = launched(operator, host, provider, seconds)
         assert send(wid, actor, body, key) == accepted
         at(wid, arrival-1)
+        approach = next(row for row in provider.get(f'/api/v1/worlds/{wid}/missions').json() if row['id'] == str(mid))
+        assert approach['reinforcement'] == {'phase': 'approach', 'arrived_us': None,
+            'expires_us': None, 'closed_us': None, 'outcome': None}
+        assert all(row['id'] != str(mid) for row in host.get(f'/api/v1/worlds/{wid}/missions').json())
         with sessions() as db:
             assert db.get(ReinforcementStation, (wid, mid)).arrived_us is None
             assert db.get(Mission, mid).step < plan.turn_index
         at(wid, arrival)
+        arrived = next(row for row in provider.get(f'/api/v1/worlds/{wid}/missions').json() if row['id'] == str(mid))
+        assert arrived['reinforcement']['phase'] == ('station' if seconds else 'returning')
+        assert arrived['reinforcement']['arrived_us'] == arrival
+        assert arrived['reinforcement']['expires_us'] == arrival+seconds*1000000
+        if seconds:
+            assert arrived['return_us'] is None
+            assert arrived['position'] == arrived['target']
         with sessions() as db:
             trip, station = db.get(Mission, mid), db.get(ReinforcementStation, (wid, mid))
             assert station.arrived_us == arrival and station.expires_us == arrival+seconds*1000000
@@ -83,6 +94,10 @@ def test_native_arrival_exclusive_window_expiry_fresh_worker_return_and_exact_or
             assert trip.plan_hash == fingerprint and decode(trip).points[-1] == plan.points[0]
         finish(wid, mid)
         assert send(wid, actor, body, key) == accepted
+        completed = next(row for row in provider.get(f'/api/v1/worlds/{wid}/missions').json() if row['id'] == str(mid))
+        assert completed['reinforcement']['phase'] == 'completed'
+        assert completed['reinforcement']['closed_us'] == arrival+seconds*1000000
+        assert completed['reinforcement']['outcome'] == 'expired'
         with sessions() as db:
             trip = db.get(Mission, mid)
             assert trip.status == 'completed' and db.get(Army, trip.army_id).status == 'stationed'
@@ -145,9 +160,10 @@ def test_native_window_cannot_be_forged_extended_deleted_or_reopened_and_defense
                 require_defense_integration(db, world, catalog, recipient, arrival)
             from app.logistics.supply_service import recipient as supply_recipient
             from fastapi import HTTPException
+            assert supply_recipient(db, world, db.get(City, db.get(Mission, mid).city_id), mid).id == mid
             with pytest.raises(HTTPException) as unavailable:
-                supply_recipient(db, world, db.get(City, db.get(Mission, mid).city_id), mid)
-            assert unavailable.value.detail == 'reinforcement_supply_not_active'
+                supply_recipient(db, world, recipient, mid)
+            assert unavailable.value.status_code == 404
             require_defense_integration(db, world, catalog, recipient, arrival+3600000000)
         for statement in ['UPDATE reinforcement_stations SET expires_us=expires_us+1', 'DELETE FROM reinforcement_stations']:
             with sessions() as db:

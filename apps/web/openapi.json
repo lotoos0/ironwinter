@@ -10302,6 +10302,16 @@
       },
       "MissionView": {
         "properties": {
+          "reinforcement": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReinforcementView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "patrolling": {
             "type": "boolean",
             "title": "Patrolling",
@@ -12074,6 +12084,81 @@
           "eligible_plots"
         ],
         "title": "RecruitOption"
+      },
+      "ReinforcementView": {
+        "properties": {
+          "phase": {
+            "type": "string",
+            "enum": [
+              "approach",
+              "station",
+              "returning",
+              "completed"
+            ],
+            "title": "Phase"
+          },
+          "arrived_us": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Arrived Us"
+          },
+          "expires_us": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires Us"
+          },
+          "closed_us": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed Us"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "expired",
+                  "blocked",
+                  "recalled",
+                  "lost",
+                  "dismissed",
+                  "retreated"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcome"
+          }
+        },
+        "type": "object",
+        "required": [
+          "phase",
+          "arrived_us",
+          "expires_us",
+          "closed_us",
+          "outcome"
+        ],
+        "title": "ReinforcementView"
       },
       "RelationCommand": {
         "properties": {

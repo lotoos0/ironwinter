@@ -15,6 +15,8 @@ from app.worlds.schemas import Command, CommandResult
 from app.worlds.routes import Key
 from app.cities.service import world_clock
 from app.exploration.mission_schemas import DispatchBossClaim, DispatchExpedition, DispatchScout, MissionQuote, MissionView
+from app.exploration.mission_schemas import ReinforcementView
+from app.diplomacy.reinforcement_models import ReinforcementOrder, ReinforcementStation
 from app.exploration.mission_service import boss_claim_quote, dispatch, expedition_quote, mission_view, quote
 from app.exploration.missions import Mission
 from app.military.models import Army
@@ -172,10 +174,29 @@ def missions(world_id: UUID, db: DB, actor: Reader,
     world = visible_world(db, world_id, actor.account_id, lock=False)
     member(db, world.id, actor.account_id)
     now = game_time(world_clock(db, world), datetime.now(UTC))
-    rows = db.execute(select(Mission, Army).join(Army, Army.id == Mission.army_id).where(
+    rows = db.execute(select(Mission, Army, ReinforcementOrder, ReinforcementStation).join(Army, Army.id == Mission.army_id)
+        .outerjoin(ReinforcementOrder, (ReinforcementOrder.world_id == Mission.world_id) &
+            (ReinforcementOrder.mission_id == Mission.id))
+        .outerjoin(ReinforcementStation, (ReinforcementStation.world_id == Mission.world_id) &
+            (ReinforcementStation.mission_id == Mission.id)).where(
         Mission.world_id == world.id, Mission.account_id == actor.account_id)
         .order_by((Mission.status == "completed"), Mission.started_us.desc(), Mission.id).offset(offset).limit(limit))
-    views = [mission_view(mission, army, now) for mission, army in rows]
+    views = []
+    for mission, army, order, station in rows:
+        item = mission_view(mission, army, now)
+        if mission.kind == 'reinforce':
+            if (order is None or station is None or
+                    (order.account_id, order.city_id, order.army_id, order.catalog_id, order.plan_hash) !=
+                    (actor.account_id, mission.city_id, mission.army_id, world.catalog_id, mission.plan_hash)):
+                raise RuntimeError('Private reinforcement view lost its scoped native acceptance')
+            phase = ('completed' if mission.status == 'completed' else
+                'returning' if mission.status == 'returning' else
+                'station' if station.arrived_us is not None and station.closed_us is None else 'approach')
+            if phase == 'station' and (item.position.x, item.position.y) != (order.x, order.y):
+                raise RuntimeError('Private reinforcement view lost its held native position')
+            item.reinforcement = ReinforcementView.model_validate({'phase': phase, 'arrived_us': station.arrived_us,
+                'expires_us': station.expires_us, 'closed_us': station.closed_us, 'outcome': station.outcome})
+        views.append(item)
     if world_catalog(db, world).field_supply is not None:
         identifiers = [v.id for v in views if v.kind == 'field_supply']
         by_id = {r.mission_id: r for r in db.scalars(select(SupplyDelivery).where(

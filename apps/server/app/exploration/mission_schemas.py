@@ -52,7 +52,16 @@ class FieldSupplyView(BaseModel):
     settled_us: int | None
 
 
+class ReinforcementView(BaseModel):
+    phase: Literal['approach', 'station', 'returning', 'completed']
+    arrived_us: int | None
+    expires_us: int | None
+    closed_us: int | None
+    outcome: Literal['expired', 'blocked', 'recalled', 'lost', 'dismissed', 'retreated'] | None
+
+
 class MissionView(BaseModel):
+    reinforcement: ReinforcementView | None = None
     patrolling: bool = False
     id: UUID
     army_id: UUID

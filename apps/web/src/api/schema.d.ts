@@ -3326,6 +3326,7 @@ export interface components {
         };
         /** MissionView */
         MissionView: {
+            reinforcement?: components["schemas"]["ReinforcementView"] | null;
             /**
              * Patrolling
              * @default false
@@ -4041,6 +4042,22 @@ export interface components {
             faction_unlocked: boolean;
             /** Eligible Plots */
             eligible_plots: number[];
+        };
+        /** ReinforcementView */
+        ReinforcementView: {
+            /**
+             * Phase
+             * @enum {string}
+             */
+            phase: "approach" | "station" | "returning" | "completed";
+            /** Arrived Us */
+            arrived_us: number | null;
+            /** Expires Us */
+            expires_us: number | null;
+            /** Closed Us */
+            closed_us: number | null;
+            /** Outcome */
+            outcome: ("expired" | "blocked" | "recalled" | "lost" | "dismissed" | "retreated") | null;
         };
         /** RelationCommand */
         RelationCommand: {
