@@ -140,6 +140,17 @@ def apply_step(db: Session, world: World, city: City, catalog: Catalog, mission:
     if city.population!=population_before:
         replan_city(db,world,city,catalog)
     recalling = survivors and mission.recall_requested_us is not None and mission.recalled_us is None
+    if (rail and survivors and (waiting or not can_move) and not recalling
+            and mission.kind == 'reinforce' and not mission.return_plan):
+        # A blocked edge cannot postpone recipient dismissal/current consent
+        # indefinitely. This callback is at the actually occupied tile; turn
+        # from there, retaining separate provider ownership and recall facts.
+        from app.diplomacy.reinforcements import on_step as blocked_support_step
+        blocked_support_step(db, world, city, catalog, mission, plan, stock)
+        if mission.return_plan:
+            plan = decode(mission)
+            clear_wait(mission)
+            waiting, can_move = False, True
     if rail and survivors and (waiting or not can_move) and not recalling:
         assert catalog.rail is not None
         if can_move:

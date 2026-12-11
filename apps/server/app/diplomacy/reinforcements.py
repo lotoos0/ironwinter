@@ -63,7 +63,10 @@ def return_home(db: Session, world: World, catalog: Catalog, mission: Mission,
     returning = turn_home(db, world, catalog, mission, plan, mission.settled_us,
         outcome='recalled' if outcome == 'recalled' else 'reinforcement_'+outcome)
     mission.status = 'returning'
-    mission.due_us = mission.settled_us + returning.durations_us[0]*(2 if stock.slow else 1)
+    # A blocked train may still occupy its own source tile. Its zero-leg
+    # return is completed by the ordinary queue without inventing movement.
+    mission.due_us = mission.settled_us + (returning.durations_us[0]*(2 if stock.slow else 1)
+        if returning.durations_us else 0)
 
 
 def on_step(db: Session, world: World, city: City, catalog: Catalog, mission: Mission,
