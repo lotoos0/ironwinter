@@ -10,6 +10,7 @@ from dataclasses import dataclass
 
 from app.combat.engine import BattleResult, HP_SCALE, Stack, prepare
 from app.combat.snapshot import Snapshot
+from app.combat.rules import MilitaryCatalog
 from app.diplomacy.rules import RecoveryRules
 
 
@@ -37,9 +38,18 @@ def qualifying_defeat(snapshot: Snapshot, result: BattleResult, rules: RecoveryR
     # unique units/identifiers and known profiles; no float or negative HP.
     prepare(snapshot.attacker, profiles)
     prepare(snapshot.defender, profiles)
-    initial = {s.identifier: s for s in snapshot.defender.stacks}
-    remaining = {s.identifier: s for s in result.defender_survivors}
-    if len(remaining) != len(result.defender_survivors) or set(remaining) != set(initial):
+    loss = defender_loss(snapshot.defender.stacks, result.defender_survivors, snapshot.military)
+    if (kind not in {'raid', 'pvp'} or snapshot.source_side != 'defender' or snapshot.army_kind != 'garrison'
+            or result.winner != 'attacker' or not qualifies(loss, rules)):
+        return None
+    return loss
+
+
+def defender_loss(stacks: tuple[Stack, ...], survivors: tuple[Stack, ...], military: MilitaryCatalog) -> HeavyDefeat:
+    profiles = {**military.units, **military.defenses}
+    initial = {s.identifier: s for s in stacks}
+    remaining = {s.identifier: s for s in survivors}
+    if len(initial) != len(stacks) or len(remaining) != len(survivors) or set(remaining) != set(initial):
         raise ValueError('Recovery requires one result for every original defender stack')
     initial_hp = lost_hp = lost_manpower = 0
     for identifier, before in initial.items():
@@ -52,18 +62,18 @@ def qualifying_defeat(snapshot: Snapshot, result: BattleResult, rules: RecoveryR
         before_hp, after_hp = health(before, profiles[before.unit].hp), health(after, profiles[before.unit].hp)
         if after_hp > before_hp:
             raise ValueError('A battle cannot heal defender hit points')
-        if before.unit in snapshot.military.units:
+        if before.unit in military.units:
             if not identifier.startswith('unit:'):
                 raise ValueError('Recovery requires player unit identities')
             initial_hp += before_hp
             lost_hp += before_hp - after_hp
-            lost_manpower += (before.count - after.count) * snapshot.military.units[before.unit].manpower
-    if (kind not in {'raid', 'pvp'} or snapshot.source_side != 'defender' or snapshot.army_kind != 'garrison'
-            or result.winner != 'attacker' or not initial_hp
-            or lost_manpower < rules.minimum_lost_manpower
-            or lost_hp * 1000 < initial_hp * rules.minimum_lost_hp_permille):
-        return None
+            lost_manpower += (before.count - after.count) * military.units[before.unit].manpower
     return HeavyDefeat(initial_hp, lost_hp, lost_manpower)
+
+
+def qualifies(loss: HeavyDefeat, rules: RecoveryRules) -> bool:
+    return bool(loss.initial_hp_milli and loss.lost_manpower >= rules.minimum_lost_manpower
+        and loss.lost_hp_milli * 1000 >= loss.initial_hp_milli * rules.minimum_lost_hp_permille)
 
 
 def health(stack: Stack, hp: int) -> int:

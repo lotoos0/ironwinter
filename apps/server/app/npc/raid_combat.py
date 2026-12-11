@@ -47,6 +47,12 @@ def consume_return(catalog: Catalog, raid: Raid) -> None:
 
 
 def fight(db: Session, world: World, city: City, catalog: Catalog, raid: Raid) -> None:
+    from app.diplomacy.reinforcement_defense import prepare_defenders
+    support = prepare_defenders(db, world, city, catalog, raid.due_us)
+    if support:
+        from app.diplomacy.reinforcement_raid_combat import fight as supported_fight
+        supported_fight(db, world, city, catalog, raid, support)
+        return
     from app.diplomacy.reinforcements import require_defense_integration
     require_defense_integration(db, world, catalog, city, raid.due_us)
     from app.npc.raid_service import finish

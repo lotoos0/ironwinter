@@ -1,11 +1,13 @@
 # Reinforcement and escort acceptance
 
-Status at 2026-12-10: recipient reinforcement-consent service and immutable native
-history, provisioned acceptance, physical station/return and selective recipient dismissal implemented in source0043. No selectable reinforcement source, public
-permission/dispatch endpoint, UI or deployed defensive participant is enabled.
+Status at 2026-12-11: source0045 connects actual NPC arrival with separately
+owned stationed defenders, immutable v2 reports, host-only recovery and physical
+station/retreat/destruction aftermath. Real source-boundary worker/restart/
+transaction/browser cases pass; this is not complete reinforcement acceptance.
+No selectable reinforcement source or public permission/dispatch UI is enabled.
+Player-versus-player reinforcement defense, protected-party admission/custody,
+phase-aware couriers, broader formations/modes/paid gates and escort remain.
 Main remains0039/33worlds. Full M6/M7 and IRONWINTER1.0 remain incomplete.
-An independent coalition-combat-1 domain resolver and v2 codec now calculate
-multi-owner battles; native arrival/effects/report consumers remain unconnected.
 
 ## Recipient consent
 
@@ -41,10 +43,11 @@ a deployed army, combat participation, convoy escort or normal paid progression.
    approach, fresh-consent arrival, bounded station/expiry, owner recall,
    revocation/war return and real supply/hunger now execute through native events.
    No ownership transfer, teleport or automatic alliance/rail/supply permission.
-2. Connect actual stationary defensive participation. City/NPC combat with an
-   open station and field combat involving reinforcement deliberately fail closed
-   until multi-owner effects/reports exist; guards are unfinished work, not an
-   accepted substitute for defending the recipient.
+2. Complete actual stationary defensive participation. Source NPC arrivals now
+   use real multi-owner defense and owned aftermath. Player-city combat and
+   field combat involving reinforcement remain guarded pending legal opposing
+   admission/custody and their real native integration. Guards are unfinished
+   work, not an accepted substitute for defending the recipient.
 3. Multiple owned defensive contributors with correct per-army faction,
    commander, supply, casualties, rewards/custody and private replay. Existing
    single-owner Side cannot be populated by merging foreign stacks under one
@@ -288,3 +291,50 @@ PL/EN/private read/replay/retry browser verification remains pending, together
 with the actual arrival callback, host-only recovery, cargo/capacity/physical
 returns/replanning/notifications and paid/restart/concurrency gates. No guard,
 source selection, main schema or retained world binding changes.
+
+## Native NPC coalition callback and aftermath (source0045)
+
+Actual raid arrival now prepares real defenders at the drained host/provider
+checkpoint and calls coalition-combat-1 only when valid support remains. Incoming
+NPC force/route/time/seed, real host garrison and currently held provider windows
+are bound to immutable native recording. Apply actual separate unit/population/
+commander effects and host-only capacity-bounded city theft, record original
+incoming force/open participant windows, then update NPC survivors/physical
+return and each support army's capacity/station/retreat/destruction/replanning.
+Providers receive one private battle notification at the owning event revision.
+No NPC commander capture or transfer of another player's troops/resources.
+
+New0045 allows explicit retreated station closure and refuses downgrade over
+retreat history. Retreat uses the actual current tile, surviving troops, frozen
+home/route modifiers and actual-time return; it does not forge provider recall.
+Victorious non-withdrawing support retains its original wake/expiry. Empty
+armies close lost, abandon carried goods normally and become empty owned home
+armies through existing destruction behavior.
+
+Recovery uses only the native host garrison report and actual initial/remaining
+host troop HP/manpower. Foreign casualties, structures, a small host sacrifice,
+team draw/victory or a provider report cannot manufacture recovery. Matching
+v2 snapshot/result identities and native host/raid binding are required. Shared
+integer casualty qualification preserves the retained v1 policy.
+
+Real fresh-worker tests cover held/defeated/pre-existing-low-morale withdrawal/
+paid-commander cases, once-only restart and owned reports/replay/notification,
+actual retreat and raider return, and host-only qualifying heavy defeat. An
+injected exception AFTER actual calculated positive casualties and native
+recording proves full transaction rollback; real concurrent worker sessions
+then produce one shared encounter/two owned reports. Source force/contact/camp
+warning/time are explicit fixtures, not normal paid army/camp/grace progression.
+Player damage-induced retreat while allies hold, multiple providers/armies,
+fortified/partial/draw and detailed capacity/mode stress still need native gates.
+
+Actual completed native histories supply browser fixtures; no response/result
+or report is manufactured. Host defeat, provider defeat and actual paid-commander
+contribution/XP reports pass PL/EN at1280/390px with real replay, foreign-owner404,
+actual read/replay failure and successful retry, no page overflow or unhandled
+page exceptions. Twelve local screenshots capture the final views. Visual review
+found destroyed formations labeled holding and side-wide recon repeated as
+individual recon; fixed total/per-round statuses (including initially empty
+formations), tested status regression and placed recon once per side. These
+checks supersede earlier pending basic NPC/report browser notes only. They do
+not authorize reinforcement selection, normal paid progression acceptance,
+player PvP/custody/courier integration, escort, main rollout or full M6/M7/1.0.

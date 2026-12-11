@@ -43,7 +43,7 @@ from tests.test_reinforcement_dispatch import scenario
 from tests.test_reinforcement_runtime import send
 
 
-def departed(operator, host, provider, *, commanded=False):
+def departed(operator, host, provider, *, commanded=False, camp_count=2, camp_unit='frost_riflemen'):
     if commanded:
         wid, _, actor, body = scenario(operator, host, provider)
         candidate = min(listing(provider, wid)['candidates'], key=lambda c: c['credits_milli'])
@@ -75,7 +75,7 @@ def departed(operator, host, provider, *, commanded=False):
         # Explicit initial camp/warning boundary. Real depart then spends half
         # the camp army and calculates actual physical travel and provisions.
         camp.x, camp.y, camp.phase, camp.stage = *point, 'active', 2
-        camp.units = stacks_adapter.dump_python((Stack('npc:frost_riflemen', 'frost_riflemen', 2),), mode='json')
+        camp.units = stacks_adapter.dump_python((Stack('npc:'+camp_unit, camp_unit, camp_count),), mode='json')
         camp.next_us = departure+36000000000
         raid = db.scalar(select(Raid).where(Raid.world_id == wid, Raid.city_id == recipient.id))
         raid.phase, raid.changed_us, raid.due_us = 'warning', arrival, departure
@@ -85,8 +85,8 @@ def departed(operator, host, provider, *, commanded=False):
     with sessions() as db:
         raid = db.get(Raid, rid)
         assert raid.phase == 'outbound' and raid.plan_hash and raid.due_us > departure
-        assert sum(s['count'] for s in raid.units) == 1
-        assert sum(s['count'] for s in db.get(Camp, camp_id).units) == 1
+        assert sum(s['count'] for s in raid.units) == camp_count//2
+        assert sum(s['count'] for s in db.get(Camp, camp_id).units) == camp_count-camp_count//2
         boundary = raid.due_us
     return wid, actor, body, mid, rid, boundary
 

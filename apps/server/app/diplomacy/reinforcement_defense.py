@@ -2,7 +2,8 @@
 
 World-event callers own transaction/locks and the eventual battle admission,
 effects and recording. This is not authorization to attack a protected/treaty
-party, and it cannot substitute for the unfinished native v2 battle consumers.
+party. The NPC consumer wraps this frame with native recording/aftermath;
+player-versus-player admission and native consumers remain separate gates.
 """
 from dataclasses import dataclass
 

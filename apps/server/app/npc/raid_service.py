@@ -133,6 +133,15 @@ def apply_raid_event(db: Session, world: World, city: City, catalog: Catalog, ra
         consume_return(catalog,raid)
         return_to_camp(db,world,city,catalog,raid)
     clock.revision += 1
+    if arriving and raid.battle_id is not None:
+        from app.diplomacy.reinforcement_raid_models import ReinforcementRaidParticipant
+        for participant in db.scalars(select(ReinforcementRaidParticipant).where(
+                ReinforcementRaidParticipant.world_id == world.id,
+                ReinforcementRaidParticipant.raid_id == raid.id,
+                ReinforcementRaidParticipant.role == 'reinforcement')):
+            provider = db.get(City, participant.city_id)
+            assert provider is not None
+            notify(db, provider, clock, 'battle_completed', participant.battle_id)
     if arriving and raid.battle_id is not None and catalog.recovery is not None:
         from app.combat.models import Battle
         from app.diplomacy.recovery_service import record

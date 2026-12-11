@@ -74,7 +74,7 @@ class ReinforcementStation(Base):
             '(arrived_us IS NOT NULL AND expires_us IS NOT NULL AND arrived_us>=0 AND expires_us>=arrived_us)',
             name='reinforcement_station_window'),
         CheckConstraint("(closed_us IS NULL AND outcome IS NULL) OR (closed_us IS NOT NULL AND outcome IS NOT NULL "
-            "AND closed_us>=0 AND outcome IN ('expired','blocked','recalled','lost','dismissed') "
+            "AND closed_us>=0 AND outcome IN ('expired','blocked','recalled','lost','dismissed','retreated') "
             'AND (arrived_us IS NULL OR closed_us BETWEEN arrived_us AND expires_us))', name='reinforcement_station_close'),
         CheckConstraint("outcome IS DISTINCT FROM 'expired' OR (expires_us IS NOT NULL AND closed_us=expires_us)",
             name='reinforcement_station_expiry'),
