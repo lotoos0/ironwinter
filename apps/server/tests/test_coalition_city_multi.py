@@ -112,6 +112,10 @@ def test_three_support_armies_two_providers_rollback_and_concurrent_retry_keep_o
             for report in reports:
                 response = client.get(f'/api/v1/worlds/{wid}/reports/{report.id}')
                 assert response.status_code == (200 if str(report.id) in ids else 404)
+                if response.status_code == 200:
+                    payload = response.json()
+                    assert payload['formation_kinds'][str(report.army_id)] == report.snapshot['army_kind']
+                    assert set(payload['formation_kinds']) == set(payload['formation_names'])
         finish(wid, attack_id)
         for mid in mids:
             finish(wid, mid)

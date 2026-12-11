@@ -3,6 +3,8 @@
 Callers must first select the exact owned Battle. Never serialize other owners'
 effects, commander rewards or private report headers from the shared encounter.
 """
+from typing import Literal
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -42,17 +44,21 @@ def detail(db: Session, battle: Battle) -> CoalitionBattleDetail:
             ReinforcementRaidParticipant.raid_id == raid_binding.raid_id)
     labels = db.execute(query)
     names = {}
+    kinds: dict[str, Literal['garrison', 'field']] = {}
     for army_id, header, header_hash in labels:
         if fingerprint(header) != header_hash:
             raise RuntimeError('Reinforcement report label integrity failure')
         names[str(army_id)] = str(header['army_name'])
+        if header['army_kind'] not in {'garrison', 'field'}:
+            raise RuntimeError('Reinforcement report army kind integrity failure')
+        kinds[str(army_id)] = 'garrison' if header['army_kind'] == 'garrison' else 'field'
     return CoalitionBattleDetail(**summary(battle, len(result.rounds)).model_dump(),
         seed=str(snapshot.seed), catalog_id=battle.catalog_id,
         military_content_hash=result.military_content_hash, environment=result.environment,
         attackers=result.attackers, defenders=result.defenders,
         attacker_recon=result.attacker_recon, defender_recon=result.defender_recon,
         profiles={unit: profiles[unit] for unit in sorted(used)},
-        formation_names=names,
+        formation_names=names, formation_kinds=kinds,
         round_details=list(result.rounds), effects=CoalitionEffects.model_validate(battle.effects))
 
 

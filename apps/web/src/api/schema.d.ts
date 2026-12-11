@@ -2188,6 +2188,10 @@ export interface components {
             formation_names: {
                 [key: string]: string;
             };
+            /** Formation Kinds */
+            formation_kinds?: {
+                [key: string]: "garrison" | "field";
+            };
             /** Round Details */
             round_details: components["schemas"]["CoalitionRound"][];
             effects: components["schemas"]["CoalitionEffects"];

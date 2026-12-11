@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { BattleReplay, CoalitionBattleDetail } from '../api/client';
 import { ErrorNotice, gameDate } from './common';
 import { coalitionStatus } from './coalitionStatus';
+import { coalitionName } from './coalitionNames';
 
 type Report = CoalitionBattleDetail;
 
@@ -27,7 +28,7 @@ export function CoalitionReport({ data, replay, replayError, replayPending, veri
       {(side === 'attacker' ? data.attackers : data.defenders).map(formation => {
         const initial = formation.initial.side;
         const id = formation.initial.army_id;
-        return <section key={id}><h4>{data.formation_names[id] ?? t('expeditionUI.opponent')}</h4>
+        return <section key={id}><h4>{coalitionName(data, id, key => t(key))}</h4>
           {id === data.army_id && <p>{t('battleUI.yourArmy')}</p>}
           <p>{t('battleUI.formationModifiers', { morale: format(initial.morale / 10), supply: format(initial.supply_permille / 10) })}</p>
           <p>{t('battleUI.formationState', { morale: format(formation.morale / 10), state: t(coalitionStatus(
@@ -71,7 +72,7 @@ function CoalitionRound({ round, report, index }: { round: Report['round_details
   const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
   const formations = [...report.attackers, ...report.defenders];
-  const armyName = (id: string) => report.formation_names[id] ?? t('expeditionUI.opponent');
+  const armyName = (id: string) => coalitionName(report, id, key => t(key));
   const initialCounts = new Map(formations.map(f => [f.initial.army_id,
     f.initial.side.stacks.reduce((sum, s) => sum + s.count, 0)]));
   const remainingCounts = new Map(initialCounts);

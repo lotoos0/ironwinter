@@ -181,6 +181,8 @@ def test_actual_native_bindings_share_rounds_keep_private_effects_replay_and_ide
                     assert payload['version'] == 2 and payload['army_id'] == str(report.army_id)
                     assert payload['seed'] == str(snapshot.seed)
                     assert payload['formation_names'][str(report.army_id)] == report.snapshot['army_name']
+                    assert payload['formation_kinds'][str(report.army_id)] == report.snapshot['army_kind']
+                    assert set(payload['formation_kinds']) == set(payload['formation_names'])
                     assert payload['effects']['damage_dealt_milli'] == effects[report.army_id]['damage_dealt_milli']
                     assert payload['effects']['population_after'] == effects[report.army_id]['population_after']
                     assert len(payload['round_details']) == len(result.rounds)

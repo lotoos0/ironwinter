@@ -119,6 +119,7 @@ class CoalitionBattleDetail(BattleSummary):
     defender_recon: int
     profiles: dict[str, CombatProfile]
     formation_names: dict[str, str]
+    formation_kinds: dict[str, Literal['garrison', 'field']] = Field(default_factory=dict)
     round_details: list[CoalitionRound]
     effects: CoalitionEffects
 

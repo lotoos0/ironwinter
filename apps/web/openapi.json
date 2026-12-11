@@ -7681,6 +7681,17 @@
             "type": "object",
             "title": "Formation Names"
           },
+          "formation_kinds": {
+            "additionalProperties": {
+              "type": "string",
+              "enum": [
+                "garrison",
+                "field"
+              ]
+            },
+            "type": "object",
+            "title": "Formation Kinds"
+          },
           "round_details": {
             "items": {
               "$ref": "#/components/schemas/CoalitionRound"
