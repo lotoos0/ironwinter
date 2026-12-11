@@ -47,6 +47,12 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 }
 
 export const api = {
+  reinforcementPermissions: (world: string, direction: 'incoming' | 'outgoing', offset: number) =>
+    request<components['schemas']['PermissionView'][]>(`/worlds/${world}/reinforcements/permissions?direction=${direction}&offset=${offset}&limit=25`),
+  reinforcements: (world: string, direction: 'incoming' | 'outgoing', offset: number) =>
+    request<components['schemas']['DeploymentView'][]>(`/worlds/${world}/reinforcements?direction=${direction}&offset=${offset}&limit=25`),
+  reinforcementQuote: (world: string, army: string, recipient: string, permission: string, seconds: number) =>
+    request<components['schemas']['ReinforcementQuote']>(`/worlds/${world}/missions/reinforcement-quote?army_id=${army}&recipient_city_id=${recipient}&expected_permission_id=${permission}&station_seconds=${seconds}`),
   formations: (world: string, offset: number, x?: number, y?: number) => request<components['schemas']['FormationSight']>(
     `/worlds/${world}/formations?width=32&height=32&offset=${offset}&limit=25${x == null || y == null ? '' : `&x=${Math.max(0, Math.min(224, x - 16))}&y=${Math.max(0, Math.min(224, y - 16))}`}`),
   interceptionQuote: (world: string, army: string, target: string, x: number, y: number, seconds: number) =>

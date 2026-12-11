@@ -7,6 +7,7 @@ import { duration, ErrorNotice, gameDate, Pagination } from './common';
 import type { GameCommand } from './useCommand';
 import { CityAttacks } from './CityAttacks';
 import { Interceptions } from './Interceptions';
+import { Reinforcements } from './Reinforcements';
 
 type PoliticalCommand = components['schemas']['RelationCommand'];
 type Peaceful = NonNullable<PoliticalCommand['relation']>;
@@ -118,5 +119,7 @@ export function Diplomacy({ city, identity, command, stale, refreshing, onReport
     {city.interception_available && <Interceptions city={city} identity={identity} command={command}
       blocked={stale || refreshing || protection.isError || protection.isFetching || !protection.data?.available}
       onReport={onReport}/>}
+    {city.reinforcement_available && <Reinforcements key={`${identity.email}:${wid}`} city={city} identity={identity}
+      command={command} blocked={stale || refreshing || city.catching_up}/>}
   </section>;
 }

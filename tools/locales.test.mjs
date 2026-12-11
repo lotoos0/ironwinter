@@ -16,7 +16,7 @@ test('stationary patrol and field encounter map outcomes resolve in both languag
   }
 });
 
-for (const component of ['CityAttacks', 'Captivity', 'Interceptions']) test(`${component} controls resolve every literal translation in both languages`, () => {
+for (const component of ['CityAttacks', 'Captivity', 'Interceptions', 'Reinforcements', 'ReinforcementDispatch']) test(`${component} controls resolve every literal translation in both languages`, () => {
   const source = readFileSync(new URL(`../apps/web/src/game/${component}.tsx`, import.meta.url), 'utf8');
   const keys = [...source.matchAll(/\bt\(['"]([^'"]+)['"]/g)].map(match => match[1]);
   assert.ok(keys.length > 0);
