@@ -52,7 +52,10 @@ def recipient(db: Session, world: World, city: City, identifier: UUID) -> Missio
     if target.status == 'completed' or target.kind == 'field_supply' or target.recall_requested_us is not None:
         raise HTTPException(409, 'field_supply_recipient_unavailable')
     if target.kind == 'reinforce':
-        raise HTTPException(409, 'reinforcement_supply_not_active')
+        from app.diplomacy.reinforcements import owned, waiting
+        owned(db, world, world_catalog(db, world), target)
+        if waiting(target, decode(target)):
+            raise HTTPException(409, 'reinforcement_supply_not_active')
     return target
 
 
@@ -67,6 +70,10 @@ def arrivals(target: Mission, catalog: Catalog) -> list[Arrival]:
     at_us, previous = target.due_us, target.settled_us
     result = []
     end = plan.turn_index+1 if target.kind == 'intercept' and not target.return_plan else len(plan.points)-1
+    if target.kind == 'reinforce' and not target.return_plan:
+        # Arrival starts a stationary window, not the serialized nominal return
+        # leg. Stationary handovers require their own frozen-window binding.
+        end = plan.turn_index
     for step in range(target.step+1, min(end, target.step+1+catalog.field_supply.maximum_rendezvous_steps)):
         carried = consume_carried(stock, carried, at_us-previous)
         result.append(Arrival(step, plan.points[step], at_us))
