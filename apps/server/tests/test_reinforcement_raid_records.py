@@ -43,16 +43,21 @@ from tests.test_reinforcement_dispatch import scenario
 from tests.test_reinforcement_runtime import send
 
 
-def departed(operator, host, provider, *, commanded=False, camp_count=2, camp_unit='frost_riflemen'):
-    if commanded:
-        wid, _, actor, body = scenario(operator, host, provider)
-        candidate = min(listing(provider, wid)['candidates'], key=lambda c: c['credits_milli'])
-        hired = acquire(provider, wid, candidate['id'])
-        assert hired.status_code == 200, hired.text
-        assigned = command(provider, f'/{wid}/commanders/change', {'commander_id': candidate['id'],
-            'action': 'assign', 'role': 'army', 'target_id': str(body.army_id)})
-        assert assigned.status_code == 200, assigned.text
+def departed(operator, host, provider, *, commanded=False, camp_count=2, camp_unit='frost_riflemen', extra_army=False):
+    if commanded or extra_army:
+        wid, cid, actor, body = scenario(operator, host, provider, maximum_orders=2 if extra_army else 1)
+        if commanded:
+            candidate = min(listing(provider, wid)['candidates'], key=lambda c: c['credits_milli'])
+            hired = acquire(provider, wid, candidate['id'])
+            assert hired.status_code == 200, hired.text
+            assigned = command(provider, f'/{wid}/commanders/change', {'commander_id': candidate['id'],
+                'action': 'assign', 'role': 'army', 'target_id': str(body.army_id)})
+            assert assigned.status_code == 200, assigned.text
         mid = UUID(send(wid, actor, body, uuid4()).result['mission_id'])
+        if extra_army:
+            from tests.test_reinforcement_economy import add_force
+            second = add_force(wid, cid, provider)
+            send(wid, actor, body.model_copy(update={'army_id': second}), uuid4())
         with sessions() as db:
             from app.exploration.mission_queue import decode
             from app.exploration.missions import Mission
@@ -61,11 +66,16 @@ def departed(operator, host, provider, *, commanded=False, camp_count=2, camp_un
             arrival = mission.started_us+sum(plan.durations_us[:plan.turn_index])
     else:
         wid, _, actor, body, _, _, mid, _, arrival = launched(operator, host, provider)
+    rid, boundary = depart_raid(wid, body.recipient_city_id, arrival, camp_count=camp_count, camp_unit=camp_unit)
+    return wid, actor, body, mid, rid, boundary
+
+
+def depart_raid(wid, recipient_id, arrival, *, camp_count=2, camp_unit='frost_riflemen'):
     at(wid, arrival)
     departure = arrival+123000000
     with sessions.begin() as db:
         db.scalar(select(World).where(World.id == wid).with_for_update())
-        recipient = db.get(City, body.recipient_city_id)
+        recipient = db.get(City, recipient_id)
         position = db.get(CityPosition, (wid, recipient.id))
         camp = db.scalar(select(Camp).where(Camp.world_id == wid, Camp.kind == 'raider_camp'))
         occupied = {(p.x, p.y) for p in db.scalars(select(Camp).where(Camp.world_id == wid, Camp.id != camp.id))}
@@ -88,14 +98,14 @@ def departed(operator, host, provider, *, commanded=False, camp_count=2, camp_un
         assert sum(s['count'] for s in raid.units) == camp_count//2
         assert sum(s['count'] for s in db.get(Camp, camp_id).units) == camp_count-camp_count//2
         boundary = raid.due_us
-    return wid, actor, body, mid, rid, boundary
+    return rid, boundary
 
 
 def frame(db, wid, body, rid, boundary):
     world, catalog, recipient = drain(db, wid, body.recipient_city_id, boundary)
     raid = db.get(Raid, rid)
-    # Enter the real arrival callback boundary without calling the still-guarded
-    # fight. All FX/history and this boundary advance are rolled back together.
+    # Enter the real arrival boundary for isolated recording-component checks,
+    # without the full callback/aftermath. All FX/history/time roll back together.
     raid.changed_us = boundary
     contexts = prepare_defenders(db, world, recipient, catalog, boundary)
     host_army = garrison(db, recipient)

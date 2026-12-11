@@ -338,3 +338,32 @@ formations), tested status regression and placed recon once per side. These
 checks supersede earlier pending basic NPC/report browser notes only. They do
 not authorize reinforcement selection, normal paid progression acceptance,
 player PvP/custody/courier integration, escort, main rollout or full M6/M7/1.0.
+
+## Multiple native defenders and damage-induced withdrawal
+
+Actual source0045 NPC worker scenarios now verify two separately dispatched
+armies of one provider and three armies from two providers of different factions.
+Every army has its own real accepted order/window, formation, private report,
+casualty ledger and notification. The same provider city's population decreases
+by the exact sum of its armies' losses; sequential before/after report evidence
+is not charged to the host or another provider. One shared round history remains
+single-copy. Each player can read all of its own reports and receives404 for the
+other provider/host reports. Heavy casualties close the actual missions/windows,
+and the NPC force physically returns through normal native events.
+
+A separate real paid-commander scenario starts the provider just ABOVE the
+retreat threshold. Actual simultaneous combat damage then reduces its morale
+below that threshold with wounded troops still alive, while the host's distinct
+formation stays active and wins. The withdrawing support's own commander is
+wounded, its station closes retreated, and actual physical return completes
+without a forged recall request or host/provider recovery. This closes the
+initially-low-morale-only native withdrawal gap recorded above. Initial troop
+forces, remembered contact, source catalog, second-provider spawn position,
+initial morale and camp warning/paused clock remain explicit test boundaries.
+No normal paid recruitment/building/camp/grace or new public mode is claimed.
+
+Broader fortified/partial/draw/exact-capacity and physical-mode cases remain,
+along with legal player PvP opposing admission/custody, phase-aware couriers,
+complete public controls and ordinary paid/source/operator acceptance. These
+additional native proofs do not select a reinforcement catalog, alter retained
+worlds or complete reinforcement/M6/M7/1.0.
