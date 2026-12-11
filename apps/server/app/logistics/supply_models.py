@@ -6,6 +6,7 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base
+from app.diplomacy import reinforcement_models  # noqa: F401
 
 
 class SupplyDelivery(Base):
@@ -19,10 +20,19 @@ class SupplyDelivery(Base):
         ForeignKeyConstraint(['world_id', 'recipient_id', 'patrol_arrived_us', 'patrol_expires_us'],
             ['interception_patrols.world_id', 'interception_patrols.mission_id',
              'interception_patrols.arrived_us', 'interception_patrols.expires_us'], name='fk_supply_patrol_window'),
-        CheckConstraint("(recipient_phase='moving' AND patrol_arrived_us IS NULL AND patrol_expires_us IS NULL) OR "
+        ForeignKeyConstraint(['world_id', 'recipient_id', 'reinforcement_arrived_us', 'reinforcement_expires_us'],
+            ['reinforcement_stations.world_id', 'reinforcement_stations.mission_id',
+             'reinforcement_stations.arrived_us', 'reinforcement_stations.expires_us'], name='fk_supply_reinforcement_window'),
+        CheckConstraint("((recipient_phase='moving' AND patrol_arrived_us IS NULL AND patrol_expires_us IS NULL) OR "
             "(recipient_phase='patrol' AND recipient_kind='intercept' AND patrol_arrived_us IS NOT NULL "
             'AND patrol_expires_us IS NOT NULL AND 0<=patrol_arrived_us '
-            'AND patrol_arrived_us<=meeting_us AND meeting_us<patrol_expires_us)', name='supply_recipient_phase'),
+            'AND patrol_arrived_us<=meeting_us AND meeting_us<patrol_expires_us)) '
+            'AND reinforcement_arrived_us IS NULL AND reinforcement_expires_us IS NULL OR '
+            "(recipient_phase='reinforcement' AND recipient_kind='reinforce' "
+            'AND patrol_arrived_us IS NULL AND patrol_expires_us IS NULL '
+            'AND reinforcement_arrived_us IS NOT NULL AND reinforcement_expires_us IS NOT NULL '
+            'AND 0<=reinforcement_arrived_us AND reinforcement_arrived_us<=meeting_us '
+            'AND meeting_us<reinforcement_expires_us)', name='supply_recipient_phase'),
         ForeignKeyConstraint(['world_id', 'permission_id', 'recipient_id', 'city_id'],
             ['supply_permits.world_id', 'supply_permits.id', 'supply_permits.recipient_id', 'supply_permits.beneficiary_city_id'],
             name='fk_supply_permission_target'),
@@ -53,6 +63,8 @@ class SupplyDelivery(Base):
     recipient_phase: Mapped[str] = mapped_column(String(16), default='moving', server_default='moving')
     patrol_arrived_us: Mapped[int | None] = mapped_column(BigInteger)
     patrol_expires_us: Mapped[int | None] = mapped_column(BigInteger)
+    reinforcement_arrived_us: Mapped[int | None] = mapped_column(BigInteger)
+    reinforcement_expires_us: Mapped[int | None] = mapped_column(BigInteger)
     recipient_step: Mapped[int]
     recipient_plan_hash: Mapped[str] = mapped_column(String(64))
     x: Mapped[int]

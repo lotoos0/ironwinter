@@ -39,7 +39,8 @@ class MissionQuote(BaseModel):
 
 
 class FieldSupplyView(BaseModel):
-    recipient_phase: Literal['moving', 'patrol'] = 'moving'
+    recipient_phase: Literal['moving', 'patrol', 'reinforcement'] = 'moving'
+    reinforcement_expires_us: int | None = None
     patrol_expires_us: int | None = None
     recipient_id: UUID
     recipient_step: int

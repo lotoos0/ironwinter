@@ -58,9 +58,10 @@ export function FieldSupply({ city, identity, target, command, stale, refreshing
     {enabled && quote.isPending && <p role="status">{t('waiting')}</p>}
     {enabled && <ErrorNotice error={quote.error} retry={() => void quote.refetch()}/>}
     {enabled && goods && quote.data && <>
-      <p>{t(quote.data.recipient_phase === 'patrol' ? 'interceptionUI.supplyMeeting' : 'fieldSupplyUI.meeting', { x: quote.data.target.x, y: quote.data.target.y, stage: quote.data.recipient_step,
+      <p>{t(quote.data.recipient_phase === 'reinforcement' ? 'fieldSupplyUI.stationMeeting' : quote.data.recipient_phase === 'patrol' ? 'interceptionUI.supplyMeeting' : 'fieldSupplyUI.meeting', { x: quote.data.target.x, y: quote.data.target.y, stage: quote.data.recipient_step,
         time: gameDate(quote.data.meeting_us, i18n.language) })}</p>
       {quote.data.patrol_expires_us != null && <p>{t('interceptionUI.expires', { time: gameDate(quote.data.patrol_expires_us, i18n.language) })}</p>}
+      {quote.data.reinforcement_expires_us != null && <p>{t('fieldSupplyUI.stationExpires', { time: gameDate(quote.data.reinforcement_expires_us, i18n.language) })}</p>}
       <p>{t('fieldSupplyUI.travel', { outward: duration(quote.data.outward_us / city.clock.speed),
         total: duration(quote.data.duration_us / city.clock.speed) })}</p>
       <p>{t('fieldSupplyUI.capacity', { loaded: format(goods.food + goods.fuel + Object.values(quote.data.cost).reduce((a, b) => a + b, 0)),
@@ -87,8 +88,9 @@ export function SupplyReceipt({ mission, city }: { mission: Mission; city: City 
   const format = (amount: number) => new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 3 }).format(amount / city.quantity_scale);
   return <section className="field-supply-receipt" aria-label={t('fieldSupplyUI.receipt')}>
     <h4>{t('fieldSupplyUI.receipt')}</h4><p>{t(`fieldSupplyOutcomes.${receipt.outcome}`)}</p>
-    <p>{t(receipt.recipient_phase === 'patrol' ? 'interceptionUI.supplyMeeting' : 'fieldSupplyUI.meeting', { x: receipt.target.x, y: receipt.target.y, stage: receipt.recipient_step,
+    <p>{t(receipt.recipient_phase === 'reinforcement' ? 'fieldSupplyUI.stationMeeting' : receipt.recipient_phase === 'patrol' ? 'interceptionUI.supplyMeeting' : 'fieldSupplyUI.meeting', { x: receipt.target.x, y: receipt.target.y, stage: receipt.recipient_step,
       time: gameDate(receipt.meeting_us, i18n.language) })}</p>
+    {receipt.reinforcement_expires_us != null && <p>{t('fieldSupplyUI.stationExpires', { time: gameDate(receipt.reinforcement_expires_us, i18n.language) })}</p>}
     <h4>{t('fieldSupplyUI.loaded')}</h4><ul>{Object.entries(receipt.goods_milli).filter(([, amount]) => amount > 0)
       .map(([r, amount]) => <li key={r}>{t(`resourcesNames.${r}`)}: {format(amount)}</li>)}</ul>
     <h4>{t('fieldSupplyUI.accepted')}</h4>

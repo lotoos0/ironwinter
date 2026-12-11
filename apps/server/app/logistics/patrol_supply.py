@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from app.combat.engine import Stack
 from app.content import Catalog
 from app.diplomacy.patrol_models import InterceptionPatrol
+from app.diplomacy.reinforcement_models import ReinforcementStation
 from app.exploration.mission_queue import dispatch_plan
 from app.exploration.missions import Mission
 from app.exploration.travel import plan_return
@@ -39,7 +40,7 @@ def next_wake(db: Session, world: World, target: Mission, patrol: InterceptionPa
 
 
 def remaining_us(db: Session, world: World, catalog: Catalog, target: Mission,
-                 patrol: InterceptionPatrol, at: int, *, slow: bool) -> int:
+                 patrol: InterceptionPatrol | ReinforcementStation, at: int, *, slow: bool) -> int:
     """Current hold plus nominal actual-expiry return, not a fictional next tile.
 
     Later combat/track damage can still require real delays and more provisions,

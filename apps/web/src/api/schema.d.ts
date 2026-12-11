@@ -2752,7 +2752,9 @@ export interface components {
              * @default moving
              * @enum {string}
              */
-            recipient_phase: "moving" | "patrol";
+            recipient_phase: "moving" | "patrol" | "reinforcement";
+            /** Reinforcement Expires Us */
+            reinforcement_expires_us?: number | null;
             /** Patrol Expires Us */
             patrol_expires_us?: number | null;
             /**
@@ -4472,7 +4474,9 @@ export interface components {
              * @default moving
              * @enum {string}
              */
-            recipient_phase: "moving" | "patrol";
+            recipient_phase: "moving" | "patrol" | "reinforcement";
+            /** Reinforcement Expires Us */
+            reinforcement_expires_us?: number | null;
             /** Patrol Expires Us */
             patrol_expires_us?: number | null;
             /**

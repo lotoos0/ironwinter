@@ -87,7 +87,8 @@ def on_step(db: Session, world: World, city: City, catalog: Catalog, mission: Mi
         return_home(db, world, catalog, mission, plan, stock, 'expired')
         return False
     mission.status = 'outbound'
-    mission.due_us = min(station.expires_us, mission.settled_us+HOUR_US)
+    from app.logistics.reinforcement_supply import next_wake
+    mission.due_us = next_wake(db, world, mission, station)
     return True
 
 
@@ -120,7 +121,8 @@ def settle_wait(db: Session, world: World, city: City, catalog: Catalog, mission
             # A battle boundary consumes elapsed stock but cannot postpone the
             # already scheduled hourly hunger/wait callback or frozen expiry.
             if not defending:
-                mission.due_us = min(station.expires_us, at+HOUR_US)
+                from app.logistics.reinforcement_supply import next_wake
+                mission.due_us = next_wake(db, world, mission, station)
     else:
         from app.exploration.mission_queue import destroy
         army = db.get(Army, mission.army_id)

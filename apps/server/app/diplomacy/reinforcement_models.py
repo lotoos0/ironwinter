@@ -69,6 +69,7 @@ class ReinforcementOrder(Base):
 class ReinforcementStation(Base):
     __tablename__ = 'reinforcement_stations'
     __table_args__ = (
+        UniqueConstraint('world_id', 'mission_id', 'arrived_us', 'expires_us', name='uq_reinforcement_supply_window'),
         ForeignKeyConstraint(['world_id', 'mission_id'], ['reinforcement_orders.world_id', 'reinforcement_orders.mission_id']),
         CheckConstraint('(arrived_us IS NULL AND expires_us IS NULL) OR '
             '(arrived_us IS NOT NULL AND expires_us IS NOT NULL AND arrived_us>=0 AND expires_us>=arrived_us)',

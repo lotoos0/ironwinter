@@ -56,7 +56,7 @@ def test_http_supply_is_scoped_authenticated_idempotent_and_exposes_only_own_rec
         assert own['field_supply']['outcome'] == 'delivered'
         assert own['field_supply']['accepted_milli']['food'] > 0
         assert set(own['field_supply']) == {'recipient_id', 'recipient_step', 'target', 'meeting_us',
-            'goods_milli', 'accepted_milli', 'outcome', 'settled_us', 'recipient_phase', 'patrol_expires_us'}
+            'goods_milli', 'accepted_milli', 'outcome', 'settled_us', 'recipient_phase', 'patrol_expires_us', 'reinforcement_expires_us'}
         with sessions() as db:
             assert db.scalar(select(func.count()).select_from(SupplyDelivery).where(SupplyDelivery.world_id == wid)) == 1
 

@@ -8829,10 +8829,22 @@
             "type": "string",
             "enum": [
               "moving",
-              "patrol"
+              "patrol",
+              "reinforcement"
             ],
             "title": "Recipient Phase",
             "default": "moving"
+          },
+          "reinforcement_expires_us": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reinforcement Expires Us"
           },
           "patrol_expires_us": {
             "anyOf": [
@@ -13150,10 +13162,22 @@
             "type": "string",
             "enum": [
               "moving",
-              "patrol"
+              "patrol",
+              "reinforcement"
             ],
             "title": "Recipient Phase",
             "default": "moving"
+          },
+          "reinforcement_expires_us": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reinforcement Expires Us"
           },
           "patrol_expires_us": {
             "anyOf": [

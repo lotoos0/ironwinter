@@ -27,6 +27,7 @@ from app.logistics.supply import Arrival, Rendezvous, rendezvous, validate_goods
 from app.logistics.supply_models import SupplyDelivery
 from app.logistics.supply_schemas import DispatchSupply, SupplyQuote
 from app.logistics.patrol_supply import active_window, next_wake
+from app.logistics import reinforcement_supply
 from app.market.persistence import debit
 from app.military.service import own_army, prepare
 from app.simulation.clock import game_time
@@ -37,7 +38,9 @@ from app.worlds.service import clock_view, member, world_catalog
 
 def view(row: SupplyDelivery) -> FieldSupplyView:
     return FieldSupplyView(recipient_id=row.recipient_id, recipient_step=row.recipient_step,
-        recipient_phase='patrol' if row.recipient_phase == 'patrol' else 'moving', patrol_expires_us=row.patrol_expires_us,
+        recipient_phase='reinforcement' if row.recipient_phase == 'reinforcement' else
+            'patrol' if row.recipient_phase == 'patrol' else 'moving', patrol_expires_us=row.patrol_expires_us,
+        reinforcement_expires_us=row.reinforcement_expires_us,
         target=Position(x=row.x, y=row.y), meeting_us=row.meeting_us, goods_milli=row.goods,
         accepted_milli=row.accepted, outcome=row.outcome, settled_us=row.settled_us)
 
@@ -52,10 +55,8 @@ def recipient(db: Session, world: World, city: City, identifier: UUID) -> Missio
     if target.status == 'completed' or target.kind == 'field_supply' or target.recall_requested_us is not None:
         raise HTTPException(409, 'field_supply_recipient_unavailable')
     if target.kind == 'reinforce':
-        from app.diplomacy.reinforcements import owned, waiting
+        from app.diplomacy.reinforcements import owned
         owned(db, world, world_catalog(db, world), target)
-        if waiting(target, decode(target)):
-            raise HTTPException(409, 'reinforcement_supply_not_active')
     return target
 
 
@@ -98,7 +99,9 @@ def planned(db: Session, world: World, city: City, catalog: Catalog, body: Dispa
         raise RuntimeError('Supply city has no physical position')
     candidates = [a for a in arrivals(target, catalog) if a.point != (home.x, home.y)]
     patrol = active_window(db, world, catalog, target)
-    if patrol is not None:
+    station = reinforcement_supply.active_window(db, world, catalog, target)
+    stationary = patrol if patrol is not None else station
+    if stationary is not None:
         from app.logistics.supply import Arrival
         point = decode(target).points[target.step]
         if point == (home.x, home.y):
@@ -106,7 +109,7 @@ def planned(db: Session, world: World, city: City, catalog: Catalog, body: Dispa
         natural = quoted_plan(db, world, city, catalog, DispatchScout(army_id=body.army_id, x=point[0], y=point[1]), now_us)
         meeting_us = now_us+sum(natural.durations_us[:natural.turn_index])
         candidates = [Arrival(target.step, point, meeting_us)] if (
-            patrol.expires_us is not None and meeting_us < patrol.expires_us) else []
+            stationary.expires_us is not None and meeting_us < stationary.expires_us) else []
 
     def planner(point: tuple[int, int], at_us: int, maximum_wait_us: int) -> TravelPlan:
         try:
@@ -131,8 +134,10 @@ def quote(db: Session, world: World, owner: UUID, body: DispatchSupply) -> Suppl
     target, meeting = planned(db, world, city, catalog, body, game_time(world_clock(db, world), datetime.now(UTC)))
     plan, arrival = meeting.courier, meeting.recipient
     patrol = active_window(db, world, catalog, target)
+    station = reinforcement_supply.active_window(db, world, catalog, target)
     return SupplyQuote(army_id=body.army_id, recipient_id=target.id, recipient_step=arrival.step,
-        recipient_phase='patrol' if patrol is not None else 'moving',
+        recipient_phase='reinforcement' if station is not None else 'patrol' if patrol is not None else 'moving',
+        reinforcement_expires_us=station.expires_us if station is not None else None,
         patrol_expires_us=patrol.expires_us if patrol is not None else None,
         meeting_us=arrival.at_us, goods_milli={str(r): v for r, v in body.goods.items()}, target=Position(x=arrival.point[0], y=arrival.point[1]),
         duration_us=plan.duration_us, outward_us=sum(plan.durations_us[:plan.turn_index]), cost=plan.costs,
@@ -167,16 +172,23 @@ def dispatch(db: Session, world: World, owner: UUID, key: UUID, body: DispatchSu
     mission.operation = stamp(db, world, city, catalog, plan, mission.plan_hash, started)
     db.add(mission)
     db.flush()
+    station = reinforcement_supply.active_window(db, world, catalog, target)
+    patrol = active_window(db, world, catalog, target)
     db.add(SupplyDelivery(mission_id=identifier, world_id=world.id, catalog_id=world.catalog_id,
         city_id=city.id, account_id=owner, recipient_id=target.id, recipient_city_id=target.city_id,
         permission_id=(permit.id if (permit := supply_permissions.grant(db, world, target, city)) else None),
         recipient_account_id=target.account_id, recipient_kind=target.kind, recipient_step=arrival.step,
-        recipient_phase='patrol' if (patrol := active_window(db, world, catalog, target)) is not None else 'moving',
+        recipient_phase='reinforcement' if station is not None else
+            'patrol' if patrol is not None else 'moving',
+        reinforcement_arrived_us=station.arrived_us if station else None,
+        reinforcement_expires_us=station.expires_us if station else None,
         patrol_arrived_us=patrol.arrived_us if patrol else None, patrol_expires_us=patrol.expires_us if patrol else None,
         recipient_plan_hash=target.return_plan_hash or target.plan_hash, x=arrival.point[0], y=arrival.point[1],
         meeting_us=arrival.at_us, goods=dict(body.goods), accepted={}, outcome='pending'))
     db.flush()
-    if patrol is not None:
+    if station is not None:
+        target.due_us = reinforcement_supply.next_wake(db, world, target, station)
+    elif patrol is not None:
         target.due_us = next_wake(db, world, target, patrol)
     replan_city(db, world, city, catalog)
     clock.revision += 1
