@@ -2,6 +2,7 @@
 from typing import Any
 from uuid import UUID, uuid5
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.cities.models import City
@@ -9,13 +10,17 @@ from app.combat.engine import BattleResult
 from app.combat.models import Battle
 from app.combat.service import decoded
 from app.combat.snapshot import Snapshot
+from app.combat.coalition import CoalitionResult
+from app.combat.coalition_snapshot import CoalitionSnapshot
 from app.commanders import engine, persistence
 from app.commanders.capture import eligible, terms
+from app.commanders.coalition_capture import CoalitionCapture, eligible as coalition_eligible
 from app.commanders.custody_models import CommanderCapture
 from app.commanders.models import Commander, CommanderReward
 from app.content import Catalog, catalog_id
 from app.diplomacy.attack_models import CityAttack
 from app.diplomacy.interception_battles import InterceptionBattle
+from app.military.models import Army, UnitStack
 from app.worlds.models import World, WorldClock
 
 
@@ -32,9 +37,58 @@ def prepare(db: Session, world: World, city: City, catalog: Catalog, battle_id: 
     evidence = eligible(snapshot, result, kind='pvp')
     if evidence is None:
         return
-    if catalog_id(catalog) != world.catalog_id or snapshot.catalog_id != world.catalog_id or city.world_id != world.id:
+    _prepare_commander(db, world, city, catalog, battle_id, snapshot.catalog_id, game_us, effects, reward_source)
+
+
+def prepare_formation(db: Session, world: World, city: City, catalog: Catalog, battle_id: UUID,
+                      snapshot: CoalitionSnapshot, result: CoalitionResult, army_id: UUID,
+                      game_us: int, effects: dict[str, Any], *, reward_source: str = 'pvp_city') -> CoalitionCapture | None:
+    """Prepare real owned v2 commander state before native PvP report recording.
+
+    No synthetic v1 frame or receipt. The owning authorized native resolver MUST
+    bind the losing/captor reports and custody evidence in the same transaction;
+    this is not a public command and cannot replace that missing provenance.
+    """
+    if catalog.commander_capture is None or 'commander' not in effects:
+        return None
+    if catalog.reinforcement is None:
+        raise ValueError('Coalition custody requires reinforcement rules')
+    if (catalog.military is None or snapshot.military.units != catalog.military.units
+            or snapshot.military.combat != catalog.military.combat):
+        raise ValueError('Coalition custody changed frozen troop/combat definitions')
+    candidate = coalition_eligible(snapshot, result, army_id, kind='pvp')
+    if candidate is None:
+        return None
+    outcomes = {f.initial.army_id: f for f in (*result.attackers, *result.defenders)}
+    own = outcomes[army_id]
+    if (own.initial.city_id, own.initial.account_id) != (city.id, city.account_id):
+        raise ValueError('Coalition custody requires the actual losing city')
+    if effects['commander']['attack_permille'] != own.initial.side.commander_attack_permille:
+        raise ValueError('Coalition custody changed the assigned commander factor')
+    for identifier in (army_id, candidate.captor_army_id):
+        formation = outcomes[identifier]
+        army = db.get(Army, identifier)
+        native_city = db.get(City, formation.initial.city_id)
+        if (army is None or native_city is None or native_city.world_id != world.id
+                or native_city.account_id != formation.initial.account_id
+                or (army.world_id, army.city_id, army.account_id) != (
+                    world.id, formation.initial.city_id, formation.initial.account_id)):
+            raise ValueError('Coalition custody lost an actual native army owner')
+        native = {s.unit: (s.count, s.wound_milli) for s in db.scalars(select(UnitStack).where(
+            UnitStack.world_id == world.id, UnitStack.army_id == identifier, UnitStack.count > 0))}
+        expected = {s.unit: (s.count, s.wound_milli) for s in formation.survivors
+            if s.unit in snapshot.military.units and s.count > 0}
+        if native != expected:
+            raise ValueError('Coalition custody requires already applied native survivors')
+    _prepare_commander(db, world, city, catalog, battle_id, snapshot.catalog_id, game_us, effects, reward_source)
+    return candidate
+
+
+def _prepare_commander(db: Session, world: World, city: City, catalog: Catalog, battle_id: UUID,
+                      snapshot_catalog: str, game_us: int, effects: dict[str, Any], reward_source: str) -> None:
+    if catalog_id(catalog) != world.catalog_id or snapshot_catalog != world.catalog_id or city.world_id != world.id:
         raise ValueError('Capture requires the actual immutable world catalog')
-    assert catalog.commanders is not None
+    assert catalog.commanders is not None and catalog.commander_capture is not None
     effect = effects['commander']
     row = persistence.own(db, world, city, UUID(effect['id']))
     reward = db.get(CommanderReward, (world.id, row.id, battle_id))

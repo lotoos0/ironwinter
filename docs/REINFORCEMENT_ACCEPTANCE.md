@@ -367,3 +367,38 @@ along with legal player PvP opposing admission/custody, phase-aware couriers,
 complete public controls and ordinary paid/source/operator acceptance. These
 additional native proofs do not select a reinforcement catalog, alter retained
 worlds or complete reinforcement/M6/M7/1.0.
+
+## Coalition PvP capture qualification and owned preparation (internal prerequisite)
+
+Source0045 now has separate coalition_capture eligibility, without projecting a
+v2 encounter into a fabricated v1 Snapshot. A losing army must have had actual
+player troops and lost every one; surviving withdrawals, team wins/draws and
+NPC/development/PvE encounters cannot qualify. Each army's evidence uses only
+its own initial troop count/HP/manpower. A custodian must be an opposing winning
+formation with actual surviving player troops; structures or destroyed armies
+cannot take custody. Provisional multi-winner attribution chooses greatest
+actual capped damage contribution, then stable army UUID for equal credit.
+No capture/reward is duplicated among allies. Native recording must verify the
+calculated result; policy consistency alone is not legal encounter provenance.
+
+custody.prepare_formation validates the actual losing city, frozen world troop/
+combat definitions, commander factor, both native army/city/account owners and
+already applied surviving native unit rows before using the shared existing
+owned reward/commander mutation. Actual owned PvP reward source/effect/time,
+wounded/detached commander, catalog, level/fixed-speed deadline and ransom terms
+retain the existing rules. The retained v1 path uses the same mutation helper;
+its capture/report formats and eligibility stay unchanged.
+
+A component transaction uses an actually paid recruited/assigned commander,
+real own rows and actual calculated v2 casualties/reward effects, checks forged
+owner/stale survivors/wrong source/changed catalog rejection, prepares captured
+condition and matching reward/terms, then rolls back all component changes and
+completes ordinary physical journeys. It is not a native admitted coalition PvP
+battle or a committed custody receipt. Existing city/field guards remain.
+
+Next add actual authorized native coalition PvP encounter/participant/round and
+capture provenance, all owning battle reports, physical aftermath, recovery,
+notifications and private HTTP/UI consumers under the SAME world transaction.
+Do not call/commit preparation without that complete binding. No selectable
+reinforcement source, schema/content/default/main rollout or full M6/M7/1.0
+acceptance is implied by these prerequisite components.
