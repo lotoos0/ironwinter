@@ -3,6 +3,16 @@
 Escort remains required for multiplayer 1.0. No player action, source activation
 or completed escort gameplay is claimed by this prerequisite.
 
+Source0048 native consent checkpoint (2026-12-11): actual immutable PostgreSQL
+owner/provider/convoy-kind/catalog identity, native source/revision/active quota
+guards, reusable grant/no-op/revoke/current application services and bounded
+participant-only recorded-fact reads now exist. No HTTP/UI/accepted escort order,
+paid approach/follow/return or multi-owner field battle is enabled. Real carrier
+transactions, legacy/native forgery/current-rights/concurrent quota and retained
+permission regressions pass51shared+5final; retained/empty0048 upgrades/checks
+pass. Explicit source/force/rail/spawn/contact/clock fixtures, not ordinary paid
+escort progression. See final PROGRESS for exact commands/results.
+
 ## Consent and physical identity
 
 The convoy owner authorizes a specific provider for its exact convoy mission.
