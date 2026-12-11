@@ -5416,6 +5416,457 @@
         }
       }
     },
+    "/api/v1/worlds/{world_id}/reinforcements": {
+      "get": {
+        "tags": [
+          "reinforcement"
+        ],
+        "summary": "Deployments",
+        "operationId": "deployments_api_v1_worlds__world_id__reinforcements_get",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "incoming",
+                "outgoing"
+              ],
+              "type": "string",
+              "default": "outgoing",
+              "title": "Direction"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 25,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DeploymentView"
+                  },
+                  "title": "Response Deployments Api V1 Worlds  World Id  Reinforcements Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/worlds/{world_id}/reinforcements/permissions": {
+      "get": {
+        "tags": [
+          "reinforcement"
+        ],
+        "summary": "Permissions",
+        "operationId": "permissions_api_v1_worlds__world_id__reinforcements_permissions_get",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "incoming",
+                "outgoing"
+              ],
+              "type": "string",
+              "default": "outgoing",
+              "title": "Direction"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 25,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PermissionView"
+                  },
+                  "title": "Response Permissions Api V1 Worlds  World Id  Reinforcements Permissions Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "reinforcement"
+        ],
+        "summary": "Permission",
+        "operationId": "permission_api_v1_worlds__world_id__reinforcements_permissions_post",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetReinforcementPermission"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/worlds/{world_id}/missions/reinforcement-quote": {
+      "get": {
+        "tags": [
+          "reinforcement"
+        ],
+        "summary": "Quote",
+        "operationId": "quote_api_v1_worlds__world_id__missions_reinforcement_quote_get",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "army_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Army Id"
+            }
+          },
+          {
+            "name": "recipient_city_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Recipient City Id"
+            }
+          },
+          {
+            "name": "expected_permission_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Expected Permission Id"
+            }
+          },
+          {
+            "name": "station_seconds",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 86400,
+              "minimum": 0,
+              "title": "Station Seconds"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReinforcementQuote"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/worlds/{world_id}/missions/reinforcement": {
+      "post": {
+        "tags": [
+          "reinforcement"
+        ],
+        "summary": "Dispatch",
+        "operationId": "dispatch_api_v1_worlds__world_id__missions_reinforcement_post",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReinforcementCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/worlds/{world_id}/reinforcements/{mission_id}/dismiss": {
+      "post": {
+        "tags": [
+          "reinforcement"
+        ],
+        "summary": "Dismissal",
+        "operationId": "dismissal_api_v1_worlds__world_id__reinforcements__mission_id__dismiss_post",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "mission_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Mission Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Command"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/health/live": {
       "get": {
         "summary": "Live",
@@ -6994,6 +7445,21 @@
               }
             ]
           },
+          "reinforcement_available": {
+            "type": "boolean",
+            "title": "Reinforcement Available",
+            "default": false
+          },
+          "reinforcement_rules": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReinforcementRules"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "commander_capture_available": {
             "type": "boolean",
             "title": "Commander Capture Available",
@@ -8243,6 +8709,117 @@
           "count"
         ],
         "title": "DemobilizeUnits"
+      },
+      "DeploymentView": {
+        "properties": {
+          "mission_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Mission Id"
+          },
+          "other_city_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Other City Id"
+          },
+          "other_city_name": {
+            "type": "string",
+            "title": "Other City Name"
+          },
+          "issued_us": {
+            "type": "integer",
+            "title": "Issued Us"
+          },
+          "station_seconds": {
+            "type": "integer",
+            "title": "Station Seconds"
+          },
+          "phase": {
+            "type": "string",
+            "enum": [
+              "approach",
+              "station",
+              "returning",
+              "completed"
+            ],
+            "title": "Phase"
+          },
+          "arrived_us": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Arrived Us"
+          },
+          "expires_us": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires Us"
+          },
+          "closed_us": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed Us"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcome"
+          },
+          "dismissal_requested_us": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dismissal Requested Us"
+          },
+          "dismissible": {
+            "type": "boolean",
+            "title": "Dismissible"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mission_id",
+          "other_city_id",
+          "other_city_name",
+          "issued_us",
+          "station_seconds",
+          "phase",
+          "arrived_us",
+          "expires_us",
+          "closed_us",
+          "outcome",
+          "dismissal_requested_us",
+          "dismissible"
+        ],
+        "title": "DeploymentView"
       },
       "DiplomacyRules": {
         "properties": {
@@ -11354,6 +11931,46 @@
         ],
         "title": "PendingView"
       },
+      "PermissionView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "other_city_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Other City Id"
+          },
+          "other_city_name": {
+            "type": "string",
+            "title": "Other City Name"
+          },
+          "allowed": {
+            "type": "boolean",
+            "title": "Allowed"
+          },
+          "issued_us": {
+            "type": "integer",
+            "title": "Issued Us"
+          },
+          "revision": {
+            "type": "integer",
+            "title": "Revision"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "other_city_id",
+          "other_city_name",
+          "allowed",
+          "issued_us",
+          "revision"
+        ],
+        "title": "PermissionView"
+      },
       "PlotView": {
         "properties": {
           "number": {
@@ -12085,6 +12702,174 @@
         ],
         "title": "RecruitOption"
       },
+      "ReinforcementCommand": {
+        "properties": {
+          "expected_revision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Revision"
+          },
+          "army_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Army Id"
+          },
+          "recipient_city_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Recipient City Id"
+          },
+          "expected_permission_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Expected Permission Id"
+          },
+          "station_seconds": {
+            "type": "integer",
+            "maximum": 86400.0,
+            "minimum": 0.0,
+            "title": "Station Seconds"
+          },
+          "confirm_risk": {
+            "type": "boolean",
+            "title": "Confirm Risk"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "army_id",
+          "recipient_city_id",
+          "expected_permission_id",
+          "station_seconds",
+          "confirm_risk"
+        ],
+        "title": "ReinforcementCommand"
+      },
+      "ReinforcementQuote": {
+        "properties": {
+          "army_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Army Id"
+          },
+          "target": {
+            "$ref": "#/components/schemas/Position"
+          },
+          "duration_us": {
+            "type": "integer",
+            "title": "Duration Us"
+          },
+          "outward_us": {
+            "type": "integer",
+            "title": "Outward Us"
+          },
+          "cost": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Cost"
+          },
+          "cargo_milli": {
+            "type": "integer",
+            "title": "Cargo Milli"
+          },
+          "vision": {
+            "type": "integer",
+            "title": "Vision"
+          },
+          "speed": {
+            "type": "integer",
+            "title": "Speed"
+          },
+          "modifiers": {
+            "$ref": "#/components/schemas/TravelModifiers"
+          },
+          "recipient_city_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Recipient City Id"
+          },
+          "recipient_city_name": {
+            "type": "string",
+            "title": "Recipient City Name"
+          },
+          "permission_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Permission Id"
+          },
+          "station_seconds": {
+            "type": "integer",
+            "title": "Station Seconds"
+          },
+          "world_revision": {
+            "type": "integer",
+            "title": "World Revision"
+          }
+        },
+        "type": "object",
+        "required": [
+          "army_id",
+          "target",
+          "duration_us",
+          "outward_us",
+          "cost",
+          "cargo_milli",
+          "vision",
+          "speed",
+          "recipient_city_id",
+          "recipient_city_name",
+          "permission_id",
+          "station_seconds",
+          "world_revision"
+        ],
+        "title": "ReinforcementQuote"
+      },
+      "ReinforcementRules": {
+        "properties": {
+          "algorithm": {
+            "type": "string",
+            "const": "reinforcement-1",
+            "title": "Algorithm"
+          },
+          "maximum_active_grants": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Maximum Active Grants"
+          },
+          "maximum_active_orders": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Maximum Active Orders",
+            "default": 16
+          },
+          "maximum_station_seconds": {
+            "type": "integer",
+            "maximum": 86400.0,
+            "minimum": 0.0,
+            "title": "Maximum Station Seconds",
+            "default": 86400
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "algorithm",
+          "maximum_active_grants"
+        ],
+        "title": "ReinforcementRules"
+      },
       "ReinforcementView": {
         "properties": {
           "phase": {
@@ -12757,6 +13542,38 @@
           "allowed"
         ],
         "title": "SetRailPermission"
+      },
+      "SetReinforcementPermission": {
+        "properties": {
+          "expected_revision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Revision"
+          },
+          "provider_city_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Provider City Id"
+          },
+          "allowed": {
+            "type": "boolean",
+            "title": "Allowed"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "provider_city_id",
+          "allowed"
+        ],
+        "title": "SetReinforcementPermission"
       },
       "SetSupplyPermission": {
         "properties": {

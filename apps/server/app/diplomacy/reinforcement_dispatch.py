@@ -1,4 +1,5 @@
-"""Internal validated paid reinforcement launch; no player action activated yet."""
+"""Validated physical reinforcement quotes and paid launches; catalog gated."""
+from datetime import UTC, datetime
 from uuid import UUID
 
 from fastapi import HTTPException
@@ -10,14 +11,17 @@ from app.cities.models import City
 from app.cities.service import notify, world_clock
 from app.content import Catalog
 from app.diplomacy.reinforcement_models import ReinforcementOrder, ReinforcementPermit, ReinforcementStation
-from app.diplomacy.reinforcement_permissions import permitted
+from app.diplomacy.reinforcement_permissions import current, permitted
+from app.diplomacy.relations import known
 from app.exploration.mission_queue import decode
-from app.exploration.mission_schemas import DispatchScout
+from app.exploration.mission_schemas import DispatchScout, MissionQuote
+from app.exploration.schemas import Position
 from app.exploration.mission_service import launch, quoted_plan
 from app.exploration.missions import Mission
 from app.exploration.models import CityPosition
 from app.exploration.travel import TravelPlan
-from app.military.service import own_army, prepare
+from app.military.service import city_catalog, own_army, prepare
+from app.npc.timeline import next_event
 from app.simulation.clock import game_time
 from app.worlds.models import World
 from app.worlds.schemas import Command, CommandResult
@@ -32,6 +36,14 @@ class ReinforcementCommand(Command):
     confirm_risk: StrictBool
 
 
+class ReinforcementQuote(MissionQuote):
+    recipient_city_id: UUID
+    recipient_city_name: str
+    permission_id: UUID
+    station_seconds: int
+    world_revision: int
+
+
 def plan(db: Session, world: World, city: City, catalog: Catalog, body: ReinforcementCommand,
          at: int) -> tuple[City, ReinforcementPermit, TravelPlan]:
     if catalog.reinforcement is None:
@@ -41,6 +53,8 @@ def plan(db: Session, world: World, city: City, catalog: Catalog, body: Reinforc
         raise HTTPException(404, 'reinforcement_city_not_found')
     permission = permitted(db, world, recipient, city)
     if permission is None:
+        if current(db, world, recipient.id, city.id) is None and not known(db, world, city, recipient):
+            raise HTTPException(404, 'reinforcement_city_not_found')
         raise HTTPException(409, 'reinforcement_permission_required')
     if permission.id != body.expected_permission_id:
         raise HTTPException(409, 'reinforcement_permission_changed')
@@ -50,6 +64,23 @@ def plan(db: Session, world: World, city: City, catalog: Catalog, body: Reinforc
     journey = quoted_plan(db, world, city, catalog,
         DispatchScout(army_id=body.army_id, x=position.x, y=position.y), at, station_seconds=body.station_seconds)
     return recipient, permission, journey
+
+
+def quote(db: Session, world: World, actor: UUID, body: ReinforcementCommand) -> ReinforcementQuote:
+    city, catalog = city_catalog(db, world, actor)
+    clock = world_clock(db, world)
+    at = game_time(clock, datetime.now(UTC))
+    event = next_event(db, world, catalog)
+    if event is not None and event.due_us <= at:
+        raise HTTPException(409, 'catchup_pending')
+    recipient, permission, journey = plan(db, world, city, catalog, body, at)
+    point = journey.points[journey.turn_index]
+    return ReinforcementQuote(army_id=body.army_id, recipient_city_id=recipient.id,
+        recipient_city_name=recipient.name, permission_id=permission.id, station_seconds=body.station_seconds,
+        world_revision=clock.revision, target=Position(x=point[0], y=point[1]),
+        duration_us=journey.duration_us, outward_us=sum(journey.durations_us[:journey.turn_index]),
+        cost=journey.costs, cargo_milli=journey.cargo_milli, vision=journey.vision,
+        speed=journey.speed, modifiers=journey.modifiers)
 
 
 def dispatch(db: Session, world: World, actor: UUID, key: UUID, body: ReinforcementCommand) -> CommandResult:

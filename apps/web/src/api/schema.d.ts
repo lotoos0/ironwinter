@@ -1317,6 +1317,92 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/worlds/{world_id}/reinforcements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Deployments */
+        get: operations["deployments_api_v1_worlds__world_id__reinforcements_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worlds/{world_id}/reinforcements/permissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Permissions */
+        get: operations["permissions_api_v1_worlds__world_id__reinforcements_permissions_get"];
+        put?: never;
+        /** Permission */
+        post: operations["permission_api_v1_worlds__world_id__reinforcements_permissions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worlds/{world_id}/missions/reinforcement-quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Quote */
+        get: operations["quote_api_v1_worlds__world_id__missions_reinforcement_quote_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worlds/{world_id}/missions/reinforcement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Dispatch */
+        post: operations["dispatch_api_v1_worlds__world_id__missions_reinforcement_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worlds/{world_id}/reinforcements/{mission_id}/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Dismissal */
+        post: operations["dismissal_api_v1_worlds__world_id__reinforcements__mission_id__dismiss_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health/live": {
         parameters: {
             query?: never;
@@ -1992,6 +2078,12 @@ export interface components {
             interception_available: boolean;
             interception_rules?: components["schemas"]["InterceptionRules"] | null;
             /**
+             * Reinforcement Available
+             * @default false
+             */
+            reinforcement_available: boolean;
+            reinforcement_rules?: components["schemas"]["ReinforcementRules"] | null;
+            /**
              * Commander Capture Available
              * @default false
              */
@@ -2475,6 +2567,42 @@ export interface components {
             unit: string;
             /** Count */
             count: number;
+        };
+        /** DeploymentView */
+        DeploymentView: {
+            /**
+             * Mission Id
+             * Format: uuid
+             */
+            mission_id: string;
+            /**
+             * Other City Id
+             * Format: uuid
+             */
+            other_city_id: string;
+            /** Other City Name */
+            other_city_name: string;
+            /** Issued Us */
+            issued_us: number;
+            /** Station Seconds */
+            station_seconds: number;
+            /**
+             * Phase
+             * @enum {string}
+             */
+            phase: "approach" | "station" | "returning" | "completed";
+            /** Arrived Us */
+            arrived_us: number | null;
+            /** Expires Us */
+            expires_us: number | null;
+            /** Closed Us */
+            closed_us: number | null;
+            /** Outcome */
+            outcome: string | null;
+            /** Dismissal Requested Us */
+            dismissal_requested_us: number | null;
+            /** Dismissible */
+            dismissible: boolean;
         };
         /** DiplomacyRules */
         DiplomacyRules: {
@@ -3770,6 +3898,27 @@ export interface components {
              */
             relation: "neutral" | "non_aggression" | "trade_agreement" | "allied";
         };
+        /** PermissionView */
+        PermissionView: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Other City Id
+             * Format: uuid
+             */
+            other_city_id: string;
+            /** Other City Name */
+            other_city_name: string;
+            /** Allowed */
+            allowed: boolean;
+            /** Issued Us */
+            issued_us: number;
+            /** Revision */
+            revision: number;
+        };
         /** PlotView */
         PlotView: {
             /** Number */
@@ -4043,6 +4192,90 @@ export interface components {
             /** Eligible Plots */
             eligible_plots: number[];
         };
+        /** ReinforcementCommand */
+        ReinforcementCommand: {
+            /** Expected Revision */
+            expected_revision?: number | null;
+            /**
+             * Army Id
+             * Format: uuid
+             */
+            army_id: string;
+            /**
+             * Recipient City Id
+             * Format: uuid
+             */
+            recipient_city_id: string;
+            /**
+             * Expected Permission Id
+             * Format: uuid
+             */
+            expected_permission_id: string;
+            /** Station Seconds */
+            station_seconds: number;
+            /** Confirm Risk */
+            confirm_risk: boolean;
+        };
+        /** ReinforcementQuote */
+        ReinforcementQuote: {
+            /**
+             * Army Id
+             * Format: uuid
+             */
+            army_id: string;
+            target: components["schemas"]["Position"];
+            /** Duration Us */
+            duration_us: number;
+            /** Outward Us */
+            outward_us: number;
+            /** Cost */
+            cost: {
+                [key: string]: number;
+            };
+            /** Cargo Milli */
+            cargo_milli: number;
+            /** Vision */
+            vision: number;
+            /** Speed */
+            speed: number;
+            modifiers?: components["schemas"]["TravelModifiers"];
+            /**
+             * Recipient City Id
+             * Format: uuid
+             */
+            recipient_city_id: string;
+            /** Recipient City Name */
+            recipient_city_name: string;
+            /**
+             * Permission Id
+             * Format: uuid
+             */
+            permission_id: string;
+            /** Station Seconds */
+            station_seconds: number;
+            /** World Revision */
+            world_revision: number;
+        };
+        /** ReinforcementRules */
+        ReinforcementRules: {
+            /**
+             * Algorithm
+             * @constant
+             */
+            algorithm: "reinforcement-1";
+            /** Maximum Active Grants */
+            maximum_active_grants: number;
+            /**
+             * Maximum Active Orders
+             * @default 16
+             */
+            maximum_active_orders: number;
+            /**
+             * Maximum Station Seconds
+             * @default 86400
+             */
+            maximum_station_seconds: number;
+        };
         /** ReinforcementView */
         ReinforcementView: {
             /**
@@ -4268,6 +4501,18 @@ export interface components {
              * @enum {string}
              */
             scope: "network" | "endpoint";
+            /** Allowed */
+            allowed: boolean;
+        };
+        /** SetReinforcementPermission */
+        SetReinforcementPermission: {
+            /** Expected Revision */
+            expected_revision?: number | null;
+            /**
+             * Provider City Id
+             * Format: uuid
+             */
+            provider_city_id: string;
             /** Allowed */
             allowed: boolean;
         };
@@ -7753,6 +7998,224 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InterceptionHistory"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    deployments_api_v1_worlds__world_id__reinforcements_get: {
+        parameters: {
+            query?: {
+                direction?: "incoming" | "outgoing";
+                offset?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeploymentView"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    permissions_api_v1_worlds__world_id__reinforcements_permissions_get: {
+        parameters: {
+            query?: {
+                direction?: "incoming" | "outgoing";
+                offset?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PermissionView"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    permission_api_v1_worlds__world_id__reinforcements_permissions_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetReinforcementPermission"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    quote_api_v1_worlds__world_id__missions_reinforcement_quote_get: {
+        parameters: {
+            query: {
+                army_id: string;
+                recipient_city_id: string;
+                expected_permission_id: string;
+                station_seconds: number;
+            };
+            header?: never;
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReinforcementQuote"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dispatch_api_v1_worlds__world_id__missions_reinforcement_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReinforcementCommand"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dismissal_api_v1_worlds__world_id__reinforcements__mission_id__dismiss_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                world_id: string;
+                mission_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Command"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
                 };
             };
             /** @description Validation Error */

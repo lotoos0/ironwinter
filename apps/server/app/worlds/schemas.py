@@ -4,7 +4,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field
 from app.factions.rules import FactionRules
 from app.logistics.rules import FieldSupplyRules
-from app.diplomacy.rules import CityCombatRules, DiplomacyRules, InterceptionRules
+from app.diplomacy.rules import CityCombatRules, DiplomacyRules, InterceptionRules, ReinforcementRules
 from app.commanders.rules import CaptureRules
 
 
@@ -157,6 +157,8 @@ class CityView(BaseModel):
     city_combat_rules: CityCombatRules | None = None
     interception_available: bool = False
     interception_rules: InterceptionRules | None = None
+    reinforcement_available: bool = False
+    reinforcement_rules: ReinforcementRules | None = None
     commander_capture_available: bool = False
     commander_capture_rules: CaptureRules | None = None
     military_available: bool = False
