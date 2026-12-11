@@ -23,7 +23,9 @@ def consume_carried(state: Provisions, supplies: dict[str,int], elapsed_us: int)
     deficit=max(0,demands["food"]-supplies["food"])
     if deficit and state.food_rate:
         state.hungry_us+=ceil_div(deficit,state.food_rate*FACTOR)
-    state.slow=bool(state.fuel_rate and demands["fuel"]>supplies["fuel"])
+    # Exact depletion is already empty at this boundary, including a zero-time
+    # stationary departure. The next physical leg cannot use full fuel speed.
+    state.slow=bool(state.fuel_rate and demands["fuel"]>=supplies["fuel"])
     return {r:max(0,supplies[r]-demand) for r,demand in demands.items()}
 
 

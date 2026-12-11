@@ -128,8 +128,7 @@ def settle_wait(db: Session, world: World, city: City, catalog: Catalog, mission
     if load_state(db, world, city, catalog).time_us != at:
         raise RuntimeError('Interception wait skipped its economy boundary')
     stock = stock_state(mission, plan)
-    if at > mission.settled_us:
-        mission.supplies = consume_carried(stock, mission.supplies, at-mission.settled_us)
+    mission.supplies = consume_carried(stock, mission.supplies, at-mission.settled_us)
     mission.settled_us = at
     population = city.population
     survivors = attrition(db, world, city, catalog, mission, stock)

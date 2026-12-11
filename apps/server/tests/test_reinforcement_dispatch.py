@@ -26,7 +26,8 @@ from tests.test_reinforcement_permissions import change
 from tests.test_relations_api import discover, setup
 
 
-def scenario(operator, host, provider, *, force=5, maximum_orders=1, recipient_faction='foundry', interception=False):
+def scenario(operator, host, provider, *, force=5, maximum_orders=1, recipient_faction='foundry', interception=False,
+             unit='frost_riflemen'):
     data = load_catalog('commander-capture-1').model_dump(exclude_unset=True)
     data['version'] = 'reinforcement-dispatch-fixture'
     data['reinforcement'] = {'algorithm': 'reinforcement-1', 'maximum_active_grants': 32,
@@ -46,9 +47,9 @@ def scenario(operator, host, provider, *, force=5, maximum_orders=1, recipient_f
     assert response.status_code == 200, response.text
     with sessions.begin() as db:
         db.scalar(select(World).where(World.id == wid).with_for_update())
-        db.add(UnitStack(world_id=wid, army_id=UUID(aid), unit='frost_riflemen', count=force, wound_milli=0))
+        db.add(UnitStack(world_id=wid, army_id=UUID(aid), unit=unit, count=force, wound_milli=0))
         db.flush()
-        db.add(UnitLedger(world_id=wid, army_id=UUID(aid), unit='frost_riflemen', delta=force,
+        db.add(UnitLedger(world_id=wid, army_id=UUID(aid), unit=unit, delta=force,
             reason='reinforcement_force_fixture', correlation_id=uuid4(), game_us=0))
     change(wid, host, owner)
     with sessions() as db:
