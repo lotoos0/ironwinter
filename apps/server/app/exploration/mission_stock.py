@@ -7,7 +7,7 @@ from app.cities.models import City
 from app.content import Catalog, RESOURCE_IDS, canonical
 from app.economy.engine import INVENTORY_DENOMINATOR as Q, ceil_div
 from app.exploration.missions import Mission
-from app.exploration.provisions import Provisions
+from app.exploration.provisions import Provisions, consume_carried
 from app.exploration.travel import TravelPlan
 from app.military.models import UnitLedger, UnitStack
 from app.weather.engine import HOUR_US
@@ -50,6 +50,9 @@ def refresh_rates(db: Session, world: World, catalog: Catalog, mission: Mission,
     priority=catalog.npc.loot_priority if catalog.npc else list(RESOURCE_IDS)
     from app.commanders.loot_persistence import fit_mission
     fit_mission(mission, catalog, stock, priority)
+    # Survivor rates and fitted stocks decide the next leg. A removed last
+    # fuel user cannot leave infantry slow; fitting may also empty fuel.
+    mission.supplies = consume_carried(stock, mission.supplies, 0)
     return sum(s.count for s in rows)
 
 
