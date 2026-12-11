@@ -37,6 +37,9 @@ def retreat(db: Session, world: World, city: City, catalog: Catalog, mission: Mi
     if mission.kind == 'intercept':
         from app.diplomacy.patrols import close as close_patrol
         close_patrol(db, world, catalog, mission, 'interrupted')
+    if mission.kind == 'reinforce':
+        from app.diplomacy.reinforcements import close as close_reinforcement
+        close_reinforcement(db, world, catalog, mission, 'retreated')
     from app.logistics.supply_arrival import close as close_supply
     close_supply(db, world, mission, 'missed')
     from app.market.shipments import undelivered
