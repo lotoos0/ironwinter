@@ -1,8 +1,8 @@
-"""Real accepted attack/support travel, rollback native v2 history components.
+"""Real accepted attack/support travel and rollback native v2 history components.
 
 Source/initial forces/contact/provider spawn/dispatch sight/clock are explicit
-boundaries. Actual final arrival frame is entered inside a rollback transaction;
-native coalition PvP aftermath/capture handler remains gated, not mocked done.
+boundaries. Component tests enter the final frame inside rollback transactions;
+native combat tests reuse the same actual travel fixture for committed events.
 """
 from dataclasses import replace
 from unittest.mock import patch
@@ -55,7 +55,7 @@ from tests.test_commanders_api import acquire, listing
 
 
 def incoming(operator, attacker, host, provider, *, provider_protected=False, provider_treaty=None,
-             commanded=False, strong_attacker=False):
+             commanded=False, strong_attacker=False, extra_provider=None, extra_army=False):
     data = load_catalog('commander-capture-1').model_dump(exclude_unset=True)
     data['version'] = 'coalition-city-record-fixture'
     data['reinforcement'] = {'algorithm':'reinforcement-1', 'maximum_active_grants':32,
@@ -115,10 +115,28 @@ def incoming(operator, attacker, host, provider, *, provider_protected=False, pr
         body = ReinforcementCommand(army_id=army, recipient_city_id=host_city,
             expected_permission_id=permit.id, station_seconds=3600, confirm_risk=True)
     support_id = UUID(send(wid, actor, body, uuid4()).result['mission_id'])
+    support_ids = [support_id]
+    if extra_army:
+        additional = add_force(wid, provider_city, provider)
+        support_ids.append(UUID(send(wid, actor, body.model_copy(update={'army_id': additional}), uuid4()).result['mission_id']))
+    if extra_provider is not None:
+        joined = command(extra_provider, f'/{wid}/join', {'city_name': 'Additional city defender', 'faction': 'black_oil'})
+        assert joined.status_code == 200, joined.text
+        extra_city = UUID(joined.json()['result']['city_id'])
+        relocate_new_city_near(wid, extra_city, host_city)
+        discover(wid, host, extra_city)
+        discover(wid, extra_provider, attacker_city)
+        assert act(extra_provider, wid, attacker_city, 'declare_war', 0).status_code == 200
+        change(wid, host, extra_city)
+        extra_force = add_force(wid, extra_city, extra_provider)
+        with sessions() as db:
+            permit = current(db, db.get(World, wid), host_city, extra_city)
+            extra_actor = db.get(City, extra_city).account_id
+            extra_body = body.model_copy(update={'army_id': extra_force, 'expected_permission_id': permit.id})
+        support_ids.append(UUID(send(wid, extra_actor, extra_body, uuid4()).result['mission_id']))
     with sessions() as db:
-        mission = db.get(Mission, support_id)
-        plan = decode(mission)
-        arrival = mission.started_us+sum(plan.durations_us[:plan.turn_index])
+        arrival = max(m.started_us+sum(decode(m).durations_us[:decode(m).turn_index])
+            for m in (db.get(Mission, mid) for mid in support_ids))
     at(wid, arrival)
     with patch('app.diplomacy.attacks.visible_at', return_value=True):
         accepted = attack(attacker, wid, aid, host_city)
