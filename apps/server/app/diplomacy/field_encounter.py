@@ -2,12 +2,12 @@
 import hashlib
 from uuid import uuid5
 
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.cities.models import City
 from app.cities.service import notify, world_clock
-from app.combat.engine import Environment, Side, Stack, simulate
+from app.combat.engine import Environment, simulate
+from app.diplomacy.field_formations import formation
 from app.combat.recording import record_battle
 from app.combat.service import apply_effects
 from app.combat.snapshot import Snapshot, fingerprint
@@ -24,7 +24,7 @@ from app.exploration.missions import Mission
 from app.exploration.provisions import Provisions, consume_carried
 from app.exploration.recall import turn_home
 from app.exploration.service import observe
-from app.military.models import Army, UnitStack
+from app.military.models import Army
 from app.weather.engine import weather_at
 from app.worlds.models import World
 
@@ -91,20 +91,8 @@ def resolve(db: Session, world: World, city: City, catalog: Catalog, mission: Mi
         db.flush()
         return False
     replan_city(db, world, other, catalog)
-    dstate = load_state(db, world, other, catalog)
-
-    def side(owner: City, formation: Army, carried: Provisions, trip: Mission, morale: int, faction: str | None) -> Side:
-        troops = tuple(Stack('unit:'+s.unit, s.unit, s.count, s.wound_milli) for s in db.scalars(
-            select(UnitStack).where(UnitStack.world_id == world.id, UnitStack.army_id == formation.id,
-                UnitStack.count > 0).order_by(UnitStack.unit)))
-        from app.commanders.combat import attack
-        supplied = (not carried.food_rate or trip.supplies['food'] > 0) and (
-            not carried.fuel_rate or trip.supplies['fuel'] > 0)
-        return Side(troops, morale=morale, supply_permille=1000 if supplied else 250,
-            commander_attack_permille=attack(db, world, owner, catalog, formation.id, at),
-            faction=catalog.faction_profile(faction).combat())
-    attacker = side(city, army, stock, mission, astate.morale, astate.faction)
-    defender = side(other, defenders, tstock, target, dstate.morale, dstate.faction)
+    attacker = formation(db, world, catalog, city, mission, stock, at).side
+    defender = formation(db, world, catalog, other, target, tstock, at).side
     point = (order.x, order.y)
     seed = int.from_bytes(hashlib.sha256(f'interception-1:{world.seed}:{mission.id}'.encode()).digest()[:8], 'big') % 2**63
     environment = Environment(tile(world.seed, point).terrain, weather_at(world.seed, region(point), at).temperature)

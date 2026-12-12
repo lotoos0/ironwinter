@@ -125,9 +125,12 @@ def test_escort_train_physical_retry(action):
                     war = act(provider, wid, rival, 'declare_war', 0)
                     assert war.status_code == 200, war.text
                     with sessions() as db:
-                        assert defenders(db, db.get(World, wid), catalog,
-                            db.get(City, rival), db.get(Mission, convoy), due) == [
-                                (db.get(City, pid), db.get(Mission, mid))]
+                        world = db.get(World, wid)
+                        carrier = db.get(Mission, convoy)
+                        enemy = db.get(City, rival)
+                        admitted = defenders(db, world, catalog, enemy, carrier, due)
+                        assert admitted == [(db.get(City, pid), db.get(Mission, mid))]
+                        verify_field_simulation(db, world, catalog, enemy, carrier, admitted, due)
                 edge = plan.points[1:3]
                 damage(wid, pid, *edge, 0)
                 at(wid, boundary)
@@ -194,3 +197,26 @@ def test_escort_train_physical_retry(action):
             if mid:
                 finish(wid, mid)
             finish(wid, convoy)
+
+
+def verify_field_simulation(db, world, catalog, enemy, carrier, admitted, due):
+    """Actual train formations against an explicit simulation-only attacker and environment."""
+    from app.combat.coalition import Formation
+    from app.combat.coalition_snapshot import replay, restore_snapshot, snapshot_adapter
+    from app.combat.engine import Environment, Side, Stack
+    from app.combat.snapshot import fingerprint
+    from app.diplomacy.field_formations import escorted_battle, formation
+    from app.exploration.mission_stock import stock_state
+
+    def owned(city, trip):
+        return formation(db, world, catalog, city, trip, stock_state(trip, decode(trip)), due)
+
+    attack = Formation(uuid4(), enemy.id, enemy.account_id,
+                       Side((Stack('unit:frost_riflemen', 'frost_riflemen', 20),)))
+    primary = owned(db.get(City, carrier.city_id), carrier)
+    escorts = tuple(owned(city, trip) for city, trip in admitted)
+    snapshot, result = escorted_battle(world, catalog, 42, Environment('frozen_plains', -20),
+                                       attack, primary, escorts)
+    assert {f.initial.army_id for f in result.defenders} == {primary.army_id, escorts[0].army_id}
+    payload = snapshot_adapter.dump_python(snapshot, mode='json')
+    assert replay(restore_snapshot(payload, fingerprint(payload)), result)
