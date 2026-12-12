@@ -2,12 +2,15 @@
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 from unittest.mock import patch
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 from sqlalchemy import select
 
 from app.database import sessions
+from app.diplomacy.escort_defense import present, defenders
+from app.cities.models import City
+from app.worlds.models import World
 from app.diplomacy.escort_planning import reserve
 from app.economy.kernel import replan_city
 from app.exploration.mission_queue import apply_step, decode
@@ -17,7 +20,8 @@ from app.worlds.models import WorldClock
 from app.exploration.missions import Mission
 from app.logistics.disruption import waiting_since
 from app.military.models import Army, UnitStack
-from tests.test_city import player
+from tests.test_city import command, player
+from tests.test_relations_api import act, discover
 from tests.test_city_attacks import at
 from tests.test_escort_permissions import scenario, issue
 from tests.test_interception_paid_air import finish
@@ -101,7 +105,26 @@ def test_escort_train_physical_retry(action):
                     assert escort.step == carrier.step == 1
                     assert plan.points[1] == decode(carrier).points[1]
                     assert escort.status == 'outbound'
+                    world = db.get(World, wid)
+                    city = db.get(City, pid)
+                    assert present(db, world, carrier, due) == [(city, escort)]
+                    assert not defenders(db, world, catalog, city, carrier, due)
+                    assert not present(db, world, carrier, min(carrier.due_us, escort.due_us))
                     boundary = escort.due_us
+                with player() as attacker:
+                    joined = command(attacker, f'/{wid}/join', {'city_name':'Field rival', 'faction':'foundry'})
+                    assert joined.status_code == 200, joined.text
+                    rival = UUID(joined.json()['result']['city_id'])
+                    discover(wid, provider, rival)
+                    with sessions() as db:
+                        assert not defenders(db, db.get(World, wid), catalog,
+                            db.get(City, rival), db.get(Mission, convoy), due)
+                    war = act(provider, wid, rival, 'declare_war', 0)
+                    assert war.status_code == 200, war.text
+                    with sessions() as db:
+                        assert defenders(db, db.get(World, wid), catalog,
+                            db.get(City, rival), db.get(Mission, convoy), due) == [
+                                (db.get(City, pid), db.get(Mission, mid))]
                 edge = plan.points[1:3]
                 damage(wid, pid, *edge, 0)
                 at(wid, boundary)
@@ -111,6 +134,8 @@ def test_escort_train_physical_retry(action):
                     assert db.get(Mission, convoy).step == 1
                     retry = escort.due_us
                 issue(wid, actor, convoy, pid, False)
+                with sessions() as db:
+                    assert not present(db, db.get(World, wid), db.get(Mission, convoy), boundary)
                 at(wid, retry)
                 with sessions() as db:
                     escort = db.get(Mission, mid)
