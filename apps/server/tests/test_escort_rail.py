@@ -8,7 +8,7 @@ import pytest
 from sqlalchemy import select
 
 from app.database import sessions
-from app.diplomacy.escort_defense import present, defenders
+from app.diplomacy.escort_defense import present, defenders, provider_cities
 from app.cities.models import City
 from app.worlds.models import World
 from app.diplomacy.escort_planning import reserve
@@ -108,6 +108,9 @@ def test_escort_train_physical_retry(action):
                     world = db.get(World, wid)
                     city = db.get(City, pid)
                     assert present(db, world, carrier, due) == [(city, escort)]
+                    assert list(db.scalars(provider_cities(world, convoy, plan.points[1], due))) == [pid]
+                    assert not db.scalar(provider_cities(world, convoy, plan.points[0], due))
+                    assert not db.scalar(provider_cities(world, convoy, plan.points[1], escort.due_us))
                     assert not defenders(db, world, catalog, city, carrier, due)
                     assert not present(db, world, carrier, min(carrier.due_us, escort.due_us))
                     boundary = escort.due_us

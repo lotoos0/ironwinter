@@ -63,10 +63,22 @@ def settle_counterparts(db: Session, world: World, catalog: Catalog, mission: Mi
                 target_city = order.target_city_id
     if point is None and target_city is None:
         return False
+    participants = or_(City.id.in_(matching), City.id == target_city)
+    if catalog.escort is not None:
+        from app.diplomacy.escort_defense import provider_cities
+        from app.diplomacy.escort_permissions import CONVOYS
+        if target_city is not None:
+            participants = or_(participants, City.id.in_(provider_cities(
+                world, order.target_mission_id, (order.x, order.y), at)))
+        if point is not None and mission.kind in CONVOYS:
+            # A moving carrier can meet a waiting patrol. Do not advance
+            # unrelated provider economies merely because a train moved.
+            participants = or_(participants, matching.exists() &
+                               City.id.in_(provider_cities(world, mission.id, point, at)))
     query = select(City).join(EconomyCheckpoint,
         (EconomyCheckpoint.world_id == City.world_id) & (EconomyCheckpoint.city_id == City.id)).where(
         City.world_id == world.id, City.id != mission.city_id, EconomyCheckpoint.catalog_id == world.catalog_id,
-        EconomyCheckpoint.settled_us != at, or_(City.id.in_(matching), City.id == target_city)
+        EconomyCheckpoint.settled_us != at, participants
         ).order_by(City.id)
     remaining = max_segments
     for city in db.scalars(query.limit(city_limit)):

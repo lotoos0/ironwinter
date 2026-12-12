@@ -1,5 +1,7 @@
 """Physical escort presence and individual field defense eligibility."""
-from sqlalchemy import select
+from uuid import UUID
+
+from sqlalchemy import Select, select
 from sqlalchemy.orm import Session
 
 from app.cities.models import City
@@ -14,6 +16,17 @@ from app.exploration.mission_queue import decode
 from app.exploration.missions import Mission
 from app.military.models import Army, UnitStack
 from app.worlds.models import World
+
+
+def provider_cities(world: World, convoy_id: UUID, point: tuple[int, int], at_us: int) -> Select[tuple[UUID]]:
+    """Conservative economy barrier. Admission still verifies the plan and latest grant."""
+    return select(EscortOrder.city_id).join(Mission, Mission.id == EscortOrder.mission_id).where(
+        EscortOrder.world_id == world.id, EscortOrder.convoy_mission_id == convoy_id,
+        Mission.world_id == world.id, Mission.status != 'completed', Mission.return_plan == {},
+        Mission.recall_requested_us.is_(None), Mission.settled_us <= at_us, Mission.due_us > at_us,
+        Mission.step >= Mission.plan['turn_index'].as_integer(),
+        Mission.step <= Mission.plan['follow_end'].as_integer(),
+        Mission.plan['points'][Mission.step] == list(point))
 
 
 def present(db: Session, world: World, convoy: Mission, at_us: int) -> list[tuple[City, Mission]]:
