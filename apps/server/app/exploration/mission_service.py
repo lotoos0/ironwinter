@@ -33,6 +33,7 @@ from app.worlds.service import clock_view, member, world_catalog
 def quoted_plan(db: Session, world: World, city: City, catalog: Catalog, body: DispatchScout, now_us: int,
                 *, meeting_us: int | None = None, maximum_wait_us: int = 0,
                 escort_window: tuple[int, int] | None = None,
+                escort_stops: tuple[tuple[tuple[int, int], int, int], ...] = (),
                 patrol_seconds: int | None = None, station_seconds: int | None = None) -> TravelPlan:
     if catalog.exploration is None or catalog.military is None:
         raise HTTPException(409, "exploration_not_active")
@@ -97,10 +98,18 @@ def quoted_plan(db: Session, world: World, city: City, catalog: Catalog, body: D
                 maximum_patrol_seconds=catalog.interception.maximum_patrol_seconds,
                 modifiers=modifiers, rail_path=rail_path)
         elif escort_window is not None:
-            from app.diplomacy.escort_travel import plan_approach
+            from app.diplomacy.escort_travel import follow, plan_approach
             plan = plan_approach(world.seed, catalog.exploration, catalog.military, stacks,
                 (position.x, position.y), (body.x, body.y), now_us, *escort_window,
                 maximum_wait_us=maximum_wait_us, modifiers=modifiers, rail_path=rail_path)
+            edges = None
+            if rail and catalog.rail is not None:
+                from app.logistics import permissions
+                edges = {((r.a_x, r.a_y), (r.b_x, r.b_y))
+                         for r in permissions.network(db, world, city, catalog)
+                         if r.condition >= catalog.rail.minimum_condition}
+            plan = follow(world.seed, catalog.exploration, catalog.military, stacks,
+                          plan, now_us, escort_stops, rail_edges=edges)
         elif meeting_us is None:
             plan = plan_travel(world.seed, catalog.exploration, catalog.military, stacks,
                 (position.x, position.y), (body.x, body.y), now_us, modifiers=modifiers, rail_path=rail_path)

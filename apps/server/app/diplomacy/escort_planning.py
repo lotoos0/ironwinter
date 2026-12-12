@@ -44,10 +44,12 @@ def approach(db: Session, world: World, provider: City, army_id: UUID,
     catalog = world_catalog(db, world)
     rules = catalog.escort
     assert rules is not None
-    for (x, y), start, end in windows(target, rules.maximum_rendezvous_steps):
+    stops = list(windows(target, rules.maximum_rendezvous_steps))
+    for index, ((x, y), start, end) in enumerate(stops):
         try:
             plan = quoted_plan(db, world, provider, catalog, DispatchScout(army_id=army_id, x=x, y=y),
-                now_us, escort_window=(start, end), maximum_wait_us=rules.maximum_wait_seconds * 1_000_000)
+                now_us, escort_window=(start, end), escort_stops=tuple(stops[index+1:]),
+                maximum_wait_us=rules.maximum_wait_seconds * 1_000_000)
         except HTTPException as error:
             if error.detail in {'mission_same_tile', 'mission_cargo_capacity', 'rail_requires_tracks'}:
                 continue
