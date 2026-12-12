@@ -19,7 +19,7 @@ from app.commanders.custody_models import CommanderCapture
 from app.commanders.models import Commander, CommanderReward
 from app.content import Catalog, catalog_id
 from app.diplomacy.attack_models import CityAttack
-from app.diplomacy.interception_battles import InterceptionBattle
+from app.diplomacy.interception_battles import FieldPair, InterceptionBattle
 from app.diplomacy.coalition_city_models import CoalitionCityPair, CoalitionCityParticipant
 from app.military.models import Army, UnitStack
 from app.worlds.models import World, WorldClock
@@ -121,8 +121,8 @@ def record(db: Session, world: World, catalog: Catalog, order: CityAttack | Inte
             or battle.kind != 'pvp' or battle.game_us != order.settled_us):
         raise ValueError('Capture requires the actual owned PvP encounter')
     if battle.snapshot.get('version') == 2:
-        if not isinstance(order, CityAttack):
-            raise ValueError('Coalition field capture provenance is not integrated')
+        if isinstance(order, InterceptionBattle):
+            return _record_field(db, world, catalog, order, battle, revision)
         return _record_coalition(db, world, catalog, order, battle, revision)
     snapshot, result = decoded(db, battle)
     evidence = eligible(snapshot, result, kind=battle.kind)
@@ -175,7 +175,31 @@ def _record_coalition(db: Session, world: World, catalog: Catalog, order: CityAt
         (battle.city_id, battle.account_id), (winner.city_id, winner.account_id), revision)
 
 
-def _record_owned(db: Session, world: World, catalog: Catalog, order: CityAttack | InterceptionBattle | CoalitionCityPair,
+def _record_field(db: Session, world: World, catalog: Catalog, order: InterceptionBattle,
+                  battle: Battle, revision: int) -> CommanderCapture | None:
+    from app.diplomacy.field_reports import decoded as decoded_field
+    from app.diplomacy.field_formations import report_id
+    owned = decoded_field(db, battle)
+    if owned.mission_id != order.mission_id or order.world_revision != revision:
+        raise ValueError('Field capture lost its interception revision')
+    candidate = coalition_eligible(owned.snapshot, owned.result, battle.army_id, kind=battle.kind)
+    effect = battle.effects.get('commander')
+    if candidate is None or effect is None:
+        return None
+    winner = db.get(Battle, report_id(order.mission_id, candidate.captor_army_id))
+    if winner is None or winner.world_id != world.id or winner.snapshot['source_side'] != owned.result.winner:
+        raise ValueError('Field capture lost its surviving custodian')
+    if decoded_field(db, winner) != owned:
+        raise ValueError('Field capture crossed encounter histories')
+    abid, dbid = (battle.id, winner.id) if battle.id == order.attacker_battle_id else (winner.id, battle.id)
+    pair = db.get(FieldPair, (world.id, order.mission_id, abid, dbid))
+    if pair is None:
+        raise ValueError('Missing field capture pair')
+    return _record_owned(db, world, catalog, pair, battle, winner, effect, candidate.evidence,
+        (battle.city_id, battle.account_id), (winner.city_id, winner.account_id), revision)
+
+
+def _record_owned(db: Session, world: World, catalog: Catalog, order: CityAttack | InterceptionBattle | CoalitionCityPair | FieldPair,
                   battle: Battle, winner: Battle, effect: dict[str, Any], evidence: CaptureEvidence,
                   owner: tuple[UUID, UUID], captor: tuple[UUID, UUID], revision: int) -> CommanderCapture:
     commander_id = UUID(effect['id'])
@@ -188,7 +212,7 @@ def _record_owned(db: Session, world: World, catalog: Catalog, order: CityAttack
     clock = db.get(WorldClock, world.id)
     if (row is None or (row.world_id, row.city_id, row.account_id, row.catalog_id) != (world.id, *owner, world.catalog_id)
             or clock is None or type(revision) is not int or clock.revision != revision
-            or reward is None or reward.source != ('pvp_field' if isinstance(order, InterceptionBattle) else 'pvp_city')
+            or reward is None or reward.source != ('pvp_field' if isinstance(order, (InterceptionBattle, FieldPair)) else 'pvp_city')
             or reward.details.get('battle_effect') != effect
             or row.condition != 'captured' or effect['condition'] != 'captured'
             or row.role is not None or row.army_id is not None):
@@ -207,6 +231,7 @@ def _record_owned(db: Session, world: World, catalog: Catalog, order: CityAttack
         captor_account_id=captor[1], mission_id=order.mission_id if isinstance(order, CityAttack) else None,
         interception_mission_id=order.mission_id if isinstance(order, InterceptionBattle) else None, losing_battle_id=battle.id,
         coalition_mission_id=order.mission_id if isinstance(order, CoalitionCityPair) else None,
+        field_mission_id=order.mission_id if isinstance(order, FieldPair) else None,
         winning_battle_id=winner.id, attacker_battle_id=order.attacker_battle_id,
         defender_battle_id=order.defender_battle_id, captured_us=battle.game_us,
         release_due_us=price.release_due_us, ransom_quantity=price.ransom_quantity, level=captured_level,

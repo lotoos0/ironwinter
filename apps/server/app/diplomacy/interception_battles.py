@@ -69,3 +69,16 @@ class FieldParticipant(Base):
     mission_id: Mapped[UUID]
     army_id: Mapped[UUID]
     escort_id: Mapped[UUID | None]
+
+
+class FieldPair(Base):
+    __tablename__ = 'field_pairs'
+    __table_args__ = (
+        ForeignKeyConstraint(['world_id', 'mission_id'], ['field_encounters.world_id', 'field_encounters.mission_id']),
+        ForeignKeyConstraint(['world_id', 'attacker_battle_id'], ['field_participants.world_id', 'field_participants.battle_id']),
+        ForeignKeyConstraint(['world_id', 'defender_battle_id'], ['field_participants.world_id', 'field_participants.battle_id']),
+    )
+    world_id: Mapped[UUID] = mapped_column(primary_key=True)
+    mission_id: Mapped[UUID] = mapped_column(primary_key=True)
+    attacker_battle_id: Mapped[UUID] = mapped_column(primary_key=True)
+    defender_battle_id: Mapped[UUID] = mapped_column(primary_key=True)

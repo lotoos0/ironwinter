@@ -93,3 +93,5 @@ Source0044 adds three new append-only tables: reinforcement_raid_battles (one co
 Migration 0049 adds immutable escort_orders. Composite keys bind both missions, catalog, owners and permission. The world lock serializes validation of current consent, relations, active convoy frame, escort turn point and provider quota. Physical meeting still requires runtime verification.
 
 0050 adds field_encounters and field_participants for escorted interceptions. The carrier report owns the common BattleRound sequence. Participant rows reference the exact receipt via the encounter and bind additional defenders to physically present escort orders. History is append-only.
+
+0051 adds immutable field_pairs between the interception attacker and each actual defender. commander_captures.field_mission_id references the exact opposing report pair as one exclusive capture origin.

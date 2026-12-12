@@ -14,7 +14,7 @@ from app.combat.coalition_snapshot import (
 from app.combat.models import Battle, BattleRound
 from app.combat.snapshot import fingerprint
 from app.diplomacy.field_formations import report_id
-from app.diplomacy.interception_battles import FieldEncounter, FieldParticipant, InterceptionBattle
+from app.diplomacy.interception_battles import FieldEncounter, FieldPair, FieldParticipant, InterceptionBattle
 from app.military.models import Army
 from app.worlds.models import World
 
@@ -38,6 +38,10 @@ def decoded(db: Session, battle: Battle) -> OwnedFieldReport:
         raise RuntimeError('Missing field encounter')
     members = list(db.scalars(select(FieldParticipant).where(
         FieldParticipant.world_id == wid, FieldParticipant.mission_id == mid)))
+    pairs = db.scalars(select(FieldPair).where(FieldPair.world_id == wid, FieldPair.mission_id == mid))
+    if {(p.attacker_battle_id, p.defender_battle_id) for p in pairs} != {
+            (receipt.attacker_battle_id, m.battle_id) for m in members if m.battle_id != receipt.attacker_battle_id}:
+        raise RuntimeError('Incomplete opposing field reports')
     phases = list(db.scalars(select(BattleRound).where(BattleRound.world_id == wid,
         BattleRound.battle_id == receipt.defender_battle_id).order_by(BattleRound.sequence)))
     return restore_owned(battle, encounter, receipt, members, phases)
@@ -144,4 +148,8 @@ def bind_reports(db: Session, receipt: InterceptionBattle, snapshot: CoalitionSn
     for f in (*snapshot.attackers, *snapshot.defenders):
         db.add(FieldParticipant(world_id=receipt.world_id, battle_id=report_id(mid, f.army_id),
             mission_id=mid, army_id=f.army_id, escort_id=escort_ids.get(f.army_id)))
+    db.flush()
+    for defender in snapshot.defenders:
+        db.add(FieldPair(world_id=receipt.world_id, mission_id=mid,
+            attacker_battle_id=receipt.attacker_battle_id, defender_battle_id=report_id(mid, defender.army_id)))
     db.flush()
