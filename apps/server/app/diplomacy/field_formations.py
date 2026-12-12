@@ -1,4 +1,8 @@
 """Owned field formations after movement, consumption and attrition settlement."""
+from dataclasses import replace
+from typing import Any
+from uuid import UUID, uuid5
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -43,3 +47,32 @@ def escorted_battle(world: World, catalog: Catalog, seed: int, environment: Envi
     snapshot = CoalitionSnapshot(2, ALGORITHM, world.catalog_id, catalog.military, seed,
         environment, (attacker,), (carrier, *escorts), carrier.army_id)
     return snapshot, simulate(snapshot.military, snapshot.attackers, snapshot.defenders, environment, seed)
+
+
+def report_id(interceptor_id: UUID, army_id: UUID) -> UUID:
+    return uuid5(interceptor_id, f'field-formation:{army_id}')
+
+
+def apply_field_effects(db: Session, world: World, catalog: Catalog, interceptor_id: UUID,
+                        snapshot: CoalitionSnapshot, result: CoalitionResult,
+                        at: int) -> dict[UUID, dict[str, Any]]:
+    """Apply inside the encounter transaction before reports and physical aftermath."""
+    from app.combat.coalition_effects import apply_formation_effects
+    from app.commanders.custody import prepare_formation
+
+    if catalog.escort is None or len(snapshot.attackers) != 1 or len(snapshot.defenders) < 2:
+        raise ValueError('Expected an escorted interception')
+    owners: dict[UUID, City] = {}
+    for participant in (*snapshot.attackers, *snapshot.defenders):
+        city = db.get(City, participant.city_id)
+        if city is None or city.world_id != world.id or city.account_id != participant.account_id:
+            raise RuntimeError('Invalid field participant owner')
+        owners[participant.army_id] = city
+    effects = {army: apply_formation_effects(db, world, owner, army, report_id(interceptor_id, army),
+        replace(snapshot, source_army_id=army), result, at, [], reward_source='pvp_field')
+        for army, owner in owners.items()}
+    # A captor must survive the same encounter. Settle every formation first.
+    for army, owner in owners.items():
+        prepare_formation(db, world, owner, catalog, report_id(interceptor_id, army),
+                          snapshot, result, army, at, effects[army], reward_source='pvp_field')
+    return effects

@@ -27,7 +27,7 @@ def apply_formation_effects(db: Session, world: World, city: City, army_id: UUID
     these effects before any integration guard can be removed.
     """
     catalog = world_catalog(db, world)
-    if catalog.reinforcement is None:
+    if catalog.reinforcement is None and not (reward_source == 'pvp_field' and catalog.escort is not None):
         raise RuntimeError('Coalition effects require reinforcement world rules')
     validate_snapshot(snapshot)
     content_hash = hashlib.sha256(json.dumps(snapshot.military.model_dump(), sort_keys=True,

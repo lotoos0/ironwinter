@@ -52,7 +52,7 @@ def prepare_formation(db: Session, world: World, city: City, catalog: Catalog, b
     """
     if catalog.commander_capture is None or 'commander' not in effects:
         return None
-    if catalog.reinforcement is None:
+    if catalog.reinforcement is None and not (reward_source == 'pvp_field' and catalog.escort is not None):
         raise ValueError('Coalition custody requires reinforcement rules')
     if (catalog.military is None or snapshot.military.units != catalog.military.units
             or snapshot.military.combat != catalog.military.combat):

@@ -200,12 +200,12 @@ def test_escort_train_physical_retry(action):
 
 
 def verify_field_simulation(db, world, catalog, enemy, carrier, admitted, due):
-    """Actual train formations against an explicit simulation-only attacker and environment."""
+    """Actual trains against a rollback-only attacker and environment fixture."""
     from app.combat.coalition import Formation
     from app.combat.coalition_snapshot import replay, restore_snapshot, snapshot_adapter
     from app.combat.engine import Environment, Side, Stack
     from app.combat.snapshot import fingerprint
-    from app.diplomacy.field_formations import escorted_battle, formation
+    from app.diplomacy.field_formations import apply_field_effects, escorted_battle, formation
     from app.exploration.mission_stock import stock_state
 
     def owned(city, trip):
@@ -220,3 +220,24 @@ def verify_field_simulation(db, world, catalog, enemy, carrier, admitted, due):
     assert {f.initial.army_id for f in result.defenders} == {primary.army_id, escorts[0].army_id}
     payload = snapshot_adapter.dump_python(snapshot, mode='json')
     assert replay(restore_snapshot(payload, fingerprint(payload)), result)
+    with db.begin_nested() as trial:
+        db.add(Army(id=attack.army_id, world_id=world.id, city_id=enemy.id,
+                    account_id=enemy.account_id, name='Field fixture', kind='field', status='deployed'))
+        db.flush()
+        db.add(UnitStack(world_id=world.id, army_id=attack.army_id, unit='frost_riflemen',
+                         count=20, wound_milli=0))
+        db.flush()
+        effects = apply_field_effects(db, world, catalog, uuid4(), snapshot, result, due)
+        assert set(effects) == {attack.army_id, primary.army_id, escorts[0].army_id}
+        assert any(e['units_lost'] for e in effects.values())
+        for row in (*result.attackers, *result.defenders):
+            army = row.initial.army_id
+            assert effects[army]['damage_dealt_milli'] == row.damage_dealt_milli
+            for stack in row.survivors:
+                actual = db.scalar(select(UnitStack).where(UnitStack.army_id == army,
+                                                           UnitStack.unit == stack.unit))
+                assert (actual.count, actual.wound_milli) == (stack.count, stack.wound_milli)
+        trial.rollback()
+    assert db.get(Army, attack.army_id) is None
+    for train in (primary, *escorts):
+        assert db.scalar(select(UnitStack.count).where(UnitStack.army_id == train.army_id)) == 1
