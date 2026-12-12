@@ -1,4 +1,4 @@
-"""Native accepted facts, NOT an activated escort launch or movement.
+"""Internal committed escort movement and rollback-only order forgery checks.
 
 Source/initial force/geometry/clock and rollback-only scout classification are
 explicit fixtures. Scouts pay/reserve actual supplies; their order candidate
@@ -41,7 +41,7 @@ def candidates(owner, provider, count=1, *, check_plan=False):
             point = (pos.x, pos.y)
         if check_plan:
             try:
-                check_approach(wid, convoy, pid, army)
+                check_approach(wid, convoy, pid, army, provider, actor, check_plan)
             finally:
                 finish(wid, convoy)
             return wid, convoy, mids
@@ -51,12 +51,13 @@ def candidates(owner, provider, count=1, *, check_plan=False):
     return wid, convoy, mids
 
 
-def test_provider_approach_to_market_train():
+@pytest.mark.parametrize("outcome", ["escorted", "escort_unavailable", "recalled"])
+def test_provider_approach_to_market_train(outcome):
     with player() as owner, player() as provider:
-        candidates(owner, provider, check_plan=True)
+        candidates(owner, provider, check_plan=outcome)
 
 
-def check_approach(wid, convoy, pid, army):
+def check_approach(wid, convoy, pid, army, provider, actor, outcome):
     from app.diplomacy.escort_planning import approach, reserve, windows
     from app.cities.models import Balance
     with sessions() as db:
@@ -85,6 +86,24 @@ def check_approach(wid, convoy, pid, army):
         db.rollback()
         assert db.get(Mission, mid) is None
         assert db.get(Balance, (wid, pid, 'food')).amount == food
+        world = db.get(World, wid, with_for_update=True)
+        mid = reserve(db, world, db.get(City, pid), army, convoy, now, uuid4()).id
+        db.commit()
+    try:
+        if outcome == 'escort_unavailable':
+            issue(wid, actor, convoy, pid, False)
+            issue(wid, actor, convoy, pid)
+        elif outcome == 'recalled':
+            assert command(provider, f'/{wid}/missions/{mid}/recall', {}).status_code == 200
+    finally:
+        finish(wid, mid)
+    with sessions() as db:
+        completed = db.get(Mission, mid)
+        assert completed.outcome == outcome
+        assert completed.step == len(decode(completed).points)-1
+        assert decode(completed).points[completed.step] == plan.points[0]
+        assert (completed.recalled_us is not None) == (outcome == 'recalled')
+        assert bool(completed.return_plan) == (outcome != 'escorted')
 
 
 def accepted(db, wid, mid, convoy_id):
@@ -136,7 +155,7 @@ def test_native_exact_acceptance_rejects_identity_route_frame_and_point_substitu
                 for statement in ['UPDATE escort_orders SET x=x+1', 'DELETE FROM escort_orders']:
                     with pytest.raises(DBAPIError), db.begin_nested():
                         db.execute(text(statement+' WHERE world_id=:world'), {'world':wid})
-                with pytest.raises(RuntimeError, match='Native escort movement is not integrated'):
+                with pytest.raises(RuntimeError, match='exact timeline boundary'):
                     apply_step(db, world, db.get(City, trip.city_id), world_catalog(db, world), trip)
                 assert trip.step == 0 and trip.status == 'outbound'
                 db.rollback()

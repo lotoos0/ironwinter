@@ -87,3 +87,35 @@ def reserve(db: Session, world: World, provider: City, army_id: UUID, convoy_id:
         convoy_status=convoy.status, x=x, y=y))
     db.flush()
     return trip
+
+
+def on_step(db: Session, world: World, provider: City, trip: Mission,
+            plan: TravelPlan, at_us: int) -> TravelPlan:
+    from app.diplomacy.escort_models import EscortOrder
+    from app.diplomacy.escort_travel import EscortPlan
+    from app.exploration.recall import turn_home
+
+    order = db.get(EscortOrder, (world.id, trip.id))
+    if order is None or order.city_id != provider.id or order.plan_hash != trip.plan_hash:
+        raise RuntimeError('Missing accepted escort order')
+    if not isinstance(plan, EscortPlan) or trip.status == 'returning':
+        return plan
+    target = db.get(Mission, order.convoy_mission_id)
+    if target is None or target.world_id != world.id:
+        raise RuntimeError('Missing accepted convoy')
+    grant = permitted(db, world, target, provider)
+    reason = ''
+    if grant is None or grant.id != order.permission_id:
+        reason = 'escort_unavailable'
+    elif trip.step >= plan.turn_index:
+        if not target.settled_us <= at_us < target.due_us:
+            raise RuntimeError('Convoy outside settled timeline')
+        if decode(target).points[target.step] != plan.points[trip.step]:
+            reason = 'escort_missed'
+        elif trip.step == plan.follow_end:
+            trip.outcome = 'escorted'
+    if reason:
+        returning = turn_home(db, world, world_catalog(db, world), trip, plan, at_us, outcome=reason)
+        trip.recalled_us = None
+        return returning
+    return plan

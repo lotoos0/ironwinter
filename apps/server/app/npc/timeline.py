@@ -34,7 +34,8 @@ def next_event(db: Session, world: World, catalog: Catalog | None = None) -> Eve
             Mission.step == Mission.plan['turn_index'].as_integer())
         mission_query = mission_query.order_by(Mission.due_us, case(
             (holding, -2), (Mission.kind == 'reinforce', -1),
-            (Mission.kind == 'field_supply', 2), (Mission.kind == 'intercept', 1), else_=0), Mission.id)
+            (Mission.kind == 'escort', 3), (Mission.kind == 'field_supply', 2),
+            (Mission.kind == 'intercept', 1), else_=0), Mission.id)
     elif catalog.field_supply is not None:
         # Actual recipient arrivals/combat/recalls precede same-time handovers.
         mission_query = mission_query.order_by(Mission.due_us, case((Mission.kind == 'field_supply', 1), else_=0), Mission.id)

@@ -100,8 +100,6 @@ def destroy(db: Session, world: World, city: City, catalog: Catalog, army: Army,
 
 
 def apply_step(db: Session, world: World, city: City, catalog: Catalog, mission: Mission) -> None:
-    if mission.kind == 'escort':
-        raise RuntimeError('Native escort movement is not integrated')
     from app.economy.kernel import replan_city
     if mission.world_id != world.id or mission.city_id != city.id or mission.catalog_id != world.catalog_id:
         raise RuntimeError("Cross-world mission settlement")
@@ -149,6 +147,12 @@ def apply_step(db: Session, world: World, city: City, catalog: Catalog, mission:
     if city.population!=population_before:
         replan_city(db,world,city,catalog)
     recalling = survivors and mission.recall_requested_us is not None and mission.recalled_us is None
+    if survivors and not recalling and mission.kind == 'escort' and not mission.return_plan:
+        from app.diplomacy.escort_planning import on_step as escort_step
+        plan = escort_step(db, world, city, mission, plan, due)
+        if mission.return_plan:
+            clear_wait(mission)
+            waiting, can_move = False, True
     if (rail and survivors and (waiting or not can_move) and not recalling
             and mission.kind == 'reinforce' and not mission.return_plan):
         # A blocked edge cannot postpone recipient dismissal/current consent
@@ -296,6 +300,10 @@ def apply_step(db: Session, world: World, city: City, catalog: Catalog, mission:
         mission.status = "returning" if mission.step >= plan.turn_index else "outbound"
         mission.due_us = due + plan.durations_us[mission.step]*(2 if stock.slow else 1)
         kind = "scout_arrived" if mission.step == plan.turn_index else "scout_observed"
+        if mission.kind == 'escort':
+            if isinstance(plan, EscortPlan) and mission.step < plan.follow_end:
+                mission.status = 'outbound'
+            kind = 'escort_step'
     save_stock(mission,stock)
     clock = db.get(WorldClock, world.id)
     assert clock is not None

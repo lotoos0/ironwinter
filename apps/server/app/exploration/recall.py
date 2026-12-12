@@ -53,8 +53,11 @@ def turn_home(db: Session, world: World, catalog: Catalog, mission: Mission, pla
     home, position = original.points[0], plan.points[mission.step]
     rail_path = None
     if plan.algorithm == 'rail-travel-1':
+        from app.diplomacy.escort_travel import EscortPlan, retrace
         rail_path = (plan.points[mission.step:] if mission.return_plan or mission.step >= original.turn_index
             else tuple(reversed(plan.points[:mission.step + 1])))
+        if isinstance(plan, EscortPlan):
+            rail_path = retrace(plan.points[:mission.step + 1])
     if position == home:
         returning = TravelPlan(plan.algorithm, (home,), (), 0, plan.food_per_hour,
                                plan.fuel_per_hour, plan.cargo_milli, plan.vision, plan.speed, plan.modifiers)
