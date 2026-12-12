@@ -24,7 +24,7 @@ from tests.test_escort_permissions import scenario, issue
 from tests.test_interception_paid_air import finish
 
 
-def candidates(owner, provider, count=1):
+def candidates(owner, provider, count=1, *, check_plan=False):
     wid, cid, pid, actor, convoy = scenario(owner, provider, orders=1)
     issue(wid, actor, convoy, pid)
     mids = []
@@ -39,10 +39,37 @@ def candidates(owner, provider, count=1):
                 reason='escort_acceptance_force_fixture', correlation_id=uuid4(), game_us=db.get(WorldClock, wid).game_us))
             pos = db.get(CityPosition, (wid, cid))
             point = (pos.x, pos.y)
+        if check_plan:
+            try:
+                check_approach(wid, convoy, pid, army)
+            finally:
+                finish(wid, convoy)
+            return wid, convoy, mids
         response = command(provider, f'/{wid}/missions/scout', {'army_id':str(army), 'x':point[0], 'y':point[1]})
         assert response.status_code == 200, response.text
         mids.append(UUID(response.json()['result']['mission_id']))
     return wid, convoy, mids
+
+
+def test_provider_approach_to_market_train():
+    with player() as owner, player() as provider:
+        candidates(owner, provider, check_plan=True)
+
+
+def check_approach(wid, convoy, pid, army):
+    from app.diplomacy.escort_planning import approach, windows
+    with sessions() as db:
+        world = db.get(World, wid)
+        trip = db.get(Mission, convoy)
+        now = db.get(WorldClock, wid).game_us
+        before = dict(trip.supplies)
+        grant, plan = approach(db, world, db.get(City, pid), army, convoy, now)
+        assert db.get(EscortPermit, grant).provider_city_id == pid
+        arrival = now + sum(plan.durations_us[:plan.turn_index])
+        stops = list(windows(trip, 64))
+        assert len(stops) == 4
+        assert any(p == plan.points[plan.turn_index] and a <= arrival < b for p, a, b in stops)
+        assert trip.supplies == before and not db.dirty
 
 
 def accepted(db, wid, mid, convoy_id):

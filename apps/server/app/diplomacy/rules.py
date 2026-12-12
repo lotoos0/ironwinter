@@ -45,6 +45,8 @@ class ReinforcementRules(BaseModel):
     maximum_active_orders: int = Field(default=16, ge=1, le=100)
     maximum_station_seconds: int = Field(default=86400, ge=0, le=86400)
 class EscortRules(BaseModel):
+    maximum_rendezvous_steps: int = Field(default=16, ge=1, le=64)
+    maximum_wait_seconds: int = Field(default=3600, ge=0, le=86400)
     model_config = ConfigDict(extra='forbid', frozen=True, strict=True)
     algorithm: Literal['escort-1']
     maximum_active_grants: int = Field(ge=1, le=100)
