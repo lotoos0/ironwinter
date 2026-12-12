@@ -247,6 +247,8 @@ def mission_view(mission: Mission, army: Army, now_us: int) -> MissionView:
     stationed = mission.status != 'completed' and reinforcement_waiting(mission, plan)
     from app.logistics.disruption import waiting_since
     rail_wait = waiting_since(mission) if plan.algorithm == 'rail-travel-1' and mission.status != 'completed' else None
+    if mission.kind == 'escort':
+        raise RuntimeError('Escort phases require a dedicated mission view')
     return MissionView(id=mission.id, army_id=army.id, army_name=army.name, kind=mission.kind, status=mission.status,
         target=Position(x=target[0], y=target[1]), position=Position(x=at[0], y=at[1]), started_us=mission.started_us,
         next_due_us=mission.due_us, return_us=None if rail_wait is not None or patrol or stationed else eta, observed_us=until,

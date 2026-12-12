@@ -52,3 +52,5 @@ without an accepted full identity anchor is never an authorization.
 
 The current policy tests are not proof of any of these native operations.
 Do not expose an action or declare M6/M7/1.0 complete before they work.
+
+2026-12-12. Internal 0049 stores accepted escort identities and convoy snapshots. Continue with provisioned rendezvous planning, physical following and return, combat and private controls. Keep activation gated. Scout classification in rollback tests proves persistence only.

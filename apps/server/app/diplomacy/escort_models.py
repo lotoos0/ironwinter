@@ -35,3 +35,47 @@ class EscortPermit(Base):
     allowed: Mapped[bool] = mapped_column(Boolean)
     issued_us: Mapped[int] = mapped_column(BigInteger)
     revision: Mapped[int] = mapped_column(BigInteger)
+
+
+class EscortOrder(Base):
+    __tablename__ = 'escort_orders'
+    __table_args__ = (
+        ForeignKeyConstraint(['world_id', 'mission_id', 'city_id', 'account_id', 'army_id', 'catalog_id',
+            'mission_kind', 'issued_us', 'plan_hash'], ['missions.world_id', 'missions.id', 'missions.city_id',
+            'missions.account_id', 'missions.army_id', 'missions.catalog_id', 'missions.kind', 'missions.started_us', 'missions.plan_hash']),
+        ForeignKeyConstraint(['world_id', 'permission_id', 'convoy_mission_id', 'city_id'],
+            ['escort_permits.world_id', 'escort_permits.id', 'escort_permits.convoy_mission_id', 'escort_permits.provider_city_id']),
+        ForeignKeyConstraint(['world_id', 'convoy_mission_id', 'convoy_city_id', 'convoy_account_id', 'convoy_army_id',
+            'catalog_id', 'convoy_kind', 'convoy_started_us', 'convoy_plan_hash'],
+            ['missions.world_id', 'missions.id', 'missions.city_id', 'missions.account_id', 'missions.army_id',
+                'missions.catalog_id', 'missions.kind', 'missions.started_us', 'missions.plan_hash']),
+        CheckConstraint("mission_kind='escort' AND mission_id<>convoy_mission_id AND army_id<>convoy_army_id "
+            "AND issued_us>=0 AND convoy_step>=0 AND convoy_settled_us>=convoy_started_us "
+            "AND convoy_due_us>convoy_settled_us AND convoy_status IN ('outbound','returning') "
+            'AND x BETWEEN 0 AND 255 AND y BETWEEN 0 AND 255', name='escort_order_bounds'),
+        Index('ix_escort_order_convoy', 'world_id', 'convoy_mission_id', 'issued_us'),
+    )
+    world_id: Mapped[UUID] = mapped_column(primary_key=True)
+    mission_id: Mapped[UUID] = mapped_column(primary_key=True)
+    city_id: Mapped[UUID]
+    account_id: Mapped[UUID]
+    army_id: Mapped[UUID]
+    catalog_id: Mapped[str] = mapped_column(String(64))
+    mission_kind: Mapped[str] = mapped_column(String(16), default='escort', server_default='escort')
+    issued_us: Mapped[int] = mapped_column(BigInteger)
+    plan_hash: Mapped[str] = mapped_column(String(64))
+    permission_id: Mapped[UUID]
+    convoy_mission_id: Mapped[UUID]
+    convoy_city_id: Mapped[UUID]
+    convoy_account_id: Mapped[UUID]
+    convoy_army_id: Mapped[UUID]
+    convoy_kind: Mapped[str] = mapped_column(String(16))
+    convoy_started_us: Mapped[int] = mapped_column(BigInteger)
+    convoy_plan_hash: Mapped[str] = mapped_column(String(64))
+    convoy_route_hash: Mapped[str] = mapped_column(String(64))
+    convoy_step: Mapped[int]
+    convoy_settled_us: Mapped[int] = mapped_column(BigInteger)
+    convoy_due_us: Mapped[int] = mapped_column(BigInteger)
+    convoy_status: Mapped[str] = mapped_column(String(16))
+    x: Mapped[int]
+    y: Mapped[int]

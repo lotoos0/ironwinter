@@ -93,6 +93,8 @@ def destroy(db: Session, world: World, city: City, catalog: Catalog, army: Army,
 
 
 def apply_step(db: Session, world: World, city: City, catalog: Catalog, mission: Mission) -> None:
+    if mission.kind == 'escort':
+        raise RuntimeError('Native escort movement is not integrated')
     from app.economy.kernel import replan_city
     if mission.world_id != world.id or mission.city_id != city.id or mission.catalog_id != world.catalog_id:
         raise RuntimeError("Cross-world mission settlement")

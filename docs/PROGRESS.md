@@ -2537,3 +2537,11 @@ TestDB migrated0047→0048 without reset/downgrade; retained Alembic check has n
 
 Changed EscortRules/content, escort_models/escort_permissions, migration0048/env registration, test_escort_permissions and AGENTS/MASTER/DECISIONS/ESCORT_ACCEPTANCE/ROADMAP/DATABASE/CONTENT_CATALOG/PROGRESS. Main/default/authored catalogs/bindings/source selector unchanged; no deployment. Commit/push verified persistence prerequisite under standing authorization once final native check collected; verify remote/CI separately. Next immutable accepted escort orders, provisioned real approach/follow/return, multi-owner field battle/cargo/escrow/custody/private reports, authenticated PL/EN paid/browser and operator gates. Full reinforcement/escort/M6/M7/1.0 and remaining M8-M10 still incomplete; objective active.
 Final post-test native check collected:187v2 reports replay,0open stations,0unfinished support,49NPC histories,28recovery receipts, main0039/33worlds preserved; all task processes terminal before commit/push. No escort movement/combat or source activation claim.
+
+## 2026-12-12 — M6/M7 escort order persistence
+
+Added EscortOrder, rules, migration 0049, Mission kind and queue/view guards, permission fixture and native order tests. Real scout reservations with fixture forces, geometry, source and clock. Classification and order writes roll back. No live escort launch or browser change.
+
+Docker test service ran alembic upgrade head and check on retained and fresh databases. pytest -q across test_escort_orders, test_escort_permissions, test_escorts and test_interception_orders passed 48 in 41.92s. Fixed mypy failures on mission kind and public view. Final mypy app passed 195 files, Ruff passed and pytest test_escort_orders passed 2 in 12.76s with a Starlette deprecation warning. Native checks with PYTHONPATH=/srv replayed 187 reports, zero retained escort missions/orders or unfinished granted convoys. Main 0039 remains at 33 worlds.
+
+Next implement provisioned approach, follow and return with independent train routing, then field combat, private API/UI and activation checks. M6/M7 and M8–M10 remain open.
