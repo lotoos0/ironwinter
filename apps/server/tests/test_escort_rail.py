@@ -227,7 +227,24 @@ def verify_field_simulation(db, world, catalog, enemy, carrier, admitted, due):
         db.add(UnitStack(world_id=world.id, army_id=attack.army_id, unit='frost_riflemen',
                          count=20, wound_milli=0))
         db.flush()
-        effects = apply_field_effects(db, world, catalog, uuid4(), snapshot, result, due)
+        from app.diplomacy.field_reports import write_reports
+        from app.combat.models import Battle, BattleRound
+        from app.combat.coalition_snapshot import result_adapter
+        encounter = uuid4()
+        effects = apply_field_effects(db, world, catalog, encounter, snapshot, result, due)
+        reports = write_reports(db, world, encounter, due, snapshot, result, effects)
+        ids = [r.id for r in reports.values()]
+        db.expire_all()
+        full = result_adapter.dump_python(result, mode='json', exclude_none=True)
+        phases = list(db.scalars(select(BattleRound).where(BattleRound.battle_id.in_(ids))
+                                 .order_by(BattleRound.sequence)))
+        assert [p.payload for p in phases] == full['rounds']
+        assert {p.battle_id for p in phases} == {reports[primary.army_id].id}
+        for force in (*snapshot.attackers, *snapshot.defenders):
+            report = reports[force.army_id]
+            assert (report.city_id, report.account_id) == (force.city_id, force.account_id)
+            assert report.effects == effects[force.army_id]
+            assert report.result_hash == fingerprint({'result': full, 'effects': report.effects})
         assert set(effects) == {attack.army_id, primary.army_id, escorts[0].army_id}
         assert any(e['units_lost'] for e in effects.values())
         for row in (*result.attackers, *result.defenders):
@@ -239,5 +256,7 @@ def verify_field_simulation(db, world, catalog, enemy, carrier, admitted, due):
                 assert (actual.count, actual.wound_milli) == (stack.count, stack.wound_milli)
         trial.rollback()
     assert db.get(Army, attack.army_id) is None
+    assert not db.scalar(select(Battle.id).where(Battle.id.in_(ids)))
+    assert not db.scalar(select(BattleRound.battle_id).where(BattleRound.battle_id.in_(ids)))
     for train in (primary, *escorts):
         assert db.scalar(select(UnitStack.count).where(UnitStack.army_id == train.army_id)) == 1
