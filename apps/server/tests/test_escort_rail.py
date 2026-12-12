@@ -1,12 +1,19 @@
 """Internal train reservations with explicit source, force, track damage and clock fixtures."""
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
+from unittest.mock import patch
 from uuid import uuid4
 
 import pytest
+from sqlalchemy import select
 
 from app.database import sessions
 from app.diplomacy.escort_planning import reserve
 from app.economy.kernel import replan_city
-from app.exploration.mission_queue import decode
+from app.exploration.mission_queue import apply_step, decode
+from app.simulation.models import Outbox
+from app.worker import process_world
+from app.worlds.models import WorldClock
 from app.exploration.missions import Mission
 from app.logistics.disruption import waiting_since
 from app.military.models import Army, UnitStack
@@ -19,7 +26,47 @@ from tests.test_rail_permissions import consent
 from tests.test_rail_shipments import context
 
 
-@pytest.mark.parametrize("action", ["repair", "revoke", "normal", "late_repair"])
+def concurrent_meeting(wid, mid, convoy, due):
+    with sessions.begin() as db:
+        db.get(WorldClock, wid).game_us = due
+        initial = [dict(db.get(Mission, m).supplies) for m in (convoy, mid)]
+
+    def fail_after_flush(db, world, city, catalog, mission):
+        apply_step(db, world, city, catalog, mission)
+        if mission.id == mid:
+            assert db.get(Mission, convoy).step == mission.step == 1
+            raise RuntimeError('interrupted meeting')
+
+    def events(db):
+        return list(db.scalars(select(Outbox).where(Outbox.world_id == wid,
+            Outbox.kind == 'escort_step', Outbox.payload['entity_id'].as_string() == str(mid))))
+
+    with patch('app.exploration.mission_queue.apply_step', fail_after_flush):
+        with pytest.raises(RuntimeError, match='interrupted meeting'):
+            process_world(wid)
+    with sessions() as db:
+        assert not events(db)
+        for m, stock in zip((convoy, mid), initial):
+            trip = db.get(Mission, m)
+            assert trip.step == 0 and trip.supplies == stock
+
+    barrier = Barrier(2)
+
+    def run(_):
+        barrier.wait(timeout=10)
+        process_world(wid)
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        list(pool.map(run, range(2)))
+    process_world(wid)
+    with sessions() as db:
+        assert len(events(db)) == 1
+        for m, stock in zip((convoy, mid), initial):
+            trip = db.get(Mission, m)
+            assert trip.step == 1 and trip.supplies['food'] < stock['food']
+
+
+@pytest.mark.parametrize("action", ["repair", "revoke", "normal", "late_repair", "blocked_follow"])
 def test_escort_train_physical_retry(action):
     with player() as owner, player() as provider:
         wid, cid, pid, actor, convoy = scenario(owner, provider, retry_seconds=60 if action == 'repair' else None)
@@ -43,7 +90,46 @@ def test_escort_train_physical_retry(action):
                 identifier = trip.id
             mid = identifier
             assert plan.algorithm == 'rail-travel-1'
-            if action != 'normal':
+            if action == 'normal':
+                concurrent_meeting(wid, mid, convoy, due)
+            elif action == 'blocked_follow':
+                assert plan.follow_end > plan.turn_index == 1
+                at(wid, due)
+                with sessions() as db:
+                    escort = db.get(Mission, mid)
+                    carrier = db.get(Mission, convoy)
+                    assert escort.step == carrier.step == 1
+                    assert plan.points[1] == decode(carrier).points[1]
+                    assert escort.status == 'outbound'
+                    boundary = escort.due_us
+                edge = plan.points[1:3]
+                damage(wid, pid, *edge, 0)
+                at(wid, boundary)
+                with sessions() as db:
+                    escort = db.get(Mission, mid)
+                    assert escort.step == 1 and waiting_since(escort) == boundary
+                    assert db.get(Mission, convoy).step == 1
+                    retry = escort.due_us
+                issue(wid, actor, convoy, pid, False)
+                at(wid, retry)
+                with sessions() as db:
+                    escort = db.get(Mission, mid)
+                    assert escort.status == 'returning' and escort.recalled_us is None
+                    assert escort.outcome == 'escort_unavailable'
+                    assert decode(escort).points == (plan.points[1], plan.points[0])
+                    blocked_return = escort.due_us
+                at(wid, blocked_return)
+                with sessions() as db:
+                    escort = db.get(Mission, mid)
+                    assert escort.step == 0 and waiting_since(escort) == blocked_return
+                    resume = escort.due_us
+                damage(wid, pid, *edge, 1000)
+                at(wid, resume)
+                with sessions() as db:
+                    escort = db.get(Mission, mid)
+                    assert escort.step == 0 and waiting_since(escort) is None
+                    assert escort.due_us >= resume + decode(escort).durations_us[0]
+            else:
                 edge = plan.points[:2]
                 damage(wid, pid, *edge, 0)
                 at(wid, due)
