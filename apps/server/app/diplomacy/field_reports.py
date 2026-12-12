@@ -12,6 +12,7 @@ from app.combat.coalition_snapshot import (
 from app.combat.models import Battle, BattleRound
 from app.combat.snapshot import fingerprint
 from app.diplomacy.field_formations import report_id
+from app.diplomacy.interception_battles import FieldEncounter, FieldParticipant, InterceptionBattle
 from app.military.models import Army
 from app.worlds.models import World
 
@@ -57,3 +58,25 @@ def write_reports(db: Session, world: World, interceptor_id: UUID, at: int,
         db.add(BattleRound(world_id=world.id, battle_id=primary.id, sequence=sequence, payload=phase))
     db.flush()
     return reports
+
+
+def bind_reports(db: Session, receipt: InterceptionBattle, snapshot: CoalitionSnapshot,
+                 result: CoalitionResult, escort_ids: dict[UUID, UUID]) -> None:
+    """Bind the primary receipt and every escort before any physical retreat."""
+    mid = receipt.mission_id
+    if (len(snapshot.attackers) != 1 or len(snapshot.defenders) < 2
+            or receipt.attacker_battle_id != report_id(mid, snapshot.attackers[0].army_id)
+            or receipt.defender_battle_id != report_id(mid, snapshot.defenders[0].army_id)
+            or set(escort_ids) != {f.army_id for f in snapshot.defenders[1:]}
+            or not replay(snapshot, result)):
+        raise RuntimeError('Invalid escorted interception report set')
+    payload = snapshot_adapter.dump_python(snapshot, mode='json', exclude_none=True)
+    full = result_adapter.dump_python(result, mode='json', exclude_none=True)
+    db.add(FieldEncounter(world_id=receipt.world_id, mission_id=mid, snapshot=payload,
+        snapshot_hash=fingerprint(payload), result={k:v for k,v in full.items() if k != 'rounds'},
+        result_hash=fingerprint({'result': full, 'effects': {}})))
+    db.flush()
+    for f in (*snapshot.attackers, *snapshot.defenders):
+        db.add(FieldParticipant(world_id=receipt.world_id, battle_id=report_id(mid, f.army_id),
+            mission_id=mid, army_id=f.army_id, escort_id=escort_ids.get(f.army_id)))
+    db.flush()

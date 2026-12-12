@@ -10,7 +10,7 @@ from sqlalchemy.exc import DBAPIError
 from app.cities.models import City
 from app.database import sessions
 from app.diplomacy.interception_dispatch import dispatch
-from app.diplomacy.interception_battles import InterceptionBattle
+from app.diplomacy.interception_battles import FieldEncounter, InterceptionBattle
 from app.combat.models import Battle
 from app.diplomacy.patrol_models import InterceptionPatrol
 from app.exploration.mission_queue import decode
@@ -248,6 +248,10 @@ def test_actual_target_movement_into_waiting_patrol_checks_fresh_legality_and_re
             receipt = db.get(InterceptionBattle, (wid, mid))
             assert patrol.closed_us == target_arrival and patrol.outcome == 'battle'
             assert receipt is not None and receipt.settled_us == target_arrival
+            with pytest.raises(DBAPIError, match='Invalid field encounter'), db.begin_nested():
+                db.add(FieldEncounter(world_id=wid, mission_id=mid, snapshot={}, snapshot_hash='0'*64,
+                                      result={}, result_hash='0'*64))
+                db.flush()
             assert db.get(Battle, receipt.attacker_battle_id).result['winner'] == 'attacker'
             assert db.get(Mission, body.target_mission_id).status == 'completed'
         complete(wid, mid)
