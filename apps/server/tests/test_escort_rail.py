@@ -88,7 +88,16 @@ def test_escort_train_physical_retry(action):
                 db.add(UnitStack(world_id=wid, army_id=army.id, unit='freight_train', count=1, wound_milli=0))
                 db.flush()
                 replan_city(db, world, city, catalog)
-                trip = reserve(db, world, city, army.id, convoy, now, uuid4())
+                army_id = army.id
+            if action == 'battle':
+                from tests.test_interception_dispatch import acquire_equipped
+                commander_id = acquire_equipped(provider, wid, pid)
+                assigned = command(provider, f'/{wid}/commanders/change', {'commander_id': commander_id,
+                    'action': 'assign', 'role': 'army', 'target_id': str(army_id)})
+                assert assigned.status_code == 200, assigned.text
+            with sessions.begin() as db:
+                world, city, catalog, now = context(db, wid, pid)
+                trip = reserve(db, world, city, army_id, convoy, now, uuid4())
                 plan = decode(trip)
                 due = trip.due_us
                 identifier = trip.id
@@ -133,7 +142,8 @@ def test_escort_train_physical_retry(action):
                         if action == 'blocked_follow':
                             verify_field_simulation(db, world, catalog, enemy, carrier, admitted, due)
                     if action == 'battle':
-                        verify_interception(wid, cid, pid, rival, owner, provider, attacker, convoy, mid, due)
+                        verify_interception(wid, cid, pid, rival, owner, provider, attacker, convoy, mid, due,
+                                            UUID(commander_id))
                         return
                 edge = plan.points[1:3]
                 damage(wid, pid, *edge, 0)
@@ -203,7 +213,7 @@ def test_escort_train_physical_retry(action):
             finish(wid, convoy)
 
 
-def verify_interception(wid, cid, pid, rival, owner, provider, attacker, convoy, mid, due):
+def verify_interception(wid, cid, pid, rival, owner, provider, attacker, convoy, mid, due, commander_id):
     from app.diplomacy.interception_dispatch import InterceptionCommand, dispatch
     from app.diplomacy.interception_battles import FieldParticipant
     from app.exploration.models import CityPosition
@@ -226,7 +236,7 @@ def verify_interception(wid, cid, pid, rival, owner, provider, attacker, convoy,
                     name='Interceptor', kind='field', status='stationed')
         db.add(army)
         db.flush()
-        db.add(UnitStack(world_id=wid, army_id=army.id, unit='frost_riflemen', count=20, wound_milli=0))
+        db.add(UnitStack(world_id=wid, army_id=army.id, unit='iron_grenadiers', count=45, wound_milli=0))
         db.flush()
         replan_city(db, world, city, catalog)
         sent = dispatch(db, world, city.account_id, uuid4(), InterceptionCommand(army_id=army.id,
@@ -250,6 +260,34 @@ def verify_interception(wid, cid, pid, rival, owner, provider, attacker, convoy,
                 assert replay.json()['matches']
             else:
                 assert detail.status_code == replay.status_code == 404
+    from app.commanders.custody_models import CommanderCapture
+    from app.commanders.models import Commander
+    with sessions() as db:
+        capture = db.scalar(select(CommanderCapture).where(CommanderCapture.world_id == wid,
+            CommanderCapture.commander_id == commander_id))
+        assert capture is not None, db.get(Battle, reports[pid]).effects
+        assert capture.field_mission_id == intercept and capture.captor_city_id == rival
+        assert capture.losing_battle_id == reports[pid] and capture.winning_battle_id == reports[rival]
+        assert db.get(Commander, commander_id).condition == 'captured'
+        body = {'capture_id': str(capture.id), 'action': 'ransom', 'confirm': True}
+        ransom = capture.ransom_quantity
+    from app.economy.engine import INVENTORY_DENOMINATOR as Q
+    from tests.test_capture_release import totals
+    assert owner.get(f'/api/v1/worlds/{wid}/commanders/captures').json() == []
+    assert command(owner, f'/{wid}/commanders/captures/resolve', body).status_code == 404
+    # Finish accrued production before measuring only the same-time transfer.
+    with sessions.begin() as db:
+        for participant in (pid, rival):
+            context(db, wid, participant)
+    before = totals(wid, [pid, rival])
+    key = uuid4()
+    paid = command(provider, f'/{wid}/commanders/captures/resolve', body, key)
+    assert paid.status_code == 200, paid.text
+    assert command(provider, f'/{wid}/commanders/captures/resolve', body, key).json() == paid.json()
+    after = totals(wid, [pid, rival])
+    assert before[pid] - after[pid] == after[rival] - before[rival] == ransom * Q
+    with sessions() as db:
+        assert db.get(Commander, commander_id).condition == 'ready'
 
 
 def verify_field_simulation(db, world, catalog, enemy, carrier, admitted, due):
