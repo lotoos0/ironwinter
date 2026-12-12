@@ -240,8 +240,28 @@ def verify_field_simulation(db, world, catalog, enemy, carrier, admitted, due):
                                  .order_by(BattleRound.sequence)))
         assert [p.payload for p in phases] == full['rounds']
         assert {p.battle_id for p in phases} == {reports[primary.army_id].id}
+        # Native receipt insertion needs a dispatched interceptor. Exercise the
+        # decoder with explicit receipt/binding fixtures and reloaded reports.
+        from app.diplomacy.field_reports import restore_owned
+        from app.diplomacy.interception_battles import FieldEncounter, FieldParticipant, InterceptionBattle
+        frozen = snapshot_adapter.dump_python(snapshot, mode='json', exclude_none=True)
+        shared = FieldEncounter(world_id=world.id, mission_id=encounter, snapshot=frozen,
+            snapshot_hash=fingerprint(frozen), result={k:v for k,v in full.items() if k != 'rounds'},
+            result_hash=fingerprint({'result': full, 'effects': {}}))
+        receipt = InterceptionBattle(world_id=world.id, mission_id=encounter, catalog_id=world.catalog_id,
+            settled_us=due, attacker_battle_id=reports[attack.army_id].id,
+            defender_battle_id=reports[primary.army_id].id)
+        members = [FieldParticipant(world_id=world.id, mission_id=encounter, army_id=army,
+            battle_id=report.id, escort_id=admitted[0][1].id if army == escorts[0].army_id else None)
+            for army, report in reports.items()]
+        with pytest.raises(RuntimeError, match='Incomplete field participants'):
+            restore_owned(reports[primary.army_id], shared, receipt, members[:-1], phases)
+        with pytest.raises(RuntimeError, match='Incomplete field rounds'):
+            restore_owned(reports[primary.army_id], shared, receipt, members, phases[1:])
         for force in (*snapshot.attackers, *snapshot.defenders):
             report = reports[force.army_id]
+            restored = restore_owned(report, shared, receipt, members, phases)
+            assert replay(restored.snapshot, restored.result)
             assert (report.city_id, report.account_id) == (force.city_id, force.account_id)
             assert report.effects == effects[force.army_id]
             assert report.result_hash == fingerprint({'result': full, 'effects': report.effects})

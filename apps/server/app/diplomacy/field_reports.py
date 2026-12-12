@@ -1,13 +1,15 @@
 """Owned field report rows for the enclosing interception transaction."""
+from dataclasses import dataclass
 from typing import Any
 from uuid import UUID
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.cities.models import City
 from app.combat.coalition import CoalitionResult
 from app.combat.coalition_snapshot import (
-    CoalitionSnapshot, replay, result_adapter, snapshot_adapter, summary_result,
+    CoalitionSnapshot, replay, restore_result, restore_snapshot, result_adapter, snapshot_adapter, summary_result,
 )
 from app.combat.models import Battle, BattleRound
 from app.combat.snapshot import fingerprint
@@ -15,6 +17,69 @@ from app.diplomacy.field_formations import report_id
 from app.diplomacy.interception_battles import FieldEncounter, FieldParticipant, InterceptionBattle
 from app.military.models import Army
 from app.worlds.models import World
+
+
+@dataclass(frozen=True)
+class OwnedFieldReport:
+    snapshot: CoalitionSnapshot
+    result: CoalitionResult
+    mission_id: UUID
+
+
+def decoded(db: Session, battle: Battle) -> OwnedFieldReport:
+    wid = battle.world_id
+    binding = db.get(FieldParticipant, (wid, battle.id))
+    if binding is None or binding.army_id != battle.army_id:
+        raise RuntimeError('Missing field participant')
+    mid = binding.mission_id
+    encounter = db.get(FieldEncounter, (wid, mid))
+    receipt = db.get(InterceptionBattle, (wid, mid))
+    if encounter is None or receipt is None:
+        raise RuntimeError('Missing field encounter')
+    members = list(db.scalars(select(FieldParticipant).where(
+        FieldParticipant.world_id == wid, FieldParticipant.mission_id == mid)))
+    phases = list(db.scalars(select(BattleRound).where(BattleRound.world_id == wid,
+        BattleRound.battle_id == receipt.defender_battle_id).order_by(BattleRound.sequence)))
+    return restore_owned(battle, encounter, receipt, members, phases)
+
+
+def restore_owned(battle: Battle, encounter: FieldEncounter, receipt: InterceptionBattle,
+                  members: list[FieldParticipant], phases: list[BattleRound]) -> OwnedFieldReport:
+    mid = encounter.mission_id
+    wid = encounter.world_id
+    snapshot = restore_snapshot(encounter.snapshot, encounter.snapshot_hash)
+    if len(snapshot.attackers) != 1 or len(snapshot.defenders) < 2:
+        raise RuntimeError('Invalid field formation count')
+    attacker = snapshot.attackers[0].army_id
+    carrier = snapshot.defenders[0].army_id
+    forces = {f.army_id: f for f in (*snapshot.attackers, *snapshot.defenders)}
+    source = forces.get(battle.army_id)
+    if (source is None or (source.city_id, source.account_id) != (battle.city_id, battle.account_id)
+            or battle.world_id != wid or battle.id != report_id(mid, battle.army_id)
+            or (receipt.world_id, receipt.mission_id, receipt.catalog_id, receipt.settled_us)
+            != (wid, mid, snapshot.catalog_id, battle.game_us)
+            or receipt.attacker_battle_id != report_id(mid, attacker)
+            or receipt.defender_battle_id != report_id(mid, carrier) or snapshot.source_army_id != carrier
+            or battle.catalog_id != snapshot.catalog_id or battle.kind != 'pvp'
+            or fingerprint(battle.snapshot) != battle.snapshot_hash
+            or battle.snapshot.get('encounter_hash') != encounter.snapshot_hash
+            or battle.snapshot.get('encounter_id') != str(mid)
+            or battle.snapshot.get('source_side') != ('attacker' if battle.army_id == attacker else 'defender')):
+        raise RuntimeError('Invalid field report binding')
+    if (len(members) != len(forces) or {m.army_id for m in members} != set(forces)
+            or any(m.world_id != wid or m.mission_id != mid or m.battle_id != report_id(mid, m.army_id)
+                   or (m.escort_id is None) != (m.army_id in {attacker, carrier}) for m in members)):
+        raise RuntimeError('Incomplete field participants')
+    if (battle.snapshot.get('phase_count') != len(phases)
+            or any((r.world_id, r.battle_id, r.sequence) != (wid, receipt.defender_battle_id, i)
+                   for i, r in enumerate(phases))):
+        raise RuntimeError('Incomplete field rounds')
+    full = {**encounter.result, 'rounds': [r.payload for r in phases]}
+    result = restore_result(full, {}, encounter.result_hash)
+    if (battle.result != summary_result(full)
+            or battle.result_hash != fingerprint({'result': full, 'effects': battle.effects})):
+        raise RuntimeError('Invalid field result or effects')
+    return OwnedFieldReport(snapshot, result, mid)
 
 
 def write_reports(db: Session, world: World, interceptor_id: UUID, at: int,

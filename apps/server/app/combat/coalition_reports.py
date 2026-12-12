@@ -17,18 +17,30 @@ from app.diplomacy.reinforcement_raid_records import decoded
 from app.diplomacy.reinforcement_raid_models import ReinforcementRaidParticipant
 from app.diplomacy.coalition_city_records import decoded as decoded_city
 from app.diplomacy.coalition_city_models import CoalitionCityParticipant
+from app.diplomacy.field_reports import OwnedFieldReport, decoded as decoded_field
+from app.diplomacy.interception_battles import FieldParticipant
+
+
+def is_field(battle: Battle) -> bool:
+    return battle.kind == 'pvp' and battle.snapshot.get('encounter_kind') == 'field'
 
 
 def detail(db: Session, battle: Battle) -> CoalitionBattleDetail:
     from app.combat.service import summary
 
-    owned = decoded_city(db, battle) if battle.kind == 'pvp' else decoded(db, battle)
+    owned = decoded_field(db, battle) if is_field(battle) else (
+        decoded_city(db, battle) if battle.kind == 'pvp' else decoded(db, battle))
     snapshot, result = owned.snapshot, owned.result
     profiles = {**snapshot.military.units, **snapshot.military.defenses}
     used = {stack.unit for formation in (*result.attackers, *result.defenders)
         for stack in formation.initial.side.stacks}
     # Select only frozen public encounter labels, never another owner's effects.
-    if battle.kind == 'pvp':
+    if isinstance(owned, OwnedFieldReport):
+        query = select(Battle.army_id, Battle.snapshot, Battle.snapshot_hash).join(FieldParticipant,
+            (FieldParticipant.world_id == Battle.world_id) & (FieldParticipant.battle_id == Battle.id))
+        query = query.where(FieldParticipant.world_id == battle.world_id,
+            FieldParticipant.mission_id == owned.mission_id)
+    elif battle.kind == 'pvp':
         binding = db.get(CoalitionCityParticipant, (battle.world_id, battle.id))
         assert binding is not None
         query = select(Battle.army_id, Battle.snapshot, Battle.snapshot_hash).join(CoalitionCityParticipant,
@@ -63,7 +75,8 @@ def detail(db: Session, battle: Battle) -> CoalitionBattleDetail:
 
 
 def replay(db: Session, battle: Battle) -> ReplayView:
-    owned = decoded_city(db, battle) if battle.kind == 'pvp' else decoded(db, battle)
+    owned = decoded_field(db, battle) if is_field(battle) else (
+        decoded_city(db, battle) if battle.kind == 'pvp' else decoded(db, battle))
     snapshot = owned.snapshot
     actual = simulate(snapshot.military, snapshot.attackers, snapshot.defenders,
         snapshot.environment, snapshot.seed)
