@@ -178,7 +178,11 @@ def launch(db: Session, world: World, city: City, catalog: Catalog, account_id: 
            army: Army, key: UUID, plan: TravelPlan, started: int, *, kind: str,
            camp_id: UUID | None = None, boss_reward_id: UUID | None = None) -> Mission:
     """Reserve a validated physical trip inside the caller's world transaction."""
-    if (kind not in {'scout', 'expedition', 'boss_claim', 'city_attack', 'intercept', 'reinforce'}
+    from app.diplomacy.escort_travel import EscortPlan
+    from app.exploration.mission_queue import escort_adapter
+    if (kind not in {'scout', 'expedition', 'boss_claim', 'city_attack', 'intercept', 'reinforce', 'escort'}
+            or (kind == 'escort') != isinstance(plan, EscortPlan)
+            or (kind == 'escort' and catalog.escort is None)
             or (army.world_id, army.city_id, army.account_id) != (world.id, city.id, account_id)
             or army.status != 'stationed' or army.kind != 'field'
             or (kind == 'city_attack' and catalog.city_combat is None)
@@ -205,7 +209,8 @@ def launch(db: Session, world: World, city: City, catalog: Catalog, account_id: 
         if cost:
             db.add(Ledger(world_id=world.id, city_id=city.id, resource=resource, delta=-cost,
                 reason="mission_supply_reservation", correlation_id=mission_id, game_us=started))
-    payload = plan_adapter.dump_python(plan, mode="json")
+    payload = (escort_adapter.dump_python(plan, mode="json") if isinstance(plan, EscortPlan)
+               else plan_adapter.dump_python(plan, mode="json"))
     mission = Mission(id=mission_id, world_id=world.id, city_id=city.id, account_id=account_id, army_id=army.id,
         catalog_id=world.catalog_id, kind=kind, status="outbound", started_us=started, settled_us=started,camp_id=camp_id,
         due_us=started + plan.durations_us[0], step=0, plan=payload, plan_hash=fingerprint(payload),

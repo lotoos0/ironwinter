@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from app.cities.models import City
 from app.combat.snapshot import fingerprint
 from app.content import Catalog, canonical
+from app.diplomacy.escort_travel import EscortPlan
 from app.economy.engine import Trace, change_stock, INVENTORY_DENOMINATOR as Q
 from app.economy.persistence import load_state, save_state
 from app.exploration.geography import circle
@@ -22,12 +23,17 @@ from app.simulation.models import Outbox
 from app.worlds.models import World, WorldClock
 
 plan_adapter: TypeAdapter[TravelPlan] = TypeAdapter(TravelPlan)
+escort_adapter: TypeAdapter[EscortPlan] = TypeAdapter(EscortPlan)
 
 
 def dispatch_plan(mission: Mission) -> TravelPlan:
     if fingerprint(mission.plan) != mission.plan_hash:
         raise RuntimeError("Mission plan integrity failure")
-    plan = plan_adapter.validate_json(canonical(mission.plan), strict=True)
+    plan: TravelPlan
+    if mission.kind == 'escort':
+        plan = escort_adapter.validate_json(canonical(mission.plan), strict=True)
+    else:
+        plan = plan_adapter.validate_json(canonical(mission.plan), strict=True)
     if plan.algorithm == 'rail-travel-1':
         from app.logistics.routing import verify
         verify(mission)
@@ -35,12 +41,13 @@ def dispatch_plan(mission: Mission) -> TravelPlan:
 
 
 def decode(mission: Mission) -> TravelPlan:
-    dispatch_plan(mission)
+    plan = dispatch_plan(mission)
     payload = mission.return_plan or mission.plan
     expected = mission.return_plan_hash if mission.return_plan else mission.plan_hash
     if fingerprint(payload) != expected:
         raise RuntimeError("Mission plan integrity failure")
-    plan = plan_adapter.validate_json(canonical(payload), strict=True)
+    if mission.return_plan:
+        plan = plan_adapter.validate_json(canonical(payload), strict=True)
     if (plan.algorithm not in {"travel-1", "rail-travel-1"} or len(plan.points) != len(plan.durations_us) + 1
             or not (plan.turn_index == 0 if mission.return_plan else 0 < plan.turn_index < len(plan.points) - 1)
             or not 0 <= mission.step < len(plan.points) or any(d <= 0 for d in plan.durations_us)):
@@ -53,7 +60,7 @@ def decode(mission: Mission) -> TravelPlan:
                 raise RuntimeError('Zero-leg train return must be at its home tile')
         else:
             validate_path(outward, outward[0], outward[-1])
-        if not mission.return_plan and plan.points != (*outward, *reversed(outward[:-1])):
+        if not mission.return_plan and not isinstance(plan, EscortPlan) and plan.points != (*outward, *reversed(outward[:-1])):
             raise RuntimeError('Invalid physical train return route')
     return plan
 

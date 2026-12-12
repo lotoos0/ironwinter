@@ -57,9 +57,10 @@ def test_provider_approach_to_market_train():
 
 
 def check_approach(wid, convoy, pid, army):
-    from app.diplomacy.escort_planning import approach, windows
+    from app.diplomacy.escort_planning import approach, reserve, windows
+    from app.cities.models import Balance
     with sessions() as db:
-        world = db.get(World, wid)
+        world = db.get(World, wid, with_for_update=True)
         trip = db.get(Mission, convoy)
         now = db.get(WorldClock, wid).game_us
         before = dict(trip.supplies)
@@ -70,11 +71,28 @@ def check_approach(wid, convoy, pid, army):
         assert len(stops) == 4
         assert any(p == plan.points[plan.turn_index] and a <= arrival < b for p, a, b in stops)
         assert trip.supplies == before and not db.dirty
+        city = db.get(City, pid)
+        food = db.get(Balance, (wid, pid, 'food')).amount
+        mid = reserve(db, world, city, army, convoy, now, uuid4()).id
+        db.expire_all()
+        assert decode(db.get(Mission, mid)) == plan
+        assert db.get(EscortOrder, (wid, mid)).permission_id == grant
+        # Deployment also reallocates city buffers. Isolate the actual mission debit.
+        assert list(db.scalars(select(Ledger.delta).where(
+            Ledger.world_id == wid, Ledger.city_id == pid, Ledger.resource == 'food',
+            Ledger.correlation_id == mid, Ledger.reason == 'mission_supply_reservation'
+        ))) == [-plan.costs['food']]
+        db.rollback()
+        assert db.get(Mission, mid) is None
+        assert db.get(Balance, (wid, pid, 'food')).amount == food
 
 
 def accepted(db, wid, mid, convoy_id):
     trip, convoy = db.get(Mission, mid), db.get(Mission, convoy_id)
     trip.kind = 'escort'  # Explicit rollback-only classification, never a public launch.
+    from app.combat.snapshot import fingerprint
+    trip.plan = {**trip.plan, 'follow_end': trip.plan['turn_index']}
+    trip.plan_hash = fingerprint(trip.plan)
     db.flush()
     plan = decode(trip)
     permit = db.scalar(select(EscortPermit).where(EscortPermit.world_id == wid,

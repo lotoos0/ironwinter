@@ -60,3 +60,30 @@ def approach(db: Session, world: World, provider: City, army_id: UUID,
             raise
         return grant.id, plan
     raise HTTPException(409, 'escort_no_rendezvous')
+
+
+def reserve(db: Session, world: World, provider: City, army_id: UUID, convoy_id: UUID,
+            now_us: int, key: UUID) -> Mission:
+    """Reserve inside the caller's locked, settled provider command transaction."""
+    from app.diplomacy.escort_models import EscortOrder
+    from app.exploration.mission_service import launch
+    from app.military.service import own_army
+
+    grant, plan = approach(db, world, provider, army_id, convoy_id, now_us)
+    convoy = db.get(Mission, convoy_id)
+    assert convoy is not None
+    trip = launch(db, world, provider, world_catalog(db, world), provider.account_id,
+                  own_army(db, provider, army_id), key, plan, now_us, kind='escort')
+    x, y = plan.points[plan.turn_index]
+    db.add(EscortOrder(world_id=world.id, mission_id=trip.id, city_id=provider.id,
+        account_id=provider.account_id, army_id=army_id, catalog_id=world.catalog_id,
+        issued_us=now_us, plan_hash=trip.plan_hash, permission_id=grant,
+        convoy_mission_id=convoy.id, convoy_city_id=convoy.city_id,
+        convoy_account_id=convoy.account_id, convoy_army_id=convoy.army_id,
+        convoy_kind=convoy.kind, convoy_started_us=convoy.started_us,
+        convoy_plan_hash=convoy.plan_hash,
+        convoy_route_hash=convoy.return_plan_hash if convoy.return_plan else convoy.plan_hash,
+        convoy_step=convoy.step, convoy_settled_us=convoy.settled_us, convoy_due_us=convoy.due_us,
+        convoy_status=convoy.status, x=x, y=y))
+    db.flush()
+    return trip

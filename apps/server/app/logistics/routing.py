@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from app.cities.models import City
 from app.combat.snapshot import fingerprint
 from app.content import Catalog
+from app.diplomacy.escort_travel import EscortPlan
 from app.economy.kernel import project_timeline
 from app.exploration.geography import Point
 from app.exploration.missions import Mission
@@ -40,7 +41,8 @@ def stamp(db: Session, world: World, city: City, catalog: Catalog, plan: TravelP
     rows = permissions.network(db, world, city, catalog)
     indexed = {((r.a_x, r.a_y), (r.b_x, r.b_y)): r for r in rows}
     used = []
-    for a, b in zip(plan.points[:plan.turn_index], plan.points[1:plan.turn_index + 1]):
+    end = plan.follow_end if isinstance(plan, EscortPlan) else plan.turn_index
+    for a, b in zip(plan.points[:end], plan.points[1:end + 1]):
         track = indexed.get((min(a, b), max(a, b)))
         if track is None:
             raise RuntimeError('Train dispatch lost an authorized physical edge')
