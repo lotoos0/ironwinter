@@ -91,25 +91,54 @@ def resolve(db: Session, world: World, city: City, catalog: Catalog, mission: Mi
         db.flush()
         return False
     replan_city(db, world, other, catalog)
-    attacker = formation(db, world, catalog, city, mission, stock, at).side
-    defender = formation(db, world, catalog, other, target, tstock, at).side
+    from app.diplomacy.escort_defense import defenders as admitted
+    from app.diplomacy.field_formations import apply_field_effects, escorted_battle, report_id
+    from app.diplomacy.field_reports import bind_reports, write_reports
+    from app.commanders.custody import prepare, record
+    support = []
+    for owner, trip in admitted(db, world, catalog, city, target, at):
+        unit = db.get(Army, trip.army_id)
+        assert unit is not None
+        carried = stock_state(trip, decode(trip))
+        trip.supplies = consume_carried(carried, trip.supplies, at - trip.settled_us)
+        trip.settled_us = at
+        if not attrition(db, world, owner, catalog, trip, carried):
+            destroy(db, world, owner, catalog, unit, trip, carried)
+            save_stock(trip, carried)
+            replan_city(db, world, owner, catalog)
+            clock = world_clock(db, world)
+            clock.revision += 1
+            notify(db, owner, clock, 'mission_completed', trip.id)
+            continue
+        replan_city(db, world, owner, catalog)
+        support.append((owner, trip, unit, carried))
+    attacker = formation(db, world, catalog, city, mission, stock, at)
+    defender = formation(db, world, catalog, other, target, tstock, at)
     point = (order.x, order.y)
     seed = int.from_bytes(hashlib.sha256(f'interception-1:{world.seed}:{mission.id}'.encode()).digest()[:8], 'big') % 2**63
     environment = Environment(tile(world.seed, point).terrain, weather_at(world.seed, region(point), at).temperature)
-    abid, dbid = uuid5(mission.id, 'field-attacker'), uuid5(mission.id, 'field-defender')
-    asnapshot = Snapshot(1, world.catalog_id, catalog.military, seed, environment, attacker, defender,
-        'attacker', army.name, city.name, 'field')
-    dsnapshot = Snapshot(1, world.catalog_id, catalog.military, seed, environment, attacker, defender,
-        'defender', defenders.name, other.name, 'field')
-    result = simulate(catalog.military, attacker, defender, environment, seed)
-    aeffects = apply_effects(db, world, city, army.id, abid, asnapshot, result, at, [], reward_source='pvp_field')
-    deffects = apply_effects(db, world, other, defenders.id, dbid, dsnapshot, result, at, [], reward_source='pvp_field')
-    from app.commanders.custody import prepare, record
-    prepare(db, world, city, catalog, abid, asnapshot, result, at, aeffects, reward_source='pvp_field')
-    prepare(db, world, other, catalog, dbid, dsnapshot, result, at, deffects, reward_source='pvp_field')
+    if support:
+        shared, combined = escorted_battle(world, catalog, seed, environment, attacker, defender,
+            tuple(formation(db, world, catalog, owner, trip, carried, at) for owner, trip, _, carried in support))
+        effects = apply_field_effects(db, world, catalog, mission.id, shared, combined, at)
+        abid, dbid = report_id(mission.id, army.id), report_id(mission.id, defenders.id)
+        aeffects, deffects = effects[army.id], effects[defenders.id]
+        winner = combined.winner
+    else:
+        abid, dbid = uuid5(mission.id, 'field-attacker'), uuid5(mission.id, 'field-defender')
+        asnapshot = Snapshot(1, world.catalog_id, catalog.military, seed, environment, attacker.side, defender.side,
+            'attacker', army.name, city.name, 'field')
+        dsnapshot = Snapshot(1, world.catalog_id, catalog.military, seed, environment, attacker.side, defender.side,
+            'defender', defenders.name, other.name, 'field')
+        result = simulate(catalog.military, attacker.side, defender.side, environment, seed)
+        aeffects = apply_effects(db, world, city, army.id, abid, asnapshot, result, at, [], reward_source='pvp_field')
+        deffects = apply_effects(db, world, other, defenders.id, dbid, dsnapshot, result, at, [], reward_source='pvp_field')
+        prepare(db, world, city, catalog, abid, asnapshot, result, at, aeffects, reward_source='pvp_field')
+        prepare(db, world, other, catalog, dbid, dsnapshot, result, at, deffects, reward_source='pvp_field')
+        winner = result.winner
     alive = refresh_rates(db, world, catalog, mission, stock)
     stolen: dict[str, int] = {}
-    if result.winner == 'attacker' and alive:
+    if winner == 'attacker' and alive:
         room = max(0, stock.cargo_milli*Q-sum(mission.supplies.values())
             -(sum(mission.loot.values())+carried_bulk(mission, catalog))*Q)//Q
         remaining = dict(target.loot)
@@ -124,9 +153,12 @@ def resolve(db: Session, world: World, city: City, catalog: Catalog, mission: Mi
         mission.cargo_reason = 'interception_loot'
     aeffects['loot_collected_milli'], deffects['resources_lost_milli'] = stolen, stolen.copy()
     target_alive = refresh_rates(db, world, catalog, target, tstock)
-    request_hash = fingerprint({'interceptor': str(mission.id), 'target': str(target.id), 'at_us': at})
-    abattle = record_battle(db, world, city, army.id, abid, 'pvp', at, request_hash, asnapshot, result, aeffects)
-    dbattle = record_battle(db, world, other, defenders.id, dbid, 'pvp', at, request_hash, dsnapshot, result, deffects)
+    if support:
+        reports = write_reports(db, world, mission.id, at, shared, combined, effects)
+    else:
+        request_hash = fingerprint({'interceptor': str(mission.id), 'target': str(target.id), 'at_us': at})
+        abattle = record_battle(db, world, city, army.id, abid, 'pvp', at, request_hash, asnapshot, result, aeffects)
+        dbattle = record_battle(db, world, other, defenders.id, dbid, 'pvp', at, request_hash, dsnapshot, result, deffects)
     clock = world_clock(db, world)
     clock.revision += 1
     receipt = InterceptionBattle(world_id=world.id, mission_id=mission.id, catalog_id=world.catalog_id,
@@ -134,25 +166,40 @@ def resolve(db: Session, world: World, city: City, catalog: Catalog, mission: Mi
         settled_us=at, world_revision=clock.revision, attacker_battle_id=abid, defender_battle_id=dbid, loot=stolen)
     db.add(receipt)
     db.flush()
-    record(db, world, catalog, receipt, abattle, clock.revision)
-    record(db, world, catalog, receipt, dbattle, clock.revision)
+    if support:
+        bind_reports(db, receipt, shared, combined, {unit.id: trip.id for _, trip, unit, _ in support})
+        for report_row in reports.values():
+            if 'capture' in report_row.effects.get('commander', {}):
+                record(db, world, catalog, receipt, report_row, clock.revision)
+    else:
+        record(db, world, catalog, receipt, abattle, clock.revision)
+        record(db, world, catalog, receipt, dbattle, clock.revision)
     close(db, world, catalog, mission, 'battle')
     mission.battle_id = abid
     if alive:
         return_home(db, world, catalog, mission, decode(mission), stock, 'battle')
-        mission.outcome = 'interception_victory' if result.winner == 'attacker' else (
-            'interception_draw' if result.winner == 'draw' else 'interception_defeat')
+        mission.outcome = 'interception_victory' if winner == 'attacker' else (
+            'interception_draw' if winner == 'draw' else 'interception_defeat')
     else:
         destroy(db, world, city, catalog, army, mission, stock)
     if not target_alive:
         destroy(db, world, other, catalog, defenders, target, tstock)
-    elif result.winner != 'defender':
+    elif winner != 'defender':
         retreat(db, world, other, catalog, target, tstock,
-            outcome='interception_draw' if result.winner == 'draw' else 'interception_defeat')
+            outcome='interception_draw' if winner == 'draw' else 'interception_defeat')
     if target.kind == 'city_attack':
         from app.diplomacy.attack_arrival import finalize
         finalize(db, world, catalog, target, clock.revision)
-    for owner, trip, carried, report in [(city, mission, stock, abid), (other, target, tstock, dbid)]:
+    participants = [(city, mission, stock, abid), (other, target, tstock, dbid)]
+    for owner, trip, unit, carried in support:
+        if not refresh_rates(db, world, catalog, trip, carried):
+            destroy(db, world, owner, catalog, unit, trip, carried)
+        elif not target_alive or winner != 'defender' or any(
+                f.withdrawn for f in combined.defenders if f.initial.army_id == unit.id):
+            retreat(db, world, owner, catalog, trip, carried,
+                    outcome='interception_draw' if winner == 'draw' else 'interception_defeat')
+        participants.append((owner, trip, carried, reports[unit.id].id))
+    for owner, trip, carried, report in participants:
         save_stock(trip, carried)
         replan_city(db, world, owner, catalog)
         if trip.status != 'completed':

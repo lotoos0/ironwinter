@@ -70,7 +70,7 @@ def concurrent_meeting(wid, mid, convoy, due):
             assert trip.step == 1 and trip.supplies['food'] < stock['food']
 
 
-@pytest.mark.parametrize("action", ["repair", "revoke", "normal", "late_repair", "blocked_follow"])
+@pytest.mark.parametrize("action", ["repair", "revoke", "normal", "late_repair", "blocked_follow", "battle"])
 def test_escort_train_physical_retry(action):
     with player() as owner, player() as provider:
         wid, cid, pid, actor, convoy = scenario(owner, provider, retry_seconds=60 if action == 'repair' else None)
@@ -96,7 +96,7 @@ def test_escort_train_physical_retry(action):
             assert plan.algorithm == 'rail-travel-1'
             if action == 'normal':
                 concurrent_meeting(wid, mid, convoy, due)
-            elif action == 'blocked_follow':
+            elif action in {'blocked_follow', 'battle'}:
                 assert plan.follow_end > plan.turn_index == 1
                 at(wid, due)
                 with sessions() as db:
@@ -130,7 +130,11 @@ def test_escort_train_physical_retry(action):
                         enemy = db.get(City, rival)
                         admitted = defenders(db, world, catalog, enemy, carrier, due)
                         assert admitted == [(db.get(City, pid), db.get(Mission, mid))]
-                        verify_field_simulation(db, world, catalog, enemy, carrier, admitted, due)
+                        if action == 'blocked_follow':
+                            verify_field_simulation(db, world, catalog, enemy, carrier, admitted, due)
+                    if action == 'battle':
+                        verify_interception(wid, cid, pid, rival, owner, provider, attacker, convoy, mid, due)
+                        return
                 edge = plan.points[1:3]
                 damage(wid, pid, *edge, 0)
                 at(wid, boundary)
@@ -197,6 +201,55 @@ def test_escort_train_physical_retry(action):
             if mid:
                 finish(wid, mid)
             finish(wid, convoy)
+
+
+def verify_interception(wid, cid, pid, rival, owner, provider, attacker, convoy, mid, due):
+    from app.diplomacy.interception_dispatch import InterceptionCommand, dispatch
+    from app.diplomacy.interception_battles import FieldParticipant
+    from app.exploration.models import CityPosition
+    from app.exploration.geography import region
+    from app.combat.models import Battle
+
+    discover(wid, owner, rival)
+    war = act(owner, wid, rival, 'declare_war', 0)
+    assert war.status_code == 200, war.text
+    with sessions.begin() as db:
+        world, city, catalog, now = context(db, wid, rival)
+        carrier = db.get(Mission, convoy)
+        x, y = decode(carrier).points[carrier.step]
+        # Explicit geometry, force and delayed-leg boundaries for this encounter.
+        pos = db.get(CityPosition, (wid, rival))
+        pos.x, pos.y = x, y + (1 if y < 128 else -1)
+        city.region = region((pos.x, pos.y))
+        carrier.due_us = db.get(Mission, mid).due_us = due + 600_000_000
+        army = Army(id=uuid4(), world_id=wid, city_id=rival, account_id=city.account_id,
+                    name='Interceptor', kind='field', status='stationed')
+        db.add(army)
+        db.flush()
+        db.add(UnitStack(world_id=wid, army_id=army.id, unit='frost_riflemen', count=20, wound_milli=0))
+        db.flush()
+        replan_city(db, world, city, catalog)
+        sent = dispatch(db, world, city.account_id, uuid4(), InterceptionCommand(army_id=army.id,
+            target_mission_id=convoy, x=x, y=y, patrol_seconds=0, expected_pair_revision=1, confirm_losses=True))
+        intercept = UUID(sent.result['mission_id'])
+        arrival = db.get(Mission, intercept).due_us
+    at(wid, arrival)
+    finish(wid, intercept)
+    with sessions() as db:
+        reports = dict(db.execute(select(Battle.city_id, Battle.id).join(FieldParticipant,
+            FieldParticipant.battle_id == Battle.id).where(FieldParticipant.world_id == wid,
+            FieldParticipant.mission_id == intercept)).all())
+        assert set(reports) == {cid, pid, rival}
+    for city_id, client in [(cid, owner), (pid, provider), (rival, attacker)]:
+        for other, bid in reports.items():
+            path = f'/api/v1/worlds/{wid}/reports/{bid}'
+            detail = client.get(path)
+            replay = client.get(path + '/replay')
+            if other == city_id:
+                assert detail.status_code == 200 and detail.json()['version'] == 2
+                assert replay.json()['matches']
+            else:
+                assert detail.status_code == replay.status_code == 404
 
 
 def verify_field_simulation(db, world, catalog, enemy, carrier, admitted, due):
