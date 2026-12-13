@@ -81,7 +81,10 @@ def transport(db: Session, world: World, target: Mission) -> bool:
             MarketOrder.mission_id == target.id, MarketOrder.seller_city_id == target.city_id,
             MarketOrder.seller_account_id == target.account_id)) is not None
     if target.kind == 'field_supply':
-        return db.get(SupplyDelivery, (world.id, target.id)) is not None
+        delivery = db.get(SupplyDelivery, target.id)
+        return delivery is not None and (
+            delivery.world_id, delivery.catalog_id, delivery.city_id, delivery.account_id, delivery.courier_kind
+        ) == (world.id, world.catalog_id, target.city_id, target.account_id, target.kind)
     # Existing owned mission kind/outpost identity and operation provenance are
     # retained; no scout/attack/reinforcement may masquerade as a convoy.
     return target.kind == 'outpost_found' or target.outpost_id is not None

@@ -101,6 +101,10 @@ def test_real_handover_is_after_actual_recipient_step_and_once_only_with_physica
         assert mid.int < target_id.int
         assert send(wid, owner_id, body, key) == mid
         with sessions() as db:
+            from app.diplomacy.escort_permissions import transport
+            world = db.get(World, wid)
+            assert transport(db, world, db.get(Mission, mid))
+            assert not transport(db, world, db.get(Mission, target_id))
             row = db.get(SupplyDelivery, mid)
             assert row.outcome == 'pending' and not row.accepted
             assert db.get(Mission, target_id).supplies['food'] == 0
