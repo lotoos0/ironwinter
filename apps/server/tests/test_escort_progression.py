@@ -12,11 +12,12 @@ from app.content import load_catalog
 from app.database import sessions
 from app.diplomacy.escort_defense import present
 from app.diplomacy.escort_models import EscortOrder
+from app.diplomacy.reinforcement_models import ReinforcementStation
 from app.exploration.mission_queue import decode
 from app.exploration.missions import Mission
 from app.exploration.models import CityPosition
 from app.military.models import Army, UnitLedger, UnitStack
-from app.worlds.models import World
+from app.worlds.models import World, WorldClock
 from tests.test_air_intercity import paid_aircraft
 from tests.test_city import command, player
 from tests.test_city_attacks import at
@@ -62,11 +63,12 @@ def internal_catalog():
     return patch('app.worlds.service.load_catalog', return_value=load_catalog('support-1'))
 
 
-def test_paid_air_escort_meets_incoming_ground_delivery():
+def test_paid_air_escort_meets_incoming_ground_delivery_during_reinforcement():
     with player(admin=True) as operator, player() as seller, player() as buyer:
         with internal_catalog():
             wid, bid, balloon = paid_aircraft(operator, buyer, seller, ruleset='interception-1')
         sid = UUID(view(seller, wid)['city_id'])
+        support = recruit_army(buyer, wid, bid, 10, 'scout_balloon')
         build(seller, wid, 5, 'barracks')
         carrier = recruit_army(seller, wid, sid, 5, 'frost_riflemen')
         fund(buyer, wid, {'food': 20000, 'fuel': 20000})
@@ -76,21 +78,50 @@ def test_paid_air_escort_meets_incoming_ground_delivery():
                 pos = db.get(CityPosition, (wid, target))
                 destination = (pos.x, pos.y)
             finish(wid, scout(client, wid, army, destination))
+        grant = command(seller, f'/{wid}/reinforcements/permissions',
+            {'provider_city_id': str(bid), 'allowed': True})
+        assert grant.status_code == 200, grant.text
+        params = {'army_id': support, 'recipient_city_id': str(sid), 'station_seconds': 3600,
+            'expected_permission_id': grant.json()['result']['permission_id']}
+        path = f'/{wid}/missions/reinforcement'
+        quote = buyer.get(f'/api/v1/worlds{path}-quote', params=params)
+        assert quote.status_code == 200, quote.text
+        sent = command(buyer, path, {**params, 'confirm_risk': True,
+            'expected_revision': quote.json()['world_revision']})
+        assert sent.status_code == 200, sent.text
+        stationed = UUID(sent.json()['result']['mission_id'])
+        with sessions() as db:
+            arrival = db.get(Mission, stationed).started_us + quote.json()['outward_us']
+        at(wid, arrival)
         order = buy(buyer, wid, offer(seller, wid, 1000, resource='food'), 1000)
         sent = command(seller, f'/{wid}/market/dispatch', {'order_id': str(order), 'army_id': carrier})
         assert sent.status_code == 200, sent.text
         convoy = UUID(sent.json()['result']['mission_id'])
         air, meeting = deploy(wid, seller, buyer, bid, UUID(balloon), convoy)
+        # A fresh revision and valid city consent cannot double-book the escort.
+        with sessions() as db:
+            revision = db.get(WorldClock, wid).revision
+        rejected = command(buyer, path, {**params, 'army_id': balloon, 'confirm_risk': True,
+            'expected_revision': revision})
+        assert rejected.status_code == 409 and 'army_not_stationed' in rejected.text, rejected.text
         at(wid, meeting)
         with sessions() as db:
+            station = db.get(ReinforcementStation, (wid, stationed))
+            assert station.arrived_us == arrival <= meeting < station.expires_us and station.closed_us is None
+            assert db.get(Army, UUID(support)).status == 'deployed'
             trip = db.get(Mission, convoy)
             assert trip.loot == {'food': 1000} and trip.status == 'outbound'
             assert [m.id for _, m in present(db, db.get(World, wid), trip, meeting)] == [air]
-        for mid in (convoy, air):
+        dismissed = command(seller, f'/{wid}/reinforcements/{stationed}/dismiss', {})
+        assert dismissed.status_code == 200, dismissed.text
+        for mid in (convoy, air, stationed):
             finish(wid, mid)
         receipt = next(r for r in view(buyer, wid)['orders'] if r['id'] == str(order))
         assert receipt['phase'] == 'settled' and receipt['delivered_milli'] == 1000
         with sessions() as db:
+            assert db.get(ReinforcementStation, (wid, stationed)).outcome == 'dismissed'
+            assert db.get(Army, UUID(support)).status == 'stationed'
+            assert db.get(UnitStack, (wid, UUID(support), 'scout_balloon')).count == 1
             assert db.get(Mission, air).outcome == 'escorted'
             assert db.get(Army, UUID(balloon)).status == 'stationed'
             assert db.get(UnitStack, (wid, UUID(balloon), 'scout_balloon')).count == 1

@@ -22,7 +22,7 @@ The candidate uses the paid progression test limits in game time.
 These are provisional values pending balance and operator review. The paid
 air reinforcement and air, ground and rail escort tests inject the authored
 file at world creation. Each scenario runs against its own frozen copy.
-The tests do not establish simultaneous participation in both roles.
+The air escort scenario exercises both roles concurrently in one world.
 
 ## Authenticated commands
 
@@ -78,10 +78,13 @@ fixtures. Separate tests establish the following boundaries.
   returns. No combat occurs in this scenario.
 * A second run in `test_escort_progression.py` uses the same seed and clock
   controls. The buyer researches aeronautics, builds an airfield and trains
-  a scout balloon. Both parties scout independently. The balloon meets the
-  seller's ground formation on its inbound food delivery. The test verifies
-  the escort reservation after dispatch retry, physical presence, delivery of
-  all 1000 milli and return of the balloon to its owner's stationed army.
+  two scout balloons. Both parties scout independently. One balloon reinforces
+  the seller while the other meets the seller's ground formation on its food
+  delivery. A second reinforcement command for the deployed escort fails with
+  `army_not_stationed` despite valid consent and a current revision. The test
+  verifies the escort reservation after dispatch retry, physical presence
+  during the station window, independent dismissal, delivery of all 1000 milli
+  and return of both balloons to their original armies.
 * `test_escort_rail.py` exercises two escort armies against a waiting patrol.
   When both qualify, each has its own report and unit loss after rollback and
   concurrent retry. When the external provider has beginner protection, its
