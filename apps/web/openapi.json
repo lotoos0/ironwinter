@@ -6159,6 +6159,197 @@
         }
       }
     },
+    "/api/v1/worlds/{world_id}/alliances": {
+      "get": {
+        "tags": [
+          "alliances"
+        ],
+        "summary": "Read Alliance",
+        "operationId": "read_alliance_api_v1_worlds__world_id__alliances_get",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 25,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllianceView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "alliances"
+        ],
+        "summary": "Found Alliance",
+        "operationId": "found_alliance_api_v1_worlds__world_id__alliances_post",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FoundAlliance"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/worlds/{world_id}/alliances/actions": {
+      "post": {
+        "tags": [
+          "alliances"
+        ],
+        "summary": "Change Alliance",
+        "operationId": "change_alliance_api_v1_worlds__world_id__alliances_actions_post",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeAlliance"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/health/live": {
       "get": {
         "summary": "Live",
@@ -6412,6 +6603,38 @@
           "seconds"
         ],
         "title": "AdvanceTime"
+      },
+      "AllianceView": {
+        "properties": {
+          "maximum_members": {
+            "type": "integer",
+            "title": "Maximum Members"
+          },
+          "roster": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RosterView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "incoming": {
+            "items": {
+              "$ref": "#/components/schemas/InvitationView"
+            },
+            "type": "array",
+            "title": "Incoming"
+          }
+        },
+        "type": "object",
+        "required": [
+          "maximum_members",
+          "roster",
+          "incoming"
+        ],
+        "title": "AllianceView"
       },
       "ArmyView": {
         "properties": {
@@ -7423,6 +7646,80 @@
         ],
         "title": "CaptureView"
       },
+      "ChangeAlliance": {
+        "properties": {
+          "expected_revision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Revision"
+          },
+          "alliance_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Alliance Id"
+          },
+          "expected_alliance_revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Alliance Revision"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "invite",
+              "withdraw",
+              "accept",
+              "decline",
+              "promote",
+              "demote",
+              "transfer",
+              "remove",
+              "leave",
+              "disband"
+            ],
+            "title": "Action"
+          },
+          "target_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Id"
+          },
+          "invitation_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invitation Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "alliance_id",
+          "expected_alliance_revision",
+          "action"
+        ],
+        "title": "ChangeAlliance"
+      },
       "ChangeCommander": {
         "properties": {
           "expected_revision": {
@@ -7745,6 +8042,11 @@
           "escort_available": {
             "type": "boolean",
             "title": "Escort Available",
+            "default": false
+          },
+          "alliance_available": {
+            "type": "boolean",
+            "title": "Alliance Available",
             "default": false
           },
           "reinforcement_rules": {
@@ -10137,6 +10439,34 @@
         ],
         "title": "FormationState"
       },
+      "FoundAlliance": {
+        "properties": {
+          "expected_revision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Revision"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 48,
+            "minLength": 3,
+            "title": "Name"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "FoundAlliance"
+      },
       "FoundOutpost": {
         "properties": {
           "expected_revision": {
@@ -10831,6 +11161,47 @@
         ],
         "title": "InterceptionRules"
       },
+      "InvitationView": {
+        "properties": {
+          "invitation_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Invitation Id"
+          },
+          "alliance_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Alliance Id"
+          },
+          "alliance_name": {
+            "type": "string",
+            "title": "Alliance Name"
+          },
+          "alliance_revision": {
+            "type": "integer",
+            "title": "Alliance Revision"
+          },
+          "other_city_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Other City Id"
+          },
+          "other_city_name": {
+            "type": "string",
+            "title": "Other City Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "invitation_id",
+          "alliance_id",
+          "alliance_name",
+          "alliance_revision",
+          "other_city_id",
+          "other_city_name"
+        ],
+        "title": "InvitationView"
+      },
       "JobView": {
         "properties": {
           "id": {
@@ -11191,6 +11562,35 @@
           "orders"
         ],
         "title": "MarketView"
+      },
+      "MemberView": {
+        "properties": {
+          "city_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "City Id"
+          },
+          "city_name": {
+            "type": "string",
+            "title": "City Name"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "leader",
+              "officer",
+              "member"
+            ],
+            "title": "Role"
+          }
+        },
+        "type": "object",
+        "required": [
+          "city_id",
+          "city_name",
+          "role"
+        ],
+        "title": "MemberView"
       },
       "MilitaryView": {
         "properties": {
@@ -13923,6 +14323,46 @@
           "depletion_us"
         ],
         "title": "ResourceFlowView"
+      },
+      "RosterView": {
+        "properties": {
+          "alliance_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Alliance Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "revision": {
+            "type": "integer",
+            "title": "Revision"
+          },
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/MemberView"
+            },
+            "type": "array",
+            "title": "Members"
+          },
+          "outgoing": {
+            "items": {
+              "$ref": "#/components/schemas/InvitationView"
+            },
+            "type": "array",
+            "title": "Outgoing"
+          }
+        },
+        "type": "object",
+        "required": [
+          "alliance_id",
+          "name",
+          "revision",
+          "members",
+          "outgoing"
+        ],
+        "title": "RosterView"
       },
       "Round": {
         "properties": {

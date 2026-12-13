@@ -463,3 +463,23 @@ Departure removes only the membership restriction. Visibility, treaties and
 other protections still apply. The city scenario exercises real persistence
 with fixture forces and sight. Field interception has policy coverage and
 still needs a native encounter with a membership change during transit.
+
+### Internal alliance API on schema 0052
+
+The city capability `alliance_available` comes from its frozen catalog. No
+selectable catalog enables it yet. The following routes are relative to
+`/api/v1/worlds/{world_id}`.
+
+* `GET /alliances` returns the caller's roster or incoming invitations.
+  Incoming pages default to 25 and allow 1–50 entries with offset 0–100000.
+  Members see city names, IDs and roles. Leaders see all outstanding offers,
+  officers see their own, and ordinary members see none. The catalog limit
+  bounds both the roster and outgoing list. Invitees cannot read the roster.
+* `POST /alliances` takes a name and creates an alliance led by the caller.
+* `POST /alliances/actions` takes the alliance ID, expected alliance revision
+  and action. Invite, promote, demote, transfer and remove require a target
+  city ID. Accept, decline and withdraw require an exact invitation ID.
+  Leave and disband require neither. Writes require CSRF and idempotency keys.
+
+The tests use explicit source and remembered-contact fixtures. Player-facing
+controls, normal scouting acceptance and shared alliance capabilities remain open.

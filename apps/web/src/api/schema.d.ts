@@ -1455,6 +1455,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/worlds/{world_id}/alliances": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Alliance */
+        get: operations["read_alliance_api_v1_worlds__world_id__alliances_get"];
+        put?: never;
+        /** Found Alliance */
+        post: operations["found_alliance_api_v1_worlds__world_id__alliances_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worlds/{world_id}/alliances/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Change Alliance */
+        post: operations["change_alliance_api_v1_worlds__world_id__alliances_actions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health/live": {
         parameters: {
             query?: never;
@@ -1586,6 +1621,14 @@ export interface components {
             reason: string;
             /** Seconds */
             seconds: number;
+        };
+        /** AllianceView */
+        AllianceView: {
+            /** Maximum Members */
+            maximum_members: number;
+            roster: components["schemas"]["RosterView"] | null;
+            /** Incoming */
+            incoming: components["schemas"]["InvitationView"][];
         };
         /** ArmyView */
         ArmyView: {
@@ -2009,6 +2052,27 @@ export interface components {
             /** Paid Quantity */
             paid_quantity: number;
         };
+        /** ChangeAlliance */
+        ChangeAlliance: {
+            /** Expected Revision */
+            expected_revision?: number | null;
+            /**
+             * Alliance Id
+             * Format: uuid
+             */
+            alliance_id: string;
+            /** Expected Alliance Revision */
+            expected_alliance_revision: number;
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "invite" | "withdraw" | "accept" | "decline" | "promote" | "demote" | "transfer" | "remove" | "leave" | "disband";
+            /** Target Id */
+            target_id?: string | null;
+            /** Invitation Id */
+            invitation_id?: string | null;
+        };
         /** ChangeCommander */
         ChangeCommander: {
             /** Expected Revision */
@@ -2139,6 +2203,11 @@ export interface components {
              * @default false
              */
             escort_available: boolean;
+            /**
+             * Alliance Available
+             * @default false
+             */
+            alliance_available: boolean;
             reinforcement_rules?: components["schemas"]["ReinforcementRules"] | null;
             /**
              * Commander Capture Available
@@ -3136,6 +3205,13 @@ export interface components {
             /** Withdrawn */
             withdrawn: boolean;
         };
+        /** FoundAlliance */
+        FoundAlliance: {
+            /** Expected Revision */
+            expected_revision?: number | null;
+            /** Name */
+            name: string;
+        };
         /** FoundOutpost */
         FoundOutpost: {
             /** Expected Revision */
@@ -3391,6 +3467,30 @@ export interface components {
             /** Maximum Patrol Seconds */
             maximum_patrol_seconds: number;
         };
+        /** InvitationView */
+        InvitationView: {
+            /**
+             * Invitation Id
+             * Format: uuid
+             */
+            invitation_id: string;
+            /**
+             * Alliance Id
+             * Format: uuid
+             */
+            alliance_id: string;
+            /** Alliance Name */
+            alliance_name: string;
+            /** Alliance Revision */
+            alliance_revision: number;
+            /**
+             * Other City Id
+             * Format: uuid
+             */
+            other_city_id: string;
+            /** Other City Name */
+            other_city_name: string;
+        };
         /** JobView */
         JobView: {
             /**
@@ -3535,6 +3635,21 @@ export interface components {
             own_offers: components["schemas"]["OwnedOfferView"][];
             /** Orders */
             orders: components["schemas"]["OrderView"][];
+        };
+        /** MemberView */
+        MemberView: {
+            /**
+             * City Id
+             * Format: uuid
+             */
+            city_id: string;
+            /** City Name */
+            city_name: string;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "leader" | "officer" | "member";
         };
         /** MilitaryView */
         MilitaryView: {
@@ -4610,6 +4725,22 @@ export interface components {
             total: number;
             /** Depletion Us */
             depletion_us: number | null;
+        };
+        /** RosterView */
+        RosterView: {
+            /**
+             * Alliance Id
+             * Format: uuid
+             */
+            alliance_id: string;
+            /** Name */
+            name: string;
+            /** Revision */
+            revision: number;
+            /** Members */
+            members: components["schemas"]["MemberView"][];
+            /** Outgoing */
+            outgoing: components["schemas"]["InvitationView"][];
         };
         /** Round */
         Round: {
@@ -8515,6 +8646,114 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["EscortCommand"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_alliance_api_v1_worlds__world_id__alliances_get: {
+        parameters: {
+            query?: {
+                offset?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AllianceView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    found_alliance_api_v1_worlds__world_id__alliances_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FoundAlliance"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_alliance_api_v1_worlds__world_id__alliances_actions_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeAlliance"];
             };
         };
         responses: {
