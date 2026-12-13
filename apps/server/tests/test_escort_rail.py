@@ -213,6 +213,67 @@ def test_escort_train_physical_retry(action):
             finish(wid, convoy)
 
 
+def recover_battle(wid, intercept, convoy, mid, arrival):
+    from app.combat.models import Battle
+    from app.commanders.custody_models import CommanderCapture
+    from app.diplomacy.field_encounter import resolve
+    from app.diplomacy.interception_battles import InterceptionBattle
+    from app.market.models import MarketOrder
+
+    def frame(db):
+        return [(m.id, m.step, m.status, m.settled_us, m.due_us, dict(m.supplies), dict(m.loot))
+                for m in (db.get(Mission, key) for key in (intercept, convoy, mid))]
+
+    def reports(db):
+        return list(db.execute(select(Battle.id, Battle.result_hash).where(
+            Battle.world_id == wid).order_by(Battle.id)))
+
+    def captures(db):
+        return list(db.scalars(select(CommanderCapture.id).where(CommanderCapture.world_id == wid)))
+
+    with sessions.begin() as db:
+        db.get(WorldClock, wid).game_us = arrival
+        initial = frame(db)
+        order_id = db.scalar(select(MarketOrder.id).where(MarketOrder.mission_id == convoy))
+        assert db.get(MarketOrder, order_id).phase == 'transit'
+    expected = []
+
+    def interrupt(db, *args, **kwargs):
+        assert resolve(db, *args, **kwargs)
+        assert db.get(MarketOrder, order_id).phase == 'settled'
+        assert len(captures(db)) == 1
+        expected.extend(reports(db))
+        assert len(expected) == 3
+        raise RuntimeError('interrupted after field settlement')
+
+    with patch('app.diplomacy.field_encounter.resolve', interrupt):
+        with pytest.raises(RuntimeError, match='interrupted after field settlement'):
+            process_world(wid)
+    with sessions() as db:
+        assert frame(db) == initial and not reports(db) and not captures(db)
+        assert db.get(MarketOrder, order_id).phase == 'transit'
+        assert db.get(InterceptionBattle, (wid, intercept)) is None
+
+    barrier = Barrier(2)
+
+    def retry(_):
+        barrier.wait(timeout=10)
+        process_world(wid)
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        list(pool.map(retry, range(2)))
+    process_world(wid)
+    with sessions() as db:
+        assert reports(db) == expected and len(captures(db)) == 1
+        receipt = db.get(InterceptionBattle, (wid, intercept))
+        order = db.get(MarketOrder, order_id)
+        assert order.phase == 'settled' and order.delivered_milli == order.seller_credits_milli == 0
+        assert order.buyer_refund_milli == order.payment_milli
+        assert db.get(Mission, intercept).loot == receipt.loot == {'steel': order.quantity_milli}
+        assert not db.get(Mission, convoy).loot and not db.get(Mission, mid).loot
+    return order_id
+
+
 def verify_interception(wid, cid, pid, rival, owner, provider, attacker, convoy, mid, due, commander_id):
     from app.diplomacy.interception_dispatch import InterceptionCommand, dispatch
     from app.diplomacy.interception_battles import FieldParticipant
@@ -243,8 +304,19 @@ def verify_interception(wid, cid, pid, rival, owner, provider, attacker, convoy,
             target_mission_id=convoy, x=x, y=y, patrol_seconds=0, expected_pair_revision=1, confirm_losses=True))
         intercept = UUID(sent.result['mission_id'])
         arrival = db.get(Mission, intercept).due_us
-    at(wid, arrival)
+    order_id = recover_battle(wid, intercept, convoy, mid, arrival)
     finish(wid, intercept)
+    from app.market.models import MarketOrder
+    from app.market.persistence import claim_payment
+    from app.exploration.mission_stock import stock_state
+    from app.economy.engine import INVENTORY_DENOMINATOR as Q
+    with sessions.begin() as db:
+        world, buyer, catalog, now = context(db, wid, pid)
+        order = db.get(MarketOrder, order_id)
+        trip = db.get(Mission, intercept)
+        assert trip.delivered['steel'] + stock_state(trip, decode(trip)).abandoned.get('steel', 0) == order.quantity_milli * Q
+        assert claim_payment(db, world, buyer, catalog, order, now) == order.payment_milli
+        assert claim_payment(db, world, buyer, catalog, order, now) == 0
     with sessions() as db:
         reports = dict(db.execute(select(Battle.city_id, Battle.id).join(FieldParticipant,
             FieldParticipant.battle_id == Battle.id).where(FieldParticipant.world_id == wid,
@@ -271,7 +343,6 @@ def verify_interception(wid, cid, pid, rival, owner, provider, attacker, convoy,
         assert db.get(Commander, commander_id).condition == 'captured'
         body = {'capture_id': str(capture.id), 'action': 'ransom', 'confirm': True}
         ransom = capture.ransom_quantity
-    from app.economy.engine import INVENTORY_DENOMINATOR as Q
     from tests.test_capture_release import totals
     assert owner.get(f'/api/v1/worlds/{wid}/commanders/captures').json() == []
     assert command(owner, f'/{wid}/commanders/captures/resolve', body).status_code == 404
