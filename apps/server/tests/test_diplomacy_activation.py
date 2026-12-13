@@ -19,6 +19,7 @@ CITY_COMBAT = '0c6f0c19f8087c57048d0a63d1a9f23688cc983fbd378c5c86e188c6d9d24fd1'
 CAPTURE = '7dd753d01685a4429b9378dfa1119816d374397fc80b2e8b960455f520efad3e'
 INTERCEPTION = '90197a69882c2a7deb0bc5e488d7364e6d33cd4490ae688346547c974ac757db'
 DEFAULT = '9918fb2752e4b0f5bbb761c330a4555cb20a6bfa7db2d3931da3c2494da4f9dc'
+SUPPORT = '51a14414d5d69421bf110ff14510f87a474c051ec1f757763b2bf7988626160c'
 HOUR_US = 3600 * 1000000
 
 
@@ -88,7 +89,32 @@ def test_actual_diplomacy_selection_join_protection_and_all_retained_worlds(spee
                 AdminAudit.world_id == wid, AdminAudit.action == 'world_created')) == 1
 
 
-@pytest.mark.parametrize('ruleset,binding', [('diplomacy-1', DIPLOMACY), ('city-combat-1', CITY_COMBAT),
+@pytest.mark.parametrize('speed', [1, 5, 10])
+def test_support_preview_requires_development_and_admin(speed):
+    with player(admin=True) as operator, player() as ordinary:
+        body = {'name': 'Support preview', 'mode': 'development', 'speed': speed,
+                'ruleset': 'support-1', 'reason': 'Verify restricted support preview'}
+        assert admin_command(operator, '/worlds', {**body, 'mode': 'public'}).status_code == 422
+        assert admin_command(ordinary, '/worlds', body).status_code == 403
+        key = uuid4()
+        created = admin_command(operator, '/worlds', body, key)
+        assert created.status_code == 201, created.text
+        assert admin_command(operator, '/worlds', body, key).json() == created.json()
+        wid = UUID(created.json()['world_id'])
+        join = {'city_name': 'Support city', 'faction': 'foundry'}
+        assert command(ordinary, f'/{wid}/join', join).status_code == 404
+        assert command(operator, f'/{wid}/join', join).status_code == 200
+        city = operator.get(f'/api/v1/worlds/{wid}/city').json()
+        assert city['escort_available'] and city['reinforcement_available']
+        assert city['clock']['speed'] == speed
+        with sessions() as db:
+            world = db.get(World, wid)
+            assert world.mode == 'development' and world.catalog_id == SUPPORT
+            assert db.scalar(select(func.count()).select_from(AdminAudit).where(
+                AdminAudit.world_id == wid, AdminAudit.action == 'world_created')) == 1
+
+
+@pytest.mark.parametrize('ruleset,binding', [('support-1', SUPPORT), ('diplomacy-1', DIPLOMACY), ('city-combat-1', CITY_COMBAT),
                                           ('commander-capture-1', CAPTURE), ('interception-1', INTERCEPTION)])
 def test_actual_cli_selects_diplomacy_for_fixed_speed_development_world(ruleset, binding):
     with player(admin=True) as operator:

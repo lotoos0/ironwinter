@@ -5,13 +5,16 @@ are available for testing. The owned mission list displays approach, following,
 return and completion in Polish and English and supports owner recall. Following
 describes the assigned route. Combat admission still requires actual presence.
 The Diplomacy screen connects consent, quotes and dispatch to the internal
-HTTP API when the frozen catalog enables escorts. Source activation remains gated.
+HTTP API when the frozen catalog enables escorts. Public activation remains gated.
 
-## Internal combined catalog
+## Development preview
 
 `game-data/catalog-v29.json` (`support-1`) extends v28 with reinforcement
-and escort rules. It is available to the catalog loader for isolated testing.
-World creation still rejects this choice. The default remains `civic-progression-1`.
+and escort rules. On schema 0051 administrators can select it for a new
+development world through the GM panel, creation API or operator CLI.
+Ordinary players cannot enter development worlds. The API and CLI reject
+public selection. Switching the form to public clears this choice and
+restores the default `civic-progression-1`. Existing worlds keep their bindings.
 The candidate uses the paid progression test limits in game time.
 
 | Policy | Active grants | Active orders | Time limit | Search |

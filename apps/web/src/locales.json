@@ -1546,6 +1546,7 @@
         "expired": "Captivity ended"
       },
       "interceptionUI": {
+        "supportPreview": "Reinforcements and convoy escorts (development only)",
         "title": "Intercept a formation",
         "preview": "Field interception, physical cargo and commander capture (preview)",
         "rules": "Up to {{limit}} active orders. Patrol for 0–{{seconds}} simulation seconds after actual arrival.",
@@ -3138,6 +3139,7 @@
         "expired": "Niewola zakończona"
       },
       "interceptionUI": {
+        "supportPreview": "Posiłki i eskorty konwojów (tylko serwer deweloperski)",
         "title": "Przechwyć formację",
         "preview": "Przechwytywanie w polu, fizyczny ładunek i pojmanie dowódców (podgląd)",
         "rules": "Do {{limit}} aktywnych rozkazów. Patrol trwa 0–{{seconds}} sekund symulacji od rzeczywistego dotarcia.",
