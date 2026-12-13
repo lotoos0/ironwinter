@@ -8,7 +8,7 @@ from uuid import UUID, uuid4
 from sqlalchemy import func, select
 
 from app.cities.models import Ledger
-from app.content import Catalog, load_catalog
+from app.content import load_catalog
 from app.database import sessions
 from app.diplomacy.escort_defense import present
 from app.diplomacy.escort_models import EscortOrder
@@ -59,10 +59,7 @@ def deploy(wid, seller, provider, city_id, army_id, convoy):
 
 
 def internal_catalog():
-    data = load_catalog('interception-1').model_dump(exclude_unset=True)
-    data['version'] = 'escort-progression-fixture'
-    data['escort'] = {'algorithm': 'escort-1', 'maximum_active_grants': 16}
-    return patch('app.worlds.service.load_catalog', return_value=Catalog.model_validate(data))
+    return patch('app.worlds.service.load_catalog', return_value=load_catalog('support-1'))
 
 
 def test_paid_air_escort_meets_incoming_ground_delivery():

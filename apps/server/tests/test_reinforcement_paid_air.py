@@ -9,7 +9,7 @@ from uuid import UUID, uuid4
 from sqlalchemy import func, select
 
 from app.cities.models import Ledger
-from app.content import Catalog, load_catalog
+from app.content import load_catalog
 from app.database import sessions
 from app.diplomacy.reinforcement_models import ReinforcementOrder, ReinforcementStation
 from app.economy.engine import FACTOR
@@ -28,11 +28,7 @@ from tests.test_rail_intercity import build, fund, recruit_army
 
 
 def test_paid_aircraft_and_ground_army_discover_support_and_return_under_separate_consent():
-    data = load_catalog('commander-capture-1').model_dump(exclude_unset=True)
-    data['version'] = 'reinforcement-paid-air-fixture'
-    data['reinforcement'] = {'algorithm': 'reinforcement-1', 'maximum_active_grants': 32,
-        'maximum_active_orders': 16, 'maximum_station_seconds': 3600}
-    source = Catalog.model_validate(data)
+    source = load_catalog('support-1')
     with player(admin=True) as operator, player() as provider, player() as host:
         with patch('app.worlds.service.load_catalog', return_value=source):
             wid, cid, aircraft = paid_aircraft(operator, provider, host, ruleset='commander-capture-1')

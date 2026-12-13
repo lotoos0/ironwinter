@@ -7,6 +7,23 @@ describes the assigned route. Combat admission still requires actual presence.
 The Diplomacy screen connects consent, quotes and dispatch to the internal
 HTTP API when the frozen catalog enables escorts. Source activation remains gated.
 
+## Internal combined catalog
+
+`game-data/catalog-v29.json` (`support-1`) extends v28 with reinforcement
+and escort rules. It is available to the catalog loader for isolated testing.
+World creation still rejects this choice. The default remains `civic-progression-1`.
+The candidate uses the paid progression test limits in game time.
+
+| Policy | Active grants | Active orders | Time limit | Search |
+|---|---:|---:|---|---|
+| Reinforcement | 32 | 16 | 3600 seconds stationed | — |
+| Escort | 16 | 16 | 3600 seconds waiting | 16 rendezvous steps |
+
+These are provisional values pending balance and operator review. The paid
+air reinforcement and air, ground and rail escort tests inject the authored
+file at world creation. Each scenario runs against its own frozen copy.
+The tests do not establish simultaneous participation in both roles.
+
 ## Authenticated commands
 
 The city response exposes `escort_available` from the world's frozen catalog.
