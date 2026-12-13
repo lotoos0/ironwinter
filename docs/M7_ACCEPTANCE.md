@@ -505,3 +505,4 @@ Only the two parties see the report in the roster. A later observation
 does not refresh it. It grants no personal map discovery or targeting rights.
 Leaving or removal deletes reports in both directions. Revocation prevents
 subsequent reads but cannot erase information already seen by a player.
+2026-12-13. The PL/EN alliance panel now lets members choose a recipient, enter recorded tile coordinates, confirm sharing or replacement and withdraw their own report. The recipient sees the observation and sharing times separately. Two compiled browser sessions verified replacement and withdrawal with a 390px English recipient and a Polish sender. These were city vision tiles in an isolated alliance fixture. Native scouting acceptance remains open.

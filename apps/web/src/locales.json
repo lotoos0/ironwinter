@@ -228,6 +228,9 @@
         "authentication_required": "Sign in to continue.",
         "authentication_unavailable": "Authentication is temporarily unavailable.",
         "rate_limited": "Too many requests. Wait a minute and try again.",
+        "invalid_report_recipient": "Choose another alliance member.",
+        "alliance_report_changed": "The roster or report has changed. Check the latest details and try again.",
+        "observation_unavailable": "You have no recorded observation of this tile. Scout it first.",
         "alliance_conflict": "Check the name, current roster, invitations and hostile relations before retrying.",
         "alliance_not_found": "You no longer have access to this alliance or invitation.",
         "alliance_city_not_found": "Discover the city before inviting it.",
@@ -1459,6 +1462,21 @@
         "reference": "Mission {{reference}}",
         "preview": "Cross-player field supply preview"
       },
+      "intelUI": {
+        "title": "Shared scouting reports",
+        "help": "Send the last recorded observation of one tile to a member. It does not update automatically or grant targeting rights. Only you and the recipient can read it.",
+        "recipient": "Report recipient",
+        "share": "Share report",
+        "replace": "Replace report",
+        "revoke": "Withdraw report",
+        "confirm": "{{action}} — {{name}} · ({{x}}, {{y}})?",
+        "noPeers": "Invite another city to share scouting reports.",
+        "from": "From {{name}}",
+        "to": "To {{name}}",
+        "observed": "Observed {{time}}",
+        "shared": "Shared {{time}}",
+        "post": "Outpost"
+      },
       "allianceUI": {
         "title": "Alliance",
         "rules": "Up to {{limit}} cities across factions. Members cannot attack each other. Supply and transport still require separate permission.",
@@ -1854,6 +1872,9 @@
         "authentication_required": "Zaloguj się, aby kontynuować.",
         "authentication_unavailable": "Logowanie jest chwilowo niedostępne.",
         "rate_limited": "Zbyt wiele żądań. Poczekaj minutę i spróbuj ponownie.",
+        "invalid_report_recipient": "Wybierz innego członka sojuszu.",
+        "alliance_report_changed": "Skład sojuszu lub raport uległ zmianie. Sprawdź aktualne dane i spróbuj ponownie.",
+        "observation_unavailable": "Brak zapisanej obserwacji tego pola. Najpierw wyślij zwiad.",
         "alliance_conflict": "Sprawdź nazwę, aktualny skład, zaproszenia i wrogie relacje przed ponowną próbą.",
         "alliance_not_found": "Sojusz lub zaproszenie nie jest już dostępne.",
         "alliance_city_not_found": "Odkryj miasto przed wysłaniem zaproszenia.",
@@ -3084,6 +3105,21 @@
         "chooseRecipient": "Wybierz udostępnioną misję",
         "reference": "Misja {{reference}}",
         "preview": "Dostawy między graczami (podgląd)"
+      },
+      "intelUI": {
+        "title": "Wspólne raporty zwiadowcze",
+        "help": "Wyślij sojusznikowi ostatnią zapisaną obserwację jednego pola. Raport nie aktualizuje się automatycznie i nie daje prawa do ataku. Widzą go tylko nadawca i odbiorca.",
+        "recipient": "Odbiorca raportu",
+        "share": "Udostępnij raport",
+        "replace": "Zastąp raport",
+        "revoke": "Wycofaj raport",
+        "confirm": "{{action}} — {{name}} · ({{x}}, {{y}})?",
+        "noPeers": "Zaproś inne miasto, aby udostępniać raporty zwiadowcze.",
+        "from": "Od miasta {{name}}",
+        "to": "Do miasta {{name}}",
+        "observed": "Czas obserwacji {{time}}",
+        "shared": "Czas udostępnienia {{time}}",
+        "post": "Placówka"
       },
       "allianceUI": {
         "title": "Sojusz",
