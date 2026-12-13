@@ -59,6 +59,12 @@ fixtures. Separate tests establish the following boundaries.
   the same tile before delivery. The test checks both quoted reservations,
   actual occupancy, intact steel delivery, one seller payment and physical
   returns. No combat occurs in this scenario.
+* A second run in `test_escort_progression.py` uses the same seed and clock
+  controls. The buyer researches aeronautics, builds an airfield and trains
+  a scout balloon. Both parties scout independently. The balloon meets the
+  seller's ground formation on its inbound food delivery. The test verifies
+  the escort reservation after dispatch retry, physical presence, delivery of
+  all 1000 milli and return of the balloon to its owner's stationed army.
 * `test_escort_rail.py` exercises two escort armies against a waiting patrol.
   When both qualify, each has its own report and unit loss after rollback and
   concurrent retry. When the external provider has beginner protection, its

@@ -14,13 +14,16 @@ from app.diplomacy.escort_defense import present
 from app.diplomacy.escort_models import EscortOrder
 from app.exploration.mission_queue import decode
 from app.exploration.missions import Mission
-from app.military.models import Army, UnitLedger
+from app.exploration.models import CityPosition
+from app.military.models import Army, UnitLedger, UnitStack
 from app.worlds.models import World
+from tests.test_air_intercity import paid_aircraft
 from tests.test_city import command, player
 from tests.test_city_attacks import at
 from tests.test_market_api import buy, offer, view
-from tests.test_rail_intercity import finish, fund, paid_railway
+from tests.test_rail_intercity import build, finish, fund, paid_railway, recruit_army
 from tests.test_rail_permissions import consent
+from tests.test_reinforcement_paid_combat import scout
 
 
 def deploy(wid, seller, provider, city_id, army_id, convoy):
@@ -55,12 +58,50 @@ def deploy(wid, seller, provider, city_id, army_id, convoy):
         return mid, trip.started_us + quote['outward_us']
 
 
-def test_paid_ground_and_rail_escorts_meet_same_market_convoy():
+def internal_catalog():
     data = load_catalog('interception-1').model_dump(exclude_unset=True)
     data['version'] = 'escort-progression-fixture'
     data['escort'] = {'algorithm': 'escort-1', 'maximum_active_grants': 16}
+    return patch('app.worlds.service.load_catalog', return_value=Catalog.model_validate(data))
+
+
+def test_paid_air_escort_meets_incoming_ground_delivery():
     with player(admin=True) as operator, player() as seller, player() as buyer:
-        with patch('app.worlds.service.load_catalog', return_value=Catalog.model_validate(data)):
+        with internal_catalog():
+            wid, bid, balloon = paid_aircraft(operator, buyer, seller, ruleset='interception-1')
+        sid = UUID(view(seller, wid)['city_id'])
+        build(seller, wid, 5, 'barracks')
+        carrier = recruit_army(seller, wid, sid, 5, 'frost_riflemen')
+        fund(buyer, wid, {'food': 20000, 'fuel': 20000})
+        fund(seller, wid, {'food': 20000})
+        for client, army, target in [(buyer, balloon, sid), (seller, carrier, bid)]:
+            with sessions() as db:
+                pos = db.get(CityPosition, (wid, target))
+                destination = (pos.x, pos.y)
+            finish(wid, scout(client, wid, army, destination))
+        order = buy(buyer, wid, offer(seller, wid, 1000, resource='food'), 1000)
+        sent = command(seller, f'/{wid}/market/dispatch', {'order_id': str(order), 'army_id': carrier})
+        assert sent.status_code == 200, sent.text
+        convoy = UUID(sent.json()['result']['mission_id'])
+        air, meeting = deploy(wid, seller, buyer, bid, UUID(balloon), convoy)
+        at(wid, meeting)
+        with sessions() as db:
+            trip = db.get(Mission, convoy)
+            assert trip.loot == {'food': 1000} and trip.status == 'outbound'
+            assert [m.id for _, m in present(db, db.get(World, wid), trip, meeting)] == [air]
+        for mid in (convoy, air):
+            finish(wid, mid)
+        receipt = next(r for r in view(buyer, wid)['orders'] if r['id'] == str(order))
+        assert receipt['phase'] == 'settled' and receipt['delivered_milli'] == 1000
+        with sessions() as db:
+            assert db.get(Mission, air).outcome == 'escorted'
+            assert db.get(Army, UUID(balloon)).status == 'stationed'
+            assert db.get(UnitStack, (wid, UUID(balloon), 'scout_balloon')).count == 1
+
+
+def test_paid_ground_and_rail_escorts_meet_same_market_convoy():
+    with player(admin=True) as operator, player() as seller, player() as buyer:
+        with internal_catalog():
             wid, sid, bid, train, tracks = paid_railway(operator, seller, buyer, ruleset='interception-1')
         assert consent(buyer, wid, sid).status_code == 200
         for client in (seller, buyer):
