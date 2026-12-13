@@ -9,6 +9,7 @@ import { CityAttacks } from './CityAttacks';
 import { Interceptions } from './Interceptions';
 import { Reinforcements } from './Reinforcements';
 import { Escorts } from './Escorts';
+import { Alliances } from './Alliances';
 
 type PoliticalCommand = components['schemas']['RelationCommand'];
 type Peaceful = NonNullable<PoliticalCommand['relation']>;
@@ -79,6 +80,9 @@ export function Diplomacy({ city, identity, command, stale, refreshing, onReport
       <Pagination offset={contactPage} count={contacts.data?.length || 0} size={25}
         onChange={page => { setContactPage(page); setSelected(''); }}/>
     </section>
+    {city.alliance_available && <Alliances key={`${identity.email}:${wid}`} city={city} identity={identity}
+      command={command} blocked={stale || refreshing || city.catching_up}
+      contact={contacts.isError ? undefined : contacts.data?.find(c => c.city_id === selected)}/>}
     <section className="panel" aria-label={t('diplomacyUI.current')}><h2>{t('diplomacyUI.current')}</h2>
       <ErrorNotice error={relations.error} retry={() => void relations.refetch()}/>
       {relations.isPending && <p role="status">{t('waiting')}</p>}

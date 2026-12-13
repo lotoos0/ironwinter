@@ -76,6 +76,8 @@ export const api = {
   rail: (world: string) => request<components['schemas']['RailOverview']>(`/worlds/${world}/rail`),
   railTracks: (world: string, offset: number) => request<components['schemas']['TrackView'][]>(`/worlds/${world}/rail/tracks?scope=network&offset=${offset}&limit=100`),
   railHistory: (world: string, offset: number) => request<components['schemas']['RailJobView'][]>(`/worlds/${world}/rail/history?offset=${offset}&limit=25`),
+  alliance: (world: string, offset: number) =>
+    request<components['schemas']['AllianceView']>(`/worlds/${world}/alliances?offset=${offset}&limit=25`),
   railContacts: (world: string, offset: number) => request<components['schemas']['Contact'][]>(`/worlds/${world}/rail/contacts?offset=${offset}&limit=25`),
   railPermissions: (world: string, direction: 'incoming' | 'outgoing', offset: number) => request<components['schemas']['RailPermissionView'][]>(`/worlds/${world}/rail/permissions?direction=${direction}&offset=${offset}&limit=25`),
   railQuote: (world: string, repair: boolean, body: object, csrf: string) => request<components['schemas']['RailQuote']>(`/worlds/${world}/rail/${repair ? 'repair' : 'build'}-quote`,

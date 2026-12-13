@@ -481,5 +481,10 @@ selectable catalog enables it yet. The following routes are relative to
   city ID. Accept, decline and withdraw require an exact invitation ID.
   Leave and disband require neither. Writes require CSRF and idempotency keys.
 
-The tests use explicit source and remembered-contact fixtures. Player-facing
-controls, normal scouting acceptance and shared alliance capabilities remain open.
+The PL/EN Diplomacy panel displays the roster and role-specific controls
+when the catalog enables alliances. Select a discovered city in the contact
+list above the panel to invite it. The panel refreshes every ten seconds.
+Two ordinary accounts completed creation, invitation, acceptance, promotion,
+leadership transfer, departure and disband through the compiled client.
+These checks use explicit source and remembered-contact fixtures. Normal
+scouting acceptance and shared alliance capabilities remain open.
