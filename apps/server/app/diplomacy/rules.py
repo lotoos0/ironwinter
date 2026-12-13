@@ -17,6 +17,12 @@ class DiplomacyRules(BaseModel):
     maximum_pending_proposals: int = Field(ge=1, le=100)
 
 
+class AllianceRules(BaseModel):
+    model_config = ConfigDict(extra='forbid', frozen=True, strict=True)
+    algorithm: Literal['alliance-1']
+    maximum_members: int = Field(ge=2, le=50)
+
+
 class RecoveryRules(BaseModel):
     model_config = ConfigDict(extra='forbid', frozen=True, strict=True)
     algorithm: Literal['recovery-1']

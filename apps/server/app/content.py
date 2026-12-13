@@ -15,7 +15,7 @@ from app.commanders.rules import CaptureRules, CommanderRules
 from app.market.rules import MarketRules
 from app.logistics.rules import FieldSupplyRules, RailRules
 from app.diplomacy.rules import CityCombatRules, DiplomacyRules, InterceptionRules, ProtectionRules, RecoveryRules
-from app.diplomacy.rules import EscortRules, ReinforcementRules
+from app.diplomacy.rules import AllianceRules, EscortRules, ReinforcementRules
 
 RESOURCE_IDS = ("coal", "oil", "ore", "steel", "fuel", "food", "components", "credits")
 SECTORS = ("heating", "food", "extraction", "industry", "civic", "construction")
@@ -113,9 +113,12 @@ class Catalog(BaseModel):
     interception: InterceptionRules | None = None
     reinforcement: ReinforcementRules | None = None
     escort: EscortRules | None = None
+    alliance: AllianceRules | None = None
 
     @model_validator(mode="after")
     def validate_references(self) -> "Catalog":
+        if self.alliance is not None and self.diplomacy is None:
+            raise ValueError('Alliances require diplomacy')
         if self.escort is not None and (self.interception is None or self.market is None):
             raise ValueError('Escort requires physical transport and protected field combat')
         if self.reinforcement is not None and self.city_combat is None:
@@ -316,6 +319,8 @@ def load_catalog(version: str = "foundation-1") -> Catalog:
     catalog = Catalog.model_validate_json(path.read_text(encoding="utf-8"))
     if catalog.version != version:
         raise ValueError("Catalog version does not match the selected ruleset")
+    if catalog.alliance is not None:
+        raise ValueError("Alliance rules are not selectable")
     # Check authored sources only. Existing worlds replay their frozen data.
     support = version == "support-1"
     if (catalog.escort is not None) != support or (catalog.reinforcement is not None) != support:

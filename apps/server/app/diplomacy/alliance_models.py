@@ -1,0 +1,81 @@
+"""Current alliance state and immutable command history."""
+from uuid import UUID
+
+from sqlalchemy import BigInteger, CheckConstraint, ForeignKeyConstraint, Index, String, UniqueConstraint
+from sqlalchemy.orm import Mapped, mapped_column
+
+from app.database import Base
+
+
+class Alliance(Base):
+    __tablename__ = 'alliances'
+    __table_args__ = (
+        ForeignKeyConstraint(['world_id', 'catalog_id'], ['worlds.id', 'worlds.catalog_id']),
+        ForeignKeyConstraint(['world_id', 'leader_id'], ['cities.world_id', 'cities.id']),
+        UniqueConstraint('world_id', 'name_key', name='uq_alliance_name'),
+        CheckConstraint('revision > 0 AND length(name) >= 3 AND length(name_key) >= 3'),
+    )
+    world_id: Mapped[UUID] = mapped_column(primary_key=True)
+    id: Mapped[UUID] = mapped_column(primary_key=True)
+    catalog_id: Mapped[str] = mapped_column(String(64))
+    name: Mapped[str] = mapped_column(String(48))
+    name_key: Mapped[str] = mapped_column(String(144))
+    leader_id: Mapped[UUID]
+    revision: Mapped[int] = mapped_column(BigInteger)
+    disbanded: Mapped[bool]
+
+
+class AllianceMember(Base):
+    __tablename__ = 'alliance_members'
+    __table_args__ = (
+        ForeignKeyConstraint(['world_id', 'alliance_id'], ['alliances.world_id', 'alliances.id']),
+        ForeignKeyConstraint(['world_id', 'city_id'], ['cities.world_id', 'cities.id']),
+        UniqueConstraint('world_id', 'alliance_id', 'city_id', name='uq_alliance_member_scope'),
+    )
+    world_id: Mapped[UUID] = mapped_column(primary_key=True)
+    city_id: Mapped[UUID] = mapped_column(primary_key=True)
+    alliance_id: Mapped[UUID]
+    officer: Mapped[bool]
+
+
+class AllianceInvite(Base):
+    __tablename__ = 'alliance_invites'
+    __table_args__ = (
+        ForeignKeyConstraint(['world_id', 'alliance_id', 'issuer_id'],
+            ['alliance_members.world_id', 'alliance_members.alliance_id', 'alliance_members.city_id']),
+        ForeignKeyConstraint(['world_id', 'recipient_id'], ['cities.world_id', 'cities.id']),
+        UniqueConstraint('world_id', 'alliance_id', 'recipient_id', name='uq_alliance_invite'),
+        CheckConstraint('issuer_id <> recipient_id'),
+        Index('ix_alliance_incoming', 'world_id', 'recipient_id', 'id'),
+    )
+    world_id: Mapped[UUID] = mapped_column(primary_key=True)
+    id: Mapped[UUID] = mapped_column(primary_key=True)
+    alliance_id: Mapped[UUID]
+    issuer_id: Mapped[UUID]
+    recipient_id: Mapped[UUID]
+
+
+class AllianceEvent(Base):
+    __tablename__ = 'alliance_events'
+    __table_args__ = (
+        ForeignKeyConstraint(['world_id', 'alliance_id'], ['alliances.world_id', 'alliances.id']),
+        ForeignKeyConstraint(['world_id', 'actor_id', 'account_id'],
+            ['cities.world_id', 'cities.id', 'cities.account_id']),
+        ForeignKeyConstraint(['world_id', 'target_id'], ['cities.world_id', 'cities.id']),
+        CheckConstraint('revision > 0 AND issued_us >= 0 AND world_revision > 0'),
+        CheckConstraint("action IN ('create','invite','accept','decline','withdraw','promote','demote',"
+                        "'transfer','remove','leave','disband')"),
+        CheckConstraint("(action IN ('invite','accept','decline','withdraw')) = (invitation_id IS NOT NULL)"),
+        CheckConstraint("(action IN ('invite','promote','demote','transfer','remove')) = (target_id IS NOT NULL)"),
+        CheckConstraint("(revision = 1) = (action = 'create')"),
+    )
+    world_id: Mapped[UUID] = mapped_column(primary_key=True)
+    alliance_id: Mapped[UUID] = mapped_column(primary_key=True)
+    revision: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    world_revision: Mapped[int] = mapped_column(BigInteger)
+    issued_us: Mapped[int] = mapped_column(BigInteger)
+    actor_id: Mapped[UUID]
+    account_id: Mapped[UUID]
+    action: Mapped[str] = mapped_column(String(16))
+    target_id: Mapped[UUID | None]
+    invitation_id: Mapped[UUID | None]
