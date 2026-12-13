@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.cities.models import City
 from app.content import Catalog
+from app.diplomacy.alliance_models import AllianceMember
 from app.diplomacy.hostility import Party, Protection, protection_end, timestamp
 from app.diplomacy.protection_models import BattleRecovery, ProtectionAnchor
 from app.diplomacy.models import RelationEvent
@@ -39,6 +40,13 @@ def initialize(db: Session, world: World, city: City, catalog: Catalog, clock: W
     db.flush()
 
 
+def alliance_id(db: Session, world: World, city: City, catalog: Catalog) -> UUID | None:
+    if catalog.alliance is None:
+        return None
+    return db.scalar(select(AllianceMember.alliance_id).where(
+        AllianceMember.world_id == world.id, AllianceMember.city_id == city.id))
+
+
 def party(db: Session, world: World, city: City, catalog: Catalog) -> Party:
     if city.world_id != world.id or catalog.protection is None:
         raise ValueError('Player protection is not active for this world/city')
@@ -56,13 +64,15 @@ def party(db: Session, world: World, city: City, catalog: Catalog) -> Party:
             BattleRecovery.world_revision > (war.world_revision if war else 0))) or 0
         return Party(world.id, city.id, city.account_id, Protection(
             0 if war else row.beginner_until_us, recovery_end,
-            forfeited_us=war.issued_us if war and not recovery_end else None))
+            forfeited_us=war.issued_us if war and not recovery_end else None),
+            alliance_id(db, world, city, catalog))
     forfeited = None
     if catalog.diplomacy is not None:
         forfeited = db.scalar(select(RelationEvent.issued_us).where(RelationEvent.world_id == world.id,
             RelationEvent.actor_city_id == city.id, RelationEvent.action == 'declare_war')
             .order_by(RelationEvent.issued_us, RelationEvent.id).limit(1))
-    return Party(world.id, city.id, city.account_id, Protection(row.beginner_until_us, forfeited_us=forfeited))
+    return Party(world.id, city.id, city.account_id, Protection(row.beginner_until_us, forfeited_us=forfeited),
+                 alliance_id(db, world, city, catalog))
 
 
 def overview(db: Session, world: World, account_id: UUID) -> ProtectionView:

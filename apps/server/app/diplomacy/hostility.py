@@ -10,7 +10,7 @@ from uuid import UUID
 
 Relation = Literal['neutral', 'hostile', 'war', 'non_aggression', 'trade_agreement', 'allied']
 Phase = Literal['dispatch', 'arrival']
-Denial = Literal['different_world', 'self_target', 'not_visible', 'treaty', 'beginner', 'recovery']
+Denial = Literal['different_world', 'self_target', 'not_visible', 'treaty', 'alliance', 'beginner', 'recovery']
 HOUR_US = 3_600_000_000
 RELATIONS = {'neutral', 'hostile', 'war', 'non_aggression', 'trade_agreement', 'allied'}
 
@@ -73,6 +73,7 @@ class Party:
     city_id: UUID
     account_id: UUID
     protection: Protection
+    alliance_id: UUID | None = None
 
 
 @dataclass(frozen=True)
@@ -104,6 +105,8 @@ def authorize(attacker: Party, defender: Party, relation: Relation, at_us: int,
         denial = 'self_target'
     elif not visible:
         denial = 'not_visible'
+    elif attacker.alliance_id is not None and attacker.alliance_id == defender.alliance_id:
+        denial = 'alliance'
     elif relation in {'non_aggression', 'allied'}:
         denial = 'treaty'
     else:

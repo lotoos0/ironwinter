@@ -15,6 +15,26 @@ def facts():
     return attacker, uuid4(), target
 
 
+def test_current_alliance_blocks_interception_without_fabricating_a_bilateral_treaty():
+    attacker, army, target = facts()
+    attacker = replace(attacker, alliance_id=uuid4())
+    target = replace(target, party=replace(target.party, alliance_id=uuid4()))
+    launched = dispatch(attacker, army, target, 'neutral', 100, visible=True)
+    assert launched.allowed
+    member = replace(target, party=replace(target.party, alliance_id=attacker.alliance_id))
+    denied = dispatch(attacker, army, member, 'neutral', 101, visible=True)
+    assert not denied.allowed and denied.authorization.denial == 'alliance'
+    assert denied.authorization.attacker_protection == attacker.protection
+    assert denied.authorization.relation_after == 'neutral'
+    hidden = dispatch(attacker, army, member, 'neutral', 101, visible=False)
+    assert hidden.authorization.denial == 'not_visible'
+    arriving = replace(attacker, protection=launched.authorization.attacker_protection)
+    result = arrive(arriving, army, launched.anchor, member, target.position, 'neutral', 102, visible=True)
+    assert not result.allowed and result.authorization.denial == 'alliance'
+    assert result.authorization.attacker_protection.forfeited_us == 100
+    assert arrive(arriving, army, launched.anchor, target, target.position, 'neutral', 102, visible=True).allowed
+
+
 @pytest.mark.parametrize('status', ['outbound', 'returning'])
 def test_actual_tile_window_is_half_open_and_dispatch_effects_require_presence(status):
     attacker, army, target = facts()

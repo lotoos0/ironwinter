@@ -11,6 +11,7 @@ from app.cities.models import City
 from app.cities.service import notify, own_city, world_clock
 from app.diplomacy.hostility import Relation
 from app.diplomacy.models import RelationEvent
+from app.diplomacy.protection import alliance_id
 from app.diplomacy.treaties import Action, Pair, Proposal, Treaty, canonical, transition
 from app.exploration.models import Observation
 from app.military.service import prepare
@@ -83,6 +84,10 @@ def command(db: Session, world: World, actor: UUID, key: UUID, body: RelationCom
     previous = latest(db, world, owner.id, other.id)
     if previous is None and not known(db, world, owner, other):
         raise HTTPException(404, 'diplomacy_city_not_found')
+    if body.action == 'declare_war':
+        own = alliance_id(db, world, owner, catalog)
+        if own is not None and own == alliance_id(db, world, other, catalog):
+            raise HTTPException(409, 'diplomatic_state_conflict')
     if body.action == 'propose' and body.proposal_id is not None:
         raise HTTPException(422, 'invalid_diplomatic_action')
     current = state(owner.id, other.id, previous)
