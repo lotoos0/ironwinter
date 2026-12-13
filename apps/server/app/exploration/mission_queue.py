@@ -223,7 +223,8 @@ def apply_step(db: Session, world: World, city: City, catalog: Catalog, mission:
     if survivors and not recalling and not mission.return_plan and mission.kind in {"outpost_supply", "outpost_collect", "outpost_upgrade"} and mission.step==plan.turn_index:
         from app.outposts.transfers import arrive as transfer_arrival
         transfer_arrival(db, world, city, catalog, mission, stock)
-    if survivors and not recalling and not mission.return_plan and mission.kind == 'market_delivery' and mission.step == plan.turn_index:
+    if (survivors and not recalling and not mission.return_plan and mission.kind == 'market_delivery'
+            and mission.step == plan.turn_index and catalog.escort is None):
         from app.market.shipments import arrive as trade_arrival
         trade_arrival(db, world, city, catalog, mission)
     if survivors and not recalling and not mission.return_plan and mission.kind == 'field_supply' and mission.step == plan.turn_index:

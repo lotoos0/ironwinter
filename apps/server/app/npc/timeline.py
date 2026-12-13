@@ -18,6 +18,7 @@ class Event:
     due_us: int
     priority: int
     entity: Camp | Mission | Raid | ScheduledEvent
+    unload: bool = False
 
 
 def next_event(db: Session, world: World, catalog: Catalog | None = None) -> Event | None:
@@ -85,6 +86,18 @@ def next_event(db: Session, world: World, catalog: Catalog | None = None) -> Eve
                 and mission.step == mission.plan.get('turn_index')):
             priority = 9
         candidates.append(Event(mission.due_us, priority, mission))
+    if catalog.escort is not None:
+        # A transit order at the turnaround is a durable pending unload, even
+        # across worker checkpoints. Defeat already settles it as undelivered.
+        from app.market.models import MarketOrder
+        delivery = db.scalar(select(Mission).join(MarketOrder,
+            MarketOrder.mission_id == Mission.id).where(
+            Mission.world_id == world.id, MarketOrder.world_id == world.id,
+            Mission.kind == 'market_delivery', Mission.status == 'returning',
+            Mission.return_plan == {}, Mission.step == Mission.plan['turn_index'].as_integer(),
+            MarketOrder.phase == 'transit').order_by(Mission.settled_us, Mission.id).limit(1))
+        if delivery is not None:
+            candidates.append(Event(delivery.settled_us, 13, delivery, unload=True))
     return min(candidates,key=lambda e:(e.due_us,e.priority,e.entity.id)) if candidates else None
 
 
@@ -121,6 +134,10 @@ def settle_events(db: Session, world: World, catalog: Catalog, target_us: int,
                 # The city work loop has completed or rescheduled this wake.
                 # Shared infrastructure is now correct before later train steps.
                 pass
+            elif isinstance(mission, Mission) and event.unload:
+                from app.market.shipments import arrive
+                arrive(db, world, city, catalog, mission)
+                db.flush()
             elif isinstance(mission,Mission):
                 from app.diplomacy.interception_economy import settle_counterparts
                 if settle_counterparts(db, world, catalog, mission, max_segments=max_segments):

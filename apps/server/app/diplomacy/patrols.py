@@ -187,9 +187,9 @@ def moving_target(db: Session, world: World, catalog: Catalog, target: Mission, 
     occupant = db.execute(select(Mission, City).join(City, City.id == Mission.city_id).where(
         Mission.world_id == world.id, Mission.status == 'outbound', Mission.id.in_(matching))
         .order_by(Mission.id).limit(1)).first()
-    # Intermediate arrivals can yield to the escort's budgeted movement.
-    # Destination effects still require an encounter before unloading.
-    if occupant is not None and catalog.escort is not None and target.step != plan.turn_index:
+    # Market unloading has its own post-encounter event in escort worlds.
+    if (occupant is not None and catalog.escort is not None
+            and (target.step != plan.turn_index or target.kind == 'market_delivery')):
         from app.diplomacy.escort_models import EscortOrder
         pending = db.scalar(select(EscortOrder.mission_id).join(
             Mission, Mission.id == EscortOrder.mission_id).where(
