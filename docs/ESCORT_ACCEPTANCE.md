@@ -1,7 +1,29 @@
 # Physical convoy escort — implementation in progress
 
-Escort remains required for multiplayer 1.0. No player action, source activation
-or completed escort gameplay is claimed by this prerequisite.
+Escort remains required for multiplayer 1.0. Internal simulation and persistence
+are available for testing. Player commands, UI and source activation remain gated.
+
+## Internal status on 2026-12-13
+
+The 0051 test database supports native consent, accepted orders, provisioned
+movement, multi-owner field encounters, private reports and commander custody.
+For escort-enabled worlds, destination effects run after same-time movement
+and field encounters. A pending arrival survives the worker event limit.
+The carrier must reach the original turnaround and still qualify for the
+operation. Destruction or forced retreat prevents a subsequent unload.
+
+| Destination | Pending state at turnaround | Integration evidence |
+|---|---|---|
+| Market | Order in transit | `test_escort_rail.py` covers delivery restart, ambush, loot, refund and private replay |
+| Field recipient | Pending delivery | `test_escort_courier.py` covers interrupted handover, victory and draw |
+| Outpost | Original mission without a recorded outcome | `test_escort_outposts.py` covers founding, supply, upgrade, collection and an interrupted founding convoy |
+
+These scenarios use explicit source, force and timing fixtures. They do not
+establish ordinary paid progression, all formation or recipient combinations,
+authenticated escort controls, browser acceptance or a production rollout.
+See the latest entries in PROGRESS.md for the scope of each run.
+
+## Historical consent checkpoint
 
 Source0048 native consent checkpoint (2026-12-11): actual immutable PostgreSQL
 owner/provider/convoy-kind/catalog identity, native source/revision/active quota
@@ -36,7 +58,7 @@ Native callers must prove actual owned active transport classification, current
 grant provenance, armies/catalogs and exact world-event state. A policy decision
 without an accepted full identity anchor is never an authorization.
 
-## Required native implementation next
+## Release acceptance requirements
 
 1. Immutable world-scoped owner consent and exact accepted escort order facts,
    authenticated application services, current grants/revocation and private
@@ -50,7 +72,7 @@ without an accepted full identity anchor is never an authorization.
 4. Authenticated PL/EN quote/dispatch/history/recall, actionable stale/uncertain
    errors, paid multi-account/browser/mobile and retained/default/operator gates.
 
-The current policy tests are not proof of any of these native operations.
+Verify each requirement through native operations in addition to policy tests.
 Do not expose an action or declare M6/M7/1.0 complete before they work.
 
 2026-12-12. Internal 0049 stores accepted escort identities and convoy snapshots. Continue with provisioned rendezvous planning, physical following and return, combat and private controls. Keep activation gated. Scout classification in rollback tests proves persistence only.

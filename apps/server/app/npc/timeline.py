@@ -90,6 +90,7 @@ def next_event(db: Session, world: World, catalog: Catalog | None = None) -> Eve
         # across worker checkpoints. Defeat already settles it as undelivered.
         from app.market.models import MarketOrder
         from app.logistics.supply_models import SupplyDelivery
+        from app.exploration.mission_queue import OUTPOST_OPERATIONS
         trade = select(MarketOrder.id).where(MarketOrder.world_id == world.id,
             MarketOrder.mission_id == Mission.id, MarketOrder.phase == 'transit').exists()
         supply = select(SupplyDelivery.mission_id).where(SupplyDelivery.world_id == world.id,
@@ -98,6 +99,7 @@ def next_event(db: Session, world: World, catalog: Catalog | None = None) -> Eve
             Mission.world_id == world.id, Mission.status == 'returning',
             Mission.return_plan == {}, Mission.step == Mission.plan['turn_index'].as_integer(),
             ((Mission.kind == 'market_delivery') & trade) | ((Mission.kind == 'field_supply') & supply)
+            | (Mission.kind.in_(OUTPOST_OPERATIONS) & (Mission.outcome == ''))
         ).order_by(Mission.settled_us, Mission.id).limit(1))
         if delivery is not None:
             candidates.append(Event(delivery.settled_us, 13, delivery, unload=True))
@@ -141,9 +143,15 @@ def settle_events(db: Session, world: World, catalog: Catalog, target_us: int,
                 if mission.kind == 'field_supply':
                     from app.logistics.supply_arrival import arrive as handover
                     handover(db, world, catalog, mission)
-                else:
+                elif mission.kind == 'market_delivery':
                     from app.market.shipments import arrive
                     arrive(db, world, city, catalog, mission)
+                else:
+                    from app.exploration.mission_queue import decode, outpost_arrival
+                    from app.exploration.mission_stock import save_stock, stock_state
+                    stock = stock_state(mission, decode(mission))
+                    outpost_arrival(db, world, city, catalog, mission, stock)
+                    save_stock(mission, stock)
                 db.flush()
             elif isinstance(mission,Mission):
                 from app.diplomacy.interception_economy import settle_counterparts

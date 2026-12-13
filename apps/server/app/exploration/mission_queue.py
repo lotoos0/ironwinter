@@ -99,6 +99,19 @@ def destroy(db: Session, world: World, city: City, catalog: Catalog, army: Army,
     replan_city(db, world, city, catalog)
 
 
+OUTPOST_OPERATIONS = ('outpost_found', 'outpost_supply', 'outpost_collect', 'outpost_upgrade')
+
+
+def outpost_arrival(db: Session, world: World, city: City, catalog: Catalog,
+                    mission: Mission, stock: Provisions) -> None:
+    if mission.kind == 'outpost_found':
+        from app.outposts.founding import arrive
+        arrive(db, world, city, catalog, mission, stock)
+    else:
+        from app.outposts.transfers import arrive as transfer_arrival
+        transfer_arrival(db, world, city, catalog, mission, stock)
+
+
 def apply_step(db: Session, world: World, city: City, catalog: Catalog, mission: Mission) -> None:
     from app.economy.kernel import replan_city
     if mission.world_id != world.id or mission.city_id != city.id or mission.catalog_id != world.catalog_id:
@@ -217,12 +230,9 @@ def apply_step(db: Session, world: World, city: City, catalog: Catalog, mission:
     if survivors and not recalling and not mission.return_plan and mission.kind=="boss_claim" and mission.step==plan.turn_index:
         from app.npc.boss_rewards import collect
         collect(db,world,city,catalog,mission,stock)
-    if survivors and not recalling and not mission.return_plan and mission.kind=="outpost_found" and mission.step==plan.turn_index:
-        from app.outposts.founding import arrive
-        arrive(db, world, city, catalog, mission, stock)
-    if survivors and not recalling and not mission.return_plan and mission.kind in {"outpost_supply", "outpost_collect", "outpost_upgrade"} and mission.step==plan.turn_index:
-        from app.outposts.transfers import arrive as transfer_arrival
-        transfer_arrival(db, world, city, catalog, mission, stock)
+    if (survivors and not recalling and not mission.return_plan and mission.kind in OUTPOST_OPERATIONS
+            and mission.step == plan.turn_index and catalog.escort is None):
+        outpost_arrival(db, world, city, catalog, mission, stock)
     if (survivors and not recalling and not mission.return_plan and mission.kind == 'market_delivery'
             and mission.step == plan.turn_index and catalog.escort is None):
         from app.market.shipments import arrive as trade_arrival
