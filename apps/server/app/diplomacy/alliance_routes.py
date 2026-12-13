@@ -3,12 +3,13 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Header, Query
 
+from app.diplomacy.alliance_intel import ObservationAddress, ShareObservation, update
 from app.diplomacy.alliance_service import ChangeAlliance, FoundAlliance, command
 from app.diplomacy.alliance_views import AllianceView, overview
 from app.models import LoginSession
 from app.security import DB, command_session, current_session, rate_limit
 from app.worlds.schemas import CommandResult
-from app.worlds.service import visible_world
+from app.worlds.service import execute_command, visible_world
 
 router = APIRouter(prefix='/api/v1/worlds/{world_id}/alliances', tags=['alliances'])
 Reader = Annotated[LoginSession, Depends(current_session)]
@@ -34,3 +35,21 @@ def found_alliance(world_id: UUID, body: FoundAlliance, db: DB, actor: Actor, ke
 def change_alliance(world_id: UUID, body: ChangeAlliance, db: DB, actor: Actor, key: Key) -> CommandResult:
     rate_limit(str(actor.account_id), limit=60, namespace='alliance-commands')
     return command(db, world_id, actor.account_id, key, body)
+
+
+def report_command(world_id: UUID, body: ObservationAddress, db: DB, actor: Actor, key: Key) -> CommandResult:
+    rate_limit(str(actor.account_id), limit=60, namespace='alliance-commands')
+    action = 'share' if isinstance(body, ShareObservation) else 'revoke'
+    return execute_command(db, actor.account_id, key,
+        ['alliance-intel', action, str(world_id), body.model_dump(mode='json')],
+        lambda: update(db, visible_world(db, world_id, actor.account_id, lock=True), actor.account_id, body))
+
+
+@router.post('/intel/share', response_model=CommandResult)
+def share(world_id: UUID, body: ShareObservation, db: DB, actor: Actor, key: Key) -> CommandResult:
+    return report_command(world_id, body, db, actor, key)
+
+
+@router.post('/intel/revoke', response_model=CommandResult)
+def revoke(world_id: UUID, body: ObservationAddress, db: DB, actor: Actor, key: Key) -> CommandResult:
+    return report_command(world_id, body, db, actor, key)

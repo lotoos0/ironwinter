@@ -488,3 +488,20 @@ Two ordinary accounts completed creation, invitation, acceptance, promotion,
 leadership transfer, departure and disband through the compiled client.
 These checks use explicit source and remembered-contact fixtures. Normal
 scouting acceptance and shared alliance capabilities remain open.
+
+### Addressed map reports on schema 0053
+
+The provisional limit is one frozen tile per sender and recipient pair.
+Both cities must belong to the same current alliance. The sender selects
+coordinates from their stored observations with `POST /alliances/intel/share`.
+The server copies terrain, resource, city name, camp kind and outpost name
+with observation and sharing times. The request supplies the alliance ID,
+current alliance revision, recipient city ID and expected report revision
+(zero for a new report). Replacement requires the current report revision.
+`POST /alliances/intel/revoke` takes the same address without coordinates.
+Only the sender can revoke. Both writes use the standard command protections.
+
+Only the two parties see the report in the roster. A later observation
+does not refresh it. It grants no personal map discovery or targeting rights.
+Leaving or removal deletes reports in both directions. Revocation prevents
+subsequent reads but cannot erase information already seen by a player.

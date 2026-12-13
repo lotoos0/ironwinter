@@ -1490,6 +1490,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/worlds/{world_id}/alliances/intel/share": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Share */
+        post: operations["share_api_v1_worlds__world_id__alliances_intel_share_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worlds/{world_id}/alliances/intel/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Revoke */
+        post: operations["revoke_api_v1_worlds__world_id__alliances_intel_revoke_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health/live": {
         parameters: {
             query?: never;
@@ -3842,6 +3876,25 @@ export interface components {
             /** Unit Price Milli */
             unit_price_milli: number;
         };
+        /** ObservationAddress */
+        ObservationAddress: {
+            /** Expected Revision */
+            expected_revision?: number | null;
+            /**
+             * Alliance Id
+             * Format: uuid
+             */
+            alliance_id: string;
+            /** Expected Alliance Revision */
+            expected_alliance_revision: number;
+            /**
+             * Recipient Id
+             * Format: uuid
+             */
+            recipient_id: string;
+            /** Expected Report Revision */
+            expected_report_revision: number;
+        };
         /** OfferAction */
         OfferAction: {
             /** Expected Revision */
@@ -4625,6 +4678,39 @@ export interface components {
             /** Replay Hash */
             replay_hash: string;
         };
+        /** ReportView */
+        ReportView: {
+            /**
+             * Sender Id
+             * Format: uuid
+             */
+            sender_id: string;
+            /**
+             * Recipient Id
+             * Format: uuid
+             */
+            recipient_id: string;
+            /** Revision */
+            revision: number;
+            /** Observed Us */
+            observed_us: number;
+            /** Shared Us */
+            shared_us: number;
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+            /** Terrain */
+            terrain: string;
+            /** Resource */
+            resource: string | null;
+            /** City Name */
+            city_name: string | null;
+            /** Camp Kind */
+            camp_kind: string | null;
+            /** Outpost Name */
+            outpost_name: string | null;
+        };
         /** ResearchJob */
         ResearchJob: {
             /**
@@ -4741,6 +4827,8 @@ export interface components {
             members: components["schemas"]["MemberView"][];
             /** Outgoing */
             outgoing: components["schemas"]["InvitationView"][];
+            /** Reports */
+            reports: components["schemas"]["ReportView"][];
         };
         /** Round */
         Round: {
@@ -4827,6 +4915,29 @@ export interface components {
             beneficiary_city_id: string;
             /** Allowed */
             allowed: boolean;
+        };
+        /** ShareObservation */
+        ShareObservation: {
+            /** Expected Revision */
+            expected_revision?: number | null;
+            /**
+             * Alliance Id
+             * Format: uuid
+             */
+            alliance_id: string;
+            /** Expected Alliance Revision */
+            expected_alliance_revision: number;
+            /**
+             * Recipient Id
+             * Format: uuid
+             */
+            recipient_id: string;
+            /** Expected Report Revision */
+            expected_report_revision: number;
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
         };
         /** Side */
         Side: {
@@ -8754,6 +8865,80 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["ChangeAlliance"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    share_api_v1_worlds__world_id__alliances_intel_share_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShareObservation"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revoke_api_v1_worlds__world_id__alliances_intel_revoke_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ObservationAddress"];
             };
         };
         responses: {

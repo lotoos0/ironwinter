@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.cities.models import City
 from app.cities.service import own_city
+from app.diplomacy.alliance_intel import ReportView, reports
 from app.diplomacy.alliance_models import Alliance, AllianceInvite, AllianceMember
 from app.diplomacy.alliances import Role
 from app.worlds.models import World
@@ -35,6 +36,7 @@ class RosterView(BaseModel):
     revision: int
     members: list[MemberView]
     outgoing: list[InvitationView]
+    reports: list[ReportView]
 
 
 class AllianceView(BaseModel):
@@ -81,4 +83,5 @@ def overview(db: Session, world: World, actor: UUID, offset: int, limit: int) ->
             alliance_revision=alliance.revision, other_city_id=c.id, other_city_name=c.name)
             for i, c in db.execute(query.order_by(AllianceInvite.id).limit(rules.maximum_members))]
     return AllianceView(maximum_members=rules.maximum_members, incoming=[], roster=RosterView(
-        alliance_id=alliance.id, name=alliance.name, revision=alliance.revision, members=members, outgoing=outgoing))
+        alliance_id=alliance.id, name=alliance.name, revision=alliance.revision, members=members, outgoing=outgoing,
+        reports=reports(db, alliance, owner.id, rules.maximum_members)))

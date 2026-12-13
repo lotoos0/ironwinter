@@ -55,6 +55,40 @@ class AllianceInvite(Base):
     recipient_id: Mapped[UUID]
 
 
+class SharedObservation(Base):
+    """One frozen, explicitly addressed map report per active member pair."""
+    __tablename__ = 'alliance_observations'
+    __table_args__ = (
+        ForeignKeyConstraint(['world_id', 'alliance_id', 'sender_id'],
+            ['alliance_members.world_id', 'alliance_members.alliance_id', 'alliance_members.city_id'],
+            ondelete='CASCADE'),
+        ForeignKeyConstraint(['world_id', 'alliance_id', 'recipient_id'],
+            ['alliance_members.world_id', 'alliance_members.alliance_id', 'alliance_members.city_id'],
+            ondelete='CASCADE'),
+        ForeignKeyConstraint(['world_id', 'sender_id', 'account_id'],
+            ['cities.world_id', 'cities.id', 'cities.account_id']),
+        ForeignKeyConstraint(['world_id', 'account_id', 'x', 'y'],
+            ['map_observations.world_id', 'map_observations.account_id', 'map_observations.x', 'map_observations.y']),
+        CheckConstraint('sender_id <> recipient_id AND observed_us >= 0 AND shared_us >= observed_us AND revision > 0'),
+        Index('ix_alliance_intel_recipient', 'world_id', 'recipient_id', 'sender_id'),
+    )
+    world_id: Mapped[UUID] = mapped_column(primary_key=True)
+    sender_id: Mapped[UUID] = mapped_column(primary_key=True)
+    recipient_id: Mapped[UUID] = mapped_column(primary_key=True)
+    alliance_id: Mapped[UUID]
+    account_id: Mapped[UUID]
+    revision: Mapped[int] = mapped_column(BigInteger)
+    x: Mapped[int]
+    y: Mapped[int]
+    observed_us: Mapped[int] = mapped_column(BigInteger)
+    shared_us: Mapped[int] = mapped_column(BigInteger)
+    terrain: Mapped[str] = mapped_column(String(64))
+    resource: Mapped[str | None] = mapped_column(String(64))
+    city_name: Mapped[str | None] = mapped_column(String(64))
+    camp_kind: Mapped[str | None] = mapped_column(String(64))
+    outpost_name: Mapped[str | None] = mapped_column(String(64))
+
+
 class AllianceEvent(Base):
     __tablename__ = 'alliance_events'
     __table_args__ = (

@@ -6350,6 +6350,132 @@
         }
       }
     },
+    "/api/v1/worlds/{world_id}/alliances/intel/share": {
+      "post": {
+        "tags": [
+          "alliances"
+        ],
+        "summary": "Share",
+        "operationId": "share_api_v1_worlds__world_id__alliances_intel_share_post",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareObservation"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/worlds/{world_id}/alliances/intel/revoke": {
+      "post": {
+        "tags": [
+          "alliances"
+        ],
+        "summary": "Revoke",
+        "operationId": "revoke_api_v1_worlds__world_id__alliances_intel_revoke_post",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObservationAddress"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/health/live": {
       "get": {
         "summary": "Live",
@@ -12075,6 +12201,51 @@
         ],
         "title": "NewOffer"
       },
+      "ObservationAddress": {
+        "properties": {
+          "expected_revision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Revision"
+          },
+          "alliance_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Alliance Id"
+          },
+          "expected_alliance_revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Alliance Revision"
+          },
+          "recipient_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Recipient Id"
+          },
+          "expected_report_revision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Expected Report Revision"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "alliance_id",
+          "expected_alliance_revision",
+          "recipient_id",
+          "expected_report_revision"
+        ],
+        "title": "ObservationAddress"
+      },
       "OfferAction": {
         "properties": {
           "expected_revision": {
@@ -14053,6 +14224,104 @@
         ],
         "title": "ReplayView"
       },
+      "ReportView": {
+        "properties": {
+          "sender_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Sender Id"
+          },
+          "recipient_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Recipient Id"
+          },
+          "revision": {
+            "type": "integer",
+            "title": "Revision"
+          },
+          "observed_us": {
+            "type": "integer",
+            "title": "Observed Us"
+          },
+          "shared_us": {
+            "type": "integer",
+            "title": "Shared Us"
+          },
+          "x": {
+            "type": "integer",
+            "title": "X"
+          },
+          "y": {
+            "type": "integer",
+            "title": "Y"
+          },
+          "terrain": {
+            "type": "string",
+            "title": "Terrain"
+          },
+          "resource": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resource"
+          },
+          "city_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City Name"
+          },
+          "camp_kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Camp Kind"
+          },
+          "outpost_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outpost Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sender_id",
+          "recipient_id",
+          "revision",
+          "observed_us",
+          "shared_us",
+          "x",
+          "y",
+          "terrain",
+          "resource",
+          "city_name",
+          "camp_kind",
+          "outpost_name"
+        ],
+        "title": "ReportView"
+      },
       "ResearchJob": {
         "properties": {
           "id": {
@@ -14352,6 +14621,13 @@
             },
             "type": "array",
             "title": "Outgoing"
+          },
+          "reports": {
+            "items": {
+              "$ref": "#/components/schemas/ReportView"
+            },
+            "type": "array",
+            "title": "Reports"
           }
         },
         "type": "object",
@@ -14360,7 +14636,8 @@
           "name",
           "revision",
           "members",
-          "outgoing"
+          "outgoing",
+          "reports"
         ],
         "title": "RosterView"
       },
@@ -14572,6 +14849,65 @@
           "allowed"
         ],
         "title": "SetSupplyPermission"
+      },
+      "ShareObservation": {
+        "properties": {
+          "expected_revision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Revision"
+          },
+          "alliance_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Alliance Id"
+          },
+          "expected_alliance_revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Alliance Revision"
+          },
+          "recipient_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Recipient Id"
+          },
+          "expected_report_revision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Expected Report Revision"
+          },
+          "x": {
+            "type": "integer",
+            "maximum": 255.0,
+            "minimum": 0.0,
+            "title": "X"
+          },
+          "y": {
+            "type": "integer",
+            "maximum": 255.0,
+            "minimum": 0.0,
+            "title": "Y"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "alliance_id",
+          "expected_alliance_revision",
+          "recipient_id",
+          "expected_report_revision",
+          "x",
+          "y"
+        ],
+        "title": "ShareObservation"
       },
       "Side": {
         "properties": {
