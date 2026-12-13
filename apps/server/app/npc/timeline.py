@@ -32,10 +32,19 @@ def next_event(db: Session, world: World, catalog: Catalog | None = None) -> Eve
         # before other movements/encounters, then perform courier handover.
         holding = Mission.kind.in_(['intercept', 'reinforce']) & (Mission.return_plan == {}) & (
             Mission.step == Mission.plan['turn_index'].as_integer())
+        # Settle the carrier, then its escorts, before an arriving patrol
+        # checks occupancy. Courier escorts must still follow the handover.
+        escort_priority = case((Mission.kind == 'escort', 4), else_=0)
+        if catalog.escort is not None:
+            from app.diplomacy.escort_models import EscortOrder
+            courier = select(EscortOrder.mission_id).where(
+                EscortOrder.world_id == world.id, EscortOrder.convoy_kind == 'field_supply',
+                EscortOrder.mission_id == Mission.id).exists()
+            escort_priority = case((Mission.kind == 'escort', case((courier, 4), else_=1)), else_=0)
         mission_query = mission_query.order_by(Mission.due_us, case(
             (holding, -2), (Mission.kind == 'reinforce', -1),
-            (Mission.kind == 'escort', 3), (Mission.kind == 'field_supply', 2),
-            (Mission.kind == 'intercept', 1), else_=0), Mission.id)
+            (Mission.kind == 'field_supply', 3), (Mission.kind == 'intercept', 2),
+            else_=escort_priority), Mission.id)
     elif catalog.field_supply is not None:
         # Actual recipient arrivals/combat/recalls precede same-time handovers.
         mission_query = mission_query.order_by(Mission.due_us, case((Mission.kind == 'field_supply', 1), else_=0), Mission.id)
