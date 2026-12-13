@@ -24,6 +24,21 @@ air reinforcement and air, ground and rail escort tests inject the authored
 file at world creation. Each scenario runs against its own frozen copy.
 The air escort scenario exercises both roles concurrently in one world.
 
+### Isolated migration rehearsal, 2026-12-13
+
+The local 0039 database was streamed through `pg_dump -Fc` and
+`pg_restore --exit-on-error --single-transaction` into a fresh database.
+On the copy, Alembic upgraded to 0051 and `alembic check` found no pending
+operations. The application table count grew from 53 to 69. The combined
+SHA-256 of the original 53 tables matched before and after the upgrade.
+Each table digest covered its sorted PostgreSQL row JSON strings including
+duplicates. The Alembic revision table was excluded. The server validated
+all 33 world catalog bindings through `world_catalog`. The rehearsal copy
+was removed and the original remained at 0039 with 33 worlds.
+
+This rehearsal retained no backup artifact. Before an actual upgrade, take
+a fresh backup, verify a restore and check the current bindings again.
+
 ## Authenticated commands
 
 The city response exposes `escort_available` from the world's frozen catalog.

@@ -12,7 +12,7 @@ from sqlalchemy import func, select
 from app.cities.models import Ledger
 from app.combat.models import Battle
 from app.combat.service import replay
-from app.content import Catalog, load_catalog
+from app.content import load_catalog
 from app.database import sessions
 from app.diplomacy.coalition_city_models import CoalitionCityBattle, CoalitionCityParticipant
 from app.diplomacy.coalition_city_records import decoded
@@ -43,12 +43,8 @@ def battle_reports(db, wid, attack_id):
 
 
 def test_paid_provider_army_physically_defends_host_with_private_replay_and_once_only_effects():
-    source = load_catalog('commander-capture-1').model_dump(exclude_unset=True)
-    source['version'] = 'reinforcement-paid-combat-fixture'
-    source['reinforcement'] = {'algorithm': 'reinforcement-1', 'maximum_active_grants': 32,
-        'maximum_active_orders': 16, 'maximum_station_seconds': 3600}
     with player(admin=True) as operator, player() as attacker, player() as host, player() as provider, ExitStack() as journeys:
-        with patch('app.worlds.service.load_catalog', return_value=Catalog.model_validate(source)):
+        with patch('app.worlds.service.load_catalog', return_value=load_catalog('support-1')):
             wid, attacker_city, host_city, attack_army, _ = paid_prepared(operator, attacker, host,
                 ruleset='commander-capture-1')
         joined = command(provider, f'/{wid}/join', {'city_name': 'Paid independent defender', 'faction': 'foundry'})

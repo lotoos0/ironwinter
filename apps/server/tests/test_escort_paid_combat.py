@@ -8,7 +8,7 @@ from sqlalchemy import func, select
 
 from app.cities.models import Ledger
 from app.combat.models import Battle
-from app.content import Catalog, load_catalog
+from app.content import load_catalog
 from app.database import sessions
 from app.diplomacy.escort_defense import present
 from app.diplomacy.interception_battles import FieldParticipant, InterceptionBattle
@@ -53,11 +53,8 @@ def train(client, wid, cid, count):
     pytest.param(True, 10, ('black_oil', 'iron_rail', 'eternal_flame'), id='waiting-x10'),
 ])
 def test_paid_interception_of_an_independently_escorted_delivery(waiting, speed, factions):
-    data = load_catalog('interception-1').model_dump(exclude_unset=True)
-    data['version'] = 'escort-combat-progression'
-    data['escort'] = {'algorithm': 'escort-1', 'maximum_active_grants': 16}
     with player(admin=True) as operator, player() as seller, player() as buyer, player() as rival, ExitStack() as trips:
-        with patch('app.worlds.service.load_catalog', return_value=Catalog.model_validate(data)), patch(
+        with patch('app.worlds.service.load_catalog', return_value=load_catalog('support-1')), patch(
                 'app.worlds.service.secrets.randbits', return_value=9157):
             wid, (sid, bid, rid) = setup(
                 operator, seller, buyer, rival, ruleset='interception-1', speed=speed, factions=factions)
