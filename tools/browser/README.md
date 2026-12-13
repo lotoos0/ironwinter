@@ -1,5 +1,23 @@
 # Local browser verification
 
+## Catalog configuration recovery
+
+Use the compiled web client with an isolated TestDB API. Mount a disposable
+directory read-only in the API container and point its `CATALOG_PATH` at a
+copy of catalog-v28.json inside that directory. Keep the repository source
+files untouched. Sign in as a test administrator and open the Polish GM page.
+
+1. Run `npx --package @playwright/cli playwright-cli -s=ironwinter run-code --filename=tools/browser/catalog-rejection.js`.
+   Check that TestDB has no world with the returned name. The script checks
+   the real 409 response, Polish and English messages and mobile form.
+2. Replace the disposable copy with catalog-v29.json at the same path.
+   Keep the page open. Run `npx --package @playwright/cli playwright-cli -s=ironwinter run-code --filename=tools/browser/catalog-recovery.js`.
+3. Check that the returned ID identifies the only world with that name and
+   exactly one world_created audit entry. The second submission is a new
+   command after a confirmed rejection. Stop the disposable server.
+
+## Transport failure checks
+
 Use a disposable local development server and account. These scripts inject transport failure without mocking balances, jobs or API responses. They are Playwright CLI functions, not application runtime code.
 
 1. Open/sign in with Playwright CLI and enter a development city. Capture a fresh snapshot and select an affordable construction/upgrade.
