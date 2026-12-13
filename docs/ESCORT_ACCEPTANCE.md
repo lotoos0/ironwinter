@@ -65,7 +65,16 @@ fixtures. Separate tests establish the following boundaries.
   co-located army keeps its unit and cannot read the other parties' reports.
   This combat uses explicit forces, equipment, geometry, discovery and timing.
 
-Additional paid combat, broader faction, speed and recipient combinations,
+* `test_escort_paid_combat.py` uses three ordinary Foundry accounts on seed
+  9157. Their cities train eleven troops and scout through player commands.
+  The buyer escorts the seller's steel shipment. A waiting patrol can reach
+  the carrier before the escort enters that tile. A later departure to a
+  different tile meets both defenders. The harness selects the meeting from
+  the planned route and controls the clock. Dispatch requires actual sight.
+  Each participant can replay its own report. The buyer's refund can be
+  claimed once even when its escort misses the encounter.
+
+Broader faction, speed and recipient combinations, paid combat in other modes,
 source selection and operator verification remain open. See PROGRESS.md for
 the commands and results.
 
