@@ -34,8 +34,9 @@ def next_event(db: Session, world: World, catalog: Catalog | None = None) -> Eve
         holding = Mission.kind.in_(['intercept', 'reinforce']) & (Mission.return_plan == {}) & (
             Mission.step == Mission.plan['turn_index'].as_integer())
         # Settle the carrier, then its escorts, before an arriving patrol
-        # checks occupancy. Courier escorts must still follow the handover.
+        # checks occupancy. Escort worlds schedule handovers separately.
         escort_priority = case((Mission.kind == 'escort', 4), else_=0)
+        courier_priority = 3
         holding_priority: ColumnElement[int] = literal(-2)
         if catalog.escort is not None:
             from sqlalchemy.orm import aliased
@@ -51,13 +52,11 @@ def next_event(db: Session, world: World, catalog: Catalog | None = None) -> Eve
                 EscortOrder.world_id == world.id, guard.world_id == world.id,
                 guard.status == 'outbound', guard.due_us == Mission.due_us).exists()
             holding_priority = case((pending, 5), else_=-2)
-            courier = select(EscortOrder.mission_id).where(
-                EscortOrder.world_id == world.id, EscortOrder.convoy_kind == 'field_supply',
-                EscortOrder.mission_id == Mission.id).exists()
-            escort_priority = case((Mission.kind == 'escort', case((courier, 4), else_=1)), else_=0)
+            courier_priority = 0
+            escort_priority = case((Mission.kind == 'escort', 1), else_=0)
         mission_query = mission_query.order_by(Mission.due_us, case(
             (holding, holding_priority), (Mission.kind == 'reinforce', -1),
-            (Mission.kind == 'field_supply', 3), (Mission.kind == 'intercept', 2),
+            (Mission.kind == 'field_supply', courier_priority), (Mission.kind == 'intercept', 2),
             else_=escort_priority), Mission.id)
     elif catalog.field_supply is not None:
         # Actual recipient arrivals/combat/recalls precede same-time handovers.
@@ -90,12 +89,16 @@ def next_event(db: Session, world: World, catalog: Catalog | None = None) -> Eve
         # A transit order at the turnaround is a durable pending unload, even
         # across worker checkpoints. Defeat already settles it as undelivered.
         from app.market.models import MarketOrder
-        delivery = db.scalar(select(Mission).join(MarketOrder,
-            MarketOrder.mission_id == Mission.id).where(
-            Mission.world_id == world.id, MarketOrder.world_id == world.id,
-            Mission.kind == 'market_delivery', Mission.status == 'returning',
+        from app.logistics.supply_models import SupplyDelivery
+        trade = select(MarketOrder.id).where(MarketOrder.world_id == world.id,
+            MarketOrder.mission_id == Mission.id, MarketOrder.phase == 'transit').exists()
+        supply = select(SupplyDelivery.mission_id).where(SupplyDelivery.world_id == world.id,
+            SupplyDelivery.mission_id == Mission.id, SupplyDelivery.outcome == 'pending').exists()
+        delivery = db.scalar(select(Mission).where(
+            Mission.world_id == world.id, Mission.status == 'returning',
             Mission.return_plan == {}, Mission.step == Mission.plan['turn_index'].as_integer(),
-            MarketOrder.phase == 'transit').order_by(Mission.settled_us, Mission.id).limit(1))
+            ((Mission.kind == 'market_delivery') & trade) | ((Mission.kind == 'field_supply') & supply)
+        ).order_by(Mission.settled_us, Mission.id).limit(1))
         if delivery is not None:
             candidates.append(Event(delivery.settled_us, 13, delivery, unload=True))
     return min(candidates,key=lambda e:(e.due_us,e.priority,e.entity.id)) if candidates else None
@@ -135,8 +138,12 @@ def settle_events(db: Session, world: World, catalog: Catalog, target_us: int,
                 # Shared infrastructure is now correct before later train steps.
                 pass
             elif isinstance(mission, Mission) and event.unload:
-                from app.market.shipments import arrive
-                arrive(db, world, city, catalog, mission)
+                if mission.kind == 'field_supply':
+                    from app.logistics.supply_arrival import arrive as handover
+                    handover(db, world, catalog, mission)
+                else:
+                    from app.market.shipments import arrive
+                    arrive(db, world, city, catalog, mission)
                 db.flush()
             elif isinstance(mission,Mission):
                 from app.diplomacy.interception_economy import settle_counterparts

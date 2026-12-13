@@ -187,9 +187,9 @@ def moving_target(db: Session, world: World, catalog: Catalog, target: Mission, 
     occupant = db.execute(select(Mission, City).join(City, City.id == Mission.city_id).where(
         Mission.world_id == world.id, Mission.status == 'outbound', Mission.id.in_(matching))
         .order_by(Mission.id).limit(1)).first()
-    # Market unloading has its own post-encounter event in escort worlds.
+    # Trade and supply unloading have post-encounter events in escort worlds.
     if (occupant is not None and catalog.escort is not None
-            and (target.step != plan.turn_index or target.kind == 'market_delivery')):
+            and (target.step != plan.turn_index or target.kind in {'market_delivery', 'field_supply'})):
         from app.diplomacy.escort_models import EscortOrder
         pending = db.scalar(select(EscortOrder.mission_id).join(
             Mission, Mission.id == EscortOrder.mission_id).where(
