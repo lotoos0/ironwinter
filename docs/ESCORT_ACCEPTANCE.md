@@ -4,7 +4,24 @@ Escort remains required for multiplayer 1.0. Internal simulation and persistence
 are available for testing. The owned mission list displays approach, following,
 return and completion in Polish and English and supports owner recall. Following
 describes the assigned route. Combat admission still requires actual presence.
-Consent, quote and launch controls and source activation remain gated.
+Consent, quote and launch are connected to the internal HTTP API. The browser
+controls for these commands and source activation remain gated.
+
+## Authenticated commands
+
+The city response exposes `escort_available` from the world's frozen catalog.
+All paths below are relative to `/api/v1/worlds/{world_id}`.
+
+| Method and path | Behavior |
+|---|---|
+| GET `/escorts/permissions` | Latest incoming or outgoing grants and revocations for the caller, up to 50 per page |
+| POST `/escorts/permissions` | Owner grants or revokes consent for one convoy mission and provider city |
+| GET `/missions/escort-quote` | Provider supplies its army, convoy mission and expected permission ID. The response includes the rendezvous, estimated times, costs and world revision |
+| POST `/missions/escort` | Provider confirms risk and submits those identifiers and expected revision. The server recomputes the plan, checks capacity and reserves supplies |
+
+Both writes require CSRF protection and an idempotency key. Retry an uncertain
+write with the same key and payload. A renewed grant has a new identity and
+requires a new quote. Existing worlds without escort rules remain disabled.
 
 ## Internal status on 2026-12-13
 

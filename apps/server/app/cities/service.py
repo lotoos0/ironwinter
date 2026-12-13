@@ -346,6 +346,7 @@ def city_view(db: Session, world: World, account_id: UUID) -> CityView:
         interception_available=catalog.interception is not None,
         interception_rules=catalog.interception,
         reinforcement_available=catalog.reinforcement is not None,
+        escort_available=catalog.escort is not None,
         reinforcement_rules=catalog.reinforcement,
         commander_capture_available=catalog.commander_capture is not None,
         commander_capture_rules=catalog.commander_capture,

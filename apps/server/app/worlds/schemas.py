@@ -158,6 +158,7 @@ class CityView(BaseModel):
     interception_available: bool = False
     interception_rules: InterceptionRules | None = None
     reinforcement_available: bool = False
+    escort_available: bool = False
     reinforcement_rules: ReinforcementRules | None = None
     commander_capture_available: bool = False
     commander_capture_rules: CaptureRules | None = None

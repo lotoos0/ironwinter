@@ -1403,6 +1403,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/worlds/{world_id}/escorts/permissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Permissions */
+        get: operations["permissions_api_v1_worlds__world_id__escorts_permissions_get"];
+        put?: never;
+        /** Permission */
+        post: operations["permission_api_v1_worlds__world_id__escorts_permissions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worlds/{world_id}/missions/escort-quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Quote */
+        get: operations["quote_api_v1_worlds__world_id__missions_escort_quote_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worlds/{world_id}/missions/escort": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Dispatch */
+        post: operations["dispatch_api_v1_worlds__world_id__missions_escort_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health/live": {
         parameters: {
             query?: never;
@@ -2082,6 +2134,11 @@ export interface components {
              * @default false
              */
             reinforcement_available: boolean;
+            /**
+             * Escort Available
+             * @default false
+             */
+            escort_available: boolean;
             reinforcement_rules?: components["schemas"]["ReinforcementRules"] | null;
             /**
              * Commander Capture Available
@@ -2776,6 +2833,90 @@ export interface components {
              * @default 1
              */
             minimum_stage: number;
+        };
+        /** EscortCommand */
+        EscortCommand: {
+            /** Expected Revision */
+            expected_revision: number;
+            /**
+             * Army Id
+             * Format: uuid
+             */
+            army_id: string;
+            /**
+             * Convoy Mission Id
+             * Format: uuid
+             */
+            convoy_mission_id: string;
+            /**
+             * Expected Permission Id
+             * Format: uuid
+             */
+            expected_permission_id: string;
+            /** Confirm Risk */
+            confirm_risk: boolean;
+        };
+        /** EscortPermissionView */
+        EscortPermissionView: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Convoy Mission Id
+             * Format: uuid
+             */
+            convoy_mission_id: string;
+            /**
+             * Other City Id
+             * Format: uuid
+             */
+            other_city_id: string;
+            /** Other City Name */
+            other_city_name: string;
+            /** Allowed */
+            allowed: boolean;
+            /** Issued Us */
+            issued_us: number;
+            /** Revision */
+            revision: number;
+        };
+        /** EscortQuote */
+        EscortQuote: {
+            /**
+             * Army Id
+             * Format: uuid
+             */
+            army_id: string;
+            target: components["schemas"]["Position"];
+            /** Duration Us */
+            duration_us: number;
+            /** Outward Us */
+            outward_us: number;
+            /** Cost */
+            cost: {
+                [key: string]: number;
+            };
+            /** Cargo Milli */
+            cargo_milli: number;
+            /** Vision */
+            vision: number;
+            /** Speed */
+            speed: number;
+            modifiers?: components["schemas"]["TravelModifiers"];
+            /**
+             * Convoy Mission Id
+             * Format: uuid
+             */
+            convoy_mission_id: string;
+            /**
+             * Permission Id
+             * Format: uuid
+             */
+            permission_id: string;
+            /** World Revision */
+            world_revision: number;
         };
         /** FactionCombat */
         FactionCombat: {
@@ -4492,6 +4633,23 @@ export interface components {
             attacker_morale: number;
             /** Defender Morale */
             defender_morale: number;
+        };
+        /** SetEscortPermission */
+        SetEscortPermission: {
+            /** Expected Revision */
+            expected_revision?: number | null;
+            /**
+             * Convoy Mission Id
+             * Format: uuid
+             */
+            convoy_mission_id: string;
+            /**
+             * Provider City Id
+             * Format: uuid
+             */
+            provider_city_id: string;
+            /** Allowed */
+            allowed: boolean;
         };
         /** SetRailPermission */
         SetRailPermission: {
@@ -8212,6 +8370,150 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["Command"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    permissions_api_v1_worlds__world_id__escorts_permissions_get: {
+        parameters: {
+            query?: {
+                direction?: "incoming" | "outgoing";
+                offset?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EscortPermissionView"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    permission_api_v1_worlds__world_id__escorts_permissions_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetEscortPermission"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    quote_api_v1_worlds__world_id__missions_escort_quote_get: {
+        parameters: {
+            query: {
+                army_id: string;
+                convoy_mission_id: string;
+                expected_permission_id: string;
+            };
+            header?: never;
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EscortQuote"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dispatch_api_v1_worlds__world_id__missions_escort_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EscortCommand"];
             };
         };
         responses: {

@@ -63,13 +63,15 @@ def approach(db: Session, world: World, provider: City, army_id: UUID,
 
 
 def reserve(db: Session, world: World, provider: City, army_id: UUID, convoy_id: UUID,
-            now_us: int, key: UUID) -> Mission:
+            now_us: int, key: UUID, *, expected_permission_id: UUID | None = None) -> Mission:
     """Reserve inside the caller's locked, settled provider command transaction."""
     from app.diplomacy.escort_models import EscortOrder
     from app.exploration.mission_service import launch
     from app.military.service import own_army
 
     grant, plan = approach(db, world, provider, army_id, convoy_id, now_us)
+    if expected_permission_id is not None and grant != expected_permission_id:
+        raise HTTPException(409, 'escort_permission_changed')
     convoy = db.get(Mission, convoy_id)
     assert convoy is not None
     trip = launch(db, world, provider, world_catalog(db, world), provider.account_id,

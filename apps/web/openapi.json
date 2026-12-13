@@ -5867,6 +5867,288 @@
         }
       }
     },
+    "/api/v1/worlds/{world_id}/escorts/permissions": {
+      "get": {
+        "tags": [
+          "escort"
+        ],
+        "summary": "Permissions",
+        "operationId": "permissions_api_v1_worlds__world_id__escorts_permissions_get",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "incoming",
+                "outgoing"
+              ],
+              "type": "string",
+              "default": "outgoing",
+              "title": "Direction"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 10000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 25,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EscortPermissionView"
+                  },
+                  "title": "Response Permissions Api V1 Worlds  World Id  Escorts Permissions Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "escort"
+        ],
+        "summary": "Permission",
+        "operationId": "permission_api_v1_worlds__world_id__escorts_permissions_post",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetEscortPermission"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/worlds/{world_id}/missions/escort-quote": {
+      "get": {
+        "tags": [
+          "escort"
+        ],
+        "summary": "Quote",
+        "operationId": "quote_api_v1_worlds__world_id__missions_escort_quote_get",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "army_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Army Id"
+            }
+          },
+          {
+            "name": "convoy_mission_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Convoy Mission Id"
+            }
+          },
+          {
+            "name": "expected_permission_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Expected Permission Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EscortQuote"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/worlds/{world_id}/missions/escort": {
+      "post": {
+        "tags": [
+          "escort"
+        ],
+        "summary": "Dispatch",
+        "operationId": "dispatch_api_v1_worlds__world_id__missions_escort_post",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EscortCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/health/live": {
       "get": {
         "summary": "Live",
@@ -7448,6 +7730,11 @@
           "reinforcement_available": {
             "type": "boolean",
             "title": "Reinforcement Available",
+            "default": false
+          },
+          "escort_available": {
+            "type": "boolean",
+            "title": "Escort Available",
             "default": false
           },
           "reinforcement_rules": {
@@ -9238,6 +9525,161 @@
           "chance_permille"
         ],
         "title": "EquipmentDrop"
+      },
+      "EscortCommand": {
+        "properties": {
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Expected Revision"
+          },
+          "army_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Army Id"
+          },
+          "convoy_mission_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Convoy Mission Id"
+          },
+          "expected_permission_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Expected Permission Id"
+          },
+          "confirm_risk": {
+            "type": "boolean",
+            "title": "Confirm Risk"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_revision",
+          "army_id",
+          "convoy_mission_id",
+          "expected_permission_id",
+          "confirm_risk"
+        ],
+        "title": "EscortCommand"
+      },
+      "EscortPermissionView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "convoy_mission_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Convoy Mission Id"
+          },
+          "other_city_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Other City Id"
+          },
+          "other_city_name": {
+            "type": "string",
+            "title": "Other City Name"
+          },
+          "allowed": {
+            "type": "boolean",
+            "title": "Allowed"
+          },
+          "issued_us": {
+            "type": "integer",
+            "title": "Issued Us"
+          },
+          "revision": {
+            "type": "integer",
+            "title": "Revision"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "convoy_mission_id",
+          "other_city_id",
+          "other_city_name",
+          "allowed",
+          "issued_us",
+          "revision"
+        ],
+        "title": "EscortPermissionView"
+      },
+      "EscortQuote": {
+        "properties": {
+          "army_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Army Id"
+          },
+          "target": {
+            "$ref": "#/components/schemas/Position"
+          },
+          "duration_us": {
+            "type": "integer",
+            "title": "Duration Us"
+          },
+          "outward_us": {
+            "type": "integer",
+            "title": "Outward Us"
+          },
+          "cost": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Cost"
+          },
+          "cargo_milli": {
+            "type": "integer",
+            "title": "Cargo Milli"
+          },
+          "vision": {
+            "type": "integer",
+            "title": "Vision"
+          },
+          "speed": {
+            "type": "integer",
+            "title": "Speed"
+          },
+          "modifiers": {
+            "$ref": "#/components/schemas/TravelModifiers"
+          },
+          "convoy_mission_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Convoy Mission Id"
+          },
+          "permission_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Permission Id"
+          },
+          "world_revision": {
+            "type": "integer",
+            "title": "World Revision"
+          }
+        },
+        "type": "object",
+        "required": [
+          "army_id",
+          "target",
+          "duration_us",
+          "outward_us",
+          "cost",
+          "cargo_milli",
+          "vision",
+          "speed",
+          "convoy_mission_id",
+          "permission_id",
+          "world_revision"
+        ],
+        "title": "EscortQuote"
       },
       "FactionCombat": {
         "properties": {
@@ -13530,6 +13972,44 @@
           "defender_morale"
         ],
         "title": "Round"
+      },
+      "SetEscortPermission": {
+        "properties": {
+          "expected_revision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Revision"
+          },
+          "convoy_mission_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Convoy Mission Id"
+          },
+          "provider_city_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Provider City Id"
+          },
+          "allowed": {
+            "type": "boolean",
+            "title": "Allowed"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "convoy_mission_id",
+          "provider_city_id",
+          "allowed"
+        ],
+        "title": "SetEscortPermission"
       },
       "SetRailPermission": {
         "properties": {

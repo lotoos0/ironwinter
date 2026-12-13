@@ -30,7 +30,7 @@ class SetEscortPermission(Command):
     allowed: StrictBool
 
 
-class PermissionView(BaseModel):
+class EscortPermissionView(BaseModel):
     id: UUID
     convoy_mission_id: UUID
     other_city_id: UUID
@@ -41,7 +41,7 @@ class PermissionView(BaseModel):
 
 
 def permissions(db: Session, world: World, actor: UUID, direction: Literal['incoming', 'outgoing'],
-                offset: int = 0, limit: int = 25) -> list[PermissionView]:
+                offset: int = 0, limit: int = 25) -> list[EscortPermissionView]:
     member(db, world.id, actor)
     city = own_city(db, world.id, actor)
     if world_catalog(db, world).escort is None:
@@ -61,7 +61,7 @@ def permissions(db: Session, world: World, actor: UUID, direction: Literal['inco
             EscortPermit.revision.desc(), EscortPermit.id).offset(offset).limit(limit)
     # Latest facts are filtered to participation BEFORE pagination. No army,
     # stocks, coordinates, route or other account identifiers are projected.
-    return [PermissionView(id=row.id, convoy_mission_id=row.convoy_mission_id, other_city_id=cid,
+    return [EscortPermissionView(id=row.id, convoy_mission_id=row.convoy_mission_id, other_city_id=cid,
         other_city_name=name, allowed=row.allowed, issued_us=row.issued_us, revision=row.revision)
         for row, cid, name in db.execute(query)]
 
