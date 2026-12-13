@@ -65,8 +65,12 @@ fixtures. Separate tests establish the following boundaries.
   co-located army keeps its unit and cannot read the other parties' reports.
   This combat uses explicit forces, equipment, geometry, discovery and timing.
 
-* `test_escort_paid_combat.py` uses three ordinary Foundry accounts on seed
-  9157. Their cities train eleven troops and scout through player commands.
+* `test_escort_paid_combat.py` uses three ordinary accounts on seed 9157.
+  At x1 all three play Foundry. At x5 and x10 a Black Oil seller faces
+  an Eternal Flame patrol. The buyer plays Foundry at x5 and Iron Rail
+  at x10. Each run checks persisted membership and world speed. The
+  controlled clock exercises game timestamps without measuring wall time.
+  Their cities train eleven troops and scout through player commands.
   The buyer escorts the seller's steel shipment. A waiting patrol can reach
   the carrier before the escort enters that tile. A later departure to a
   different tile meets both defenders. The harness selects the meeting from

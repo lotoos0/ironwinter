@@ -17,7 +17,7 @@ from app.exploration.missions import Mission
 from app.exploration.models import CityPosition
 from app.market.models import MarketOrder
 from app.military.models import Army, UnitLedger
-from app.worlds.models import World
+from app.worlds.models import Membership, World, WorldClock
 from tests.test_city import command, player
 from tests.test_city_attack_progression import new_worker_at, owned_army
 from tests.test_city_attacks import at
@@ -46,15 +46,21 @@ def train(client, wid, cid, count):
         return db.scalar(select(Army.id).where(Army.world_id == wid, Army.city_id == cid, Army.kind == 'garrison'))
 
 
-@pytest.mark.parametrize('waiting', [False, True])
-def test_paid_interception_of_an_independently_escorted_delivery(waiting):
+@pytest.mark.parametrize('waiting,speed,factions', [
+    pytest.param(False, 1, ('foundry',) * 3, id='arrival-x1'),
+    pytest.param(True, 1, ('foundry',) * 3, id='waiting-x1'),
+    pytest.param(False, 5, ('black_oil', 'foundry', 'eternal_flame'), id='arrival-x5'),
+    pytest.param(True, 10, ('black_oil', 'iron_rail', 'eternal_flame'), id='waiting-x10'),
+])
+def test_paid_interception_of_an_independently_escorted_delivery(waiting, speed, factions):
     data = load_catalog('interception-1').model_dump(exclude_unset=True)
     data['version'] = 'escort-combat-progression'
     data['escort'] = {'algorithm': 'escort-1', 'maximum_active_grants': 16}
     with player(admin=True) as operator, player() as seller, player() as buyer, player() as rival, ExitStack() as trips:
         with patch('app.worlds.service.load_catalog', return_value=Catalog.model_validate(data)), patch(
                 'app.worlds.service.secrets.randbits', return_value=9157):
-            wid, (sid, bid, rid) = setup(operator, seller, buyer, rival, ruleset='interception-1')
+            wid, (sid, bid, rid) = setup(
+                operator, seller, buyer, rival, ruleset='interception-1', speed=speed, factions=factions)
         carrier = owned_army(seller, wid, train(seller, wid, sid, 1), 1, 'Trade patrol')
         guard = owned_army(buyer, wid, train(buyer, wid, bid, 1), 1, 'Buyer escort')
         garrison = train(rival, wid, rid, 9)
@@ -63,8 +69,10 @@ def test_paid_interception_of_an_independently_escorted_delivery(waiting):
         for client in (seller, buyer, rival):
             fund(client, wid, {'food': 10000})
         with sessions() as db:
-            positions = [(p.x, p.y) for p in (db.get(CityPosition, (wid, cid)) for cid in (sid, bid, rid))]
-        home, destination, enemy = positions
+            assert db.get(WorldClock, wid).speed == speed
+            positions = [db.get(CityPosition, (wid, cid)) for cid in (sid, bid, rid)]
+            assert tuple(db.get(Membership, (wid, p.account_id)).faction for p in positions) == factions
+            home, destination, enemy = [(p.x, p.y) for p in positions]
         finish(wid, scout(seller, wid, carrier, destination))
         for client, army in [(seller, carrier), (buyer, guard)]:
             finish(wid, scout(client, wid, army, enemy))
@@ -86,7 +94,9 @@ def test_paid_interception_of_an_independently_escorted_delivery(waiting):
         # A waiting patrol can hit the carrier before the slower escort catches
         # up. A later departure to a different tile meets both formations.
         if not waiting:
-            now += 50_000_000
+            # The mixed-faction run reaches this route under different travel
+            # conditions. Leave enough time for the guard to enter tile 12.
+            now += 95_000_000 if speed == 5 else 50_000_000
             at(wid, now)
         seen = rival.get(f'/api/v1/worlds/{wid}/formations', params={
             'x': home[0], 'y': home[1], 'width': 8, 'height': 8})
