@@ -5900,6 +5900,16 @@
             }
           },
           {
+            "name": "active_only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Active Only"
+            }
+          },
+          {
             "name": "offset",
             "in": "query",
             "required": false,

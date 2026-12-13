@@ -8397,6 +8397,7 @@ export interface operations {
         parameters: {
             query?: {
                 direction?: "incoming" | "outgoing";
+                active_only?: boolean;
                 offset?: number;
                 limit?: number;
             };

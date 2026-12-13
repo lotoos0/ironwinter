@@ -47,6 +47,10 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 }
 
 export const api = {
+  escortPermissions: (world: string, direction: 'incoming' | 'outgoing', offset: number) =>
+    request<components['schemas']['EscortPermissionView'][]>(`/worlds/${world}/escorts/permissions?direction=${direction}&active_only=true&offset=${offset}&limit=25`),
+  escortQuote: (world: string, army: string, convoy: string, grant: string) =>
+    request<components['schemas']['EscortQuote']>(`/worlds/${world}/missions/escort-quote?army_id=${army}&convoy_mission_id=${convoy}&expected_permission_id=${grant}`),
   reinforcementPermissions: (world: string, direction: 'incoming' | 'outgoing', offset: number) =>
     request<components['schemas']['PermissionView'][]>(`/worlds/${world}/reinforcements/permissions?direction=${direction}&offset=${offset}&limit=25`),
   reinforcements: (world: string, direction: 'incoming' | 'outgoing', offset: number) =>

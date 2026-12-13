@@ -20,11 +20,12 @@ Key = Annotated[UUID, Header(alias='Idempotency-Key')]
 @router.get('/{world_id}/escorts/permissions', response_model=list[permission_service.EscortPermissionView])
 def permissions(world_id: UUID, db: DB, actor: Reader,
                 direction: Literal['incoming', 'outgoing'] = 'outgoing',
+                active_only: bool = False,
                 offset: Annotated[int, Query(ge=0, le=10000)] = 0,
                 limit: Annotated[int, Query(ge=1, le=50)] = 25) -> list[permission_service.EscortPermissionView]:
     rate_limit(str(actor.account_id), limit=60, namespace='escort-reads')
     return permission_service.permissions(db, visible_world(db, world_id, actor.account_id, lock=False),
-        actor.account_id, direction, offset, limit)
+        actor.account_id, direction, offset, limit, active_only=active_only)
 
 
 @router.post('/{world_id}/escorts/permissions', response_model=CommandResult)

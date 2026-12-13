@@ -4,8 +4,8 @@ Escort remains required for multiplayer 1.0. Internal simulation and persistence
 are available for testing. The owned mission list displays approach, following,
 return and completion in Polish and English and supports owner recall. Following
 describes the assigned route. Combat admission still requires actual presence.
-Consent, quote and launch are connected to the internal HTTP API. The browser
-controls for these commands and source activation remain gated.
+The Diplomacy screen connects consent, quotes and dispatch to the internal
+HTTP API when the frozen catalog enables escorts. Source activation remains gated.
 
 ## Authenticated commands
 
@@ -22,6 +22,17 @@ All paths below are relative to `/api/v1/worlds/{world_id}`.
 Both writes require CSRF protection and an idempotency key. Retry an uncertain
 write with the same key and payload. A renewed grant has a new identity and
 requires a new quote. Existing worlds without escort rules remain disabled.
+
+The browser requests `active_only=true` to exclude withdrawn permissions and
+completed or recalled convoys before pagination. The default read retains the
+latest decision for each pair. A listed permission does not guarantee a legal
+meeting. The server checks relations and the physical rendezvous at dispatch.
+
+Two Chrome sessions exercised the Polish and English controls at 390 and
+1280 pixels with an internal market train fixture. Losing the dispatch response
+triggered automatic recovery with one order and one reservation. Losing both
+withdrawal responses required a reload and manual retry. The saved payload and
+key matched, and the provider saw the permission disappear.
 
 ## Internal status on 2026-12-13
 

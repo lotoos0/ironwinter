@@ -41,7 +41,7 @@ class EscortPermissionView(BaseModel):
 
 
 def permissions(db: Session, world: World, actor: UUID, direction: Literal['incoming', 'outgoing'],
-                offset: int = 0, limit: int = 25) -> list[EscortPermissionView]:
+                offset: int = 0, limit: int = 25, *, active_only: bool = False) -> list[EscortPermissionView]:
     member(db, world.id, actor)
     city = own_city(db, world.id, actor)
     if world_catalog(db, world).escort is None:
@@ -58,7 +58,13 @@ def permissions(db: Session, world: World, actor: UUID, direction: Literal['inco
     other_id = EscortPermit.owner_city_id if incoming else EscortPermit.provider_city_id
     query = select(EscortPermit, other.id, other.name).join(rows, rows.c.id == EscortPermit.id).join(other,
         (other.world_id == EscortPermit.world_id) & (other.id == other_id)).order_by(
-            EscortPermit.revision.desc(), EscortPermit.id).offset(offset).limit(limit)
+            EscortPermit.revision.desc(), EscortPermit.id)
+    if active_only:
+        # Filter after selecting the latest record so revocation cannot revive a prior grant.
+        query = query.join(Mission, (Mission.world_id == EscortPermit.world_id) &
+            (Mission.id == EscortPermit.convoy_mission_id)).where(EscortPermit.allowed.is_(True),
+            Mission.status != 'completed', Mission.recall_requested_us.is_(None))
+    query = query.offset(offset).limit(limit)
     # Latest facts are filtered to participation BEFORE pagination. No army,
     # stocks, coordinates, route or other account identifiers are projected.
     return [EscortPermissionView(id=row.id, convoy_mission_id=row.convoy_mission_id, other_city_id=cid,

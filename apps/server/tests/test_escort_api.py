@@ -60,6 +60,8 @@ def test_escort_commands_bind_current_consent_and_charge_once():
             assert owner.get(url + '?limit=51').status_code == 422
             assert owner.get(url).json()[0]['other_city_id'] == str(pid)
             incoming, = provider.get(url + '?direction=incoming').json()
+            active = url + '?direction=incoming&active_only=true'
+            assert provider.get(active).json() == [incoming]
             assert incoming['other_city_id'] == str(cid)
             assert set(incoming) == {'id', 'convoy_mission_id', 'other_city_id', 'other_city_name',
                                      'allowed', 'issued_us', 'revision'}
@@ -76,6 +78,7 @@ def test_escort_commands_bind_current_consent_and_charge_once():
             assert provider.post('/api/v1/worlds' + dispatch, json=body,
                 headers={'Idempotency-Key': str(uuid4()), 'x-csrf-token': 'invalid'}).status_code == 403
             assert command(owner, path, {**grant, 'allowed': False}).status_code == 200
+            assert provider.get(active).json() == []
             assert provider.get(quote_url, params=params).status_code == 404
             renewed = command(owner, path, grant).json()
             assert command(provider, dispatch, body).status_code == 409
@@ -101,6 +104,9 @@ def test_escort_commands_bind_current_consent_and_charge_once():
                 charges = list(db.execute(select(Ledger.resource, Ledger.delta).where(
                     Ledger.world_id == wid, Ledger.correlation_id == mid, Ledger.reason == 'mission_supply_reservation')))
                 assert sorted(charges) == sorted((r, -v) for r, v in quote['cost'].items() if v)
+            finish(wid, convoy)
+            assert provider.get(active).json() == []
+            assert provider.get(url + '?direction=incoming').json()[0]['allowed']
         finally:
             for trip in reversed(trips):
                 finish(wid, trip)
