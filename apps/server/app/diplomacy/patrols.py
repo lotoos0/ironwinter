@@ -170,7 +170,8 @@ def recall_waiting(db: Session, world: World, city: City, catalog: Catalog, miss
 def moving_target(db: Session, world: World, catalog: Catalog, target: Mission, at: int, stock: Provisions) -> None:
     if catalog.interception is None or target.due_us <= at:
         return
-    point = decode(target).points[target.step]
+    plan = decode(target)
+    point = plan.points[target.step]
     # Wake native mission events instead of resolving all counterparties in a
     # target's movement call. The existing per-world event/segment budgets then
     # govern each interceptor's economy, provisions and encounter independently.
@@ -186,6 +187,16 @@ def moving_target(db: Session, world: World, catalog: Catalog, target: Mission, 
     occupant = db.execute(select(Mission, City).join(City, City.id == Mission.city_id).where(
         Mission.world_id == world.id, Mission.status == 'outbound', Mission.id.in_(matching))
         .order_by(Mission.id).limit(1)).first()
+    # Intermediate arrivals can yield to the escort's budgeted movement.
+    # Destination effects still require an encounter before unloading.
+    if occupant is not None and catalog.escort is not None and target.step != plan.turn_index:
+        from app.diplomacy.escort_models import EscortOrder
+        pending = db.scalar(select(EscortOrder.mission_id).join(
+            Mission, Mission.id == EscortOrder.mission_id).where(
+            EscortOrder.world_id == world.id, EscortOrder.convoy_mission_id == target.id,
+            Mission.world_id == world.id, Mission.status == 'outbound', Mission.due_us == at).limit(1))
+        if pending is not None:
+            occupant = None
     if occupant is not None:
         mission, city = occupant
         mission.due_us = at

@@ -1,7 +1,7 @@
 """World-ordered shared PvE and scouting events; no clock or transport ownership."""
 from dataclasses import dataclass
 
-from sqlalchemy import case, select
+from sqlalchemy import ColumnElement, case, literal, select
 from sqlalchemy.orm import Session
 
 from app.cities.models import City
@@ -35,14 +35,27 @@ def next_event(db: Session, world: World, catalog: Catalog | None = None) -> Eve
         # Settle the carrier, then its escorts, before an arriving patrol
         # checks occupancy. Courier escorts must still follow the handover.
         escort_priority = case((Mission.kind == 'escort', 4), else_=0)
+        holding_priority: ColumnElement[int] = literal(-2)
         if catalog.escort is not None:
+            from sqlalchemy.orm import aliased
             from app.diplomacy.escort_models import EscortOrder
+            from app.diplomacy.interception_models import InterceptionOrder
+            # A patrol woken by a convoy must observe actual escort arrivals,
+            # including after a worker checkpoint between the two movements.
+            guard = aliased(Mission)
+            pending = select(InterceptionOrder.mission_id).join(EscortOrder,
+                EscortOrder.convoy_mission_id == InterceptionOrder.target_mission_id
+            ).join(guard, guard.id == EscortOrder.mission_id).where(
+                InterceptionOrder.world_id == world.id, InterceptionOrder.mission_id == Mission.id,
+                EscortOrder.world_id == world.id, guard.world_id == world.id,
+                guard.status == 'outbound', guard.due_us == Mission.due_us).exists()
+            holding_priority = case((pending, 5), else_=-2)
             courier = select(EscortOrder.mission_id).where(
                 EscortOrder.world_id == world.id, EscortOrder.convoy_kind == 'field_supply',
                 EscortOrder.mission_id == Mission.id).exists()
             escort_priority = case((Mission.kind == 'escort', case((courier, 4), else_=1)), else_=0)
         mission_query = mission_query.order_by(Mission.due_us, case(
-            (holding, -2), (Mission.kind == 'reinforce', -1),
+            (holding, holding_priority), (Mission.kind == 'reinforce', -1),
             (Mission.kind == 'field_supply', 3), (Mission.kind == 'intercept', 2),
             else_=escort_priority), Mission.id)
     elif catalog.field_supply is not None:
