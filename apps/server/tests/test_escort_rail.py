@@ -111,16 +111,22 @@ def checkpoint_unload(wid, convoy):
 
 
 @pytest.mark.parametrize("action", ["repair", "revoke", "normal", "late_repair", "blocked_follow", "battle",
-                                    "simultaneous", "ambush", "destination", "destination_ambush"])
+                                    "simultaneous", "ambush", "destination", "destination_ambush",
+                                    "dual_ambush", "protected_ambush"])
 def test_escort_train_physical_retry(action):
     with player() as owner, player() as provider:
-        wid, cid, pid, actor, convoy = scenario(owner, provider, retry_seconds=60 if action == 'repair' else None)
+        protected = action == 'protected_ambush'
+        dual = protected or action == 'dual_ambush'
+        encounter = action in {'simultaneous', 'ambush', 'destination', 'destination_ambush'} or dual
+        wid, cid, pid, actor, convoy = scenario(owner, provider, retry_seconds=60 if action == 'repair' else None,
+                                               grants=2 if dual else 1)
+        extra = ()
         mid = None
         edge = None
         try:
             assert consent(owner, wid, pid).status_code == 200
             destination = action.startswith('destination')
-            guard_city, guard_owner = (cid, owner) if destination else (pid, provider)
+            guard_city, guard_owner = (cid, owner) if destination or protected else (pid, provider)
             issue(wid, actor, convoy, guard_city)
             with sessions.begin() as db:
                 world, city, catalog, now = context(db, wid, guard_city)
@@ -132,7 +138,7 @@ def test_escort_train_physical_retry(action):
                 db.flush()
                 replan_city(db, world, city, catalog)
                 army_id = army.id
-            if action in {'battle', 'simultaneous', 'ambush', 'destination', 'destination_ambush'}:
+            if action == 'battle' or encounter:
                 from tests.test_interception_dispatch import acquire_equipped
                 commander_id = acquire_equipped(guard_owner, wid, guard_city)
                 assigned = command(guard_owner, f'/{wid}/commanders/change', {'commander_id': commander_id,
@@ -146,7 +152,15 @@ def test_escort_train_physical_retry(action):
                 identifier = trip.id
             mid = identifier
             assert plan.algorithm == 'rail-travel-1'
-            if action in {'simultaneous', 'ambush', 'destination', 'destination_ambush'}:
+            if dual:
+                from tests.test_escort_courier import force
+                other_city = pid if protected else cid
+                issue(wid, actor, convoy, other_city)
+                with sessions.begin() as db:
+                    world, city, catalog, now = context(db, wid, other_city)
+                    guard = force(db, world, city, catalog, 'freight_train', 1)
+                    extra = (reserve(db, world, city, guard, convoy, now, uuid4()).id,)
+            if encounter:
                 if destination:
                     assert plan.follow_end > 2
                     at(wid, due)
@@ -157,10 +171,11 @@ def test_escort_train_physical_retry(action):
                     joined = command(attacker, f'/{wid}/join', {'city_name':'Field rival', 'faction':'foundry'})
                     rival = UUID(joined.json()['result']['city_id'])
                     discover(wid, provider, rival)
-                    assert act(provider, wid, rival, 'declare_war', 0).status_code == 200
+                    if not protected:
+                        assert act(provider, wid, rival, 'declare_war', 0).status_code == 200
                     verify_interception(wid, cid, pid, rival, owner, provider, attacker, convoy, mid, due,
                                         UUID(commander_id), simultaneous=True, ambush=action.endswith('ambush'),
-                                        destination=destination)
+                                        destination=destination, extra=extra, protected=protected)
                 return
             if action == 'normal':
                 escort_phase(provider, wid, mid, 'approach')
@@ -279,10 +294,12 @@ def test_escort_train_physical_retry(action):
                 damage(wid, pid, *edge, 1000)
             if mid:
                 finish(wid, mid)
+            for other in extra:
+                finish(wid, other)
             finish(wid, convoy)
 
 
-def recover_battle(wid, intercept, convoy, mid, arrival):
+def recover_battle(wid, intercept, convoy, mid, arrival, extra=(), protected=False):
     from app.combat.models import Battle
     from app.commanders.custody_models import CommanderCapture
     from app.diplomacy.field_encounter import resolve
@@ -291,7 +308,7 @@ def recover_battle(wid, intercept, convoy, mid, arrival):
 
     def frame(db):
         return [(m.id, m.step, m.status, m.settled_us, m.due_us, dict(m.supplies), dict(m.loot))
-                for m in (db.get(Mission, key) for key in (intercept, convoy, mid))]
+                for m in (db.get(Mission, key) for key in (intercept, convoy, mid, *extra))]
 
     def reports(db):
         return list(db.execute(select(Battle.id, Battle.result_hash).where(
@@ -312,7 +329,7 @@ def recover_battle(wid, intercept, convoy, mid, arrival):
         assert db.get(MarketOrder, order_id).phase == 'settled'
         assert len(captures(db)) == 1
         expected.extend(reports(db))
-        assert len(expected) == 3
+        assert len(expected) == 3 + len(extra) - int(protected)
         raise RuntimeError('interrupted after field settlement')
 
     with patch('app.diplomacy.field_encounter.resolve', interrupt):
@@ -344,7 +361,7 @@ def recover_battle(wid, intercept, convoy, mid, arrival):
 
 
 def verify_interception(wid, cid, pid, rival, owner, provider, attacker, convoy, mid, due, commander_id,
-                        *, simultaneous=False, ambush=False, destination=False):
+                        *, simultaneous=False, ambush=False, destination=False, extra=(), protected=False):
     from app.diplomacy.interception_dispatch import InterceptionCommand, dispatch
     from app.diplomacy.interception_battles import FieldParticipant
     from app.exploration.models import CityPosition
@@ -378,7 +395,7 @@ def verify_interception(wid, cid, pid, rival, owner, provider, attacker, convoy,
         if simultaneous:
             assert carrier.step == db.get(Mission, mid).step == int(destination)
             arrival = max(arrival, due) + (10_000_000 if ambush else 0)
-            for identifier in ((convoy, mid) if ambush else (intercept, convoy, mid)):
+            for identifier in ((convoy, mid, *extra) if ambush else (intercept, convoy, mid, *extra)):
                 db.get(Mission, identifier).due_us = arrival
     if ambush:
         with sessions() as db:
@@ -388,7 +405,16 @@ def verify_interception(wid, cid, pid, rival, owner, provider, attacker, convoy,
             patrol = db.get(Mission, intercept)
             assert patrol.step == decode(patrol).turn_index and patrol.due_us > arrival
             assert db.get(Mission, convoy).step == db.get(Mission, mid).step == int(destination)
-    order_id = recover_battle(wid, intercept, convoy, mid, arrival)
+    order_id = recover_battle(wid, intercept, convoy, mid, arrival, extra, protected)
+    if protected:
+        from app.diplomacy.protection import party
+        with sessions() as db:
+            excluded = db.get(Mission, extra[0])
+            assert excluded.step == 1 and excluded.settled_us == arrival
+            assert decode(excluded).points[excluded.step] == (x, y)
+            assert party(db, db.get(World, wid), db.get(City, pid), catalog).protection.active(arrival) == 'beginner'
+            assert db.scalar(select(UnitStack.count).where(UnitStack.army_id == excluded.army_id)) == 1
+            assert excluded.battle_id is None
     finish(wid, intercept)
     from app.market.models import MarketOrder
     from app.market.persistence import claim_payment
@@ -405,8 +431,19 @@ def verify_interception(wid, cid, pid, rival, owner, provider, attacker, convoy,
         reports = db.execute(select(Battle.city_id, Battle.id).join(FieldParticipant,
             FieldParticipant.battle_id == Battle.id).where(FieldParticipant.world_id == wid,
             FieldParticipant.mission_id == intercept)).all()
-        assert len(reports) == 3
-        assert {city for city, _ in reports} == ({cid, rival} if destination else {cid, pid, rival})
+        assert len(reports) == 3 + len(extra) - int(protected)
+        if extra:
+            from app.military.models import UnitLedger
+            participants = db.scalars(select(FieldParticipant).where(
+                FieldParticipant.world_id == wid, FieldParticipant.mission_id == intercept)).all()
+            assert {p.escort_id for p in participants if p.escort_id} == ({mid} if protected else {mid, *extra})
+            for p in participants:
+                if p.escort_id:
+                    assert p.army_id == db.get(Mission, p.escort_id).army_id
+                    assert list(db.scalars(select(UnitLedger.delta).where(UnitLedger.world_id == wid,
+                        UnitLedger.army_id == p.army_id, UnitLedger.correlation_id == p.battle_id,
+                        UnitLedger.unit == 'freight_train'))) == [-1]
+        assert {city for city, _ in reports} == ({cid, rival} if destination or protected else {cid, pid, rival})
     for city_id, client in [(cid, owner), (pid, provider), (rival, attacker)]:
         for other, bid in reports:
             path = f'/api/v1/worlds/{wid}/reports/{bid}'
@@ -417,7 +454,7 @@ def verify_interception(wid, cid, pid, rival, owner, provider, attacker, convoy,
                 assert replay.json()['matches']
             else:
                 assert detail.status_code == replay.status_code == 404
-    if destination:
+    if destination or protected:
         return
     reports = dict(reports)
     from app.commanders.custody_models import CommanderCapture

@@ -49,10 +49,25 @@ operation. Destruction or forced retreat prevents a subsequent unload.
 | Field recipient | Pending delivery | `test_escort_courier.py` covers interrupted handover, victory and draw |
 | Outpost | Original mission without a recorded outcome | `test_escort_outposts.py` covers founding, supply, upgrade, collection and an interrupted founding convoy |
 
-These scenarios use explicit source, force and timing fixtures. They do not
-establish ordinary paid progression, all formation or recipient combinations,
-authenticated escort controls, browser acceptance or a production rollout.
-See the latest entries in PROGRESS.md for the scope of each run.
+The three destination scenarios above use explicit source, force and timing
+fixtures. Separate tests establish the following boundaries.
+
+* `test_escort_progression.py` uses the internal escort capability, seed 46 and
+  an isolated clock. Two ordinary Foundry players build cities, train two
+  crawlers and one train, scout each other and commission a railway. The seller's
+  train joins its own market crawler first. The buyer's crawler joins them on
+  the same tile before delivery. The test checks both quoted reservations,
+  actual occupancy, intact steel delivery, one seller payment and physical
+  returns. No combat occurs in this scenario.
+* `test_escort_rail.py` exercises two escort armies against a waiting patrol.
+  When both qualify, each has its own report and unit loss after rollback and
+  concurrent retry. When the external provider has beginner protection, its
+  co-located army keeps its unit and cannot read the other parties' reports.
+  This combat uses explicit forces, equipment, geometry, discovery and timing.
+
+Additional paid combat, broader faction, speed and recipient combinations,
+source selection and operator verification remain open. See PROGRESS.md for
+the commands and results.
 
 ## Historical consent checkpoint
 

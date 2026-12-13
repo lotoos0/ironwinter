@@ -30,7 +30,7 @@ from tests.test_rail_work import catalog as rail_catalog
 from tests.test_relations_api import discover, act
 
 
-def scenario(owner, peer, *, enabled=True, orders=None, retry_seconds=None):
+def scenario(owner, peer, *, enabled=True, orders=None, retry_seconds=None, grants=1):
     data = load_catalog('interception-1').model_dump(exclude_unset=True)
     rails = rail_catalog().model_dump(exclude_unset=True)
     data['version'] = 'escort-consent-fixture'
@@ -39,7 +39,7 @@ def scenario(owner, peer, *, enabled=True, orders=None, retry_seconds=None):
         data['rail']['blocked_retry_seconds'] = retry_seconds
     data['buildings']['railway_station'] = rails['buildings']['railway_station']
     if enabled:
-        data['escort'] = {'algorithm': 'escort-1', 'maximum_active_grants': 1}
+        data['escort'] = {'algorithm': 'escort-1', 'maximum_active_grants': grants}
         if orders is not None:
             data['escort']['maximum_active_orders'] = orders
     with patch('tests.test_rail_permissions.catalog', return_value=Catalog.model_validate(data)):
