@@ -753,7 +753,13 @@
         "field_supply": "Field supply courier",
         "city_attack": "City attack",
         "intercept": "Interception",
-        "reinforce": "Reinforcement"
+        "reinforce": "Reinforcement",
+        "escort": "Convoy escort"
+      },
+      "escortUI": {
+        "approach": "Approaching rendezvous",
+        "following": "Following convoy route",
+        "rendezvous": "Rendezvous ({{x}}, {{y}})"
       },
       "raidUI": {
         "title": "NPC threats",
@@ -801,6 +807,9 @@
         "awarded": "The boss reward pool was divided between contributing players. Your private share is on the world map; collect it with a separate physical expedition."
       },
       "expeditionOutcomes": {
+        "escorted": "The escort reached the end of its assigned route.",
+        "escort_missed": "The convoy missed the rendezvous. The escort turned back.",
+        "escort_unavailable": "The convoy or permission became unavailable. The escort turned back.",
         "victory": "The army won the encounter.",
         "defeat": "The army lost the encounter.",
         "draw": "The encounter ended in a draw.",
@@ -2308,7 +2317,13 @@
         "field_supply": "Kurier zaopatrzeniowy",
         "city_attack": "Atak na miasto",
         "intercept": "Przechwycenie",
-        "reinforce": "Posiłki"
+        "reinforce": "Posiłki",
+        "escort": "Eskorta konwoju"
+      },
+      "escortUI": {
+        "approach": "W drodze na spotkanie",
+        "following": "Na trasie konwoju",
+        "rendezvous": "Punkt spotkania ({{x}}, {{y}})"
       },
       "raidUI": {
         "title": "Zagrożenia NPC",
@@ -2356,6 +2371,9 @@
         "awarded": "Pulę nagród bossa podzielono między uczestników według obrażeń. Twój prywatny udział znajdziesz na mapie świata; odbierz go osobną fizyczną wyprawą."
       },
       "expeditionOutcomes": {
+        "escorted": "Eskorta dotarła do końca wyznaczonej trasy.",
+        "escort_missed": "Eskorta minęła się z konwojem i zawróciła.",
+        "escort_unavailable": "Konwój lub zgoda na eskortę przestały być dostępne. Eskorta zawróciła.",
         "victory": "Armia wygrała starcie.",
         "defeat": "Armia przegrała starcie.",
         "draw": "Starcie zakończyło się remisem.",

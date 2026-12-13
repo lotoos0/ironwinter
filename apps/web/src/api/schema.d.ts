@@ -3458,6 +3458,8 @@ export interface components {
         };
         /** MissionView */
         MissionView: {
+            /** Escort Phase */
+            escort_phase?: ("approach" | "following" | "returning" | "completed") | null;
             reinforcement?: components["schemas"]["ReinforcementView"] | null;
             /**
              * Patrolling
@@ -3480,7 +3482,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "scout" | "expedition" | "boss_claim" | "outpost_found" | "outpost_supply" | "outpost_collect" | "outpost_upgrade" | "market_delivery" | "field_supply" | "city_attack" | "intercept" | "reinforce";
+            kind: "scout" | "expedition" | "boss_claim" | "outpost_found" | "outpost_supply" | "outpost_collect" | "outpost_upgrade" | "market_delivery" | "field_supply" | "city_attack" | "intercept" | "reinforce" | "escort";
             /**
              * Status
              * @enum {string}

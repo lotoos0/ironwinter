@@ -30,6 +30,15 @@ from tests.test_rail_permissions import consent
 from tests.test_rail_shipments import context
 
 
+def escort_phase(client, wid, mid, phase):
+    response = client.get(f'/api/v1/worlds/{wid}/missions')
+    assert response.status_code == 200
+    trip = next(row for row in response.json() if row['id'] == str(mid))
+    assert trip['kind'] == 'escort' and trip['escort_phase'] == phase
+    assert not {'plan', 'convoy_army_id', 'convoy_account_id', 'convoy_plan_hash'} & trip.keys()
+    return trip
+
+
 def concurrent_meeting(wid, mid, convoy, due):
     with sessions.begin() as db:
         db.get(WorldClock, wid).game_us = due
@@ -154,7 +163,11 @@ def test_escort_train_physical_retry(action):
                                         destination=destination)
                 return
             if action == 'normal':
+                escort_phase(provider, wid, mid, 'approach')
+                foreign = owner.get(f'/api/v1/worlds/{wid}/missions')
+                assert foreign.status_code == 200 and str(mid) not in foreign.text
                 concurrent_meeting(wid, mid, convoy, due)
+                escort_phase(provider, wid, mid, 'following')
                 checkpoint_unload(wid, convoy)
             elif action in {'blocked_follow', 'battle'}:
                 assert plan.follow_end > plan.turn_index == 1
@@ -199,6 +212,8 @@ def test_escort_train_physical_retry(action):
                 edge = plan.points[1:3]
                 damage(wid, pid, *edge, 0)
                 at(wid, boundary)
+                blocked = escort_phase(provider, wid, mid, 'following')
+                assert blocked['rail_blocked'] and blocked['return_us'] is None
                 with sessions() as db:
                     escort = db.get(Mission, mid)
                     assert escort.step == 1 and waiting_since(escort) == boundary
@@ -208,6 +223,7 @@ def test_escort_train_physical_retry(action):
                 with sessions() as db:
                     assert not present(db, db.get(World, wid), db.get(Mission, convoy), boundary)
                 at(wid, retry)
+                assert escort_phase(provider, wid, mid, 'returning')['outcome'] == 'escort_unavailable'
                 with sessions() as db:
                     escort = db.get(Mission, mid)
                     assert escort.status == 'returning' and escort.recalled_us is None
@@ -251,6 +267,8 @@ def test_escort_train_physical_retry(action):
                         assert trip.status == 'completed' and trip.outcome == 'escort_unavailable'
                         assert trip.recalled_us is None
             finish(wid, mid)
+            if action == 'normal':
+                assert escort_phase(provider, wid, mid, 'completed')['outcome'] == 'escorted'
             with sessions() as db:
                 trip = db.get(Mission, mid)
                 assert decode(trip).points[trip.step] == plan.points[0]

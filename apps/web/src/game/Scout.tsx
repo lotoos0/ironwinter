@@ -72,8 +72,13 @@ export function Missions({ city, identity, onReport, command, stale = false, ref
       <button className="secondary" disabled={command.busy} onClick={() => setSupplyTarget(null)}>{t('close')}</button></div>}
     <div className="mission-list">{missions.data?.map(mission => <article className="panel" data-mission-id={mission.id} key={mission.id}>
       <p className="eyebrow">{t(`missionKinds.${mission.kind}`)}</p>
-      <div className="section-heading"><h3>{mission.army_name}</h3><strong>{mission.reinforcement?.phase === 'station' ? t('reinforcementUI.stationed') : mission.patrolling ? t('interceptionPhases.patrol') : t(`missionStates.${mission.outcome === 'destroyed' ? 'destroyed' : mission.status}`)}</strong></div>
-      <p>{t('missionUI.destination', { x: mission.target.x, y: mission.target.y })} · {t('missionUI.progress', { done: mission.step, total: mission.total_steps })}</p>
+      <div className="section-heading"><h3>{mission.army_name}</h3><strong>{
+        mission.escort_phase === 'approach' || mission.escort_phase === 'following' ? t(`escortUI.${mission.escort_phase}`) :
+        mission.reinforcement?.phase === 'station' ? t('reinforcementUI.stationed') :
+        mission.patrolling ? t('interceptionPhases.patrol') :
+        t(`missionStates.${mission.outcome === 'destroyed' ? 'destroyed' : mission.status}`)
+      }</strong></div>
+      <p>{t(mission.kind === 'escort' ? 'escortUI.rendezvous' : 'missionUI.destination', { x: mission.target.x, y: mission.target.y })} · {t('missionUI.progress', { done: mission.step, total: mission.total_steps })}</p>
       {(mission.personnel || 0) > 0 && <p>{t('outpostUI.crewInTransit', { count: mission.personnel })}</p>}
       {(mission.lost_personnel || 0) > 0 && <p className="shortage">{t('outpostUI.crewLost', { count: mission.lost_personnel })}</p>}
       <TravelEffects effects={mission.modifiers}/>

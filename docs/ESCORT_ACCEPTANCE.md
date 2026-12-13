@@ -1,7 +1,10 @@
 # Physical convoy escort — implementation in progress
 
 Escort remains required for multiplayer 1.0. Internal simulation and persistence
-are available for testing. Player commands, UI and source activation remain gated.
+are available for testing. The owned mission list displays approach, following,
+return and completion in Polish and English and supports owner recall. Following
+describes the assigned route. Combat admission still requires actual presence.
+Consent, quote and launch controls and source activation remain gated.
 
 ## Internal status on 2026-12-13
 

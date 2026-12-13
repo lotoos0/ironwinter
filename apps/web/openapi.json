@@ -10890,6 +10890,23 @@
       },
       "MissionView": {
         "properties": {
+          "escort_phase": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "approach",
+                  "following",
+                  "returning",
+                  "completed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Escort Phase"
+          },
           "reinforcement": {
             "anyOf": [
               {
@@ -10933,7 +10950,8 @@
               "field_supply",
               "city_attack",
               "intercept",
-              "reinforce"
+              "reinforce",
+              "escort"
             ],
             "title": "Kind"
           },

@@ -61,12 +61,13 @@ class ReinforcementView(BaseModel):
 
 
 class MissionView(BaseModel):
+    escort_phase: Literal['approach', 'following', 'returning', 'completed'] | None = None
     reinforcement: ReinforcementView | None = None
     patrolling: bool = False
     id: UUID
     army_id: UUID
     army_name: str
-    kind: Literal["scout","expedition","boss_claim","outpost_found","outpost_supply","outpost_collect","outpost_upgrade","market_delivery","field_supply","city_attack","intercept","reinforce"]
+    kind: Literal["scout","expedition","boss_claim","outpost_found","outpost_supply","outpost_collect","outpost_upgrade","market_delivery","field_supply","city_attack","intercept","reinforce","escort"]
     status: Literal["outbound", "returning", "completed"]
     target: Position
     position: Position
