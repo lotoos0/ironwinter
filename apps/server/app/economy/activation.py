@@ -34,7 +34,10 @@ def activate_survival(db: Session, actor_id: UUID, world_id: UUID, body: AdminCo
     active = db.scalar(select(func.count()).select_from(Job).where(Job.world_id == world_id, Job.status == "active"))
     if active:
         raise HTTPException(409, "catalog_upgrade_requires_idle_world")
-    catalog = load_catalog("survival-1")
+    try:
+        catalog = load_catalog("survival-1")
+    except (OSError, ValueError) as error:
+        raise HTTPException(409, "catalog_unavailable") from error
     version_id = catalog_id(catalog)
     db.execute(insert(CatalogVersion).values(id=version_id, data=catalog.model_dump(exclude_unset=True))
                .on_conflict_do_nothing(index_elements=[CatalogVersion.id]))

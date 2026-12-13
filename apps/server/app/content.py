@@ -309,10 +309,18 @@ def load_catalog(version: str = "foundation-1") -> Catalog:
                 "support-1": "catalog-v29.json"}.get(version)
     if filename is None:
         raise ValueError("Unsupported catalog version")
-    path = Path(os.environ.get("CATALOG_PATH", "game-data/" + filename))
-    if not path.exists():
+    override = os.environ.get("CATALOG_PATH")
+    path = Path(override) if override is not None else Path("game-data") / filename
+    if override is None and not path.exists():
         path = Path(__file__).resolve().parents[3] / "game-data" / filename
-    return Catalog.model_validate_json(path.read_text(encoding="utf-8"))
+    catalog = Catalog.model_validate_json(path.read_text(encoding="utf-8"))
+    if catalog.version != version:
+        raise ValueError("Catalog version does not match the selected ruleset")
+    # Check authored sources only. Existing worlds replay their frozen data.
+    support = version == "support-1"
+    if (catalog.escort is not None) != support or (catalog.reinforcement is not None) != support:
+        raise ValueError("Support policies do not match the selected ruleset")
+    return catalog
 
 
 def catalog_id(catalog: Catalog) -> str:

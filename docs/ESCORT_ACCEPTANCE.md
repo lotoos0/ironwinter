@@ -15,6 +15,14 @@ development world through the GM panel, creation API or operator CLI.
 Ordinary players cannot enter development worlds. The API and CLI reject
 public selection. Switching the form to public clears this choice and
 restores the default `civic-progression-1`. Existing worlds keep their bindings.
+
+Leave `CATALOG_PATH` unset for normal multi-version operation. An explicit
+override must exist and declare the exact requested version. Only `support-1`
+can include escort and reinforcement policies, and it requires both. An
+unavailable or incompatible file fails world creation or survival activation
+with HTTP 409 `catalog_unavailable`. Correct the configuration before retrying
+the original command. A completed command replays its saved receipt even if
+the source file later becomes unavailable.
 The candidate uses the paid progression test limits in game time.
 
 | Policy | Active grants | Active orders | Time limit | Search |

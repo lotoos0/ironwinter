@@ -84,7 +84,12 @@ def create_world(db: Session, account_id: UUID, body: CreateWorld) -> CommandRes
     # so operator CLI and future controllers cannot bypass the HTTP role check.
     from app.admin.service import audit, require_admin
     require_admin(db, account_id)
-    catalog = load_catalog(body.ruleset)
+    if body.ruleset == "support-1" and body.mode != "development":
+        raise HTTPException(409, "catalog_unavailable")
+    try:
+        catalog = load_catalog(body.ruleset)
+    except (OSError, ValueError) as error:
+        raise HTTPException(409, "catalog_unavailable") from error
     version_id = catalog_id(catalog)
     db.execute(insert(CatalogVersion).values(id=version_id, data=catalog.model_dump(exclude_unset=True))
                .on_conflict_do_nothing(index_elements=[CatalogVersion.id]))

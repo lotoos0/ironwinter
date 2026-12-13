@@ -1,6 +1,7 @@
 """Explicit local operator CLI; never exposed as a player-accessible HTTP route."""
 import argparse
 
+from fastapi import HTTPException
 from sqlalchemy import select
 
 from app.admin.service import audit
@@ -41,8 +42,14 @@ def main() -> None:
                        {"method": "local_operator_cli", "account_id": str(actor.id)})
             print("Operator role ready; log in again to refresh the interface")
         else:
-            result = create_world(db, actor.id, CreateWorld(name=args.name, mode=args.mode,
-                                                           speed=args.speed, reason=args.reason, ruleset=args.ruleset))
+            body = CreateWorld(name=args.name, mode=args.mode, speed=args.speed,
+                               reason=args.reason, ruleset=args.ruleset)
+            try:
+                result = create_world(db, actor.id, body)
+            except HTTPException as error:
+                if error.detail != "catalog_unavailable":
+                    raise
+                parser.error("Cannot load the selected ruleset. Check the catalog file and CATALOG_PATH.")
             print(result.model_dump_json())
 
 
