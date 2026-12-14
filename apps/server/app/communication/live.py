@@ -92,6 +92,7 @@ async def stream(socket: WebSocket, world_id: UUID, channel: Channel) -> None:
                 await socket.accept()
                 sequence = 0
                 await socket.send_json({'type': 'sync', 'sequence': sequence})
+                last_frame = asyncio.get_running_loop().time()
                 incoming = asyncio.create_task(socket.receive())
                 try:
                     while True:
@@ -115,8 +116,10 @@ async def stream(socket: WebSocket, world_id: UUID, channel: Channel) -> None:
                             sequence += 1
                             previous = ids
                             await socket.send_json({'type': 'sync', 'sequence': sequence})
-                        elif not event:
+                            last_frame = asyncio.get_running_loop().time()
+                        elif not event or asyncio.get_running_loop().time() - last_frame >= HEARTBEAT:
                             await socket.send_json({'type': 'heartbeat', 'sequence': sequence})
+                            last_frame = asyncio.get_running_loop().time()
                         # Bound database checks and refreshes even when the
                         # subscriber cannot see messages on a busy topic.
                         if event:
