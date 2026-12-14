@@ -7,6 +7,7 @@ from sqlalchemy import and_, select
 
 from app.cities.models import Ledger
 from app.season_clock import SeasonClock
+from app import quests
 from app.simulation.clock import game_time
 from app.cities.service import world_clock
 from app.cities.service import (
@@ -27,6 +28,18 @@ router = APIRouter(prefix="/api/v1/worlds", tags=["worlds and cities"])
 Reader = Annotated[LoginSession, Depends(current_session)]
 Commander = Annotated[LoginSession, Depends(command_session)]
 Key = Annotated[UUID, Header(alias="Idempotency-Key")]
+
+
+@router.get("/{world_id}/quests")
+def read_quests(world_id: UUID, db: DB, actor: Reader) -> list[quests.QuestView]:
+    return quests.list_quests(db, visible_world(db, world_id, actor.account_id, lock=False), actor.account_id)
+
+
+@router.post("/{world_id}/quests/claim")
+def claim_quest(world_id: UUID, body: quests.ClaimQuest, db: DB, actor: Commander, key: Key) -> CommandResult:
+    return execute_command(db, actor.account_id, key, ["quest-claim", str(world_id), body.model_dump()],
+                           lambda: quests.claim(db, visible_world(db, world_id, actor.account_id, lock=True),
+                                                actor.account_id, body))
 
 
 @router.get("/{world_id}/season")

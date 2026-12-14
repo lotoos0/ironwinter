@@ -4,6 +4,40 @@
  */
 
 export interface paths {
+    "/api/v1/worlds/{world_id}/quests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Quests */
+        get: operations["read_quests_api_v1_worlds__world_id__quests_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worlds/{world_id}/quests/claim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Claim Quest */
+        post: operations["claim_quest_api_v1_worlds__world_id__quests_claim_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/worlds/{world_id}/season": {
         parameters: {
             query?: never;
@@ -2451,6 +2485,18 @@ export interface components {
             /** Crafting Xp */
             crafting_xp: number;
         };
+        /** ClaimQuest */
+        ClaimQuest: {
+            /** Expected Revision */
+            expected_revision?: number | null;
+            /**
+             * Quest
+             * @enum {string}
+             */
+            quest: "build" | "recruit" | "research" | "expedition";
+            /** Period Start Us */
+            period_start_us: number;
+        };
         /** ClockView */
         ClockView: {
             /** Game Us */
@@ -4542,6 +4588,27 @@ export interface components {
             /** Forfeited Us */
             forfeited_us?: number | null;
         };
+        /** QuestView */
+        QuestView: {
+            /**
+             * Quest
+             * @enum {string}
+             */
+            quest: "build" | "recruit" | "research" | "expedition";
+            /**
+             * Cadence
+             * @enum {string}
+             */
+            cadence: "tutorial" | "daily" | "weekly" | "seasonal";
+            /** Period Start Us */
+            period_start_us: number;
+            /** Period End Us */
+            period_end_us: number;
+            /** Completed */
+            completed: boolean;
+            /** Claimed */
+            claimed: boolean;
+        };
         /** Quote */
         Quote: {
             /** Building */
@@ -6021,6 +6088,74 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    read_quests_api_v1_worlds__world_id__quests_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestView"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    claim_quest_api_v1_worlds__world_id__quests_claim_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClaimQuest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     read_season_api_v1_worlds__world_id__season_get: {
         parameters: {
             query?: never;

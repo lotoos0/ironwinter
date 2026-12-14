@@ -28,6 +28,7 @@ from app.diplomacy import coalition_city_models  # noqa: F401
 from app.diplomacy import escort_models  # noqa: F401
 from app.diplomacy import alliance_models  # noqa: F401
 from app.communication import models as communication_models  # noqa: F401
+from app import quests  # noqa: F401
 
 with engine.connect() as connection:
     context.configure(connection=connection, target_metadata=Base.metadata)

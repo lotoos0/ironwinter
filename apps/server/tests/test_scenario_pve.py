@@ -19,12 +19,25 @@ from tests.test_military import recruit
 from tests.test_scout_missions import send
 
 
-def run_expedition(speed, *, faction='foundry', ruleset='frontier-1'):
-    with player(admin=True) as operator:
+def run_expedition(speed, *, faction='foundry', ruleset='frontier-1', with_quests=False):
+    with player(admin=True) as operator, player() as observer:
         created = admin_command(operator, '/worlds', dict(name='Winter expedition', mode='development',
-            ruleset=ruleset, seed='46', speed=speed, manual_clock=True, reason='Repeat a lone-player expedition'))
+            ruleset=ruleset, seed='46', speed=speed, manual_clock=True, season_days=120 if with_quests else None,
+            reason='Repeat a lone-player expedition'))
         assert created.status_code == 201, created.text
         wid = UUID(created.json()['world_id'])
+        quest_url = f'/api/v1/worlds/{wid}/quests'
+        quest_path = f'/{wid}/quests/claim'
+
+        def claim(quest):
+            view = next(row for row in operator.get(quest_url).json() if row['quest'] == quest)
+            assert view['completed'] and not view['claimed']
+            body = dict(quest=quest, period_start_us=view['period_start_us'])
+            key = uuid4()
+            sent = command(operator, quest_path, body, key)
+            assert sent.status_code == 200, sent.text
+            assert command(operator, quest_path, body, key).json() == sent.json()
+            assert command(operator, quest_path, body).json()['detail'] == 'quest_already_claimed'
 
         def advance(seconds):
             response = admin_command(operator, f'/worlds/{wid}/advance',
@@ -37,10 +50,17 @@ def run_expedition(speed, *, faction='foundry', ruleset='frontier-1'):
         joined = command(operator, f'/{wid}/join', dict(city_name='Survey Hearth', faction=faction))
         assert joined.status_code == 200, joined.text
         cid = UUID(joined.json()['result']['city_id'])
+        if with_quests:
+            assert observer.get(quest_url).status_code == 404
+            assert command(operator, quest_path, dict(quest='build', period_start_us=0)).json()['detail'] == 'quest_incomplete'
         assert command(operator, f'/{wid}/city/construction', dict(plot=2, building='barracks')).status_code == 200
         advance(600)
+        if with_quests:
+            claim('build')
         assert recruit(operator, wid, count=6).status_code == 200
         advance(9000)
+        if with_quests:
+            claim('recruit')
         assert command(operator, f'/{wid}/city/survival', dict(setting=1, automation=True, reserve_hours=1,
             priorities=['heating', 'food', 'construction', 'extraction', 'industry', 'civic'])).status_code == 200
         formed = command(operator, f'/{wid}/armies', dict(name='Survey patrol'))
@@ -79,6 +99,12 @@ def run_expedition(speed, *, faction='foundry', ruleset='frontier-1'):
             outcome = (mission.outcome, dict(mission.delivered))
         replay = operator.get(f'/api/v1/worlds/{wid}/reports/{bid}/replay')
         assert replay.status_code == 200 and replay.json()['matches']
+        if with_quests:
+            claim('expedition')
+            advance(86400)
+            assert command(operator, quest_path, dict(quest='recruit', period_start_us=0)).json()['detail'] == 'quest_period_ended'
+            daily = next(row for row in operator.get(quest_url).json() if row['quest'] == 'recruit')
+            assert not daily['claimed'] and not daily['completed']
         return outcome
 
 
@@ -95,3 +121,7 @@ def test_independent_seeded_expeditions_produce_the_same_result():
 @pytest.mark.parametrize('speed', [1, 5, 10])
 def test_paid_expedition_with_current_catalog_faction_rules(faction, speed):
     run_expedition(speed, faction=faction, ruleset='civic-progression-1')
+
+
+def test_paid_construction_recruitment_and_expedition_unlock_quest_claims():
+    run_expedition(1, ruleset='civic-progression-1', with_quests=True)

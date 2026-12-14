@@ -5,6 +5,116 @@
     "version": "0.1.0"
   },
   "paths": {
+    "/api/v1/worlds/{world_id}/quests": {
+      "get": {
+        "tags": [
+          "worlds and cities"
+        ],
+        "summary": "Read Quests",
+        "operationId": "read_quests_api_v1_worlds__world_id__quests_get",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/QuestView"
+                  },
+                  "title": "Response Read Quests Api V1 Worlds  World Id  Quests Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/worlds/{world_id}/quests/claim": {
+      "post": {
+        "tags": [
+          "worlds and cities"
+        ],
+        "summary": "Claim Quest",
+        "operationId": "claim_quest_api_v1_worlds__world_id__quests_claim_post",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClaimQuest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/worlds/{world_id}/season": {
       "get": {
         "tags": [
@@ -9142,6 +9252,44 @@
         ],
         "title": "CivicRewards"
       },
+      "ClaimQuest": {
+        "properties": {
+          "expected_revision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Revision"
+          },
+          "quest": {
+            "type": "string",
+            "enum": [
+              "build",
+              "recruit",
+              "research",
+              "expedition"
+            ],
+            "title": "Quest"
+          },
+          "period_start_us": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Period Start Us"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "quest",
+          "period_start_us"
+        ],
+        "title": "ClaimQuest"
+      },
       "ClockView": {
         "properties": {
           "game_us": {
@@ -14247,6 +14395,56 @@
           "available"
         ],
         "title": "ProtectionView"
+      },
+      "QuestView": {
+        "properties": {
+          "quest": {
+            "type": "string",
+            "enum": [
+              "build",
+              "recruit",
+              "research",
+              "expedition"
+            ],
+            "title": "Quest"
+          },
+          "cadence": {
+            "type": "string",
+            "enum": [
+              "tutorial",
+              "daily",
+              "weekly",
+              "seasonal"
+            ],
+            "title": "Cadence"
+          },
+          "period_start_us": {
+            "type": "integer",
+            "title": "Period Start Us"
+          },
+          "period_end_us": {
+            "type": "integer",
+            "title": "Period End Us"
+          },
+          "completed": {
+            "type": "boolean",
+            "title": "Completed"
+          },
+          "claimed": {
+            "type": "boolean",
+            "title": "Claimed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "quest",
+          "cadence",
+          "period_start_us",
+          "period_end_us",
+          "completed",
+          "claimed"
+        ],
+        "title": "QuestView"
       },
       "Quote": {
         "properties": {

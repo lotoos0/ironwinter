@@ -1,0 +1,116 @@
+"""Development season quests based on completed, world-owned gameplay."""
+from datetime import UTC, datetime
+from typing import Literal
+from uuid import UUID
+
+from fastapi import HTTPException
+from pydantic import BaseModel, Field
+from sqlalchemy import BigInteger, CheckConstraint, ForeignKeyConstraint, String, select
+from sqlalchemy.orm import Mapped, Session, mapped_column
+
+from app.cities.models import City
+from app.cities.service import own_city, world_clock
+from app.database import Base
+from app.exploration.missions import Mission
+from app.season_clock import Cadence, SeasonClock, Window
+from app.simulation.clock import game_time
+from app.simulation.models import Job
+from app.worlds.models import World, WorldSeason
+from app.worlds.schemas import Command, CommandResult
+from app.worlds.service import clock_view
+
+Quest = Literal['build', 'recruit', 'research', 'expedition']
+QUESTS: dict[Quest, Cadence] = {
+    'build': 'tutorial', 'recruit': 'daily', 'research': 'weekly', 'expedition': 'seasonal',
+}
+
+
+class QuestClaim(Base):
+    __tablename__ = 'quest_claims'
+    __table_args__ = (
+        ForeignKeyConstraint(['world_id', 'city_id'], ['cities.world_id', 'cities.id']),
+        ForeignKeyConstraint(['world_id'], ['world_seasons.world_id']),
+        CheckConstraint("quest IN ('build','recruit','research','expedition')"),
+        CheckConstraint('period_start_us >= 0 AND claimed_us >= period_start_us'),
+    )
+    world_id: Mapped[UUID] = mapped_column(primary_key=True)
+    city_id: Mapped[UUID] = mapped_column(primary_key=True)
+    quest: Mapped[str] = mapped_column(String(16), primary_key=True)
+    period_start_us: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    claimed_us: Mapped[int] = mapped_column(BigInteger)
+    evidence_id: Mapped[UUID]
+
+
+class ClaimQuest(Command):
+    quest: Quest
+    period_start_us: int = Field(strict=True, ge=0)
+
+
+class QuestView(BaseModel):
+    quest: Quest
+    cadence: Cadence
+    period_start_us: int
+    period_end_us: int
+    completed: bool
+    claimed: bool
+
+
+def evidence(db: Session, city: City, quest: Quest, window: Window, at_us: int) -> UUID | None:
+    if quest == 'expedition':
+        return db.scalar(select(Mission.id).where(
+            Mission.world_id == city.world_id, Mission.city_id == city.id,
+            Mission.kind == 'expedition', Mission.status == 'completed', Mission.outcome == 'victory',
+            Mission.settled_us >= window.start_us, Mission.settled_us < window.end_us,
+            Mission.settled_us <= at_us,
+        ).order_by(Mission.settled_us, Mission.id).limit(1))
+    kind = {'build': 'construction', 'recruit': 'recruitment', 'research': 'research'}[quest]
+    return db.scalar(select(Job.id).where(
+        Job.world_id == city.world_id, Job.city_id == city.id, Job.kind == kind,
+        Job.status == 'completed', Job.due_us >= window.start_us, Job.due_us < window.end_us,
+        Job.due_us <= at_us,
+    ).order_by(Job.due_us, Job.id).limit(1))
+
+
+def schedule(db: Session, world: World) -> SeasonClock | None:
+    row = db.get(WorldSeason, world.id)
+    return SeasonClock(row.start_us, row.days) if row is not None else None
+
+
+def list_quests(db: Session, world: World, actor: UUID) -> list[QuestView]:
+    city = own_city(db, world.id, actor)
+    season = schedule(db, world)
+    if season is None:
+        return []
+    at_us = game_time(world_clock(db, world), datetime.now(UTC))
+    result = []
+    for quest, cadence in QUESTS.items():
+        window = season.quest_window(cadence, at_us)
+        if window is None:
+            continue
+        claimed = db.get(QuestClaim, (world.id, city.id, quest, window.start_us)) is not None
+        result.append(QuestView(quest=quest, cadence=cadence, period_start_us=window.start_us,
+                               period_end_us=window.end_us, claimed=claimed,
+                               completed=claimed or evidence(db, city, quest, window, at_us) is not None))
+    return result
+
+
+def claim(db: Session, world: World, actor: UUID, body: ClaimQuest) -> CommandResult:
+    city = own_city(db, world.id, actor)
+    season = schedule(db, world)
+    clock = world_clock(db, world)
+    if body.expected_revision is not None and body.expected_revision != clock.revision:
+        raise HTTPException(409, 'revision_conflict')
+    now = datetime.now(UTC)
+    at_us = game_time(clock, now)
+    window = season.quest_window(QUESTS[body.quest], at_us) if season else None
+    if window is None or body.period_start_us != window.start_us:
+        raise HTTPException(409, 'quest_period_ended')
+    if db.get(QuestClaim, (world.id, city.id, body.quest, window.start_us)) is not None:
+        raise HTTPException(409, 'quest_already_claimed')
+    earned = evidence(db, city, body.quest, window, at_us)
+    if earned is None:
+        raise HTTPException(409, 'quest_incomplete')
+    db.add(QuestClaim(world_id=world.id, city_id=city.id, quest=body.quest,
+                      period_start_us=window.start_us, claimed_us=at_us, evidence_id=earned))
+    return CommandResult(world_id=world.id, clock=clock_view(clock, now),
+                         result={'quest': body.quest, 'period_start_us': window.start_us, 'claimed_us': at_us})
