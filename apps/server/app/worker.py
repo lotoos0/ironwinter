@@ -14,6 +14,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.database import sessions
+from app.communication.service import purge
 from app.models import LoginSession
 from app.cities.service import settle_jobs
 from app.economy.kernel import settle_world
@@ -56,6 +57,7 @@ def main() -> None:
         try:
             with sessions.begin() as db:
                 db.execute(delete(LoginSession).where(LoginSession.expires_at <= datetime.now(UTC)))
+                purge(db, datetime.now(UTC))
                 world_ids = world_batch(db,cursor)
             cursor = world_ids[-1] if world_ids else None
             for world_id in world_ids:

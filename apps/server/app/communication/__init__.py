@@ -1,0 +1,1 @@
+"""World-scoped player communication."""

@@ -1,0 +1,66 @@
+from typing import Annotated
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, Header, Query
+
+from app.admin.service import require_admin
+from app.communication import moderation, service
+from app.models import LoginSession
+from app.security import DB, command_session, current_session, rate_limit
+from app.worlds.schemas import CommandResult
+from app.worlds.service import execute_command, visible_world
+
+router = APIRouter(prefix='/api/v1/worlds/{world_id}/chat', tags=['chat'])
+Reader = Annotated[LoginSession, Depends(current_session)]
+Actor = Annotated[LoginSession, Depends(command_session)]
+Key = Annotated[UUID, Header(alias='Idempotency-Key')]
+
+
+@router.get('')
+def history(world_id: UUID, channel: service.Channel, db: DB, actor: Reader,
+            before: UUID | None = None, limit: Annotated[int, Query(ge=1, le=50)] = 25) -> list[service.Entry]:
+    rate_limit(str(actor.account_id), limit=90, namespace='chat-reads')
+    return service.history(db, visible_world(db, world_id, actor.account_id, lock=False),
+                           actor.account_id, channel, before, limit)
+
+
+@router.get('/filters')
+def filters(world_id: UUID, db: DB, actor: Reader) -> list[service.FilterView]:
+    rate_limit(str(actor.account_id), limit=60, namespace='chat-filters')
+    return service.filters(db, visible_world(db, world_id, actor.account_id, lock=False), actor.account_id)
+
+
+def command(db: DB, wid: UUID, actor: UUID, key: UUID, body: service.Send | service.Report | service.Filter) -> CommandResult:
+    rate_limit(str(actor), limit=20, namespace='chat-' + type(body).__name__)
+    return execute_command(db, actor, key, ['chat', type(body).__name__, str(wid), body.model_dump(mode='json')],
+        lambda: service.apply(db, visible_world(db, wid, actor, lock=True), actor, body))
+
+
+@router.post('')
+def send(world_id: UUID, body: service.Send, db: DB, actor: Actor, key: Key) -> CommandResult:
+    return command(db, world_id, actor.account_id, key, body)
+
+
+@router.post('/filters')
+def filter_sender(world_id: UUID, body: service.Filter, db: DB, actor: Actor, key: Key) -> CommandResult:
+    return command(db, world_id, actor.account_id, key, body)
+
+
+@router.post('/reports')
+def report(world_id: UUID, body: service.Report, db: DB, actor: Actor, key: Key) -> CommandResult:
+    return command(db, world_id, actor.account_id, key, body)
+
+
+@router.get('/moderation')
+def cases(world_id: UUID, db: DB, actor: Reader) -> list[moderation.Case]:
+    rate_limit(str(actor.account_id), limit=60, namespace='chat-moderation')
+    return moderation.queue(db, world_id, actor.account_id)
+
+
+@router.post('/moderation')
+def review(world_id: UUID, body: moderation.Review, db: DB, actor: Actor, key: Key) -> CommandResult:
+    rate_limit(str(actor.account_id), limit=60, namespace='chat-moderation')
+    require_admin(db, actor.account_id)
+    return execute_command(db, actor.account_id, key,
+        ['chat-review', str(world_id), body.model_dump(mode='json')],
+        lambda: moderation.review(db, visible_world(db, world_id, actor.account_id, lock=True), actor.account_id, body))

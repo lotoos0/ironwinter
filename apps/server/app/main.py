@@ -28,6 +28,7 @@ from app.diplomacy.attack_routes import router as attack_router
 from app.diplomacy.interception_routes import router as interception_router
 from app.diplomacy.reinforcement_routes import router as reinforcement_router
 from app.diplomacy.escort_routes import router as escort_router
+from app.communication.routes import router as chat_router
 from app.diplomacy.alliance_routes import router as alliance_router
 
 app = FastAPI(title="IRONWINTER", version="0.1.0")
@@ -46,6 +47,7 @@ app.include_router(interception_router)
 app.include_router(reinforcement_router)
 app.include_router(escort_router)
 app.include_router(alliance_router)
+app.include_router(chat_router)
 hasher = PasswordHasher()
 dummy_hash = hasher.hash(secrets.token_urlsafe(32))
 # Derive the expected revision from this image, never a manually copied number
