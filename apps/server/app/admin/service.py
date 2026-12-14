@@ -3,7 +3,7 @@ from uuid import UUID
 from typing import Any
 
 from fastapi import HTTPException
-from pydantic import Field
+from pydantic import Field, StrictInt
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -28,7 +28,7 @@ class AdvanceTime(AdminCommand):
 
 class GrantResources(AdminCommand):
     city_id: UUID
-    amounts: dict[str, int] = Field(min_length=1, max_length=8)
+    amounts: dict[str, StrictInt] = Field(min_length=1, max_length=8)
 
 
 def require_admin(db: Session, account_id: UUID) -> Account:

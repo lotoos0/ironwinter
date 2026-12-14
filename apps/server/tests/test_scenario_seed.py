@@ -5,6 +5,7 @@ from uuid import UUID, uuid4
 from sqlalchemy import select
 
 from app.admin.models import AdminAudit
+from app.cities.models import Ledger
 from app.content import canonical
 from app.database import sessions
 from app.exploration.models import CityPosition
@@ -15,6 +16,44 @@ from app.weather.models import WeatherRegion
 from app.worlds.models import WorldClock
 from app.worlds.schemas import CreateWorld
 from tests.test_city import admin_command, command, player
+
+
+def test_scenario_resource_grant_cannot_cross_worlds_or_apply_twice():
+    with player(admin=True) as operator:
+        worlds, cities = [], []
+        for mode in ('development', 'development', 'public'):
+            created = admin_command(operator, '/worlds', dict(name='Grant isolation', mode=mode,
+                                    manual_clock=mode == 'development', reason='Verify resource isolation'))
+            assert created.status_code == 201, created.text
+            wid = created.json()['world_id']
+            joined = command(operator, f'/{wid}/join', dict(city_name='Resource test', faction='foundry'))
+            assert joined.status_code == 200, joined.text
+            worlds.append(wid)
+            cities.append(joined.json()['result']['city_id'])
+
+        def balances(wid):
+            return operator.get(f'/api/v1/worlds/{wid}/city').json()['balances']
+
+        before = [balances(wid) for wid in worlds]
+        body = dict(city_id=cities[0], amounts={'steel': 1000}, reason='Generate isolated test resources')
+        path = f'/worlds/{worlds[0]}/resources'
+        assert admin_command(operator, path, dict(body, city_id=cities[1])).status_code == 404
+        assert admin_command(operator, path, dict(body, city_id=cities[2])).status_code == 404
+        assert admin_command(operator, f'/worlds/{worlds[2]}/resources',
+                             dict(body, city_id=cities[2])).status_code == 403
+        assert admin_command(operator, path, dict(body, amounts={'steel': True})).status_code == 422
+        key = uuid4()
+        grant = admin_command(operator, path, body, key)
+        assert grant.status_code == 200, grant.text
+        assert admin_command(operator, path, body, key).json() == grant.json()
+        assert balances(worlds[0]) == dict(before[0], steel=before[0]['steel'] + 1000)
+        assert [balances(wid) for wid in worlds[1:]] == before[1:]
+        with sessions() as db:
+            row = db.scalars(select(Ledger).where(Ledger.correlation_id == key)).one()
+            assert (str(row.world_id), str(row.city_id), row.delta) == (worlds[0], cities[0], 1000)
+            audit = db.scalars(select(AdminAudit).where(
+                AdminAudit.details['correlation_id'].as_string() == str(key))).one()
+            assert str(audit.world_id) == worlds[0]
 
 
 def test_creation_receipt_before_scenario_options_can_still_be_replayed():
