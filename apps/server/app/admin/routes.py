@@ -38,8 +38,13 @@ def new_world(body: CreateWorld, db: DB, actor: Commander, key: Key) -> CommandR
     # Keep the existing receipt hash when manual time is not requested.
     if not body.manual_clock:
         payload.pop("manual_clock")
+    equivalent_requests: tuple[object, ...] = ()
+    if not body.manual_clock and body.seed is None:
+        previous_payload = {key: value for key, value in payload.items() if key != "seed"}
+        equivalent_requests = (["create_world", previous_payload],)
     return execute_command(db, actor.account_id, key, ["create_world", payload],
-                            lambda: create_world(db, actor.account_id, body))
+                            lambda: create_world(db, actor.account_id, body),
+                            equivalent_requests=equivalent_requests)
 
 
 @router.post("/worlds/{world_id}/advance", response_model=CommandResult)

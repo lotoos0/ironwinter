@@ -59,6 +59,7 @@ def member(db: Session, world_id: UUID, account_id: UUID) -> Membership:
 def execute_command(
     db: Session, account_id: UUID, key: UUID, request_data: object,
     action: Callable[[], CommandResult],
+    *, equivalent_requests: tuple[object, ...] = (),
 ) -> CommandResult:
     # Account -> world -> city/children is the universal command lock order.
     # The account lock also serializes the first insertion of an idempotency receipt.
@@ -69,7 +70,9 @@ def execute_command(
     previous = db.get(Receipt, (account_id, key))
     if previous:
         visible_world(db, previous.world_id, account_id, lock=False)
-        if previous.request_hash != request_hash:
+        if previous.request_hash != request_hash and not any(
+            previous.request_hash == digest(canonical(candidate)) for candidate in equivalent_requests
+        ):
             raise HTTPException(409, "idempotency_conflict")
         return CommandResult.model_validate(previous.response)
     result = action()

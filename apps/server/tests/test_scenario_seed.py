@@ -3,12 +3,33 @@ from uuid import UUID, uuid4
 from sqlalchemy import select
 
 from app.admin.models import AdminAudit
+from app.content import canonical
 from app.database import sessions
 from app.npc.models import Camp
+from app.security import digest
+from app.simulation.models import Receipt
 from app.weather.models import WeatherRegion
 from app.worlds.models import WorldClock
+from app.worlds.schemas import CreateWorld
 from app.worker import process_world
 from tests.test_city import admin_command, command, player
+
+
+def test_creation_receipt_before_scenario_options_can_still_be_replayed():
+    body = dict(name='Legacy scenario', mode='development', ruleset='foundation-1',
+                reason='Recover an earlier world creation receipt')
+    with player(admin=True) as operator:
+        key = uuid4()
+        created = admin_command(operator, '/worlds', body, key)
+        assert created.status_code == 201, created.text
+        legacy = CreateWorld(**body).model_dump(exclude={'seed', 'manual_clock'})
+        with sessions.begin() as db:
+            row = db.scalars(select(Receipt).where(Receipt.key == key)).one()
+            row.request_hash = digest(canonical(['create_world', legacy]))
+        assert admin_command(operator, '/worlds', body, key).json() == created.json()
+        assert admin_command(operator, '/worlds', dict(body, seed='12'), key).status_code == 409
+        assert admin_command(operator, '/worlds', dict(body, manual_clock=True), key).status_code == 409
+        assert admin_command(operator, '/worlds', dict(body, name='Changed'), key).status_code == 409
 
 
 def test_seeded_development_worlds_reproduce_initial_pve_and_keep_separate_state():
