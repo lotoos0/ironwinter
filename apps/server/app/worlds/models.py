@@ -28,6 +28,16 @@ class World(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
+class WorldSeason(Base):
+    __tablename__ = "world_seasons"
+    __table_args__ = (
+        CheckConstraint("start_us >= 0 AND days BETWEEN 90 AND 180", name="season_bounds"),
+    )
+    world_id: Mapped[UUID] = mapped_column(ForeignKey("worlds.id"), primary_key=True)
+    start_us: Mapped[int] = mapped_column(BigInteger)
+    days: Mapped[int]
+
+
 class WorldClock(Base):
     __tablename__ = "world_clocks"
     __table_args__ = (

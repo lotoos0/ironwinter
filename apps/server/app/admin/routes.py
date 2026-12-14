@@ -35,11 +35,13 @@ class AuditView(BaseModel):
 def new_world(body: CreateWorld, db: DB, actor: Commander, key: Key) -> CommandResult:
     require_admin(db, actor.account_id)
     payload = body.model_dump()
+    if body.season_days is None:
+        payload.pop("season_days")
     # Keep the existing receipt hash when manual time is not requested.
     if not body.manual_clock:
         payload.pop("manual_clock")
     equivalent_requests: tuple[object, ...] = ()
-    if not body.manual_clock and body.seed is None:
+    if not body.manual_clock and body.seed is None and body.season_days is None:
         previous_payload = {key: value for key, value in payload.items() if key != "seed"}
         equivalent_requests = (["create_world", previous_payload],)
     return execute_command(db, actor.account_id, key, ["create_world", payload],

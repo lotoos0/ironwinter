@@ -5,6 +5,57 @@
     "version": "0.1.0"
   },
   "paths": {
+    "/api/v1/worlds/{world_id}/season": {
+      "get": {
+        "tags": [
+          "worlds and cities"
+        ],
+        "summary": "Read Season",
+        "operationId": "read_season_api_v1_worlds__world_id__season_get",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/SeasonView"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Read Season Api V1 Worlds  World Id  Season Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/worlds": {
       "get": {
         "tags": [
@@ -10240,6 +10291,19 @@
             "title": "Manual Clock",
             "default": false
           },
+          "season_days": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 180.0,
+                "minimum": 90.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Season Days"
+          },
           "ruleset": {
             "type": "string",
             "enum": [
@@ -15894,6 +15958,52 @@
           "defender_morale"
         ],
         "title": "Round"
+      },
+      "SeasonView": {
+        "properties": {
+          "start_us": {
+            "type": "integer",
+            "title": "Start Us"
+          },
+          "end_us": {
+            "type": "integer",
+            "title": "End Us"
+          },
+          "game_us": {
+            "type": "integer",
+            "title": "Game Us"
+          },
+          "days": {
+            "type": "integer",
+            "title": "Days"
+          },
+          "phase": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "awakening",
+                  "expansion",
+                  "resource_wars",
+                  "final_winter"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phase"
+          }
+        },
+        "type": "object",
+        "required": [
+          "start_us",
+          "end_us",
+          "game_us",
+          "days",
+          "phase"
+        ],
+        "title": "SeasonView"
       },
       "Send": {
         "properties": {

@@ -14,7 +14,7 @@ from app.models import Account
 from app.security import digest
 from app.simulation.clock import game_time
 from app.simulation.models import Receipt
-from app.worlds.models import CatalogVersion, Membership, World, WorldClock
+from app.worlds.models import CatalogVersion, Membership, World, WorldClock, WorldSeason
 from app.worlds.schemas import ClockView, CommandResult, CreateWorld, WorldView
 
 
@@ -89,6 +89,8 @@ def create_world(db: Session, account_id: UUID, body: CreateWorld) -> CommandRes
     require_admin(db, account_id)
     if body.manual_clock and body.mode != "development":
         raise HTTPException(422, "development_world_required")
+    if body.season_days is not None and body.mode != "development":
+        raise HTTPException(422, "development_world_required")
     if body.seed is not None and (body.mode != "development" or not 0 <= int(body.seed) < 2**63):
         raise HTTPException(422, "invalid_scenario_seed")
     if body.ruleset == "support-1" and body.mode != "development":
@@ -110,6 +112,9 @@ def create_world(db: Session, account_id: UUID, body: CreateWorld) -> CommandRes
     if body.mode == "development":
         details["seed"] = str(world.seed)
         details["manual_clock"] = body.manual_clock
+    if body.season_days is not None:
+        details["season_days"] = body.season_days
+        db.add(WorldSeason(world_id=world.id, start_us=0, days=body.season_days))
     audit(db, account_id, world.id, "world_created", body.reason, details)
     clock = WorldClock(world_id=world.id, game_us=0, wall_anchor=now,
                        speed=body.speed, paused=body.manual_clock, revision=0)

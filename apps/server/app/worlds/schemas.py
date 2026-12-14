@@ -6,6 +6,15 @@ from app.factions.rules import FactionRules
 from app.logistics.rules import FieldSupplyRules
 from app.diplomacy.rules import CityCombatRules, DiplomacyRules, InterceptionRules, ReinforcementRules
 from app.commanders.rules import CaptureRules
+from app.season_clock import Phase
+
+
+class SeasonView(BaseModel):
+    start_us: int
+    end_us: int
+    game_us: int
+    days: int
+    phase: Phase | None
 
 
 class Command(BaseModel):
@@ -20,6 +29,14 @@ class CreateWorld(Command):
     reason: str = Field(min_length=8, max_length=300)
     seed: str | None = Field(default=None, pattern=r"^[0-9]{1,19}$")
     manual_clock: bool = Field(default=False, strict=True)
+    season_days: int | None = Field(default=None, strict=True, ge=90, le=180)
+
+    @field_validator("season_days")
+    @classmethod
+    def development_season(cls, value: int | None, info: ValidationInfo) -> int | None:
+        if value is not None and info.data.get("mode") != "development":
+            raise ValueError("Season configuration requires a development world")
+        return value
 
     @field_validator("manual_clock")
     @classmethod

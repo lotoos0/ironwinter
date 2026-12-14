@@ -1,3 +1,4 @@
+from datetime import UTC, datetime
 from typing import Annotated
 from uuid import UUID
 
@@ -5,24 +6,40 @@ from fastapi import APIRouter, Depends, Header, Query
 from sqlalchemy import and_, select
 
 from app.cities.models import Ledger
+from app.season_clock import SeasonClock
+from app.simulation.clock import game_time
+from app.cities.service import world_clock
 from app.cities.service import (
     cancel_construction, city_view, join_world, own_city, start_construction,
 )
 from app.models import Account, LoginSession
 from app.economy.commands import RepairCommand, SurvivalCommand, configure_survival, start_repair
 from app.security import DB, command_session, current_session
-from app.worlds.models import Membership, World, WorldClock
+from app.worlds.models import Membership, World, WorldClock, WorldSeason
 from app.worlds.schemas import (
     CityView, Command, CommandResult, ConstructionCommand, JoinWorld,
-    LedgerView, WorldView,
+    LedgerView, SeasonView, WorldView,
 )
-from app.worlds.service import execute_command, visible_world, world_view, world_catalog
+from app.worlds.service import execute_command, member, visible_world, world_view, world_catalog
 from app.factions.rules import FactionRules
 
 router = APIRouter(prefix="/api/v1/worlds", tags=["worlds and cities"])
 Reader = Annotated[LoginSession, Depends(current_session)]
 Commander = Annotated[LoginSession, Depends(command_session)]
 Key = Annotated[UUID, Header(alias="Idempotency-Key")]
+
+
+@router.get("/{world_id}/season")
+def read_season(world_id: UUID, db: DB, actor: Reader) -> SeasonView | None:
+    world = visible_world(db, world_id, actor.account_id, lock=False)
+    member(db, world_id, actor.account_id)
+    record = db.get(WorldSeason, world_id)
+    if record is None:
+        return None
+    schedule = SeasonClock(record.start_us, record.days)
+    at_us = game_time(world_clock(db, world), datetime.now(UTC))
+    return SeasonView(start_us=record.start_us, end_us=schedule.window.end_us, days=record.days,
+                      phase=schedule.phase(at_us), game_us=at_us)
 
 
 @router.get("", response_model=list[WorldView])

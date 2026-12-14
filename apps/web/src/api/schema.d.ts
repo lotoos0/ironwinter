@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/api/v1/worlds/{world_id}/season": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Season */
+        get: operations["read_season_api_v1_worlds__world_id__season_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/worlds": {
         parameters: {
             query?: never;
@@ -2888,6 +2905,8 @@ export interface components {
              * @default false
              */
             manual_clock: boolean;
+            /** Season Days */
+            season_days?: number | null;
             /**
              * Ruleset
              * @default civic-progression-1
@@ -5175,6 +5194,19 @@ export interface components {
             /** Defender Morale */
             defender_morale: number;
         };
+        /** SeasonView */
+        SeasonView: {
+            /** Start Us */
+            start_us: number;
+            /** End Us */
+            end_us: number;
+            /** Game Us */
+            game_us: number;
+            /** Days */
+            days: number;
+            /** Phase */
+            phase: ("awakening" | "expansion" | "resource_wars" | "final_winter") | null;
+        };
         /** Send */
         Send: {
             /**
@@ -5989,6 +6021,37 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    read_season_api_v1_worlds__world_id__season_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeasonView"] | null;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_worlds_api_v1_worlds_get: {
         parameters: {
             query?: {

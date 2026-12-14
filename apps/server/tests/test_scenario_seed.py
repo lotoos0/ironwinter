@@ -63,7 +63,7 @@ def test_creation_receipt_before_scenario_options_can_still_be_replayed():
         key = uuid4()
         created = admin_command(operator, '/worlds', body, key)
         assert created.status_code == 201, created.text
-        legacy = CreateWorld(**body).model_dump(exclude={'seed', 'manual_clock'})
+        legacy = CreateWorld(**body).model_dump(exclude={'seed', 'manual_clock', 'season_days'})
         with sessions.begin() as db:
             row = db.scalars(select(Receipt).where(Receipt.key == key)).one()
             row.request_hash = digest(canonical(['create_world', legacy]))
