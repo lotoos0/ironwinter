@@ -1,5 +1,6 @@
 from uuid import UUID, uuid4
 
+import pytest
 from sqlalchemy import select
 
 from app.cities.models import Ledger
@@ -18,10 +19,10 @@ from tests.test_military import recruit
 from tests.test_scout_missions import send
 
 
-def test_sole_player_completes_paid_expedition_on_manual_development_clock():
+def run_expedition(speed):
     with player(admin=True) as operator:
         created = admin_command(operator, '/worlds', dict(name='Winter expedition', mode='development',
-            ruleset='frontier-1', seed='46', manual_clock=True, reason='Repeat a lone-player expedition'))
+            ruleset='frontier-1', seed='46', speed=speed, manual_clock=True, reason='Repeat a lone-player expedition'))
         assert created.status_code == 201, created.text
         wid = UUID(created.json()['world_id'])
 
@@ -29,6 +30,7 @@ def test_sole_player_completes_paid_expedition_on_manual_development_clock():
             response = admin_command(operator, f'/worlds/{wid}/advance',
                                      dict(seconds=seconds, reason='Advance the expedition scenario'))
             assert response.status_code == 200, response.text
+            assert response.json()['clock']['speed'] == speed
             for _ in range(12):
                 process_world(wid)
 
@@ -74,5 +76,16 @@ def test_sole_player_completes_paid_expedition_on_manual_development_clock():
             assert len({row.resource for row in rows}) == len(rows)
             assert {row.resource: row.delta * INVENTORY_DENOMINATOR for row in rows} == mission.delivered
             bid = mission.battle_id
+            outcome = (mission.outcome, dict(mission.delivered))
         replay = operator.get(f'/api/v1/worlds/{wid}/reports/{bid}/replay')
         assert replay.status_code == 200 and replay.json()['matches']
+        return outcome
+
+
+@pytest.mark.parametrize('speed', [1, 5, 10])
+def test_sole_player_completes_paid_expedition_on_manual_development_clock(speed):
+    run_expedition(speed)
+
+
+def test_independent_seeded_expeditions_produce_the_same_result():
+    assert run_expedition(5) == run_expedition(5)
