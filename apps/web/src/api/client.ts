@@ -66,6 +66,7 @@ export const api = {
   worlds: (offset = 0) => request<World[]>(`/worlds?offset=${offset}&limit=50`),
   factions: (world: string) => request<Record<string, components['schemas']['FactionRules']>>(`/worlds/${world}/factions`),
   city: (world: string) => request<City>(`/worlds/${world}/city`),
+  season: (world: string) => request<components['schemas']['SeasonView'] | null>(`/worlds/${world}/season`),
   protection: (world: string) => request<components['schemas']['ProtectionView']>(`/worlds/${world}/diplomacy/protection`),
   cityAttackQuote: (world: string, army: string, target: string) => request<components['schemas']['AttackQuote']>(
     `/worlds/${world}/missions/city-attack-quote?army_id=${army}&target_city_id=${target}`),

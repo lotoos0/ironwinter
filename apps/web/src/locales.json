@@ -79,6 +79,15 @@
       "worldName": "Server name",
       "scenarioSeed": "Development map seed (optional)",
       "scenarioManualClock": "Advance time only with GM commands",
+      "season": {
+        "daysOptional": "Season length in simulation days (optional)",
+        "status": "Season · {{phase}} · Scheduled end {{end}}",
+        "awakening": "Awakening",
+        "expansion": "Expansion",
+        "resource_wars": "Resource Wars",
+        "final_winter": "Final Winter",
+        "scheduleEnded": "Season time elapsed"
+      },
       "worldType": "Server type",
       "serverSpeed": "Server speed",
       "auditReason": "Reason for audit (at least 8 characters)",
@@ -1819,6 +1828,15 @@
       "worldName": "Nazwa serwera",
       "scenarioSeed": "Ziarno mapy deweloperskiej (opcjonalne)",
       "scenarioManualClock": "Przesuwaj czas tylko poleceniami GM",
+      "season": {
+        "daysOptional": "Długość sezonu w dniach symulacji (opcjonalnie)",
+        "status": "Sezon · {{phase}} · Planowany koniec {{end}}",
+        "awakening": "Przebudzenie",
+        "expansion": "Ekspansja",
+        "resource_wars": "Wojny o zasoby",
+        "final_winter": "Ostatnia zima",
+        "scheduleEnded": "Czas sezonu upłynął"
+      },
       "worldType": "Typ serwera",
       "serverSpeed": "Prędkość serwera",
       "auditReason": "Powód do audytu (co najmniej 8 znaków)",

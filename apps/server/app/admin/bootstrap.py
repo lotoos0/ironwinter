@@ -25,10 +25,14 @@ def main() -> None:
     world.add_argument("--reason", required=True)
     world.add_argument("--seed", help="Repeat a development scenario with the same map seed")
     world.add_argument("--manual-clock", action="store_true", help="Advance development time only by GM command")
+    world.add_argument("--season-days", type=int, choices=range(90, 181), metavar="90–180",
+                       help="Configure a development season in simulation days")
     world.add_argument("--ruleset", choices=["foundation-1", "survival-1", "military-1", "exploration-1", "frontier-1", "raids-1", "expeditions-1", "outposts-1", "research-1", "research-2", "research-3", "factions-1", "research-posts-1", "commanders-1", "equipment-1", "special-commanders-1", "building-research-1", "civic-progression-1", "market-1", "rail-1", "field-supply-1", "friendly-supply-1", "diplomacy-1", "city-combat-1", "commander-capture-1", "interception-1", "support-1"], default="civic-progression-1")
     args = parser.parse_args()
     if args.command == "create-world" and args.ruleset == "support-1" and args.mode != "development":
         parser.error("support-1 requires a development world")
+    if args.command == "create-world" and args.season_days is not None and args.mode != "development":
+        parser.error("--season-days requires a development world")
     if not 8 <= len(args.reason) <= 300:
         parser.error("A reason of 8–300 characters is required")
     with sessions.begin() as db:
@@ -46,7 +50,7 @@ def main() -> None:
         else:
             body = CreateWorld(name=args.name, mode=args.mode, speed=args.speed,
                                reason=args.reason, ruleset=args.ruleset, seed=args.seed,
-                               manual_clock=args.manual_clock)
+                               manual_clock=args.manual_clock, season_days=args.season_days)
             try:
                 result = create_world(db, actor.id, body)
             except HTTPException as error:

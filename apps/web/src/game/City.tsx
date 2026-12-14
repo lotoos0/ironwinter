@@ -26,6 +26,12 @@ export function City({ city, identity, command, stale }: {
   }, [city.clock]);
   const ledger = useQuery({ queryKey: ['game', identity.email, 'ledger', city.world.id, offset],
     queryFn: () => api.ledger(city.world.id, offset), enabled: showLedger, refetchInterval: showLedger ? 5000 : false });
+  const season = useQuery({
+    queryKey: ['game', identity.email, 'season', city.world.id],
+    queryFn: () => api.season(city.world.id),
+    enabled: city.world.mode === 'development',
+    refetchInterval: query => query.state.data?.phase ? 5000 : false,
+  });
   const format = (amount: number) => new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 3 }).format(amount / city.quantity_scale);
   const active = city.jobs.filter(job => job.status === 'active');
   const plot = city.plots.find(p => p.number === plotNumber)!;
@@ -42,6 +48,11 @@ export function City({ city, identity, command, stale }: {
     <div className="section-heading city-heading"><div><p className="eyebrow">{city.world.name} · ×{city.clock.speed} · {t(`factions.${city.faction}`)}</p>
       <h1>{city.name}</h1></div><div className="city-clock"><span>{t('worldTime')}</span><time>{gameDate(gameUs, i18n.language)}</time></div></div>
     <FactionEffects profile={city.faction_effects}/>
+    {city.world.mode === 'development' && <ErrorNotice error={season.error} retry={() => void season.refetch()}/>}
+    {season.data && !season.isError && <p className="notice">
+      {t('season.status', { phase: t(`season.${season.data.phase ?? 'scheduleEnded'}`),
+        end: gameDate(season.data.end_us, i18n.language) })}
+    </p>}
     <div className="city-metrics"><span>{t('population')}: <strong>{city.population}</strong></span><span>{t('workforce')}: <strong>{city.workforce}</strong></span>
       <span>{t('constructionWorkers')}: <strong>{city.construction_workers}</strong></span><span>{t('storagePerResource')}: <strong>{format(city.capacity)}</strong></span></div>
     {city.catching_up && <p className="notice" role="status">{t('catchingUp')}</p>}

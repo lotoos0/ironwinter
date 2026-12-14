@@ -27,7 +27,8 @@ export function Admin({ identity, command, city, onCreated, onReport }: {
           speed: Number(data.get('speed')) as 1 | 5 | 10,
           mode: String(data.get('mode')) as 'public' | 'development', reason: String(data.get('reason')).trim(),
           seed: mode === 'development' ? String(data.get('seed')).trim() || null : null,
-          manual_clock: mode === 'development' && data.has('manual_clock') };
+          manual_clock: mode === 'development' && data.has('manual_clock'),
+          season_days: mode === 'development' && data.get('season_days') ? Number(data.get('season_days')) : null };
         command.run('/admin/worlds', body, onCreated);
       }}><label>{t('worldName')}<input name="name" minLength={3} maxLength={64} required/></label>
         <label>{t('worldType')}<select name="mode" value={mode} onChange={event => {
@@ -43,6 +44,9 @@ export function Admin({ identity, command, city, onCreated, onReport }: {
           pattern="[0-9]{1,19}" maxLength={19}/></label>}
         {mode === 'development' && <label><input type="checkbox" name="manual_clock"/>
           {t('scenarioManualClock')}</label>}
+        {mode === 'development' && <label>{t('season.daysOptional')}
+          <input type="number" name="season_days" min={90} max={180} step={1} placeholder="120"/>
+        </label>}
         <p>{t('fixedSpeedExplanation')}</p><button disabled={command.busy}>{t('createWorld')}</button>
       </form></section>
       <section className="panel"><h2>{t('developmentTools')}</h2>
