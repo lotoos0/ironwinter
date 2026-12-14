@@ -12,16 +12,18 @@ from app.cities.models import City
 from app.cities.service import own_city, world_clock
 from app.database import Base
 from app.exploration.missions import Mission
-from app.season_clock import Cadence, SeasonClock, Window
+from app.outposts.models import Outpost
+from app.season_clock import Cadence, DAY_US, SeasonClock, Window
 from app.simulation.clock import game_time
 from app.simulation.models import Job
 from app.worlds.models import World, WorldSeason
 from app.worlds.schemas import Command, CommandResult
 from app.worlds.service import clock_view
 
-Quest = Literal['build', 'recruit', 'research', 'expedition']
+Quest = Literal['build', 'recruit', 'research', 'expedition', 'hold_deposit']
 QUESTS: dict[Quest, Cadence] = {
     'build': 'tutorial', 'recruit': 'daily', 'research': 'weekly', 'expedition': 'seasonal',
+    'hold_deposit': 'resource_wars',
 }
 
 
@@ -30,7 +32,7 @@ class QuestClaim(Base):
     __table_args__ = (
         ForeignKeyConstraint(['world_id', 'city_id'], ['cities.world_id', 'cities.id']),
         ForeignKeyConstraint(['world_id'], ['world_seasons.world_id']),
-        CheckConstraint("quest IN ('build','recruit','research','expedition')"),
+        CheckConstraint("quest IN ('build','recruit','research','expedition','hold_deposit')", name='quest_type'),
         CheckConstraint('period_start_us >= 0 AND claimed_us >= period_start_us'),
     )
     world_id: Mapped[UUID] = mapped_column(primary_key=True)
@@ -71,6 +73,13 @@ def history(db: Session, world: World, actor: UUID, offset: int) -> list[QuestAc
 
 
 def evidence(db: Session, city: City, quest: Quest, window: Window, at_us: int) -> UUID | None:
+    if quest == 'hold_deposit':
+        if at_us - window.start_us < DAY_US:
+            return None
+        return db.scalar(select(Outpost.id).where(
+            Outpost.world_id == city.world_id, Outpost.city_id == city.id, Outpost.deposit.is_not(None),
+            Outpost.created_us <= at_us - DAY_US,
+        ).order_by(Outpost.created_us, Outpost.id).limit(1))
     if quest == 'expedition':
         return db.scalar(select(Mission.id).where(
             Mission.world_id == city.world_id, Mission.city_id == city.id,

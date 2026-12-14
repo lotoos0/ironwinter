@@ -2561,7 +2561,7 @@ export interface components {
              * Quest
              * @enum {string}
              */
-            quest: "build" | "recruit" | "research" | "expedition";
+            quest: "build" | "recruit" | "research" | "expedition" | "hold_deposit";
             /** Period Start Us */
             period_start_us: number;
         };
@@ -4704,7 +4704,7 @@ export interface components {
              * Quest
              * @enum {string}
              */
-            quest: "build" | "recruit" | "research" | "expedition";
+            quest: "build" | "recruit" | "research" | "expedition" | "hold_deposit";
             /** Period Start Us */
             period_start_us: number;
             /** Claimed Us */
@@ -4716,12 +4716,12 @@ export interface components {
              * Quest
              * @enum {string}
              */
-            quest: "build" | "recruit" | "research" | "expedition";
+            quest: "build" | "recruit" | "research" | "expedition" | "hold_deposit";
             /**
              * Cadence
              * @enum {string}
              */
-            cadence: "tutorial" | "daily" | "weekly" | "seasonal";
+            cadence: "tutorial" | "daily" | "weekly" | "seasonal" | "resource_wars";
             /** Period Start Us */
             period_start_us: number;
             /** Period End Us */

@@ -9512,7 +9512,8 @@
               "build",
               "recruit",
               "research",
-              "expedition"
+              "expedition",
+              "hold_deposit"
             ],
             "title": "Quest"
           },
@@ -14704,7 +14705,8 @@
               "build",
               "recruit",
               "research",
-              "expedition"
+              "expedition",
+              "hold_deposit"
             ],
             "title": "Quest"
           },
@@ -14733,7 +14735,8 @@
               "build",
               "recruit",
               "research",
-              "expedition"
+              "expedition",
+              "hold_deposit"
             ],
             "title": "Quest"
           },
@@ -14743,7 +14746,8 @@
               "tutorial",
               "daily",
               "weekly",
-              "seasonal"
+              "seasonal",
+              "resource_wars"
             ],
             "title": "Cadence"
           },
