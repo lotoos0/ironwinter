@@ -6,6 +6,7 @@ import { useCommand } from './useCommand';
 import { Worlds } from './Worlds';
 import { City } from './City';
 import { Admin } from './Admin';
+import { Chat } from './Chat';
 import { Research } from './Research';
 import { Commanders } from './Commanders';
 import { Military } from './Military';
@@ -27,7 +28,7 @@ export function Game({ identity, logout, loggingOut }: { identity: Identity; log
   const { t } = useTranslation();
   const storageKey = `ironwinter-world:${identity.email}`;
   const [worldId, setWorldId] = useState<string | null>(() => localStorage.getItem(storageKey));
-  const [page, setPage] = useState<'worlds' | 'city' | 'admin' | 'military' | 'reports' | 'map' | 'research' | 'commanders' | 'market' | 'rail' | 'diplomacy'>(worldId ? 'city' : 'worlds');
+  const [page, setPage] = useState<'worlds' | 'city' | 'admin' | 'military' | 'reports' | 'map' | 'research' | 'commanders' | 'market' | 'rail' | 'diplomacy' | 'chat'>(worldId ? 'city' : 'worlds');
   const [reportId, setReportId] = useState<string | null>(null);
   const command = useCommand(identity);
   const city = useQuery({ queryKey: ['game', identity.email, 'city', worldId],
@@ -46,6 +47,7 @@ export function Game({ identity, logout, loggingOut }: { identity: Identity; log
         {city.data?.market_available && <button className="nav-button" aria-current={page === 'market' ? 'page' : undefined} onClick={() => setPage('market')}>{t('marketUI.title')}</button>}
         {city.data?.rail_available && <button className="nav-button" aria-current={page === 'rail' ? 'page' : undefined} onClick={() => setPage('rail')}>{t('railUI.title')}</button>}
         {city.data?.diplomacy_available && <button className="nav-button" aria-current={page === 'diplomacy' ? 'page' : undefined} onClick={() => setPage('diplomacy')}>{t('diplomacyUI.title')}</button>}
+        {city.data?.alliance_available && <button className="nav-button" aria-current={page === 'chat' ? 'page' : undefined} onClick={() => setPage('chat')}>{t('chat.title')}</button>}
         {city.data?.exploration_available && <button className="nav-button" aria-current={page === 'map' ? 'page' : undefined} onClick={() => setPage('map')}>{t('mapUI.title')}</button>}
         {city.data?.military_available && <button className="nav-button" aria-current={page === 'military' ? 'page' : undefined} onClick={() => setPage('military')}>{t('militaryUI.title')}</button>}
         {city.data?.military_available && <button className="nav-button" aria-current={page === 'reports' ? 'page' : undefined} onClick={() => setPage('reports')}>{t('battleUI.title')}</button>}
@@ -57,6 +59,7 @@ export function Game({ identity, logout, loggingOut }: { identity: Identity; log
         : command.error ? <p className="shortage">{t(`errors.${command.error}`, { defaultValue: t('failed') })}</p>
           : command.succeeded ? <span>{t('commandConfirmed')}</span> : null}
     </div>
+    {page === 'chat' && city.data?.alliance_available && !city.isError && <Chat city={city.data} key={city.data.id} identity={identity} command={command}/>}
     {page === 'worlds' && <Worlds identity={identity} command={command} enter={enter}/>}
     {page !== 'worlds' && worldId && <ErrorNotice error={city.error} retry={() => void city.refetch()}/>}
     {page === 'city' && city.isPending && <p role="status">{t('waiting')}</p>}

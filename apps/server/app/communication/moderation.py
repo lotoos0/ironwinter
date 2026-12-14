@@ -4,7 +4,7 @@ from uuid import UUID
 
 from fastapi import HTTPException
 from pydantic import BaseModel
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from app.admin.service import AdminCommand, audit, require_admin
@@ -29,6 +29,25 @@ class Case(BaseModel):
     sent_at: datetime
     body: str
     category: str
+
+
+class ReportWorld(BaseModel):
+    world_id: UUID
+    name: str
+    pending: int
+
+
+def pending_worlds(db: Session, actor: UUID, offset: int) -> list[ReportWorld]:
+    require_admin(db, actor)
+    if db.scalar(select(func.to_regclass('chat_reports'))) is None:
+        return []
+    rows = db.execute(select(World.id, World.name, func.count()).select_from(World)
+        .join(ChatReport, ChatReport.world_id == World.id)
+        .join(Message, (Message.world_id == World.id) & (Message.id == ChatReport.message_id))
+        .where(~ChatReport.resolved, Message.sent_at > datetime.now(UTC) - RETENTION)
+        .group_by(World.id, World.name).order_by(func.min(ChatReport.created_at), World.id)
+        .offset(offset).limit(25))
+    return [ReportWorld(world_id=wid, name=name, pending=count) for wid, name, count in rows]
 
 
 def queue(db: Session, wid: UUID, actor: UUID) -> list[Case]:

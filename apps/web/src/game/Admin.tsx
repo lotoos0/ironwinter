@@ -7,6 +7,7 @@ import type { GameCommand } from './useCommand';
 import { ErrorNotice, Pagination } from './common';
 import { parseQuantity } from './quantity';
 import { Skirmish } from './Skirmish';
+import { Moderation } from './Moderation';
 
 export function Admin({ identity, command, city, onCreated, onReport }: {
   identity: Identity; command: GameCommand; city: City | undefined; onCreated: () => void; onReport: (id: string) => void;
@@ -70,6 +71,7 @@ export function Admin({ identity, command, city, onCreated, onReport }: {
           </form><p>{t('developmentIsolation')}</p></>}
       </section></div>
     {city?.world.mode === 'development' && city.military_available && <Skirmish city={city} identity={identity} command={command} onReport={onReport}/>}
+    <Moderation identity={identity} command={command}/>
     <section className="panel"><h2>{t('auditLog')}</h2><ErrorNotice error={audit.error} retry={() => void audit.refetch()}/>
       {audit.isPending && <p role="status">{t('waiting')}</p>}{audit.data?.length === 0 && <p>{t('emptyAudit')}</p>}
       <div className="audit-list">{audit.data?.map(entry => <article key={entry.id}><div className="section-heading"><strong>{t(`auditActions.${entry.action}`, { defaultValue: t('other') })}</strong>

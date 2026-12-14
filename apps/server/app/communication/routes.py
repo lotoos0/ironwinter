@@ -11,6 +11,7 @@ from app.worlds.schemas import CommandResult
 from app.worlds.service import execute_command, visible_world
 
 router = APIRouter(prefix='/api/v1/worlds/{world_id}/chat', tags=['chat'])
+admin_router = APIRouter(prefix='/api/v1/admin', tags=['game master'])
 Reader = Annotated[LoginSession, Depends(current_session)]
 Actor = Annotated[LoginSession, Depends(command_session)]
 Key = Annotated[UUID, Header(alias='Idempotency-Key')]
@@ -49,6 +50,13 @@ def filter_sender(world_id: UUID, body: service.Filter, db: DB, actor: Actor, ke
 @router.post('/reports')
 def report(world_id: UUID, body: service.Report, db: DB, actor: Actor, key: Key) -> CommandResult:
     return command(db, world_id, actor.account_id, key, body)
+
+
+@admin_router.get('/chat/worlds')
+def reported_worlds(db: DB, actor: Reader,
+                    offset: Annotated[int, Query(ge=0, le=100000)] = 0) -> list[moderation.ReportWorld]:
+    rate_limit(str(actor.account_id), limit=60, namespace='chat-moderation')
+    return moderation.pending_worlds(db, actor.account_id, offset)
 
 
 @router.get('/moderation')

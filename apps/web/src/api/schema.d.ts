@@ -1648,6 +1648,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/chat/worlds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Reported Worlds */
+        get: operations["reported_worlds_api_v1_admin_chat_worlds_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health/live": {
         parameters: {
             query?: never;
@@ -4977,6 +4994,18 @@ export interface components {
             camp_kind: string | null;
             /** Outpost Name */
             outpost_name: string | null;
+        };
+        /** ReportWorld */
+        ReportWorld: {
+            /**
+             * World Id
+             * Format: uuid
+             */
+            world_id: string;
+            /** Name */
+            name: string;
+            /** Pending */
+            pending: number;
         };
         /** ResearchJob */
         ResearchJob: {
@@ -9780,6 +9809,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CommandResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reported_worlds_api_v1_admin_chat_worlds_get: {
+        parameters: {
+            query?: {
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportWorld"][];
                 };
             };
             /** @description Validation Error */

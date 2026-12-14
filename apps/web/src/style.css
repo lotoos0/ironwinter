@@ -27,6 +27,15 @@
 @media(max-width:760px){.market-grid{grid-template-columns:minmax(0,1fr)}.market-actions>*{width:100%}.market-screen .cost-list>div{gap:12px}.market-screen .cost-list dd{overflow-wrap:anywhere}}
 
 .rail-screen { display: grid; gap: 1.2rem; }
+.chat-screen { min-width: 0; overflow-wrap: anywhere; }
+.chat-screen select, .chat-screen input { width: 100%; min-width: 0; max-width: 100%; }
+.chat-screen form { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin: 16px 0; }
+.chat-screen form label { flex: 1 1 240px; min-width: 0; }
+.chat-entry { border-top: 1px solid #394957; padding: 18px 0; }
+.chat-entry time { color: #b6c6d3; font-size: .85rem; }
+.chat-entry summary { cursor: pointer; color: #b6dce9; }
+.chat-entry blockquote { margin: 12px 0; padding: 12px; border-left: 3px solid #e8ab65; background: #10171e; }
+.chat-entry p, .chat-entry blockquote { white-space: pre-wrap; }
 .rail-screen .panel { min-width: 0; }
 .rail-screen fieldset { display: grid; gap: 1rem; min-width: 0; border: 1px solid var(--border, #3c4651); border-radius: .5rem; padding: 1rem; }
 .rail-screen textarea { width: 100%; max-width: 100%; box-sizing: border-box; resize: vertical; font: inherit; background: #101923; color: #eef0ef; border: 1px solid #536373; border-radius: .3rem; padding: .6rem; }

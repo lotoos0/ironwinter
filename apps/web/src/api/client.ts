@@ -80,6 +80,11 @@ export const api = {
     request<components['schemas']['TreasuryView']>(`/worlds/${world}/alliances/treasury?limit=10${before ? '&before=' + before : ''}`),
   attackWaves: (world: string, target: string) => request<components['schemas']['Coordination']>(
     `/worlds/${world}/alliances/waves?target_city_id=${encodeURIComponent(target)}`),
+  chat: (world: string, channel: components['schemas']['Send']['channel'], before?: string) =>
+    request<components['schemas']['Entry'][]>(`/worlds/${world}/chat?channel=${channel}&limit=25${before ? '&before=' + before : ''}`),
+  chatFilters: (world: string) => request<components['schemas']['FilterView'][]>(`/worlds/${world}/chat/filters`),
+  chatWorlds: (offset: number) => request<components['schemas']['ReportWorld'][]>(`/admin/chat/worlds?offset=${offset}`),
+  chatCases: (world: string) => request<components['schemas']['Case'][]>(`/worlds/${world}/chat/moderation`),
   alliance: (world: string, offset: number) =>
     request<components['schemas']['AllianceView']>(`/worlds/${world}/alliances?offset=${offset}&limit=25`),
   railContacts: (world: string, offset: number) => request<components['schemas']['Contact'][]>(`/worlds/${world}/rail/contacts?offset=${offset}&limit=25`),

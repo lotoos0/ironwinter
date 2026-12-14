@@ -7218,6 +7218,55 @@
         }
       }
     },
+    "/api/v1/admin/chat/worlds": {
+      "get": {
+        "tags": [
+          "game master"
+        ],
+        "summary": "Reported Worlds",
+        "operationId": "reported_worlds_api_v1_admin_chat_worlds_get",
+        "parameters": [
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReportWorld"
+                  },
+                  "title": "Response Reported Worlds Api V1 Admin Chat Worlds Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/health/live": {
       "get": {
         "summary": "Live",
@@ -15366,6 +15415,30 @@
           "outpost_name"
         ],
         "title": "ReportView"
+      },
+      "ReportWorld": {
+        "properties": {
+          "world_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "World Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "pending": {
+            "type": "integer",
+            "title": "Pending"
+          }
+        },
+        "type": "object",
+        "required": [
+          "world_id",
+          "name",
+          "pending"
+        ],
+        "title": "ReportWorld"
       },
       "ResearchJob": {
         "properties": {

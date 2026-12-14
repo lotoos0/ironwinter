@@ -16,7 +16,7 @@ test('stationary patrol and field encounter map outcomes resolve in both languag
   }
 });
 
-for (const component of ['AllianceRail', 'Treasury', 'AllianceIntel', 'Alliances', 'CityAttacks', 'Captivity', 'Interceptions', 'Reinforcements', 'ReinforcementDispatch']) test(`${component} controls resolve every literal translation in both languages`, () => {
+for (const component of ['Chat', 'Moderation', 'AllianceRail', 'Treasury', 'AllianceIntel', 'Alliances', 'CityAttacks', 'Captivity', 'Interceptions', 'Reinforcements', 'ReinforcementDispatch']) test(`${component} controls resolve every literal translation in both languages`, () => {
   const source = readFileSync(new URL(`../apps/web/src/game/${component}.tsx`, import.meta.url), 'utf8');
   const keys = [...source.matchAll(/\bt\(['"]([^'"]+)['"]/g)].map(match => match[1]);
   assert.ok(keys.length > 0);
@@ -25,6 +25,19 @@ for (const component of ['AllianceRail', 'Treasury', 'AllianceIntel', 'Alliances
     for (const key of keys) assert.equal(typeof translated[key], 'string', `${language}: ${key}`);
   }
 });
+test('chat channels, filters, report categories and moderation actions have localized labels', () => {
+  for (const { translation } of Object.values(resources)) {
+    for (const key of ['global', 'regional', 'alliance', 'private', 'mute', 'block', 'spam', 'abuse', 'other'])
+      assert.equal(typeof translation.chat[key], 'string', key);
+    for (const decision of ['hide', 'silence_24h', 'dismiss']) {
+      assert.equal(typeof translation.chat[decision], 'string', decision);
+      assert.equal(typeof translation.auditActions['chat_' + decision], 'string', decision);
+    }
+    for (const error of ['not_active', 'message_unavailable', 'contact_unavailable', 'address_invalid', 'silenced', 'filter_limit'])
+      assert.equal(typeof translation.errors['chat_' + error], 'string', error);
+  }
+});
+
 test('Polish and English have identical nonempty translation keys and placeholders', () => {
   const english = Object.fromEntries(leaves(resources.en.translation));
   const polish = Object.fromEntries(leaves(resources.pl.translation));

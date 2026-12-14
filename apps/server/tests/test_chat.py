@@ -66,6 +66,9 @@ def test_private_inbox_filters_reports_moderation_and_expiry():
         assert command(first, path+'/reports', report).status_code == 200
         assert command(first, path+'/reports', report).status_code == 200
         assert first.get(url+'/moderation').status_code == 403
+        queue = '/api/v1/admin/chat/worlds'
+        assert first.get(queue).status_code == 403
+        assert any(w['world_id'] == str(wid) and w['pending'] == 1 for w in gm.get(queue).json())
         case, = gm.get(url+'/moderation').json()
         assert case['body'] == private['body'] and 'reporter_id' not in case
         for mode in ('mute', 'block', 'clear'):
@@ -83,6 +86,7 @@ def test_private_inbox_filters_reports_moderation_and_expiry():
         assert command(gm, path+'/moderation', decision, key).status_code == 200
         assert command(gm, path+'/moderation', decision, key).status_code == 200
         assert gm.get(url+'/moderation').json() == []
+        assert all(w['world_id'] != str(wid) for w in gm.get(queue).json())
         assert first.get(url+'?channel=private').json() == []
         assert command(peer, path, private).status_code == 403
         with sessions.begin() as db:
