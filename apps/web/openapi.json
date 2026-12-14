@@ -9513,7 +9513,8 @@
               "recruit",
               "research",
               "expedition",
-              "hold_deposit"
+              "hold_deposit",
+              "repel_raid"
             ],
             "title": "Quest"
           },
@@ -14706,7 +14707,8 @@
               "recruit",
               "research",
               "expedition",
-              "hold_deposit"
+              "hold_deposit",
+              "repel_raid"
             ],
             "title": "Quest"
           },
@@ -14736,7 +14738,8 @@
               "recruit",
               "research",
               "expedition",
-              "hold_deposit"
+              "hold_deposit",
+              "repel_raid"
             ],
             "title": "Quest"
           },
@@ -14747,7 +14750,8 @@
               "daily",
               "weekly",
               "seasonal",
-              "resource_wars"
+              "resource_wars",
+              "final_winter"
             ],
             "title": "Cadence"
           },

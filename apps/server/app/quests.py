@@ -12,6 +12,8 @@ from app.cities.models import City
 from app.cities.service import own_city, world_clock
 from app.database import Base
 from app.exploration.missions import Mission
+from app.combat.models import Battle
+from app.npc.raids import Raid
 from app.outposts.models import Outpost
 from app.season_clock import Cadence, DAY_US, SeasonClock, Window
 from app.simulation.clock import game_time
@@ -20,10 +22,11 @@ from app.worlds.models import World, WorldSeason
 from app.worlds.schemas import Command, CommandResult
 from app.worlds.service import clock_view
 
-Quest = Literal['build', 'recruit', 'research', 'expedition', 'hold_deposit']
+Quest = Literal['build', 'recruit', 'research', 'expedition', 'hold_deposit', 'repel_raid']
 QUESTS: dict[Quest, Cadence] = {
     'build': 'tutorial', 'recruit': 'daily', 'research': 'weekly', 'expedition': 'seasonal',
     'hold_deposit': 'resource_wars',
+    'repel_raid': 'final_winter',
 }
 
 
@@ -32,7 +35,7 @@ class QuestClaim(Base):
     __table_args__ = (
         ForeignKeyConstraint(['world_id', 'city_id'], ['cities.world_id', 'cities.id']),
         ForeignKeyConstraint(['world_id'], ['world_seasons.world_id']),
-        CheckConstraint("quest IN ('build','recruit','research','expedition','hold_deposit')", name='quest_type'),
+        CheckConstraint("quest IN ('build','recruit','research','expedition','hold_deposit','repel_raid')", name='quest_type'),
         CheckConstraint('period_start_us >= 0 AND claimed_us >= period_start_us'),
     )
     world_id: Mapped[UUID] = mapped_column(primary_key=True)
@@ -73,6 +76,13 @@ def history(db: Session, world: World, actor: UUID, offset: int) -> list[QuestAc
 
 
 def evidence(db: Session, city: City, quest: Quest, window: Window, at_us: int) -> UUID | None:
+    if quest == 'repel_raid':
+        return db.scalar(select(Raid.id).join(Battle, (Battle.world_id == Raid.world_id)
+            & (Battle.id == Raid.battle_id)).where(
+            Raid.world_id == city.world_id, Raid.city_id == city.id, Raid.outcome.in_(['held', 'raiders_defeated']),
+            Battle.city_id == city.id, Battle.kind == 'raid', Battle.game_us >= window.start_us,
+            Battle.game_us < window.end_us, Battle.game_us <= at_us,
+        ).order_by(Battle.game_us, Raid.id).limit(1))
     if quest == 'hold_deposit':
         if at_us - window.start_us < DAY_US:
             return None

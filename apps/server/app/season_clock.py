@@ -9,7 +9,7 @@ DAY_US = 86400 * MICROSECOND
 DEFAULT_SEASON_DAYS = 120
 
 Phase = Literal['awakening', 'expansion', 'resource_wars', 'final_winter']
-Cadence = Literal['tutorial', 'daily', 'weekly', 'seasonal', 'resource_wars']
+Cadence = Literal['tutorial', 'daily', 'weekly', 'seasonal', 'resource_wars', 'final_winter']
 
 
 @dataclass(frozen=True)
@@ -54,9 +54,10 @@ class SeasonClock:
             return None
         if cadence in ('tutorial', 'seasonal'):
             return self.window
-        if cadence == 'resource_wars':
-            start = self.start_us + (self.days * 45 * DAY_US + 119) // 120
-            end = self.start_us + (self.days * 90 * DAY_US + 119) // 120
+        if cadence in ('resource_wars', 'final_winter'):
+            opening, closing = (45, 90) if cadence == 'resource_wars' else (90, 120)
+            start = self.start_us + (self.days * opening * DAY_US + 119) // 120
+            end = self.start_us + (self.days * closing * DAY_US + 119) // 120
             window = Window(start, end)
             return window if window.contains(at_us) else None
         widths = {'daily': DAY_US, 'weekly': 7 * DAY_US}
