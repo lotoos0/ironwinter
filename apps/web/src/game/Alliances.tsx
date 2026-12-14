@@ -6,6 +6,7 @@ import type { components } from '../api/schema';
 import { ErrorNotice, Pagination } from './common';
 import type { GameCommand } from './useCommand';
 import { AllianceIntel } from './AllianceIntel';
+import { Treasury } from './Treasury';
 
 type Change = components['schemas']['ChangeAlliance'];
 type Offer = components['schemas']['InvitationView'];
@@ -88,6 +89,8 @@ export function Alliances({ city, identity, command, blocked, contact }: {
               onClick={() => act(action, m.city_name, m.city_id)}>{t(`allianceUI.${action}`)}</button>)}
         </div>}
       </article>)}
+      <Treasury key={roster.alliance_id + ':' + roster.revision} roster={roster} city={city}
+        identity={identity} command={command} disabled={disabled}/>
       <AllianceIntel key={roster.alliance_id} roster={roster} city={city} command={command} disabled={disabled}/>
       {role === 'leader' && roster.members.length > 1 ? <p>{t('allianceUI.successor')}</p> :
         <button className="secondary" disabled={disabled || !role}

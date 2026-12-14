@@ -1,4 +1,6 @@
 """Credit conservation across real HTTP commands and transaction failure."""
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
 from unittest.mock import patch
 from uuid import uuid4
 
@@ -92,3 +94,56 @@ def test_treasury_conservation_privacy_and_disband():
                      expected_treasury_revision=page['revision'], amount_milli=25)
         assert command(leader, path, final).status_code == 200
         assert act(leader, 4, 'disband').status_code == 200
+
+
+def test_concurrent_treasury_payouts_and_identical_retries():
+    with player(admin=True) as operator, player() as leader, player() as peer:
+        with alliance_catalog():
+            wid, (a, b) = setup(operator, leader, peer)
+        root = f'/{wid}/alliances'
+        path = root + '/treasury'
+        url = '/api/v1/worlds' + path
+        aid = command(leader, root, {'name': 'Northern Union'}).json()['result']['alliance_id']
+        discover(wid, leader, b)
+        assert command(leader, root + '/actions', dict(alliance_id=aid, action='invite',
+            target_id=str(b), expected_alliance_revision=1)).status_code == 200
+        offer, = peer.get('/api/v1/worlds' + root).json()['incoming']
+        assert command(peer, root + '/actions', dict(alliance_id=aid, action='accept',
+            invitation_id=offer['invitation_id'], expected_alliance_revision=2)).status_code == 200
+
+        def total():
+            with sessions() as db:
+                return sum(db.scalars(select(Balance.amount).where(Balance.world_id == wid,
+                    Balance.resource == 'credits')))
+
+        def race(requests):
+            barrier = Barrier(2)
+
+            def submit(args):
+                client, body, key = args
+                barrier.wait(timeout=10)
+                return command(client, path, body, key)
+
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                return list(pool.map(submit, requests))
+
+        initial = total()
+        deposit = dict(alliance_id=aid, action='deposit', city_id=str(b), amount_milli=100,
+                       expected_alliance_revision=3, expected_treasury_revision=0)
+        first, replay = race([(peer, deposit, uuid4())] * 2)
+        assert first.status_code == replay.status_code == 200 and first.json() == replay.json()
+        assert total() == initial - 100
+        payout = dict(deposit, action='payout', expected_treasury_revision=first.json()['result']['treasury_revision'])
+        results = race([(leader, dict(payout, city_id=str(cid)), uuid4()) for cid in (a, b)])
+        assert sorted(r.status_code for r in results) == [200, 409]
+        assert next(r for r in results if r.status_code == 409).json()['detail'] == 'treasury_conflict'
+        assert total() == initial
+        current = leader.get(url).json()
+        assert current['balance_milli'] == 0 and len(current['history']) == 2
+        # Two different account locks must still serialize through the world lock.
+        pair = [(client, dict(deposit, city_id=str(cid), expected_treasury_revision=current['revision']), uuid4())
+                for client, cid in ((leader, a), (peer, b))]
+        assert sorted(r.status_code for r in race(pair)) == [200, 409]
+        final = peer.get(url).json()
+        assert final['balance_milli'] == 100 and len(final['history']) == 3
+        assert total() + final['balance_milli'] == initial
