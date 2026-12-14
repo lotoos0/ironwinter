@@ -5,6 +5,75 @@
     "version": "0.1.0"
   },
   "paths": {
+    "/api/v1/worlds/{world_id}/season/standings": {
+      "get": {
+        "tags": [
+          "worlds and cities"
+        ],
+        "summary": "Read Standings",
+        "operationId": "read_standings_api_v1_worlds__world_id__season_standings_get",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "alliance",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Alliance"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 10000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Standing"
+                  },
+                  "title": "Response Read Standings Api V1 Worlds  World Id  Season Standings Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/worlds/{world_id}/quests": {
       "get": {
         "tags": [
@@ -10944,6 +11013,37 @@
         ],
         "title": "DispatchTrade"
       },
+      "Dominion": {
+        "properties": {
+          "territory": {
+            "type": "integer",
+            "title": "Territory",
+            "default": 0
+          },
+          "holdings": {
+            "type": "integer",
+            "title": "Holdings",
+            "default": 0
+          },
+          "military": {
+            "type": "integer",
+            "title": "Military",
+            "default": 0
+          },
+          "economy": {
+            "type": "integer",
+            "title": "Economy",
+            "default": 0
+          },
+          "research": {
+            "type": "integer",
+            "title": "Research",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "title": "Dominion"
+      },
       "EnemyUnit": {
         "properties": {
           "unit": {
@@ -16937,6 +17037,39 @@
           "wound_milli"
         ],
         "title": "StackView"
+      },
+      "Standing": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "rank": {
+            "type": "integer",
+            "title": "Rank"
+          },
+          "score": {
+            "type": "integer",
+            "title": "Score"
+          },
+          "breakdown": {
+            "$ref": "#/components/schemas/Dominion"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "rank",
+          "score",
+          "breakdown"
+        ],
+        "title": "Standing"
       },
       "StartResearch": {
         "properties": {

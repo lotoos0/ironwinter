@@ -101,6 +101,13 @@ def run_expedition(speed, *, faction='foundry', ruleset='frontier-1', with_quest
         assert replay.status_code == 200 and replay.json()['matches']
         if with_quests:
             claim('expedition')
+            ranking_url = f'/api/v1/worlds/{wid}/season/standings'
+            assert observer.get(ranking_url).status_code == 404
+            standing, = operator.get(ranking_url).json()
+            assert standing['rank'] == 1 and standing['id'] == str(cid)
+            assert standing['score'] == 12
+            assert standing['breakdown'] == dict(territory=0, holdings=0, military=10, economy=2, research=0)
+            assert operator.get(ranking_url + '?offset=25').json() == []
             advance(86400)
             assert command(operator, quest_path, dict(quest='recruit', period_start_us=0)).json()['detail'] == 'quest_period_ended'
             daily = next(row for row in operator.get(quest_url).json() if row['quest'] == 'recruit')

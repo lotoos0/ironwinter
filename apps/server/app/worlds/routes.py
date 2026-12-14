@@ -8,6 +8,7 @@ from sqlalchemy import and_, select
 from app.cities.models import Ledger
 from app.season_clock import SeasonClock
 from app import quests
+from app import standings
 from app.simulation.clock import game_time
 from app.cities.service import world_clock
 from app.cities.service import (
@@ -15,7 +16,7 @@ from app.cities.service import (
 )
 from app.models import Account, LoginSession
 from app.economy.commands import RepairCommand, SurvivalCommand, configure_survival, start_repair
-from app.security import DB, command_session, current_session
+from app.security import DB, command_session, current_session, rate_limit
 from app.worlds.models import Membership, World, WorldClock, WorldSeason
 from app.worlds.schemas import (
     CityView, Command, CommandResult, ConstructionCommand, JoinWorld,
@@ -28,6 +29,14 @@ router = APIRouter(prefix="/api/v1/worlds", tags=["worlds and cities"])
 Reader = Annotated[LoginSession, Depends(current_session)]
 Commander = Annotated[LoginSession, Depends(command_session)]
 Key = Annotated[UUID, Header(alias="Idempotency-Key")]
+
+
+@router.get("/{world_id}/season/standings")
+def read_standings(world_id: UUID, db: DB, actor: Reader, alliance: bool = False,
+                   offset: Annotated[int, Query(ge=0, le=10000)] = 0) -> list[standings.Standing]:
+    rate_limit(str(actor.account_id), namespace="season-standings", limit=30)
+    return standings.standings(db, visible_world(db, world_id, actor.account_id, lock=True),
+                               actor.account_id, alliance, offset)
 
 
 @router.get("/{world_id}/quests")

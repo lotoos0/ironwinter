@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/api/v1/worlds/{world_id}/season/standings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Standings */
+        get: operations["read_standings_api_v1_worlds__world_id__season_standings_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/worlds/{world_id}/quests": {
         parameters: {
             query?: never;
@@ -3130,6 +3147,34 @@ export interface components {
              */
             army_id: string;
         };
+        /** Dominion */
+        Dominion: {
+            /**
+             * Territory
+             * @default 0
+             */
+            territory: number;
+            /**
+             * Holdings
+             * @default 0
+             */
+            holdings: number;
+            /**
+             * Military
+             * @default 0
+             */
+            military: number;
+            /**
+             * Economy
+             * @default 0
+             */
+            economy: number;
+            /**
+             * Research
+             * @default 0
+             */
+            research: number;
+        };
         /** EnemyUnit */
         EnemyUnit: {
             /** Unit */
@@ -5564,6 +5609,21 @@ export interface components {
             /** Wound Milli */
             wound_milli: number;
         };
+        /** Standing */
+        Standing: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Rank */
+            rank: number;
+            /** Score */
+            score: number;
+            breakdown: components["schemas"]["Dominion"];
+        };
         /** StartResearch */
         StartResearch: {
             /** Expected Revision */
@@ -6117,6 +6177,40 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    read_standings_api_v1_worlds__world_id__season_standings_get: {
+        parameters: {
+            query?: {
+                alliance?: boolean;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Standing"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     read_quests_api_v1_worlds__world_id__quests_get: {
         parameters: {
             query?: never;

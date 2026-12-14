@@ -53,3 +53,6 @@ def test_paid_research_grants_one_achievement_and_expires_at_week_boundary():
         assert command(operator, path + '/claim', dict(body, period_start_us=7 * DAY_US)).json()['detail'] == 'quest_incomplete'
         history = operator.get('/api/v1/worlds' + path + '/history').json()
         assert len(history) == 1 and history[0]['quest'] == 'research'
+        standing, = operator.get(f'/api/v1/worlds/{wid}/season/standings').json()
+        assert standing['score'] == 9
+        assert standing['breakdown']['research'] == 5 and standing['breakdown']['economy'] == 4
