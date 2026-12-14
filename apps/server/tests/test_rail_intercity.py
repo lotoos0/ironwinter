@@ -64,7 +64,7 @@ def fund(client, wid, cost):
     raise AssertionError(('Normal production did not fund cost', cost, balances))
 
 
-def recruit_army(client, wid, cid, plot, unit):
+def recruit_army(client, wid, cid, plot, unit, *, name=None):
     # Reserve actual training crews through the normal player priority control;
     # a developed city has bounded workforce and actual facility efficiency.
     military = client.get(f'/api/v1/worlds/{wid}/military').json()
@@ -76,7 +76,7 @@ def recruit_army(client, wid, cid, plot, unit):
     tick(wid, load_catalog('rail-1').military.units[unit].seconds + 600)
     finish_job(wid, UUID(result.json()['result']['job_id']))
     priorities(client, wid)
-    formed = command(client, f'/{wid}/armies', {'name': 'Paid ' + unit})
+    formed = command(client, f'/{wid}/armies', {'name': name or 'Paid ' + unit})
     assert formed.status_code == 200, formed.text
     aid = formed.json()['result']['army_id']
     with sessions() as db:
