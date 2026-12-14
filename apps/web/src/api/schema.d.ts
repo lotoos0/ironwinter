@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/api/v1/worlds/season/medals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Medals */
+        get: operations["read_medals_api_v1_worlds_season_medals_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/worlds/{world_id}/season/standings": {
         parameters: {
             query?: never;
@@ -4052,6 +4069,20 @@ export interface components {
             /** Orders */
             orders: components["schemas"]["OrderView"][];
         };
+        /** MedalView */
+        MedalView: {
+            /**
+             * World Id
+             * Format: uuid
+             */
+            world_id: string;
+            /** World Name */
+            world_name: string;
+            /** Ended Us */
+            ended_us: number;
+            /** Place */
+            place: number;
+        };
         /** MemberView */
         MemberView: {
             /**
@@ -6207,6 +6238,37 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    read_medals_api_v1_worlds_season_medals_get: {
+        parameters: {
+            query?: {
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MedalView"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     read_standings_api_v1_worlds__world_id__season_standings_get: {
         parameters: {
             query?: {

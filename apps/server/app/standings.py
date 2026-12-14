@@ -3,7 +3,8 @@ from datetime import UTC, datetime
 from uuid import UUID
 
 from pydantic import BaseModel
-from sqlalchemy import BigInteger, CheckConstraint, ForeignKey, distinct, exists, func, select
+from sqlalchemy import BigInteger, CheckConstraint, ForeignKey, ForeignKeyConstraint, UniqueConstraint
+from sqlalchemy import distinct, exists, func, select
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
@@ -47,6 +48,40 @@ class FinalStandings(Base):
     ended_us: Mapped[int] = mapped_column(BigInteger)
     cities: Mapped[list[dict[str, object]]] = mapped_column(JSONB)
     alliances: Mapped[list[dict[str, object]]] = mapped_column(JSONB)
+
+
+class SeasonMedal(Base):
+    __tablename__ = 'season_medals'
+    __table_args__ = (
+        ForeignKeyConstraint(['world_id', 'city_id', 'account_id'], ['cities.world_id', 'cities.id', 'cities.account_id']),
+        UniqueConstraint('world_id', 'place', name='uq_season_medal_place'),
+        CheckConstraint('place BETWEEN 1 AND 3'),
+    )
+    world_id: Mapped[UUID] = mapped_column(ForeignKey('final_standings.world_id'), primary_key=True)
+    city_id: Mapped[UUID]
+    account_id: Mapped[UUID] = mapped_column(primary_key=True, index=True)
+    place: Mapped[int]
+
+
+class MedalView(BaseModel):
+    world_id: UUID
+    world_name: str
+    ended_us: int
+    place: int
+
+
+def medals(db: Session, actor: UUID, offset: int) -> list[MedalView]:
+    # Development awards stay in the operator's test collection.
+    from app.models import Account
+    account = db.get(Account, actor)
+    allowed_modes = ('public', 'development') if account and account.is_admin else ('public',)
+    rows = db.execute(select(SeasonMedal, World.name, FinalStandings.ended_us)
+        .join(World, World.id == SeasonMedal.world_id)
+        .join(FinalStandings, FinalStandings.world_id == SeasonMedal.world_id)
+        .where(SeasonMedal.account_id == actor, World.mode.in_(allowed_modes))
+        .order_by(World.created_at.desc(), World.id).offset(offset).limit(25))
+    return [MedalView(world_id=medal.world_id, world_name=name, ended_us=ended, place=medal.place)
+            for medal, name, ended in rows]
 
 
 def points(db: Session, wid: UUID, window: Window, at_us: int) -> dict[UUID, Dominion]:
@@ -143,6 +178,11 @@ def archive(db: Session, world: World, window: Window) -> None:
     db.add(FinalStandings(world_id=world.id, ended_us=window.end_us,
                          cities=[row.model_dump(mode='json') for row in cities],
                          alliances=[row.model_dump(mode='json') for row in alliances]))
+    db.flush()
+    for row in cities[:3]:
+        if row.score > 0:
+            city = db.get_one(City, row.id)
+            db.add(SeasonMedal(world_id=world.id, city_id=city.id, account_id=city.account_id, place=row.rank))
 
 
 def standings(db: Session, world: World, actor: UUID, alliance: bool, offset: int) -> list[Standing]:

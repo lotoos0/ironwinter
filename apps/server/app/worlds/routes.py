@@ -31,6 +31,12 @@ Commander = Annotated[LoginSession, Depends(command_session)]
 Key = Annotated[UUID, Header(alias="Idempotency-Key")]
 
 
+@router.get("/season/medals")
+def read_medals(db: DB, actor: Reader,
+                offset: Annotated[int, Query(ge=0, le=10000)] = 0) -> list[standings.MedalView]:
+    return standings.medals(db, actor.account_id, offset)
+
+
 @router.get("/{world_id}/season/standings")
 def read_standings(world_id: UUID, db: DB, actor: Reader, alliance: bool = False,
                    offset: Annotated[int, Query(ge=0, le=10000)] = 0) -> list[standings.Standing]:

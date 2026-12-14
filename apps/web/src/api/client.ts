@@ -67,6 +67,7 @@ export const api = {
   factions: (world: string) => request<Record<string, components['schemas']['FactionRules']>>(`/worlds/${world}/factions`),
   city: (world: string) => request<City>(`/worlds/${world}/city`),
   season: (world: string) => request<components['schemas']['SeasonView'] | null>(`/worlds/${world}/season`),
+  medals: (offset: number) => request<components['schemas']['MedalView'][]>(`/worlds/season/medals?offset=${offset}`),
   standings: (world: string, alliance: boolean, offset: number) =>
     request<components['schemas']['Standing'][]>(
       `/worlds/${world}/season/standings?alliance=${alliance}&offset=${offset}`),

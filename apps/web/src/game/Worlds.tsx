@@ -4,15 +4,19 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { api, type Identity, type World } from '../api/client';
 import type { components } from '../api/schema';
-import { ErrorNotice, Pagination } from './common';
+import { ErrorNotice, gameDate, Pagination } from './common';
 import type { GameCommand } from './useCommand';
 
 const factions = ['black_oil', 'iron_rail', 'eternal_flame', 'foundry'] as const;
 export function Worlds({ identity, command, enter }: {
   identity: Identity; command: GameCommand; enter: (id: string) => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [offset, setOffset] = useState(0);
+  const [showMedals, setShowMedals] = useState(false);
+  const [medalOffset, setMedalOffset] = useState(0);
+  const medals = useQuery({ queryKey: ['game', identity.email, 'season-medals', medalOffset],
+    queryFn: () => api.medals(medalOffset), enabled: showMedals });
   const [joining, setJoining] = useState<World | null>(null);
   const [chosenFaction, setChosenFaction] = useState<typeof factions[number]>('black_oil');
   const profiles = useQuery({ queryKey: ['game', identity.email, 'faction-rules', joining?.id],
@@ -22,6 +26,21 @@ export function Worlds({ identity, command, enter }: {
   return <section className="server-lobby">
     <div className="section-heading"><div><p className="eyebrow">{t('worldsEyebrow')}</p><h1>{t('worlds')}</h1></div></div>
     <p>{t('worldsIntro')}</p>
+    <button className="secondary" aria-expanded={showMedals} onClick={() => setShowMedals(!showMedals)}>
+      {t('season.medals')}
+    </button>
+    {showMedals && <section className="panel" aria-label={t('season.medals')}>
+      <ErrorNotice error={medals.error} retry={() => void medals.refetch()}/>
+      {medals.isPending && <p role="status">{t('waiting')}</p>}
+      {!medals.isError && medals.data && <>
+        {medals.data.length === 0 && <p>{t('season.noMedals')}</p>}
+        <ul>{medals.data.map(medal => <li key={medal.world_id}>{t('season.medal', {
+          place: medal.place, world: medal.world_name, end: gameDate(medal.ended_us, i18n.language),
+        })}</li>)}</ul>
+        {(medalOffset > 0 || medals.data.length === 25) && <Pagination offset={medalOffset}
+          count={medals.data.length} size={25} onChange={setMedalOffset}/>}
+      </>}
+    </section>}
     <ErrorNotice error={worlds.error} retry={() => void worlds.refetch()}/>
     {worlds.isPending && <p role="status">{t('waiting')}</p>}
     {worlds.data?.length === 0 && <p className="notice">{t('noWorlds')}</p>}

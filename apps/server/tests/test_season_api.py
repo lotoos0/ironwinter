@@ -52,8 +52,13 @@ def test_season_configuration_is_audited_isolated_and_follows_world_time():
             assert operator.get(url).json()['phase'] == phase
         with player(admin=True) as late:
             assert command(late, f'/{wid}/join', dict(city_name='Late arrival', faction='foundry')).status_code == 200
-        process_world(UUID(wid))
+            process_world(UUID(wid))
+            assert late.get('/api/v1/worlds/season/medals').json() == []
         assert operator.get(url).json()['archived']
+        medals_url = '/api/v1/worlds/season/medals'
+        medal, = operator.get(medals_url).json()
+        assert medal == dict(world_id=wid, world_name=body['name'], ended_us=120 * DAY_US, place=1)
+        assert citizen.get(medals_url).json() == []
         standings_url = url + '/standings'
         archived = operator.get(standings_url).json()
         row, = archived
@@ -63,6 +68,7 @@ def test_season_configuration_is_audited_isolated_and_follows_world_time():
                              dict(seconds=600, reason='Verify archive after later construction')).status_code == 200
         process_world(UUID(wid))
         assert operator.get(standings_url).json() == archived
+        assert operator.get(medals_url).json() == [medal]
         rollover_key = uuid4()
         successor = admin_command(operator, rollover_path, rollover_body, rollover_key)
         assert successor.status_code == 201, successor.text
