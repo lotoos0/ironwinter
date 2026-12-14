@@ -1,13 +1,18 @@
+from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
 from sqlalchemy import select
 
 from app.admin.models import AdminAudit
+from app.cities.service import settle_jobs
 from app.database import sessions
 from app.season_clock import DAY_US
 from app.standings import FinalStandings
 from app.worker import process_world
+from app.worlds.models import World
+from tests.test_alliance_service import alliance_catalog
 from tests.test_city import admin_command, command, player
+from tests.test_relations_api import discover
 
 
 def test_season_configuration_is_audited_isolated_and_follows_world_time():
@@ -59,3 +64,61 @@ def test_season_configuration_is_audited_isolated_and_follows_world_time():
             assert audit.details['season_days'] == 120
             assert db.get_one(FinalStandings, UUID(wid)).ended_us == 120 * DAY_US
             assert db.get(FinalStandings, UUID(other)) is None
+
+
+def test_archive_reconstructs_alliance_membership_before_the_exclusive_cutoff():
+    with player(admin=True) as leader, player(admin=True) as peer:
+        with alliance_catalog():
+            created = admin_command(leader, '/worlds', dict(name='Alliance winter', mode='development',
+                                    ruleset='support-1', manual_clock=True, season_days=90,
+                                    reason='Verify closing alliance membership'))
+        assert created.status_code == 201, created.text
+        wid = UUID(created.json()['world_id'])
+        for client, name in [(leader, 'Furnace'), (peer, 'Railyard')]:
+            joined = command(client, f'/{wid}/join', dict(city_name=name, faction='foundry'))
+            assert joined.status_code == 200, joined.text
+        peer_city = UUID(joined.json()['result']['city_id'])
+        discover(wid, leader, peer_city)
+        path = f'/{wid}/alliances'
+        created_alliance = command(leader, path, dict(name='Winter League'))
+        assert created_alliance.status_code == 200, created_alliance.text
+        aid = created_alliance.json()['result']['alliance_id']
+
+        def action(client, name, revision, **fields):
+            return command(client, path + '/actions', dict(alliance_id=aid, action=name,
+                           expected_alliance_revision=revision, **fields))
+
+        assert action(leader, 'invite', 1, target_id=str(peer_city)).status_code == 200
+        offer, = peer.get('/api/v1/worlds' + path).json()['incoming']
+        assert action(peer, 'accept', 2, invitation_id=offer['invitation_id']).status_code == 200
+        for client in (leader, peer):
+            built = command(client, f'/{wid}/city/construction', dict(plot=2, building='coal_mine'))
+            assert built.status_code == 200, built.text
+        progressed = admin_command(leader, f'/worlds/{wid}/advance',
+                                   dict(seconds=21600, reason='Settle both paid mine orders'))
+        assert progressed.status_code == 200, progressed.text
+        for _ in range(12):
+            process_world(wid)
+        url = f'/api/v1/worlds/{wid}/season/standings?alliance=true'
+        live, = leader.get(url).json()
+        assert live['score'] == 4
+        ended = admin_command(leader, f'/worlds/{wid}/advance',
+                              dict(seconds=90 * 86400 - 21600, reason='Advance to the exclusive season cutoff'))
+        assert ended.status_code == 200, ended.text
+        # Settle the simulation backlog without running the archival step,
+        # so the first worker pass still sees a post-cutoff roster change.
+        for _ in range(64):
+            with sessions.begin() as db:
+                world = db.scalars(select(World).where(World.id == wid).with_for_update()).one()
+                pending = settle_jobs(db, world, datetime.now(UTC))
+            if not pending:
+                break
+        left = action(peer, 'leave', 3)
+        assert left.status_code == 200, left.text
+        for _ in range(64):
+            process_world(wid)
+            with sessions() as db:
+                if db.get(FinalStandings, wid):
+                    break
+        assert leader.get(url).json() == [live]
+        assert peer.get(url).json() == [live]
