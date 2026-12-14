@@ -4,6 +4,7 @@ import i18n from 'i18next';
 import { initReactI18next, useTranslation } from 'react-i18next';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Game } from './game/Game';
+import { forgetPendingChat } from './game/chatPrivacy';
 import { identityFrom, type Identity } from './api/client';
 import resources from './locales.json';
 import './style.css';
@@ -11,6 +12,10 @@ import './style.css';
 const language = localStorage.getItem('language');
 void i18n.use(initReactI18next).init({ resources, lng: language === 'en' ? 'en' : 'pl', fallbackLng: 'en', interpolation: { escapeValue: false } });
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: 1000 } } });
+function endSession() {
+  queryClient.clear();
+  try { forgetPendingChat(sessionStorage); } catch { /* Browser storage is disabled. */ }
+}
 function App() {
   const { t } = useTranslation();
   const [identity, setIdentity] = useState<Identity | null>(null);
@@ -21,8 +26,10 @@ function App() {
     let active = true;
     document.documentElement.lang = i18n.language;
     void fetch('/api/v1/health/ready').then(r => { if (active) setStatus(r.ok ? 'ready' : 'offline'); }).catch(() => { if (active) setStatus('offline'); });
-    void fetch('/api/v1/auth/session').then(async r => { if (r.ok) { const session = identityFrom(await r.json()); if (active) setIdentity(session); } }).catch(() => { if (active) setMessage('unavailable'); }).finally(() => { if (active) setPending(false); });
-    function expired() { queryClient.clear(); setIdentity(null); setMessage('sessionExpired'); }
+    void fetch('/api/v1/auth/session').then(async r => { if (r.ok) { const session = identityFrom(await r.json()); if (active) setIdentity(session); }
+      else if (active && r.status === 401) endSession();
+    }).catch(() => { if (active) setMessage('unavailable'); }).finally(() => { if (active) setPending(false); });
+    function expired() { endSession(); setIdentity(null); setMessage('sessionExpired'); }
     window.addEventListener('ironwinter-session-expired', expired);
     return () => { active = false; window.removeEventListener('ironwinter-session-expired', expired); };
   }, []);
@@ -40,7 +47,7 @@ function App() {
     setPending(true);
     try {
       const response = await fetch('/api/v1/auth/logout', { method: 'POST', headers: { 'X-CSRF-Token': identity?.csrf || '' } });
-      if (response.ok || response.status === 401) { queryClient.clear(); setIdentity(null); setMessage(''); } else setMessage('failed');
+      if (response.ok || response.status === 401) { endSession(); setIdentity(null); setMessage(''); } else setMessage('failed');
     } catch { setMessage('unavailable'); } finally { setPending(false); }
   }
   return <main>

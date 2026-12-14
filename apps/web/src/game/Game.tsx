@@ -55,7 +55,9 @@ export function Game({ identity, logout, loggingOut }: { identity: Identity; log
       <div className="identity"><span>{identity.email}</span><button className="secondary" disabled={loggingOut || command.pending} onClick={logout}>{t('logout')}</button></div>
     </nav>
     <div className="command-feedback" role="status" aria-live="polite">
-      {command.pending ? t('commandPending') : command.uncertain ? <div className="notice"><p>{t('commandUncertain')}</p><button onClick={command.retry}>{t('retryCommand')}</button></div>
+      {command.pending ? t('commandPending') : command.uncertain ? <div className="notice"><p>{t('commandUncertain')}</p>
+        {command.error === 'rate_limited' && <p>{t('errors.rate_limited')}</p>}
+        <button onClick={command.retry}>{t('retryCommand')}</button></div>
         : command.error ? <p className="shortage">{t(`errors.${command.error}`, { defaultValue: t('failed') })}</p>
           : command.succeeded ? <span>{t('commandConfirmed')}</span> : null}
     </div>

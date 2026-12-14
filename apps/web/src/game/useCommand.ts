@@ -16,34 +16,46 @@ export function useCommand(identity: Identity) {
     return null;
   });
   const inFlight = useRef<Envelope | null>(saved);
+  const completion = useRef<((result: CommandResult) => void) | undefined>(undefined);
   function clear() {
     inFlight.current = null;
     setSaved(null);
-    sessionStorage.removeItem(storageKey);
+    try { sessionStorage.removeItem(storageKey); } catch { /* Storage may be disabled. */ }
   }
   const mutation = useMutation({
     mutationFn: (envelope: Envelope) => api.command(envelope, identity.csrf),
     onSuccess: async () => {
+      completion.current = undefined;
       clear();
       await client.invalidateQueries({ queryKey: ['game', identity.email] });
     },
     onError: async error => {
-      if (!(error instanceof ApiError && error.uncertain)) clear();
+      if (!(error instanceof ApiError && (error.uncertain || (recovering.current && error.code === 'rate_limited')))) {
+        completion.current = undefined;
+        clear();
+      }
       await client.invalidateQueries({ queryKey: ['game', identity.email] });
     },
     retry: false,
   });
+  const recovering = useRef(saved !== null);
   function run(path: string, body: object, onSuccess?: (result: CommandResult) => void) {
     if (inFlight.current || mutation.isPending) return;
     const envelope = { path, body, key: crypto.randomUUID() };
+    completion.current = onSuccess;
+    recovering.current = false;
     inFlight.current = envelope;
     setSaved(envelope);
-    sessionStorage.setItem(storageKey, JSON.stringify(envelope));
+    try { sessionStorage.setItem(storageKey, JSON.stringify(envelope)); } catch { /* Retain the in-memory retry. */ }
     mutation.mutate(envelope, { onSuccess });
   }
   return { run, busy: mutation.isPending || saved !== null, pending: mutation.isPending,
     uncertain: saved !== null && !mutation.isPending,
-    retry: () => { if (inFlight.current && !mutation.isPending) mutation.mutate(inFlight.current); },
+    retry: () => {
+      if (!inFlight.current || mutation.isPending) return;
+      recovering.current = true;
+      mutation.mutate(inFlight.current, { onSuccess: completion.current });
+    },
     error: mutation.error instanceof ApiError ? mutation.error.code : mutation.error ? 'failed' : '',
     succeeded: mutation.isSuccess,
   };

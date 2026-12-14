@@ -32,9 +32,14 @@ def filters(world_id: UUID, db: DB, actor: Reader) -> list[service.FilterView]:
 
 
 def command(db: DB, wid: UUID, actor: UUID, key: UUID, body: service.Send | service.Report | service.Filter) -> CommandResult:
-    rate_limit(str(actor), limit=20, namespace='chat-' + type(body).__name__)
+    def submit() -> CommandResult:
+        # A committed receipt may be recovered even when the new-send quota is
+        # exhausted. The authenticated request limit still covers every retry.
+        rate_limit(str(actor), limit=20, namespace='chat-' + type(body).__name__)
+        return service.apply(db, visible_world(db, wid, actor, lock=True), actor, body)
+
     return execute_command(db, actor, key, ['chat', type(body).__name__, str(wid), body.model_dump(mode='json')],
-        lambda: service.apply(db, visible_world(db, wid, actor, lock=True), actor, body))
+                           submit)
 
 
 @router.post('')

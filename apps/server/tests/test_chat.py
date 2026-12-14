@@ -17,6 +17,29 @@ from tests.test_city import command, player
 from tests.test_relations_api import discover, setup
 
 
+def test_chat_quota_counts_new_sends_across_worlds_but_preserves_receipt_recovery():
+    with player(admin=True) as gm, player() as first, player() as second:
+        with alliance_catalog():
+            wid, _ = setup(gm, first, second)
+            other, _ = setup(gm, first, second)
+        path = f'/{wid}/chat'
+        body = dict(channel='global', body='Final delivery')
+        for i in range(19):
+            assert command(first, path, dict(body, body=str(i))).status_code == 200
+        key = uuid4()
+        final = command(first, path, body, key)
+        assert final.status_code == 200
+        assert command(first, f'/{other}/chat', body).status_code == 429
+        assert command(first, path, body).status_code == 429
+        assert command(first, path, body, key).json() == final.json()
+        assert command(first, path, dict(body, body='different'), key).status_code == 409
+        assert command(second, path, body).status_code == 200
+        rows = second.get('/api/v1/worlds' + path + '?channel=global').json()
+        assert len(rows) == 21 and len({m['id'] for m in rows}) == 21
+        assert second.get(f'/api/v1/worlds/{other}/chat?channel=global').json() == []
+        assert command(first, path + '/reports', dict(message_id=rows[0]['id'], category='spam')).status_code == 200
+
+
 def test_private_inbox_filters_reports_moderation_and_expiry():
     with player(admin=True) as gm, player() as first, player() as peer, player() as third:
         with alliance_catalog():
