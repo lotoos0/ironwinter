@@ -25,6 +25,31 @@ class Alliance(Base):
     disbanded: Mapped[bool]
 
 
+class TreasuryEntry(Base):
+    __tablename__ = 'treasury_ledger'
+    __table_args__ = (
+        ForeignKeyConstraint(['world_id', 'alliance_id'], ['alliances.world_id', 'alliances.id']),
+        ForeignKeyConstraint(['world_id', 'actor_id', 'account_id'],
+            ['cities.world_id', 'cities.id', 'cities.account_id']),
+        ForeignKeyConstraint(['world_id', 'city_id'], ['cities.world_id', 'cities.id']),
+        ForeignKeyConstraint(['ledger_id'], ['resource_ledger.id']),
+        UniqueConstraint('ledger_id', name='uq_treasury_city_entry'),
+        CheckConstraint('revision > 0 AND roster_revision > 0 AND game_us >= 0 AND delta <> 0 '
+                        'AND balance BETWEEN 0 AND 9007199254740991 AND (delta < 0 OR city_id = actor_id)'),
+    )
+    world_id: Mapped[UUID] = mapped_column(primary_key=True)
+    alliance_id: Mapped[UUID] = mapped_column(primary_key=True)
+    revision: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    roster_revision: Mapped[int] = mapped_column(BigInteger)
+    account_id: Mapped[UUID]
+    actor_id: Mapped[UUID]
+    city_id: Mapped[UUID]
+    ledger_id: Mapped[UUID]
+    game_us: Mapped[int] = mapped_column(BigInteger)
+    delta: Mapped[int] = mapped_column(BigInteger)
+    balance: Mapped[int] = mapped_column(BigInteger)
+
+
 class AllianceMember(Base):
     __tablename__ = 'alliance_members'
     __table_args__ = (

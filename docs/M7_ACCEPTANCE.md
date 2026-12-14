@@ -522,3 +522,4 @@ microsecond before contact, the shared report disappears. A fresh worker
 resolves the encounter against the carrier while the protected buyer's
 escort stands down. Both scenarios retain neutral bilateral relations at
 the pre-contact check. No movement, troops, sight or battle result is granted.
+2026-12-14. Internal treasury API at GET and POST /api/v1/worlds/{world_id}/alliances/treasury. Provisional policy allows voluntary deposits of own credits and current leader payouts to a current member including self. Transfers require both roster and last treasury revisions. Amounts in milli credits must fit in full. Departures confer no refund. Disband requires zero balance and may require freeing storage first. Current members see bounded history with city names, signed amounts and resulting balances. No public activation. Pending client, browser, concurrent spending, infrastructure and coordinated operations.

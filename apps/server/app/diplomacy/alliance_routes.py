@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, Header, Query
 from app.diplomacy.alliance_intel import ObservationAddress, ShareObservation, update
 from app.diplomacy.alliance_service import ChangeAlliance, FoundAlliance, command
 from app.diplomacy.alliance_views import AllianceView, overview
+from app.diplomacy.treasury import Transfer, TreasuryView, history, transfer
 from app.models import LoginSession
 from app.security import DB, command_session, current_session, rate_limit
 from app.worlds.schemas import CommandResult
@@ -15,6 +16,22 @@ router = APIRouter(prefix='/api/v1/worlds/{world_id}/alliances', tags=['alliance
 Reader = Annotated[LoginSession, Depends(current_session)]
 Actor = Annotated[LoginSession, Depends(command_session)]
 Key = Annotated[UUID, Header(alias='Idempotency-Key')]
+
+
+@router.get('/treasury')
+def read_treasury(world_id: UUID, db: DB, actor: Reader,
+                  before: Annotated[int | None, Query(ge=1, le=9223372036854775807)] = None,
+                  limit: Annotated[int, Query(ge=1, le=50)] = 25) -> TreasuryView:
+    rate_limit(str(actor.account_id), limit=60, namespace='alliance-reads')
+    return history(db, visible_world(db, world_id, actor.account_id, lock=False), actor.account_id, before, limit)
+
+
+@router.post('/treasury')
+def move_credits(world_id: UUID, body: Transfer, db: DB, actor: Actor, key: Key) -> CommandResult:
+    rate_limit(str(actor.account_id), limit=60, namespace='alliance-commands')
+    return execute_command(db, actor.account_id, key,
+        ['alliance-treasury', str(world_id), body.model_dump(mode='json')],
+        lambda: transfer(db, visible_world(db, world_id, actor.account_id, lock=True), actor.account_id, key, body))
 
 
 @router.get('', response_model=AllianceView)

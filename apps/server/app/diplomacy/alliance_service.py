@@ -12,6 +12,7 @@ from app.cities.service import notify, world_clock
 from app.diplomacy.alliance_models import Alliance, AllianceEvent, AllianceInvite, AllianceMember
 from app.diplomacy.alliances import Action, Invitation, Roster, transition
 from app.diplomacy.relations import known, latest
+from app.diplomacy.treasury import latest_entry
 from app.military.service import prepare
 from app.simulation.clock import game_time
 from app.worlds.models import World
@@ -110,6 +111,10 @@ def apply(db: Session, world: World, actor: UUID, key: UUID, body: FoundAlliance
                 target=body.target_id, invitation_id=body.invitation_id)
         except ValueError as error:
             raise HTTPException(409, 'alliance_conflict') from error
+        if body.action == 'disband':
+            head = latest_entry(db, world.id, row.id)
+            if head and head.balance:
+                raise HTTPException(409, 'treasury_not_empty')
         if body.action in ('invite', 'accept'):
             candidate = city
             if body.action == 'invite':

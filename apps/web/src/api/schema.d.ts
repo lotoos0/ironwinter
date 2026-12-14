@@ -1455,6 +1455,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/worlds/{world_id}/alliances/treasury": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Treasury */
+        get: operations["read_treasury_api_v1_worlds__world_id__alliances_treasury_get"];
+        put?: never;
+        /** Move Credits */
+        post: operations["move_credits_api_v1_worlds__world_id__alliances_treasury_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/worlds/{world_id}/alliances": {
         parameters: {
             query?: never;
@@ -4475,6 +4493,21 @@ export interface components {
              */
             blocked_retry_seconds: number;
         };
+        /** Receipt */
+        Receipt: {
+            /** Revision */
+            revision: number;
+            /** Game Us */
+            game_us: number;
+            /** Actor Name */
+            actor_name: string;
+            /** City Name */
+            city_name: string;
+            /** Delta Milli */
+            delta_milli: number;
+            /** Balance Milli */
+            balance_milli: number;
+        };
         /** RecruitCommand */
         RecruitCommand: {
             /** Expected Revision */
@@ -5375,6 +5408,32 @@ export interface components {
                 [key: string]: number;
             };
         };
+        /** Transfer */
+        Transfer: {
+            /** Expected Revision */
+            expected_revision?: number | null;
+            /**
+             * Alliance Id
+             * Format: uuid
+             */
+            alliance_id: string;
+            /** Expected Alliance Revision */
+            expected_alliance_revision: number;
+            /** Expected Treasury Revision */
+            expected_treasury_revision: number;
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "deposit" | "payout";
+            /**
+             * City Id
+             * Format: uuid
+             */
+            city_id: string;
+            /** Amount Milli */
+            amount_milli: number;
+        };
         /** TransferUnits */
         TransferUnits: {
             /** Expected Revision */
@@ -5424,6 +5483,22 @@ export interface components {
              * @default 0
              */
             frost_resistance: number;
+        };
+        /** TreasuryView */
+        TreasuryView: {
+            /**
+             * Alliance Id
+             * Format: uuid
+             */
+            alliance_id: string;
+            /** Revision */
+            revision: number;
+            /** Balance Milli */
+            balance_milli: number;
+            /** History */
+            history: components["schemas"]["Receipt"][];
+            /** Has More */
+            has_more: boolean;
         };
         /** UnitDefinition */
         UnitDefinition: {
@@ -8757,6 +8832,77 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["EscortCommand"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_treasury_api_v1_worlds__world_id__alliances_treasury_get: {
+        parameters: {
+            query?: {
+                before?: number | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TreasuryView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    move_credits_api_v1_worlds__world_id__alliances_treasury_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Transfer"];
             };
         };
         responses: {

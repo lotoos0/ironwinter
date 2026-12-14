@@ -6159,6 +6159,140 @@
         }
       }
     },
+    "/api/v1/worlds/{world_id}/alliances/treasury": {
+      "get": {
+        "tags": [
+          "alliances"
+        ],
+        "summary": "Read Treasury",
+        "operationId": "read_treasury_api_v1_worlds__world_id__alliances_treasury_get",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 9223372036854775807,
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Before"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 25,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TreasuryView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "alliances"
+        ],
+        "summary": "Move Credits",
+        "operationId": "move_credits_api_v1_worlds__world_id__alliances_treasury_post",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Transfer"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/worlds/{world_id}/alliances": {
       "get": {
         "tags": [
@@ -13659,6 +13793,44 @@
         ],
         "title": "RailRules"
       },
+      "Receipt": {
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "title": "Revision"
+          },
+          "game_us": {
+            "type": "integer",
+            "title": "Game Us"
+          },
+          "actor_name": {
+            "type": "string",
+            "title": "Actor Name"
+          },
+          "city_name": {
+            "type": "string",
+            "title": "City Name"
+          },
+          "delta_milli": {
+            "type": "integer",
+            "title": "Delta Milli"
+          },
+          "balance_milli": {
+            "type": "integer",
+            "title": "Balance Milli"
+          }
+        },
+        "type": "object",
+        "required": [
+          "revision",
+          "game_us",
+          "actor_name",
+          "city_name",
+          "delta_milli",
+          "balance_milli"
+        ],
+        "title": "Receipt"
+      },
       "RecruitCommand": {
         "properties": {
           "expected_revision": {
@@ -16045,6 +16217,67 @@
         ],
         "title": "TrainingView"
       },
+      "Transfer": {
+        "properties": {
+          "expected_revision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Revision"
+          },
+          "alliance_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Alliance Id"
+          },
+          "expected_alliance_revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Alliance Revision"
+          },
+          "expected_treasury_revision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Expected Treasury Revision"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "deposit",
+              "payout"
+            ],
+            "title": "Action"
+          },
+          "city_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "City Id"
+          },
+          "amount_milli": {
+            "type": "integer",
+            "maximum": 9007199254740991.0,
+            "minimum": 1.0,
+            "title": "Amount Milli"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "alliance_id",
+          "expected_alliance_revision",
+          "expected_treasury_revision",
+          "action",
+          "city_id",
+          "amount_milli"
+        ],
+        "title": "Transfer"
+      },
       "TransferUnits": {
         "properties": {
           "expected_revision": {
@@ -16123,6 +16356,43 @@
         "type": "object",
         "title": "TravelModifiers",
         "description": "Frozen dispatch capabilities; never read live research during a mission."
+      },
+      "TreasuryView": {
+        "properties": {
+          "alliance_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Alliance Id"
+          },
+          "revision": {
+            "type": "integer",
+            "title": "Revision"
+          },
+          "balance_milli": {
+            "type": "integer",
+            "title": "Balance Milli"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/Receipt"
+            },
+            "type": "array",
+            "title": "History"
+          },
+          "has_more": {
+            "type": "boolean",
+            "title": "Has More"
+          }
+        },
+        "type": "object",
+        "required": [
+          "alliance_id",
+          "revision",
+          "balance_milli",
+          "history",
+          "has_more"
+        ],
+        "title": "TreasuryView"
       },
       "UnitDefinition": {
         "properties": {
