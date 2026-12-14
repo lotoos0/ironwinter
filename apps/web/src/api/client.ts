@@ -67,6 +67,9 @@ export const api = {
   factions: (world: string) => request<Record<string, components['schemas']['FactionRules']>>(`/worlds/${world}/factions`),
   city: (world: string) => request<City>(`/worlds/${world}/city`),
   season: (world: string) => request<components['schemas']['SeasonView'] | null>(`/worlds/${world}/season`),
+  standings: (world: string, alliance: boolean, offset: number) =>
+    request<components['schemas']['Standing'][]>(
+      `/worlds/${world}/season/standings?alliance=${alliance}&offset=${offset}`),
   quests: (world: string) => request<components['schemas']['QuestView'][] >(`/worlds/${world}/quests`),
   questHistory: (world: string, offset: number) =>
     request<components['schemas']['QuestAchievement'][] >(`/worlds/${world}/quests/history?offset=${offset}`),
