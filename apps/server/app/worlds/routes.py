@@ -42,6 +42,12 @@ def claim_quest(world_id: UUID, body: quests.ClaimQuest, db: DB, actor: Commande
                                                 actor.account_id, body))
 
 
+@router.get("/{world_id}/quests/history")
+def quest_history(world_id: UUID, db: DB, actor: Reader,
+                  offset: Annotated[int, Query(ge=0, le=10000)] = 0) -> list[quests.QuestAchievement]:
+    return quests.history(db, visible_world(db, world_id, actor.account_id, lock=False), actor.account_id, offset)
+
+
 @router.get("/{world_id}/season")
 def read_season(world_id: UUID, db: DB, actor: Reader) -> SeasonView | None:
     world = visible_world(db, world_id, actor.account_id, lock=False)

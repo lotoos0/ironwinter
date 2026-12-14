@@ -105,6 +105,12 @@ def run_expedition(speed, *, faction='foundry', ruleset='frontier-1', with_quest
             assert command(operator, quest_path, dict(quest='recruit', period_start_us=0)).json()['detail'] == 'quest_period_ended'
             daily = next(row for row in operator.get(quest_url).json() if row['quest'] == 'recruit')
             assert not daily['claimed'] and not daily['completed']
+            history = operator.get(quest_url + '/history')
+            assert history.status_code == 200 and {row['quest'] for row in history.json()} == {
+                'build', 'recruit', 'expedition',
+            }
+            assert operator.get(quest_url + '/history?offset=25').json() == []
+            assert observer.get(quest_url + '/history').status_code == 404
         return outcome
 
 

@@ -1,6 +1,6 @@
 """Development season quests based on completed, world-owned gameplay."""
 from datetime import UTC, datetime
-from typing import Literal
+from typing import Literal, cast
 from uuid import UUID
 
 from fastapi import HTTPException
@@ -53,6 +53,21 @@ class QuestView(BaseModel):
     period_end_us: int
     completed: bool
     claimed: bool
+
+
+class QuestAchievement(BaseModel):
+    quest: Quest
+    period_start_us: int
+    claimed_us: int
+
+
+def history(db: Session, world: World, actor: UUID, offset: int) -> list[QuestAchievement]:
+    city = own_city(db, world.id, actor)
+    rows = db.scalars(select(QuestClaim).where(QuestClaim.world_id == world.id, QuestClaim.city_id == city.id)
+                      .order_by(QuestClaim.claimed_us.desc(), QuestClaim.quest, QuestClaim.period_start_us)
+                      .offset(offset).limit(25))
+    return [QuestAchievement(quest=cast(Quest, row.quest), period_start_us=row.period_start_us,
+                             claimed_us=row.claimed_us) for row in rows]
 
 
 def evidence(db: Session, city: City, quest: Quest, window: Window, at_us: int) -> UUID | None:

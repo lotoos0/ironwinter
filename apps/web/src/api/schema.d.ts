@@ -38,6 +38,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/worlds/{world_id}/quests/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Quest History */
+        get: operations["quest_history_api_v1_worlds__world_id__quests_history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/worlds/{world_id}/season": {
         parameters: {
             query?: never;
@@ -4588,6 +4605,18 @@ export interface components {
             /** Forfeited Us */
             forfeited_us?: number | null;
         };
+        /** QuestAchievement */
+        QuestAchievement: {
+            /**
+             * Quest
+             * @enum {string}
+             */
+            quest: "build" | "recruit" | "research" | "expedition";
+            /** Period Start Us */
+            period_start_us: number;
+            /** Claimed Us */
+            claimed_us: number;
+        };
         /** QuestView */
         QuestView: {
             /**
@@ -6143,6 +6172,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CommandResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    quest_history_api_v1_worlds__world_id__quests_history_get: {
+        parameters: {
+            query?: {
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestAchievement"][];
                 };
             };
             /** @description Validation Error */
