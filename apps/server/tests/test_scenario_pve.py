@@ -19,10 +19,10 @@ from tests.test_military import recruit
 from tests.test_scout_missions import send
 
 
-def run_expedition(speed):
+def run_expedition(speed, *, faction='foundry', ruleset='frontier-1'):
     with player(admin=True) as operator:
         created = admin_command(operator, '/worlds', dict(name='Winter expedition', mode='development',
-            ruleset='frontier-1', seed='46', speed=speed, manual_clock=True, reason='Repeat a lone-player expedition'))
+            ruleset=ruleset, seed='46', speed=speed, manual_clock=True, reason='Repeat a lone-player expedition'))
         assert created.status_code == 201, created.text
         wid = UUID(created.json()['world_id'])
 
@@ -34,7 +34,7 @@ def run_expedition(speed):
             for _ in range(12):
                 process_world(wid)
 
-        joined = command(operator, f'/{wid}/join', dict(city_name='Survey Hearth', faction='foundry'))
+        joined = command(operator, f'/{wid}/join', dict(city_name='Survey Hearth', faction=faction))
         assert joined.status_code == 200, joined.text
         cid = UUID(joined.json()['result']['city_id'])
         assert command(operator, f'/{wid}/city/construction', dict(plot=2, building='barracks')).status_code == 200
@@ -89,3 +89,9 @@ def test_sole_player_completes_paid_expedition_on_manual_development_clock(speed
 
 def test_independent_seeded_expeditions_produce_the_same_result():
     assert run_expedition(5) == run_expedition(5)
+
+
+@pytest.mark.parametrize('faction', ['black_oil', 'iron_rail', 'eternal_flame', 'foundry'])
+@pytest.mark.parametrize('speed', [1, 5, 10])
+def test_paid_expedition_with_current_catalog_faction_rules(faction, speed):
+    run_expedition(speed, faction=faction, ruleset='civic-progression-1')
