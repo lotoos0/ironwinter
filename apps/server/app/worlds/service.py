@@ -108,7 +108,7 @@ def create_world(db: Session, account_id: UUID, body: CreateWorld) -> CommandRes
                   created_at=now)
     db.add(world)
     db.flush()
-    details = {"mode": body.mode, "speed": body.speed, "catalog_id": version_id}
+    details: dict[str, str | int | bool] = {"mode": body.mode, "speed": body.speed, "catalog_id": version_id}
     if body.mode == "development":
         details["seed"] = str(world.seed)
         details["manual_clock"] = body.manual_clock

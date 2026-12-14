@@ -57,7 +57,7 @@ export function City({ city, identity, command, stale }: {
     </p>}
     {season.data && !season.isError && <Quests key={city.world.id} world={city.world.id}
       email={identity.email} command={command} active={season.data.phase !== null}/>}
-    {season.data?.phase && !season.isError && <Standings world={city.world.id} email={identity.email}/>}
+    {season.data && !season.isError && <Standings world={city.world.id} email={identity.email}/>}
     <div className="city-metrics"><span>{t('population')}: <strong>{city.population}</strong></span><span>{t('workforce')}: <strong>{city.workforce}</strong></span>
       <span>{t('constructionWorkers')}: <strong>{city.construction_workers}</strong></span><span>{t('storagePerResource')}: <strong>{format(city.capacity)}</strong></span></div>
     {city.catching_up && <p className="notice" role="status">{t('catchingUp')}</p>}

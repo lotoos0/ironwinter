@@ -28,6 +28,9 @@ from app.simulation.clock import game_time
 from app.npc.models import Camp
 from app.npc.raids import Raid
 from app.outposts.models import Outpost
+from app.quests import schedule
+from app.standings import FinalStandings, archive
+from app.worlds.models import WorldSeason
 
 stop = Event()
 logging.basicConfig(level=logging.INFO, format='{"level":"%(levelname)s","message":"%(message)s"}')
@@ -43,7 +46,8 @@ def world_batch(db: Session, cursor: UUID | None) -> list[UUID]:
         EconomyCheckpoint.world_id == World.id) | exists().where(
         Camp.world_id == World.id,Camp.next_us.is_not(None)) | exists().where(
         Raid.world_id == World.id,Raid.phase != "completed") | exists().where(
-        Outpost.world_id == World.id))
+        Outpost.world_id == World.id) | exists().where(
+        WorldSeason.world_id == World.id, ~exists().where(FinalStandings.world_id == WorldSeason.world_id)))
     if cursor:
         query = query.where(World.id > cursor)
     return list(db.scalars(query.order_by(World.id).limit(64)))
@@ -77,12 +81,19 @@ def process_world(world_id: UUID) -> None:
         if world:
             catalog = world_catalog(db, world)
             now = datetime.now(UTC)
+            clock = db.get_one(WorldClock, world.id)
+            target_us = game_time(clock, now)
+            season = schedule(db, world)
+            closing = (season is not None and target_us >= season.window.end_us
+                       and db.get(FinalStandings, world.id) is None)
             if catalog.survival is not None:
-                clock = db.get(WorldClock, world.id)
-                assert clock is not None
-                settle_world(db, world, catalog, game_time(clock, now), checkpoint_only=True)
+                if closing and season is not None:
+                    target_us = season.window.end_us
+                pending = settle_world(db, world, catalog, target_us, checkpoint_only=not closing)
             else:
-                settle_jobs(db, world, now)
+                pending = settle_jobs(db, world, now)
+            if closing and season is not None and not pending:
+                archive(db, world, season.window)
 
 
 def publish_outbox() -> None:

@@ -3,12 +3,14 @@ from datetime import UTC, datetime
 from uuid import UUID
 
 from pydantic import BaseModel
-from sqlalchemy import distinct, func, select
-from sqlalchemy.orm import Session
+from sqlalchemy import BigInteger, CheckConstraint, ForeignKey, distinct, exists, func, select
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.orm import Mapped, Session, mapped_column
 
-from app.cities.models import City
+from app.cities.models import City, Ledger
 from app.cities.service import world_clock
-from app.diplomacy.alliance_models import Alliance, AllianceMember
+from app.database import Base
+from app.diplomacy.alliance_models import Alliance, AllianceEvent, AllianceMember
 from app.exploration.missions import Mission
 from app.outposts.models import Outpost
 from app.quests import schedule
@@ -36,6 +38,15 @@ class Standing(BaseModel):
     rank: int
     score: int
     breakdown: Dominion
+
+
+class FinalStandings(Base):
+    __tablename__ = 'final_standings'
+    __table_args__ = (CheckConstraint('ended_us > 0'),)
+    world_id: Mapped[UUID] = mapped_column(ForeignKey('world_seasons.world_id'), primary_key=True)
+    ended_us: Mapped[int] = mapped_column(BigInteger)
+    cities: Mapped[list[dict[str, object]]] = mapped_column(JSONB)
+    alliances: Mapped[list[dict[str, object]]] = mapped_column(JSONB)
 
 
 def points(db: Session, wid: UUID, window: Window, at_us: int) -> dict[UUID, Dominion]:
@@ -68,10 +79,70 @@ def points(db: Session, wid: UUID, window: Window, at_us: int) -> dict[UUID, Dom
     return result
 
 
-def rank(rows: list[tuple[UUID, str, Dominion]], offset: int) -> list[Standing]:
+def rank(rows: list[tuple[UUID, str, Dominion]], offset: int = 0, limit: int | None = 25) -> list[Standing]:
     rows.sort(key=lambda row: (-row[2].total(), row[0]))
     return [Standing(id=identifier, name=name, rank=offset + index, score=score.total(), breakdown=score)
-            for index, (identifier, name, score) in enumerate(rows[offset:offset + 25], start=1)]
+            for index, (identifier, name, score) in enumerate(
+                rows[offset:offset + limit if limit is not None else None], start=1)]
+
+
+def city_rows(db: Session, wid: UUID, scores: dict[UUID, Dominion],
+              *, before_us: int | None = None) -> list[tuple[UUID, str, Dominion]]:
+    query = select(City.id, City.name).where(City.world_id == wid)
+    if before_us is not None:
+        query = query.where(exists().where(Ledger.world_id == wid, Ledger.city_id == City.id,
+                                         Ledger.reason == 'starter_grant', Ledger.game_us < before_us))
+    return [(cid, name, scores.get(cid, Dominion())) for cid, name in db.execute(query)]
+
+
+def alliance_rows(db: Session, wid: UUID, scores: dict[UUID, Dominion],
+                  *, before_us: int | None = None) -> list[tuple[UUID, str, Dominion]]:
+    totals: dict[UUID, tuple[str, Dominion]] = {}
+    if before_us is None:
+        members = db.execute(select(Alliance.id, Alliance.name, AllianceMember.city_id).join(
+            AllianceMember, (Alliance.world_id == AllianceMember.world_id) & (Alliance.id == AllianceMember.alliance_id),
+        ).where(Alliance.world_id == wid, ~Alliance.disbanded))
+        for aid, name, cid in members:
+            add_member(totals, scores, aid, name, cid)
+    else:
+        roster: dict[UUID, set[UUID]] = {}
+        events = db.scalars(select(AllianceEvent).where(AllianceEvent.world_id == wid,
+            AllianceEvent.issued_us < before_us).order_by(AllianceEvent.alliance_id, AllianceEvent.revision))
+        for event in events:
+            members_at_end = roster.setdefault(event.alliance_id, set())
+            if event.action in ('create', 'accept'):
+                members_at_end.add(event.actor_id)
+            elif event.action == 'leave':
+                members_at_end.discard(event.actor_id)
+            elif event.action == 'remove' and event.target_id is not None:
+                members_at_end.discard(event.target_id)
+            elif event.action == 'disband':
+                members_at_end.clear()
+        for aid, name in db.execute(select(Alliance.id, Alliance.name).where(Alliance.world_id == wid)):
+            for cid in roster.get(aid, set()):
+                add_member(totals, scores, aid, name, cid)
+    return [(aid, name, total) for aid, (name, total) in totals.items()]
+
+
+def add_member(totals: dict[UUID, tuple[str, Dominion]], scores: dict[UUID, Dominion],
+               aid: UUID, name: str, cid: UUID) -> None:
+    _, total = totals.setdefault(aid, (name, Dominion()))
+    score = scores.get(cid, Dominion())
+    total.territory += score.territory
+    total.holdings += score.holdings
+    total.military += score.military
+    total.economy += score.economy
+    total.research += score.research
+
+
+def archive(db: Session, world: World, window: Window) -> None:
+    """Caller owns the world lock and has settled due work through the cutoff."""
+    scores = points(db, world.id, window, window.end_us)
+    cities = rank(city_rows(db, world.id, scores, before_us=window.end_us), limit=None)
+    alliances = rank(alliance_rows(db, world.id, scores, before_us=window.end_us), limit=None)
+    db.add(FinalStandings(world_id=world.id, ended_us=window.end_us,
+                         cities=[row.model_dump(mode='json') for row in cities],
+                         alliances=[row.model_dump(mode='json') for row in alliances]))
 
 
 def standings(db: Session, world: World, actor: UUID, alliance: bool, offset: int) -> list[Standing]:
@@ -79,21 +150,10 @@ def standings(db: Session, world: World, actor: UUID, alliance: bool, offset: in
     season = schedule(db, world)
     at_us = game_time(world_clock(db, world), datetime.now(UTC))
     if season is None or not season.window.contains(at_us):
-        return []
+        final = db.get(FinalStandings, world.id) if season else None
+        rows = (final.alliances if alliance else final.cities) if final else []
+        return [Standing.model_validate(row) for row in rows[offset:offset + 25]]
     scores = points(db, world.id, season.window, at_us)
     if not alliance:
-        return rank([(cid, name, scores.get(cid, Dominion())) for cid, name in db.execute(
-            select(City.id, City.name).where(City.world_id == world.id))], offset)
-    totals: dict[UUID, tuple[str, Dominion]] = {}
-    members = db.execute(select(Alliance.id, Alliance.name, AllianceMember.city_id).join(
-        AllianceMember, (Alliance.world_id == AllianceMember.world_id) & (Alliance.id == AllianceMember.alliance_id),
-    ).where(Alliance.world_id == world.id, ~Alliance.disbanded))
-    for aid, name, cid in members:
-        _, total = totals.setdefault(aid, (name, Dominion()))
-        score = scores.get(cid, Dominion())
-        total.territory += score.territory
-        total.holdings += score.holdings
-        total.military += score.military
-        total.economy += score.economy
-        total.research += score.research
-    return rank([(aid, name, total) for aid, (name, total) in totals.items()], offset)
+        return rank(city_rows(db, world.id, scores), offset)
+    return rank(alliance_rows(db, world.id, scores), offset)
