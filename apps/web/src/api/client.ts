@@ -78,6 +78,8 @@ export const api = {
   railHistory: (world: string, offset: number) => request<components['schemas']['RailJobView'][]>(`/worlds/${world}/rail/history?offset=${offset}&limit=25`),
   treasury: (world: string, before?: number) =>
     request<components['schemas']['TreasuryView']>(`/worlds/${world}/alliances/treasury?limit=10${before ? '&before=' + before : ''}`),
+  attackWaves: (world: string, target: string) => request<components['schemas']['Coordination']>(
+    `/worlds/${world}/alliances/waves?target_city_id=${encodeURIComponent(target)}`),
   alliance: (world: string, offset: number) =>
     request<components['schemas']['AllianceView']>(`/worlds/${world}/alliances?offset=${offset}&limit=25`),
   railContacts: (world: string, offset: number) => request<components['schemas']['Contact'][]>(`/worlds/${world}/rail/contacts?offset=${offset}&limit=25`),

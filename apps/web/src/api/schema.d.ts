@@ -1455,6 +1455,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/worlds/{world_id}/alliances/waves": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Wave Status */
+        get: operations["wave_status_api_v1_worlds__world_id__alliances_waves_get"];
+        put?: never;
+        /** Send Wave */
+        post: operations["send_wave_api_v1_worlds__world_id__alliances_waves_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/worlds/{world_id}/alliances/rail": {
         parameters: {
             query?: never;
@@ -2701,6 +2719,24 @@ export interface components {
             name: string;
             /** Faction */
             faction: string;
+        };
+        /** Coordination */
+        Coordination: {
+            /**
+             * Alliance Id
+             * Format: uuid
+             */
+            alliance_id: string;
+            /** Alliance Revision */
+            alliance_revision: number;
+            /** Operation Id */
+            operation_id: string | null;
+            /** Can Start */
+            can_start: boolean;
+            /** Can Join */
+            can_join: boolean;
+            /** Waves */
+            waves: components["schemas"]["WaveView"][];
         };
         /** CraftEquipment */
         CraftEquipment: {
@@ -5653,6 +5689,46 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /** WaveCommand */
+        WaveCommand: {
+            /** Expected Revision */
+            expected_revision?: number | null;
+            /**
+             * Army Id
+             * Format: uuid
+             */
+            army_id: string;
+            /**
+             * Target City Id
+             * Format: uuid
+             */
+            target_city_id: string;
+            /** Expected Pair Revision */
+            expected_pair_revision: number;
+            /**
+             * Confirm Losses
+             * @constant
+             */
+            confirm_losses: true;
+            /**
+             * Alliance Id
+             * Format: uuid
+             */
+            alliance_id: string;
+            /** Expected Alliance Revision */
+            expected_alliance_revision: number;
+            /** Operation Id */
+            operation_id: string | null;
+        };
+        /** WaveView */
+        WaveView: {
+            /** City Name */
+            city_name: string;
+            /** Scheduled Arrival Us */
+            scheduled_arrival_us: number;
+            /** Is Lead */
+            is_lead: boolean;
         };
         /** WorkEdgeView */
         WorkEdgeView: {
@@ -8902,6 +8978,76 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["EscortCommand"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    wave_status_api_v1_worlds__world_id__alliances_waves_get: {
+        parameters: {
+            query: {
+                target_city_id: string;
+            };
+            header?: never;
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Coordination"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    send_wave_api_v1_worlds__world_id__alliances_waves_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WaveCommand"];
             };
         };
         responses: {

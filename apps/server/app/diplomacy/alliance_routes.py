@@ -3,6 +3,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Header, Query
 
+from app.diplomacy import attack_waves
 from app.diplomacy.alliance_intel import ObservationAddress, ShareObservation, update
 from app.diplomacy.alliance_rail import ShareRail, change
 from app.diplomacy.alliance_service import ChangeAlliance, FoundAlliance, command
@@ -17,6 +18,22 @@ router = APIRouter(prefix='/api/v1/worlds/{world_id}/alliances', tags=['alliance
 Reader = Annotated[LoginSession, Depends(current_session)]
 Actor = Annotated[LoginSession, Depends(command_session)]
 Key = Annotated[UUID, Header(alias='Idempotency-Key')]
+
+
+@router.get('/waves')
+def wave_status(world_id: UUID, target_city_id: UUID, db: DB, actor: Reader) -> attack_waves.Coordination:
+    rate_limit(str(actor.account_id), limit=60, namespace='alliance-reads')
+    return attack_waves.overview(db, visible_world(db, world_id, actor.account_id, lock=False),
+                                 actor.account_id, target_city_id)
+
+
+@router.post('/waves')
+def send_wave(world_id: UUID, body: attack_waves.WaveCommand, db: DB, actor: Actor, key: Key) -> CommandResult:
+    rate_limit(str(actor.account_id), limit=30, namespace='city-attacks')
+    return execute_command(db, actor.account_id, key,
+        ['alliance-wave', str(world_id), body.model_dump(mode='json')],
+        lambda: attack_waves.dispatch(db, visible_world(db, world_id, actor.account_id, lock=True),
+                                      actor.account_id, key, body))
 
 
 @router.post('/rail')

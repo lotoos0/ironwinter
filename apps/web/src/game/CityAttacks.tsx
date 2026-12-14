@@ -22,12 +22,28 @@ export function CityAttacks({ city, identity, command, target, blocked, onReport
   const disabled = blocked || command.busy || city.catching_up || military.isError || military.isFetching
     || !!military.data?.catching_up || !eligible || !target || quote.isError || quote.isFetching || !quote.data
     || quote.data.world_revision !== city.clock.revision;
-  function dispatch() {
+  const alliance = useQuery({ queryKey: ['game', identity.email, 'alliance', wid, 0],
+    queryFn: () => api.alliance(wid, 0), enabled: !!city.alliance_available, refetchInterval: 10000, retry: false });
+  const roster = city.alliance_available && !alliance.isError ? alliance.data?.roster : undefined;
+  const waves = useQuery({
+    queryKey: ['game', identity.email, 'waves', wid, roster?.alliance_id, roster?.revision, target],
+    queryFn: () => api.attackWaves(wid, target),
+    enabled: !!roster && !!target && !command.busy,
+    refetchInterval: 5000, retry: false });
+  const operation = roster && !waves.isError && waves.data?.alliance_id === roster.alliance_id
+    && waves.data.alliance_revision === roster.revision ? waves.data : undefined;
+  function dispatch(coordinated: boolean) {
     if (disabled || !quote.data) return;
-    if (window.confirm(t('cityAttackUI.confirm', { name: quote.data.target_city_name }))) {
+    if (coordinated && (!operation || waves.isFetching || !(operation.can_start || operation.can_join))) return;
+    const warning = t('cityAttackUI.confirm', { name: quote.data.target_city_name });
+    if (window.confirm(coordinated ? warning + '\n' + t('cityAttackUI.share') : warning)) {
       const body: components['schemas']['AttackCommand'] = { army_id: army, target_city_id: target,
         confirm_losses: true, expected_pair_revision: quote.data.pair_revision, expected_revision: quote.data.world_revision };
-      command.run(`/worlds/${wid}/missions/city-attack`, body);
+      if (coordinated && operation) {
+        command.run(`/worlds/${wid}/alliances/waves`, { ...body, alliance_id: operation.alliance_id,
+          expected_alliance_revision: operation.alliance_revision, operation_id: operation.operation_id,
+        } satisfies components['schemas']['WaveCommand']);
+      } else command.run(`/worlds/${wid}/missions/city-attack`, body);
     }
   }
   return <section className="panel" aria-label={t('cityAttackUI.title')}><h2>{t('cityAttackUI.title')}</h2>
@@ -48,7 +64,22 @@ export function CityAttacks({ city, identity, command, target, blocked, onReport
       {Object.entries(quote.data.cost).map(([resource, amount]) => <p key={resource}>
         {t(`resourcesNames.${resource}`)}: {new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 3 }).format(amount / 1000)}</p>)}
     </div>}
-    <button disabled={disabled} onClick={dispatch}>{t('cityAttackUI.dispatch')}</button>
+    <button disabled={disabled} onClick={() => dispatch(false)}>{t('cityAttackUI.dispatch')}</button>
+    {roster && target && <section className="rail-card">
+      <h3>{t('cityAttackUI.waves')}</h3>
+      <p>{t('cityAttackUI.waveRules')}</p>
+      <ErrorNotice error={waves.error} retry={() => void waves.refetch()}/>
+      {waves.isPending && <p role="status">{t('waiting')}</p>}
+      {operation?.waves.map((wave, i) => <p key={i}>
+        <strong>{wave.city_name}{wave.is_lead && ' · ' + t('cityAttackUI.lead')}</strong>
+        {' · '}{t('cityAttackUI.planned', { time: gameDate(wave.scheduled_arrival_us, i18n.language) })}
+      </p>)}
+      {operation && (operation.can_start || operation.can_join
+        ? <button disabled={disabled || waves.isFetching} onClick={() => dispatch(true)}>
+            {operation.can_start ? t('cityAttackUI.startWave') : t('cityAttackUI.joinWave')}
+          </button>
+        : <p>{operation.operation_id ? t('cityAttackUI.committed') : t('cityAttackUI.noWave')}</p>)}
+    </section>}
     <p>{t('cityAttackUI.returnHelp')}</p>
     <AttackHistory city={city} identity={identity} direction="outgoing" onReport={onReport}/>
     <AttackHistory city={city} identity={identity} direction="incoming" onReport={onReport}/>

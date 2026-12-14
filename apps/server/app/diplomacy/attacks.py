@@ -100,6 +100,12 @@ def quote(db: Session, world: World, actor: UUID, army_id: UUID, target_city_id:
 
 def dispatch(db: Session, world: World, actor: UUID, key: UUID, body: AttackCommand) -> CommandResult:
     city, catalog, now = prepare(db, world, actor, body)
+    return launch_attack(db, world, city, catalog, now, key, body)
+
+
+def launch_attack(db: Session, world: World, city: City, catalog: Catalog, now: datetime,
+                  key: UUID, body: AttackCommand) -> CommandResult:
+    actor = city.account_id
     clock = world_clock(db, world)
     at = game_time(clock, now)
     other, position, pair, allowed = target(db, world, city, catalog, body.target_city_id, at)

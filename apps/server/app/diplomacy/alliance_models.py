@@ -25,6 +25,27 @@ class Alliance(Base):
     disbanded: Mapped[bool]
 
 
+class AttackWave(Base):
+    __tablename__ = 'alliance_attack_waves'
+    __table_args__ = (
+        ForeignKeyConstraint(['world_id', 'mission_id'], ['city_attacks.world_id', 'city_attacks.mission_id']),
+        ForeignKeyConstraint(['world_id', 'alliance_id', 'roster_revision'],
+            ['alliance_events.world_id', 'alliance_events.alliance_id', 'alliance_events.revision']),
+        UniqueConstraint('world_id', 'operation_id', 'city_id', name='uq_wave_city'),
+        Index('ix_wave_target', 'world_id', 'alliance_id', 'roster_revision', 'target_id', 'is_lead', 'arrival_us'),
+        CheckConstraint('arrival_us > 0 AND city_id <> target_id'),
+    )
+    world_id: Mapped[UUID] = mapped_column(primary_key=True)
+    mission_id: Mapped[UUID] = mapped_column(primary_key=True)
+    operation_id: Mapped[UUID]
+    alliance_id: Mapped[UUID]
+    roster_revision: Mapped[int] = mapped_column(BigInteger)
+    city_id: Mapped[UUID]
+    target_id: Mapped[UUID]
+    is_lead: Mapped[bool]
+    arrival_us: Mapped[int] = mapped_column(BigInteger)
+
+
 class AllianceRailGrant(Base):
     __tablename__ = 'alliance_rail_grants'
     __table_args__ = (

@@ -6159,6 +6159,120 @@
         }
       }
     },
+    "/api/v1/worlds/{world_id}/alliances/waves": {
+      "get": {
+        "tags": [
+          "alliances"
+        ],
+        "summary": "Wave Status",
+        "operationId": "wave_status_api_v1_worlds__world_id__alliances_waves_get",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "target_city_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Target City Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Coordination"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "alliances"
+        ],
+        "summary": "Send Wave",
+        "operationId": "send_wave_api_v1_worlds__world_id__alliances_waves_post",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WaveCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/worlds/{world_id}/alliances/rail": {
       "post": {
         "tags": [
@@ -9435,6 +9549,56 @@
           "faction"
         ],
         "title": "Contact"
+      },
+      "Coordination": {
+        "properties": {
+          "alliance_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Alliance Id"
+          },
+          "alliance_revision": {
+            "type": "integer",
+            "title": "Alliance Revision"
+          },
+          "operation_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Operation Id"
+          },
+          "can_start": {
+            "type": "boolean",
+            "title": "Can Start"
+          },
+          "can_join": {
+            "type": "boolean",
+            "title": "Can Join"
+          },
+          "waves": {
+            "items": {
+              "$ref": "#/components/schemas/WaveView"
+            },
+            "type": "array",
+            "title": "Waves"
+          }
+        },
+        "type": "object",
+        "required": [
+          "alliance_id",
+          "alliance_revision",
+          "operation_id",
+          "can_start",
+          "can_join",
+          "waves"
+        ],
+        "title": "Coordination"
       },
       "CraftEquipment": {
         "properties": {
@@ -16832,6 +16996,99 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "WaveCommand": {
+        "properties": {
+          "expected_revision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Revision"
+          },
+          "army_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Army Id"
+          },
+          "target_city_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Target City Id"
+          },
+          "expected_pair_revision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Expected Pair Revision"
+          },
+          "confirm_losses": {
+            "type": "boolean",
+            "const": true,
+            "title": "Confirm Losses"
+          },
+          "alliance_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Alliance Id"
+          },
+          "expected_alliance_revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Alliance Revision"
+          },
+          "operation_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Operation Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "army_id",
+          "target_city_id",
+          "expected_pair_revision",
+          "confirm_losses",
+          "alliance_id",
+          "expected_alliance_revision",
+          "operation_id"
+        ],
+        "title": "WaveCommand"
+      },
+      "WaveView": {
+        "properties": {
+          "city_name": {
+            "type": "string",
+            "title": "City Name"
+          },
+          "scheduled_arrival_us": {
+            "type": "integer",
+            "title": "Scheduled Arrival Us"
+          },
+          "is_lead": {
+            "type": "boolean",
+            "title": "Is Lead"
+          }
+        },
+        "type": "object",
+        "required": [
+          "city_name",
+          "scheduled_arrival_us",
+          "is_lead"
+        ],
+        "title": "WaveView"
       },
       "WorkEdgeView": {
         "properties": {
