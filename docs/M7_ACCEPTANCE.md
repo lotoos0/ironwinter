@@ -461,8 +461,8 @@ If the parties make peace and join the same alliance during an attack, the
 army returns without battle. An accepted dispatch still forfeits protection.
 Departure removes only the membership restriction. Visibility, treaties and
 other protections still apply. The city scenario exercises real persistence
-with fixture forces and sight. Field interception has policy coverage and
-still needs a native encounter with a membership change during transit.
+with fixture forces and sight. The paid field encounter below exercises
+membership changes between dispatch and contact.
 
 ### Internal alliance API on schema 0052
 
@@ -486,8 +486,7 @@ when the catalog enables alliances. Select a discovered city in the contact
 list above the panel to invite it. The panel refreshes every ten seconds.
 Two ordinary accounts completed creation, invitation, acceptance, promotion,
 leadership transfer, departure and disband through the compiled client.
-These checks use explicit source and remembered-contact fixtures. Normal
-scouting acceptance and shared alliance capabilities remain open.
+These browser checks use explicit source and remembered-contact fixtures.
 
 ### Addressed map reports on schema 0053
 
@@ -505,4 +504,21 @@ Only the two parties see the report in the roster. A later observation
 does not refresh it. It grants no personal map discovery or targeting rights.
 Leaving or removal deletes reports in both directions. Revocation prevents
 subsequent reads but cannot erase information already seen by a player.
-2026-12-13. The PL/EN alliance panel now lets members choose a recipient, enter recorded tile coordinates, confirm sharing or replacement and withdraw their own report. The recipient sees the observation and sharing times separately. Two compiled browser sessions verified replacement and withdrawal with a 390px English recipient and a Polish sender. These were city vision tiles in an isolated alliance fixture. Native scouting acceptance remains open.
+2026-12-13. The PL/EN alliance panel now lets members choose a recipient, enter recorded tile coordinates, confirm sharing or replacement and withdraw their own report. The recipient sees the observation and sharing times separately. Two compiled browser sessions verified replacement and withdrawal with a 390px English recipient and a Polish sender. These were city vision tiles in an isolated alliance fixture.
+
+### Paid scouting and field encounter
+
+Two x1 scenarios in `test_escort_paid_combat.py` use three ordinary accounts
+and an injected alliance catalog, seed 9157 and controlled simulation time.
+The seller scouts two previously unknown cities. After a hostile patrol
+launches, the seller and interceptor agree to neutral relations and form an
+alliance. The seller shares the buyer's observed tile. The recipient reads
+the city name but still has no personal observation or diplomatic contact.
+A declaration of war against that undiscovered city returns 404.
+
+When membership persists, the patrol turns back without a battle. The buyer
+receives all 1000 milli of steel. When the interceptor leaves one simulation
+microsecond before contact, the shared report disappears. A fresh worker
+resolves the encounter against the carrier while the protected buyer's
+escort stands down. Both scenarios retain neutral bilateral relations at
+the pre-contact check. No movement, troops, sight or battle result is granted.

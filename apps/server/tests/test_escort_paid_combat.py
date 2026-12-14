@@ -14,10 +14,11 @@ from app.diplomacy.escort_defense import present
 from app.diplomacy.interception_battles import FieldParticipant, InterceptionBattle
 from app.exploration.mission_queue import decode
 from app.exploration.missions import Mission
-from app.exploration.models import CityPosition
+from app.exploration.models import CityPosition, Observation
 from app.market.models import MarketOrder
 from app.military.models import Army, UnitLedger
 from app.worlds.models import Membership, World, WorldClock
+from tests.test_alliance_service import alliance_catalog
 from tests.test_city import command, player
 from tests.test_city_attack_progression import new_worker_at, owned_army
 from tests.test_city_attacks import at
@@ -26,7 +27,7 @@ from tests.test_interception_paid_air import finish
 from tests.test_market_api import buy, offer
 from tests.test_rail_intercity import build, finish_job, fund, priorities
 from tests.test_reinforcement_paid_combat import scout
-from tests.test_relations_api import act, setup
+from tests.test_relations_api import act, listing, setup
 
 
 def train(client, wid, cid, count):
@@ -53,9 +54,49 @@ def train(client, wid, cid, count):
     pytest.param(True, 10, ('black_oil', 'iron_rail', 'eternal_flame'), id='waiting-x10'),
 ])
 def test_paid_interception_of_an_independently_escorted_delivery(waiting, speed, factions):
+    delivery(waiting, speed, factions)
+
+
+@pytest.mark.parametrize('depart', [False, True], ids=['remain-allied', 'leave-before-contact'])
+def test_paid_scout_report_and_mid_patrol_alliance(depart):
+    delivery(False, 1, ('foundry', 'iron_rail', 'black_oil'), join=True, depart=depart)
+
+
+def join_and_share(wid, seller, rival, rid, sid, bid, destination, revision):
+    peace = act(seller, wid, rid, 'propose', revision, relation='neutral')
+    assert peace.status_code == 200, peace.text
+    pid = peace.json()['result']['relation']['proposal']['id']
+    assert act(rival, wid, sid, 'accept', revision + 1, proposal_id=pid).status_code == 200
+    path = f'/{wid}/alliances'
+    url = '/api/v1/worlds' + path
+    created = command(seller, path, {'name': 'Northern Freight'})
+    assert created.status_code == 200, created.text
+    aid = created.json()['result']['alliance_id']
+    invite = command(seller, path + '/actions', {'alliance_id': aid, 'expected_alliance_revision': 1,
+        'action': 'invite', 'target_id': str(rid)})
+    assert invite.status_code == 200, invite.text
+    offer, = rival.get(url).json()['incoming']
+    accepted = command(rival, path + '/actions', {'alliance_id': aid, 'expected_alliance_revision': 2,
+        'action': 'accept', 'invitation_id': offer['invitation_id']})
+    assert accepted.status_code == 200, accepted.text
+    assert listing(rival, wid, bid).status_code == 404
+    shared = command(seller, path + '/intel/share', {'alliance_id': aid, 'recipient_id': str(rid),
+        'expected_alliance_revision': 3, 'expected_report_revision': 0, 'x': destination[0], 'y': destination[1]})
+    assert shared.status_code == 200, shared.text
+    report, = rival.get(url).json()['roster']['reports']
+    assert report['city_name'] == 'Treaty Receiver' and 0 < report['observed_us'] < report['shared_us']
+    assert listing(rival, wid, bid).status_code == 404
+    assert act(rival, wid, bid, 'declare_war', 0).status_code == 404
+    with sessions() as db:
+        receiver = db.get_one(CityPosition, (wid, rid)).account_id
+        assert db.get(Observation, (wid, receiver, *destination)) is None
+    return aid
+
+
+def delivery(waiting, speed, factions, *, join=False, depart=False):
     with player(admin=True) as operator, player() as seller, player() as buyer, player() as rival, ExitStack() as trips:
-        with patch('app.worlds.service.load_catalog', return_value=load_catalog('support-1')), patch(
-                'app.worlds.service.secrets.randbits', return_value=9157):
+        source = alliance_catalog() if join else patch('app.worlds.service.load_catalog', return_value=load_catalog('support-1'))
+        with source, patch('app.worlds.service.secrets.randbits', return_value=9157):
             wid, (sid, bid, rid) = setup(
                 operator, seller, buyer, rival, ruleset='interception-1', speed=speed, factions=factions)
         carrier = owned_army(seller, wid, train(seller, wid, sid, 1), 1, 'Trade patrol')
@@ -70,8 +111,14 @@ def test_paid_interception_of_an_independently_escorted_delivery(waiting, speed,
             positions = [db.get(CityPosition, (wid, cid)) for cid in (sid, bid, rid)]
             assert tuple(db.get(Membership, (wid, p.account_id)).faction for p in positions) == factions
             home, destination, enemy = [(p.x, p.y) for p in positions]
+        if join:
+            assert listing(seller, wid, bid).status_code == 404
+            assert listing(seller, wid, rid).status_code == 404
         finish(wid, scout(seller, wid, carrier, destination))
         for client, army in [(seller, carrier), (buyer, guard)]:
+            if join and client is buyer:
+                # Keep the buyer unknown to the interceptor until the report arrives.
+                continue
             finish(wid, scout(client, wid, army, enemy))
             assert act(client, wid, rid, 'declare_war', 0).status_code == 200
         sight = scout(rival, wid, observer, home)
@@ -121,6 +168,8 @@ def test_paid_interception_of_an_independently_escorted_delivery(waiting, speed,
         assert attack.status_code == 200, attack.text
         iid = UUID(attack.json()['result']['mission_id'])
         trips.callback(finish, wid, iid)
+        if join:
+            aid = join_and_share(wid, seller, rival, rid, sid, bid, destination, plan['pair_revision'] + 1)
         at(wid, encounter - 1)
         with sessions() as db:
             trip = db.get(Mission, convoy)
@@ -131,15 +180,40 @@ def test_paid_interception_of_an_independently_escorted_delivery(waiting, speed,
             else:
                 assert db.get(Mission, escort).due_us > encounter
                 assert db.get(Mission, iid).step == decode(db.get(Mission, iid)).turn_index
+        if depart:
+            left = command(rival, f'/{wid}/alliances/actions', {'alliance_id': aid,
+                'expected_alliance_revision': 3, 'action': 'leave'})
+            assert left.status_code == 200, left.text
+            assert seller.get(f'/api/v1/worlds/{wid}/alliances').json()['roster']['reports'] == []
+        if join:
+            assert listing(seller, wid, rid).json()[0]['relation'] == 'neutral'
         new_worker_at(wid, encounter)
         assert command(rival, path, body, key).json() == attack.json()
+        if join and not depart:
+            with sessions() as db:
+                assert db.get_one(Mission, iid).outcome == 'interception_blocked'
+                assert db.get_one(Mission, convoy).loot == {'steel': 1000}
+                assert db.get(InterceptionBattle, (wid, iid)) is None
+                assert not db.scalar(select(Battle.id).where(Battle.world_id == wid))
+            trips.close()
+            with sessions() as db:
+                trade = db.get_one(MarketOrder, order)
+                assert trade.phase == 'settled' and trade.delivered_milli == 1000
+                assert trade.seller_credits_milli == 750 and trade.buyer_refund_milli == 0
+                assert db.get_one(Army, UUID(attacker)).status == 'stationed'
+            for expected in [750, 0]:
+                claim = command(seller, f'/{wid}/market/orders/claim', {'order_id': str(order)})
+                assert claim.json()['result']['claimed_milli'] == expected
+            return
         with sessions() as db:
             receipt = db.get(InterceptionBattle, (wid, iid))
             assert receipt and receipt.settled_us == encounter and receipt.loot == {'steel': 1000}
             rows = db.execute(select(Battle.city_id, Battle.id, FieldParticipant.escort_id).join(
                 FieldParticipant, FieldParticipant.battle_id == Battle.id).where(
                     FieldParticipant.world_id == wid, FieldParticipant.mission_id == iid)).all()
-            if waiting:
+            if waiting or depart:
+                # The buyer in the alliance scenarios never declared war and
+                # remains protected even while physically present.
                 assert not rows
                 rows = [(sid, receipt.defender_battle_id, None), (rid, receipt.attacker_battle_id, None)]
             else:

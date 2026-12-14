@@ -118,7 +118,7 @@ fixtures. Separate tests establish the following boundaries.
   This combat uses explicit forces, equipment, geometry, discovery and timing.
 
 * `test_escort_paid_combat.py` uses three ordinary accounts on seed 9157.
-  At x1 all three play Foundry. At x5 and x10 a Black Oil seller faces
+  In the v29 x1 cases all three play Foundry. At x5 and x10 a Black Oil seller faces
   an Eternal Flame patrol. The buyer plays Foundry at x5 and Iron Rail
   at x10. Each run checks persisted membership and world speed. The
   controlled clock exercises game timestamps without measuring wall time.
@@ -129,6 +129,10 @@ fixtures. Separate tests establish the following boundaries.
   the planned route and controls the clock. Dispatch requires actual sight.
   Each participant can replay its own report. The buyer's refund can be
   claimed once even when its escort misses the encounter.
+* Two additional internal alliance scenarios use a Foundry seller, Iron Rail
+  buyer and Black Oil interceptor at x1. Current membership blocks combat.
+  Leaving immediately before contact permits combat with the carrier while
+  the physically present buyer retains beginner protection. See M7_ACCEPTANCE.
 
 Broader faction, speed and recipient combinations, paid combat in other modes,
 source selection and operator verification remain open. See PROGRESS.md for
