@@ -26,7 +26,8 @@ export function Admin({ identity, command, city, onCreated, onReport }: {
           ruleset: String(data.get('ruleset')) as components['schemas']['CreateWorld']['ruleset'],
           speed: Number(data.get('speed')) as 1 | 5 | 10,
           mode: String(data.get('mode')) as 'public' | 'development', reason: String(data.get('reason')).trim(),
-          seed: mode === 'development' ? String(data.get('seed')).trim() || null : null };
+          seed: mode === 'development' ? String(data.get('seed')).trim() || null : null,
+          manual_clock: mode === 'development' && data.has('manual_clock') };
         command.run('/admin/worlds', body, onCreated);
       }}><label>{t('worldName')}<input name="name" minLength={3} maxLength={64} required/></label>
         <label>{t('worldType')}<select name="mode" value={mode} onChange={event => {
@@ -40,6 +41,8 @@ export function Admin({ identity, command, city, onCreated, onReport }: {
         <label>{t('auditReason')}<input name="reason" minLength={8} maxLength={300} required/></label>
         {mode === 'development' && <label>{t('scenarioSeed')}<input name="seed" inputMode="numeric"
           pattern="[0-9]{1,19}" maxLength={19}/></label>}
+        {mode === 'development' && <label><input type="checkbox" name="manual_clock"/>
+          {t('scenarioManualClock')}</label>}
         <p>{t('fixedSpeedExplanation')}</p><button disabled={command.busy}>{t('createWorld')}</button>
       </form></section>
       <section className="panel"><h2>{t('developmentTools')}</h2>

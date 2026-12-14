@@ -34,7 +34,11 @@ class AuditView(BaseModel):
 @router.post("/worlds", response_model=CommandResult, status_code=201)
 def new_world(body: CreateWorld, db: DB, actor: Commander, key: Key) -> CommandResult:
     require_admin(db, actor.account_id)
-    return execute_command(db, actor.account_id, key, ["create_world", body.model_dump()],
+    payload = body.model_dump()
+    # Keep the existing receipt hash when manual time is not requested.
+    if not body.manual_clock:
+        payload.pop("manual_clock")
+    return execute_command(db, actor.account_id, key, ["create_world", payload],
                             lambda: create_world(db, actor.account_id, body))
 
 

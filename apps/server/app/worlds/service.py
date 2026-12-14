@@ -84,6 +84,8 @@ def create_world(db: Session, account_id: UUID, body: CreateWorld) -> CommandRes
     # so operator CLI and future controllers cannot bypass the HTTP role check.
     from app.admin.service import audit, require_admin
     require_admin(db, account_id)
+    if body.manual_clock and body.mode != "development":
+        raise HTTPException(422, "development_world_required")
     if body.seed is not None and (body.mode != "development" or not 0 <= int(body.seed) < 2**63):
         raise HTTPException(422, "invalid_scenario_seed")
     if body.ruleset == "support-1" and body.mode != "development":
@@ -104,9 +106,10 @@ def create_world(db: Session, account_id: UUID, body: CreateWorld) -> CommandRes
     details = {"mode": body.mode, "speed": body.speed, "catalog_id": version_id}
     if body.mode == "development":
         details["seed"] = str(world.seed)
+        details["manual_clock"] = body.manual_clock
     audit(db, account_id, world.id, "world_created", body.reason, details)
     clock = WorldClock(world_id=world.id, game_us=0, wall_anchor=now,
-                       speed=body.speed, paused=False, revision=0)
+                       speed=body.speed, paused=body.manual_clock, revision=0)
     db.add(clock)
     db.flush()
     if catalog.survival is not None:

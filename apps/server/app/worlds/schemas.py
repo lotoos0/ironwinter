@@ -19,6 +19,14 @@ class CreateWorld(Command):
     mode: Literal["public", "development"] = "public"
     reason: str = Field(min_length=8, max_length=300)
     seed: str | None = Field(default=None, pattern=r"^[0-9]{1,19}$")
+    manual_clock: bool = Field(default=False, strict=True)
+
+    @field_validator("manual_clock")
+    @classmethod
+    def development_clock(cls, value: bool, info: ValidationInfo) -> bool:
+        if value and info.data.get("mode") != "development":
+            raise ValueError("A manual clock requires a development world")
+        return value
 
     @field_validator("seed")
     @classmethod

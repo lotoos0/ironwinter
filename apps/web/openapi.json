@@ -10235,6 +10235,11 @@
             ],
             "title": "Seed"
           },
+          "manual_clock": {
+            "type": "boolean",
+            "title": "Manual Clock",
+            "default": false
+          },
           "ruleset": {
             "type": "string",
             "enum": [

@@ -2884,6 +2884,11 @@ export interface components {
             /** Seed */
             seed?: string | null;
             /**
+             * Manual Clock
+             * @default false
+             */
+            manual_clock: boolean;
+            /**
              * Ruleset
              * @default civic-progression-1
              * @enum {string}

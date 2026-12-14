@@ -24,6 +24,7 @@ def main() -> None:
     world.add_argument("--speed", choices=[1, 5, 10], type=int, default=1)
     world.add_argument("--reason", required=True)
     world.add_argument("--seed", help="Repeat a development scenario with the same map seed")
+    world.add_argument("--manual-clock", action="store_true", help="Advance development time only by GM command")
     world.add_argument("--ruleset", choices=["foundation-1", "survival-1", "military-1", "exploration-1", "frontier-1", "raids-1", "expeditions-1", "outposts-1", "research-1", "research-2", "research-3", "factions-1", "research-posts-1", "commanders-1", "equipment-1", "special-commanders-1", "building-research-1", "civic-progression-1", "market-1", "rail-1", "field-supply-1", "friendly-supply-1", "diplomacy-1", "city-combat-1", "commander-capture-1", "interception-1", "support-1"], default="civic-progression-1")
     args = parser.parse_args()
     if args.command == "create-world" and args.ruleset == "support-1" and args.mode != "development":
@@ -44,7 +45,8 @@ def main() -> None:
             print("Operator role ready; log in again to refresh the interface")
         else:
             body = CreateWorld(name=args.name, mode=args.mode, speed=args.speed,
-                               reason=args.reason, ruleset=args.ruleset, seed=args.seed)
+                               reason=args.reason, ruleset=args.ruleset, seed=args.seed,
+                               manual_clock=args.manual_clock)
             try:
                 result = create_world(db, actor.id, body)
             except HTTPException as error:
