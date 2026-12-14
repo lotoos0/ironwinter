@@ -84,6 +84,8 @@ def create_world(db: Session, account_id: UUID, body: CreateWorld) -> CommandRes
     # so operator CLI and future controllers cannot bypass the HTTP role check.
     from app.admin.service import audit, require_admin
     require_admin(db, account_id)
+    if body.seed is not None and (body.mode != "development" or not 0 <= int(body.seed) < 2**63):
+        raise HTTPException(422, "invalid_scenario_seed")
     if body.ruleset == "support-1" and body.mode != "development":
         raise HTTPException(409, "catalog_unavailable")
     try:
@@ -95,11 +97,14 @@ def create_world(db: Session, account_id: UUID, body: CreateWorld) -> CommandRes
                .on_conflict_do_nothing(index_elements=[CatalogVersion.id]))
     now = datetime.now(UTC)
     world = World(id=uuid4(), name=body.name.strip(), mode=body.mode, owner_id=None,
-                  catalog_id=version_id, seed=secrets.randbits(63), created_at=now)
+                  catalog_id=version_id, seed=int(body.seed) if body.seed is not None else secrets.randbits(63),
+                  created_at=now)
     db.add(world)
     db.flush()
-    audit(db, account_id, world.id, "world_created", body.reason,
-           {"mode": body.mode, "speed": body.speed, "catalog_id": version_id})
+    details = {"mode": body.mode, "speed": body.speed, "catalog_id": version_id}
+    if body.mode == "development":
+        details["seed"] = str(world.seed)
+    audit(db, account_id, world.id, "world_created", body.reason, details)
     clock = WorldClock(world_id=world.id, game_us=0, wall_anchor=now,
                        speed=body.speed, paused=False, revision=0)
     db.add(clock)

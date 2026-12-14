@@ -2881,6 +2881,8 @@ export interface components {
             mode: "public" | "development";
             /** Reason */
             reason: string;
+            /** Seed */
+            seed?: string | null;
             /**
              * Ruleset
              * @default civic-progression-1

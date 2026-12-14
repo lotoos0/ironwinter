@@ -10223,6 +10223,18 @@
             "minLength": 8,
             "title": "Reason"
           },
+          "seed": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9]{1,19}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seed"
+          },
           "ruleset": {
             "type": "string",
             "enum": [
