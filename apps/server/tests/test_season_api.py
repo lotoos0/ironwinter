@@ -31,6 +31,10 @@ def test_season_configuration_is_audited_isolated_and_follows_world_time():
         assert legacy.status_code == 201, legacy.text
         wid, other = (r.json()['world_id'] for r in (created, legacy))
         url = f'/api/v1/worlds/{wid}/season'
+        rollover_path = f'/worlds/{wid}/season/rollover'
+        rollover_body = dict(name='Next winter', reason='Start a clean successor season')
+        assert admin_command(citizen, rollover_path, rollover_body).status_code == 403
+        assert admin_command(operator, rollover_path, rollover_body).json()['detail'] == 'season_not_archived'
         assert operator.get(url).status_code == 404
         assert citizen.get(url).status_code == 404
         for world_id in (wid, other):
@@ -40,7 +44,7 @@ def test_season_configuration_is_audited_isolated_and_follows_world_time():
                        dict(plot=2, building='coal_mine')).status_code == 200
         assert operator.get(f'/api/v1/worlds/{other}/season').json() is None
         assert operator.get(url).json() == dict(start_us=0, end_us=120 * DAY_US, game_us=0, days=120,
-                                              phase='awakening')
+                                              phase='awakening', successor_id=None)
         for days, phase in [(15, 'expansion'), (30, 'resource_wars'), (45, 'final_winter'), (30, None)]:
             advanced = admin_command(operator, f'/worlds/{wid}/advance',
                                      dict(seconds=days * 86400, reason='Advance to the next season boundary'))
@@ -57,6 +61,20 @@ def test_season_configuration_is_audited_isolated_and_follows_world_time():
         assert admin_command(operator, f'/worlds/{wid}/advance',
                              dict(seconds=600, reason='Verify archive after later construction')).status_code == 200
         process_world(UUID(wid))
+        assert operator.get(standings_url).json() == archived
+        rollover_key = uuid4()
+        successor = admin_command(operator, rollover_path, rollover_body, rollover_key)
+        assert successor.status_code == 201, successor.text
+        assert admin_command(operator, rollover_path, rollover_body, rollover_key).json() == successor.json()
+        assert admin_command(operator, rollover_path, rollover_body).json()['detail'] == 'season_successor_exists'
+        new_id = successor.json()['world_id']
+        assert operator.get(url).json()['successor_id'] == new_id
+        assert operator.get(f'/api/v1/worlds/{new_id}/city').status_code == 404
+        assert command(operator, f'/{new_id}/join', dict(city_name='New settlement', faction='foundry')).status_code == 200
+        new_url = f'/api/v1/worlds/{new_id}/season'
+        assert operator.get(new_url).json()['game_us'] == 0
+        new_ranking, = operator.get(new_url + '/standings').json()
+        assert new_ranking['score'] == 0 and new_ranking['id'] != row['id']
         assert operator.get(standings_url).json() == archived
         with sessions() as db:
             audit = db.scalars(select(AdminAudit).where(AdminAudit.world_id == UUID(wid),

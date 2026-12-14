@@ -85,7 +85,7 @@ def execute_command(
 def create_world(db: Session, account_id: UUID, body: CreateWorld) -> CommandResult:
     # Local import avoids a domain import cycle; authorization is enforced in the service,
     # so operator CLI and future controllers cannot bypass the HTTP role check.
-    from app.admin.service import audit, require_admin
+    from app.admin.service import require_admin
     require_admin(db, account_id)
     if body.manual_clock and body.mode != "development":
         raise HTTPException(422, "development_world_required")
@@ -99,6 +99,12 @@ def create_world(db: Session, account_id: UUID, body: CreateWorld) -> CommandRes
         catalog = load_catalog(body.ruleset)
     except (OSError, ValueError) as error:
         raise HTTPException(409, "catalog_unavailable") from error
+    return initialize_world(db, account_id, body, catalog)
+
+
+def initialize_world(db: Session, account_id: UUID, body: CreateWorld, catalog: Catalog) -> CommandResult:
+    """Create clean initial state from an already authorized catalog choice."""
+    from app.admin.service import audit
     version_id = catalog_id(catalog)
     db.execute(insert(CatalogVersion).values(id=version_id, data=catalog.model_dump(exclude_unset=True))
                .on_conflict_do_nothing(index_elements=[CatalogVersion.id]))

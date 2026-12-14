@@ -15,6 +15,7 @@ class SeasonView(BaseModel):
     game_us: int
     days: int
     phase: Phase | None
+    successor_id: UUID | None
 
 
 class Command(BaseModel):

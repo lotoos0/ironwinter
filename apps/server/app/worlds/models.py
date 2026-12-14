@@ -32,10 +32,12 @@ class WorldSeason(Base):
     __tablename__ = "world_seasons"
     __table_args__ = (
         CheckConstraint("start_us >= 0 AND days BETWEEN 90 AND 180", name="season_bounds"),
+        UniqueConstraint("successor_id", name="uq_world_season_successor"),
     )
     world_id: Mapped[UUID] = mapped_column(ForeignKey("worlds.id"), primary_key=True)
     start_us: Mapped[int] = mapped_column(BigInteger)
     days: Mapped[int]
+    successor_id: Mapped[UUID | None] = mapped_column(ForeignKey("world_seasons.world_id"))
 
 
 class WorldClock(Base):

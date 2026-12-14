@@ -242,6 +242,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/worlds/{world_id}/season/rollover": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Next Season */
+        post: operations["next_season_api_v1_admin_worlds__world_id__season_rollover_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/worlds": {
         parameters: {
             query?: never;
@@ -5292,6 +5309,15 @@ export interface components {
              */
             decision: "dismiss" | "hide" | "silence_24h";
         };
+        /** RolloverSeason */
+        RolloverSeason: {
+            /** Expected Revision */
+            expected_revision?: number | null;
+            /** Reason */
+            reason: string;
+            /** Name */
+            name: string;
+        };
         /** RosterView */
         RosterView: {
             /**
@@ -5347,6 +5373,8 @@ export interface components {
             days: number;
             /** Phase */
             phase: ("awakening" | "expansion" | "resource_wars" | "final_winter") | null;
+            /** Successor Id */
+            successor_id: string | null;
         };
         /** Send */
         Send: {
@@ -6646,6 +6674,43 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LedgerView"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    next_season_api_v1_admin_worlds__world_id__season_rollover_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RolloverSeason"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
                 };
             };
             /** @description Validation Error */

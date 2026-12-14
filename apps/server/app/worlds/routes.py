@@ -67,7 +67,7 @@ def read_season(world_id: UUID, db: DB, actor: Reader) -> SeasonView | None:
     schedule = SeasonClock(record.start_us, record.days)
     at_us = game_time(world_clock(db, world), datetime.now(UTC))
     return SeasonView(start_us=record.start_us, end_us=schedule.window.end_us, days=record.days,
-                      phase=schedule.phase(at_us), game_us=at_us)
+                      phase=schedule.phase(at_us), game_us=at_us, successor_id=record.successor_id)
 
 
 @router.get("", response_model=list[WorldView])

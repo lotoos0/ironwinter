@@ -841,6 +841,69 @@
         }
       }
     },
+    "/api/v1/admin/worlds/{world_id}/season/rollover": {
+      "post": {
+        "tags": [
+          "game master"
+        ],
+        "summary": "Next Season",
+        "operationId": "next_season_api_v1_admin_worlds__world_id__season_rollover_post",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RolloverSeason"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/worlds": {
       "post": {
         "tags": [
@@ -16222,6 +16285,42 @@
         ],
         "title": "Review"
       },
+      "RolloverSeason": {
+        "properties": {
+          "expected_revision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Revision"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 8,
+            "title": "Reason"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 3,
+            "pattern": "\\S",
+            "title": "Name"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reason",
+          "name"
+        ],
+        "title": "RolloverSeason"
+      },
       "RosterView": {
         "properties": {
           "alliance_id": {
@@ -16379,6 +16478,18 @@
               }
             ],
             "title": "Phase"
+          },
+          "successor_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Successor Id"
           }
         },
         "type": "object",
@@ -16387,7 +16498,8 @@
           "end_us",
           "game_us",
           "days",
-          "phase"
+          "phase",
+          "successor_id"
         ],
         "title": "SeasonView"
       },

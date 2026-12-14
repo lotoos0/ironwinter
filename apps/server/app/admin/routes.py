@@ -9,6 +9,7 @@ from sqlalchemy import select
 from app.admin.models import AdminAudit
 from app.admin.service import AdvanceTime, GrantResources, advance_time, grant_resources, require_admin
 from app.admin.service import AdminCommand
+from app.season_rollover import RolloverSeason, rollover
 from app.economy.activation import activate_survival
 from app.models import LoginSession
 from app.security import DB, command_session, current_session
@@ -19,6 +20,13 @@ from app.worlds.service import create_world, execute_command
 router = APIRouter(prefix="/api/v1/admin", tags=["game master"])
 Commander = Annotated[LoginSession, Depends(command_session)]
 Reader = Annotated[LoginSession, Depends(current_session)]
+
+
+@router.post("/worlds/{world_id}/season/rollover", response_model=CommandResult, status_code=201)
+def next_season(world_id: UUID, body: RolloverSeason, db: DB, actor: Commander, key: Key) -> CommandResult:
+    require_admin(db, actor.account_id)
+    return execute_command(db, actor.account_id, key, ["season-rollover", str(world_id), body.model_dump()],
+                           lambda: rollover(db, world_id, actor.account_id, body))
 
 
 class AuditView(BaseModel):
