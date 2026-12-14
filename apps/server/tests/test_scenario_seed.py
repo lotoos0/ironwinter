@@ -1,3 +1,5 @@
+import subprocess
+import sys
 from uuid import UUID, uuid4
 
 from sqlalchemy import select
@@ -5,13 +7,13 @@ from sqlalchemy import select
 from app.admin.models import AdminAudit
 from app.content import canonical
 from app.database import sessions
+from app.exploration.models import CityPosition
 from app.npc.models import Camp
 from app.security import digest
 from app.simulation.models import Receipt
 from app.weather.models import WeatherRegion
 from app.worlds.models import WorldClock
 from app.worlds.schemas import CreateWorld
-from app.worker import process_world
 from tests.test_city import admin_command, command, player
 
 
@@ -60,9 +62,12 @@ def test_seeded_development_worlds_reproduce_initial_pve_and_keep_separate_state
             assert all(a.details['manual_clock'] for a in audits)
             assert all(db.get_one(WorldClock, wid).game_us == 0 for wid in worlds)
         advance = dict(seconds=21600, reason='Advance the seeded scenario by six hours')
+        outcomes = []
         for wid in worlds:
             joined = command(operator, f'/{wid}/join', dict(city_name='Scenario outpost', faction='foundry'))
             assert joined.status_code == 200, joined.text
+            build = command(operator, f'/{wid}/city/construction', dict(plot=2, building='coal_mine'))
+            assert build.status_code == 200, build.text
             path = f'/worlds/{wid}/advance'
             assert admin_command(citizen, path, advance).status_code == 403
             key = uuid4()
@@ -70,11 +75,23 @@ def test_seeded_development_worlds_reproduce_initial_pve_and_keep_separate_state
             assert result.status_code == 200, result.text
             assert result.json()['clock']['game_us'] == 21_600_000_000
             assert admin_command(operator, path, advance, key).json() == result.json()
-            for _ in range(24):
-                process_world(wid)
+            subprocess.run([sys.executable, '-c',
+                            'from uuid import UUID; from app.worker import process_world; '
+                            f'[process_world(UUID("{wid}")) for _ in range(24)]'],
+                           check=True, timeout=60)
+            if wid == worlds[0]:
                 with sessions() as db:
-                    if db.get_one(WeatherRegion, (wid, 0)).observed_us == 21_600_000_000:
-                        break
+                    assert db.get_one(WorldClock, worlds[1]).game_us == 0
+                    assert db.get_one(WeatherRegion, (worlds[1], 0)).observed_us == 0
+            city_response = operator.get(f'/api/v1/worlds/{wid}/city')
+            assert city_response.status_code == 200, city_response.text
+            city = city_response.json()
+            mine = next(plot for plot in city['plots'] if plot['number'] == 2)
+            assert mine['building'] == 'coal_mine' and mine['level'] == 1
+            with sessions() as db:
+                position = db.get_one(CityPosition, (wid, UUID(city['id'])))
+                outcomes.append((position.x, position.y, city['balances'], city['population'], mine))
+        assert outcomes[0] == outcomes[1]
         with sessions() as db:
             weather = [
                 list(db.execute(select(WeatherRegion.region, WeatherRegion.observed_us,
