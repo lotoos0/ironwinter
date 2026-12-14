@@ -5,6 +5,7 @@ import { api, type City, type Identity } from '../api/client';
 import type { components } from '../api/schema';
 import { ErrorNotice, Pagination } from './common';
 import type { GameCommand } from './useCommand';
+import { useChatLive } from './useChatLive';
 
 type Send = components['schemas']['Send'];
 type Channel = Send['channel'];
@@ -31,6 +32,7 @@ export function Chat({ city, identity, command }: Props) {
     queryFn: () => api.chatFilters(wid), refetchInterval: 15000, retry: false, gcTime: 0 });
   const before = pages.at(-1);
   const active = channel !== 'alliance' || !!roster;
+  useChatLive(identity.email, wid, channel, active);
   const aid = channel === 'alliance' ? roster?.alliance_id : undefined;
   const history = useQuery({ queryKey: ['game', identity.email, 'chat', wid, channel, aid, before],
     queryFn: () => api.chat(wid, channel, before), enabled: active, retry: false, gcTime: 0,
