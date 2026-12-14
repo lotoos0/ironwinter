@@ -235,6 +235,7 @@
         "alliance_not_found": "You no longer have access to this alliance or invitation.",
         "alliance_city_not_found": "Discover the city before inviting it.",
         "invalid_alliance_name": "Use 3–48 printable characters for the alliance name.",
+        "alliance_rail_conflict": "Check current rail permissions. Revoke the existing grant before changing its terms.",
         "treasury_forbidden": "You lack permission for this treasury transfer.",
         "treasury_conflict": "Balance or membership changed. Review the latest details.",
         "treasury_balance_limit": "Insufficient treasury funds or deposit above the balance limit.",
@@ -1482,6 +1483,17 @@
         "shared": "Shared {{time}}",
         "post": "Outpost"
       },
+      "allianceRail": {
+        "title": "Shared rail infrastructure",
+        "rules": "Grant each permission separately. Alliance access ends when either city leaves. Direct permissions and paid construction survive departure.",
+        "choose": "Choose an alliance city",
+        "partner": "Alliance city",
+        "none": "No permission",
+        "bound": "While allied",
+        "direct": "Direct permission",
+        "manage": "Manage direct permissions in Railways.",
+        "confirm": "{{action}} · {{scope}} · {{name}}?"
+      },
       "treasury": {
         "title": "Alliance treasury",
         "balance": "Credit balance: {{amount}}",
@@ -1901,6 +1913,7 @@
         "alliance_not_found": "Sojusz lub zaproszenie nie jest już dostępne.",
         "alliance_city_not_found": "Odkryj miasto przed wysłaniem zaproszenia.",
         "invalid_alliance_name": "Nazwa sojuszu powinna zawierać od 3 do 48 widocznych znaków.",
+        "alliance_rail_conflict": "Sprawdź aktualne zgody kolejowe. Przed zmianą warunków wycofaj poprzednią zgodę.",
         "treasury_forbidden": "Brak uprawnień do tej operacji w skarbcu.",
         "treasury_conflict": "Saldo lub skład sojuszu uległy zmianie. Sprawdź aktualne dane.",
         "treasury_balance_limit": "W skarbcu brakuje kredytów lub wpłata przekracza limit salda.",
@@ -3147,6 +3160,17 @@
         "observed": "Czas obserwacji {{time}}",
         "shared": "Czas udostępnienia {{time}}",
         "post": "Placówka"
+      },
+      "allianceRail": {
+        "title": "Wspólna infrastruktura kolejowa",
+        "rules": "Każdej zgody udzielasz osobno. Dostęp sojuszniczy wygasa, gdy jedno z miast opuści sojusz. Zgody bezpośrednie i opłacone prace pozostają w mocy.",
+        "choose": "Wybierz miasto sojusznicze",
+        "partner": "Miasto sojusznicze",
+        "none": "Brak zgody",
+        "bound": "Na czas członkostwa",
+        "direct": "Zgoda bezpośrednia",
+        "manage": "Zgodami bezpośrednimi zarządzasz w panelu kolei.",
+        "confirm": "{{action}} · {{scope}} · {{name}}?"
       },
       "treasury": {
         "title": "Skarbiec sojuszu",

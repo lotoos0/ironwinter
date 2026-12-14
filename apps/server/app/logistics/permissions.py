@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from app.cities.models import City, Plot
 from app.cities.service import notify, own_city, world_clock
 from app.content import Catalog
+from app.diplomacy.alliance_models import AllianceRailGrant
 from app.economy.persistence import load_state
 from app.logistics.models import RailPermit, RailTrack
 from app.military.service import prepare
@@ -82,6 +83,12 @@ def result(world: World, clock: WorldClock, now: datetime, body: SetRailPermissi
 def set_permission(db: Session, world: World, account_id: UUID, key: UUID,
                    body: SetRailPermission) -> CommandResult:
     owner, catalog, now = prepare(db, world, account_id, body)
+    return apply_permission(db, world, owner, catalog, now, key, body)
+
+
+def apply_permission(db: Session, world: World, owner: City, catalog: Catalog, now: datetime,
+                     key: UUID, body: SetRailPermission) -> CommandResult:
+    account_id = owner.account_id
     if catalog.rail is None:
         raise HTTPException(409, 'rail_not_active')
     beneficiary = db.get(City, body.beneficiary_city_id)
@@ -94,6 +101,8 @@ def set_permission(db: Session, world: World, account_id: UUID, key: UUID,
     permissions = current(db, world, owner=owner.id)
     previous = next((p for p in permissions if p.beneficiary_city_id == beneficiary.id and p.scope == body.scope), None)
     if (previous is not None and previous.allowed == body.allowed) or (previous is None and not body.allowed):
+        if body.allowed and previous and catalog.alliance and db.get(AllianceRailGrant, previous.id):
+            raise HTTPException(409, 'alliance_rail_conflict')
         return result(world, clock, now, body, previous.id if previous else None)
     if body.allowed:
         recipients = {p.beneficiary_city_id for p in permissions if p.allowed}

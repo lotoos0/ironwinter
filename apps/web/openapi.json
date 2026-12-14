@@ -6159,6 +6159,69 @@
         }
       }
     },
+    "/api/v1/worlds/{world_id}/alliances/rail": {
+      "post": {
+        "tags": [
+          "alliances"
+        ],
+        "summary": "Share Rail",
+        "operationId": "share_rail_api_v1_worlds__world_id__alliances_rail_post",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRail"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/worlds/{world_id}/alliances/treasury": {
       "get": {
         "tags": [
@@ -13793,6 +13856,46 @@
         ],
         "title": "RailRules"
       },
+      "RailShare": {
+        "properties": {
+          "permit_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Permit Id"
+          },
+          "owner": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Owner"
+          },
+          "beneficiary": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Beneficiary"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "network",
+              "endpoint"
+            ],
+            "title": "Scope"
+          },
+          "bound": {
+            "type": "boolean",
+            "title": "Bound"
+          }
+        },
+        "type": "object",
+        "required": [
+          "permit_id",
+          "owner",
+          "beneficiary",
+          "scope",
+          "bound"
+        ],
+        "title": "RailShare"
+      },
       "Receipt": {
         "properties": {
           "revision": {
@@ -14800,6 +14903,20 @@
             },
             "type": "array",
             "title": "Reports"
+          },
+          "rail": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RailShare"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rail"
           }
         },
         "type": "object",
@@ -14809,7 +14926,8 @@
           "revision",
           "members",
           "outgoing",
-          "reports"
+          "reports",
+          "rail"
         ],
         "title": "RosterView"
       },
@@ -15080,6 +15198,72 @@
           "y"
         ],
         "title": "ShareObservation"
+      },
+      "ShareRail": {
+        "properties": {
+          "expected_revision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Revision"
+          },
+          "beneficiary_city_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Beneficiary City Id"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "network",
+              "endpoint"
+            ],
+            "title": "Scope"
+          },
+          "allowed": {
+            "type": "boolean",
+            "title": "Allowed"
+          },
+          "alliance_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Alliance Id"
+          },
+          "expected_alliance_revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Alliance Revision"
+          },
+          "expected_permission_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Permission Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "beneficiary_city_id",
+          "scope",
+          "allowed",
+          "alliance_id",
+          "expected_alliance_revision",
+          "expected_permission_id"
+        ],
+        "title": "ShareRail"
       },
       "Side": {
         "properties": {

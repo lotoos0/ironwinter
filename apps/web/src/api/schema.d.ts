@@ -1455,6 +1455,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/worlds/{world_id}/alliances/rail": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Share Rail */
+        post: operations["share_rail_api_v1_worlds__world_id__alliances_rail_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/worlds/{world_id}/alliances/treasury": {
         parameters: {
             query?: never;
@@ -4493,6 +4510,31 @@ export interface components {
              */
             blocked_retry_seconds: number;
         };
+        /** RailShare */
+        RailShare: {
+            /**
+             * Permit Id
+             * Format: uuid
+             */
+            permit_id: string;
+            /**
+             * Owner
+             * Format: uuid
+             */
+            owner: string;
+            /**
+             * Beneficiary
+             * Format: uuid
+             */
+            beneficiary: string;
+            /**
+             * Scope
+             * @enum {string}
+             */
+            scope: "network" | "endpoint";
+            /** Bound */
+            bound: boolean;
+        };
         /** Receipt */
         Receipt: {
             /** Revision */
@@ -4862,6 +4904,8 @@ export interface components {
             outgoing: components["schemas"]["InvitationView"][];
             /** Reports */
             reports: components["schemas"]["ReportView"][];
+            /** Rail */
+            rail: components["schemas"]["RailShare"][] | null;
         };
         /** Round */
         Round: {
@@ -4971,6 +5015,32 @@ export interface components {
             x: number;
             /** Y */
             y: number;
+        };
+        /** ShareRail */
+        ShareRail: {
+            /** Expected Revision */
+            expected_revision?: number | null;
+            /**
+             * Beneficiary City Id
+             * Format: uuid
+             */
+            beneficiary_city_id: string;
+            /**
+             * Scope
+             * @enum {string}
+             */
+            scope: "network" | "endpoint";
+            /** Allowed */
+            allowed: boolean;
+            /**
+             * Alliance Id
+             * Format: uuid
+             */
+            alliance_id: string;
+            /** Expected Alliance Revision */
+            expected_alliance_revision: number;
+            /** Expected Permission Id */
+            expected_permission_id: string | null;
         };
         /** Side */
         Side: {
@@ -8832,6 +8902,43 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["EscortCommand"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    share_rail_api_v1_worlds__world_id__alliances_rail_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShareRail"];
             };
         };
         responses: {

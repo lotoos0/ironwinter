@@ -25,6 +25,19 @@ class Alliance(Base):
     disbanded: Mapped[bool]
 
 
+class AllianceRailGrant(Base):
+    __tablename__ = 'alliance_rail_grants'
+    __table_args__ = (
+        ForeignKeyConstraint(['permit_id'], ['rail_permits.id']),
+        ForeignKeyConstraint(['world_id', 'alliance_id', 'roster_revision'],
+            ['alliance_events.world_id', 'alliance_events.alliance_id', 'alliance_events.revision']),
+    )
+    permit_id: Mapped[UUID] = mapped_column(primary_key=True)
+    world_id: Mapped[UUID]
+    alliance_id: Mapped[UUID]
+    roster_revision: Mapped[int] = mapped_column(BigInteger)
+
+
 class TreasuryEntry(Base):
     __tablename__ = 'treasury_ledger'
     __table_args__ = (

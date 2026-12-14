@@ -10,6 +10,7 @@ from app.cities.models import City
 from app.cities.service import own_city
 from app.diplomacy.alliance_intel import ReportView, reports
 from app.diplomacy.alliance_models import Alliance, AllianceInvite, AllianceMember
+from app.diplomacy.alliance_rail import RailShare, active
 from app.diplomacy.alliances import Role
 from app.worlds.models import World
 from app.worlds.service import world_catalog
@@ -37,6 +38,7 @@ class RosterView(BaseModel):
     members: list[MemberView]
     outgoing: list[InvitationView]
     reports: list[ReportView]
+    rail: list[RailShare] | None
 
 
 class AllianceView(BaseModel):
@@ -52,7 +54,8 @@ def overview(db: Session, world: World, actor: UUID, offset: int, limit: int) ->
     # while allowing other readers of the same world to proceed.
     db.execute(select(World.id).where(World.id == world.id).with_for_update(read=True))
     owner = own_city(db, world.id, actor)
-    rules = world_catalog(db, world).alliance
+    catalog = world_catalog(db, world)
+    rules = catalog.alliance
     if rules is None:
         raise HTTPException(409, 'alliances_not_active')
     membership = db.get(AllianceMember, (world.id, owner.id))
@@ -84,4 +87,5 @@ def overview(db: Session, world: World, actor: UUID, offset: int, limit: int) ->
             for i, c in db.execute(query.order_by(AllianceInvite.id).limit(rules.maximum_members))]
     return AllianceView(maximum_members=rules.maximum_members, incoming=[], roster=RosterView(
         alliance_id=alliance.id, name=alliance.name, revision=alliance.revision, members=members, outgoing=outgoing,
+        rail=active(db, world, owner.id, {m.city_id for m in members}) if catalog.rail else None,
         reports=reports(db, alliance, owner.id, rules.maximum_members)))

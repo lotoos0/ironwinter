@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from app.cities.models import City
 from app.cities.service import notify, world_clock
 from app.diplomacy.alliance_models import Alliance, AllianceEvent, AllianceInvite, AllianceMember
+from app.diplomacy.alliance_rail import expire
 from app.diplomacy.alliances import Action, Invitation, Roster, transition
 from app.diplomacy.relations import known, latest
 from app.diplomacy.treasury import latest_entry
@@ -129,6 +130,9 @@ def apply(db: Session, world: World, actor: UUID, key: UUID, body: FoundAlliance
                 pair = latest(db, world, candidate.id, cid)
                 if pair and pair.relation in ('hostile', 'war'):
                     raise HTTPException(409, 'alliance_conflict')
+        for departing in before.members - after.members:
+            if after.members:
+                expire(db, world, departing, set(after.members), at)
         persist(db, world, city, at, row, before, after, body.action, body.target_id, body.invitation_id)
     if isinstance(body, FoundAlliance) or body.action == 'accept':
         # A later departure must not revive offers from a previous membership.

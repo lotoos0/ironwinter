@@ -4,6 +4,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Header, Query
 
 from app.diplomacy.alliance_intel import ObservationAddress, ShareObservation, update
+from app.diplomacy.alliance_rail import ShareRail, change
 from app.diplomacy.alliance_service import ChangeAlliance, FoundAlliance, command
 from app.diplomacy.alliance_views import AllianceView, overview
 from app.diplomacy.treasury import Transfer, TreasuryView, history, transfer
@@ -16,6 +17,14 @@ router = APIRouter(prefix='/api/v1/worlds/{world_id}/alliances', tags=['alliance
 Reader = Annotated[LoginSession, Depends(current_session)]
 Actor = Annotated[LoginSession, Depends(command_session)]
 Key = Annotated[UUID, Header(alias='Idempotency-Key')]
+
+
+@router.post('/rail')
+def share_rail(world_id: UUID, body: ShareRail, db: DB, actor: Actor, key: Key) -> CommandResult:
+    rate_limit(str(actor.account_id), limit=60, namespace='rail-permissions')
+    return execute_command(db, actor.account_id, key,
+        ['alliance-rail', str(world_id), body.model_dump(mode='json')],
+        lambda: change(db, visible_world(db, world_id, actor.account_id, lock=True), actor.account_id, key, body))
 
 
 @router.get('/treasury')
