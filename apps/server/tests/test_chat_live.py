@@ -1,4 +1,5 @@
 """Real Redis fan-out with isolated catalog, time and contact fixtures."""
+from contextlib import ExitStack
 from unittest.mock import patch
 from uuid import uuid4
 
@@ -6,6 +7,8 @@ import pytest
 from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 
+from app.cities.models import City
+from app.database import sessions
 from app.main import app
 from app.security import origin
 from tests.test_alliance_service import alliance_catalog
@@ -26,6 +29,37 @@ def receive(socket, sequence):
             return
         assert data == {'type': 'heartbeat', 'sequence': sequence-1}
     raise AssertionError('No socket update')
+
+
+def test_regional_fanout_isolated_by_world_and_region_with_reconnect():
+    with player(admin=True) as gm, player() as first, player() as peer, player() as outsider:
+        with alliance_catalog():
+            wid, (a, b, c) = setup(gm, first, peer, outsider)
+            other, (_, d) = setup(gm, first, peer)
+        with sessions.begin() as db:
+            for city_id, region in [(a, 0), (b, 0), (c, 1), (d, 0)]:
+                db.get_one(City, city_id).region = region
+        path = f'/{wid}/chat'
+        with patch('app.communication.live.HEARTBEAT', 0.3), ExitStack() as stack:
+            tabs = [stack.enter_context(live(peer, wid, 'regional')) for _ in range(8)]
+            same_world = stack.enter_context(live(outsider, wid, 'regional'))
+            same_region = stack.enter_context(live(peer, other, 'regional'))
+            for socket in [*tabs, same_world, same_region]:
+                receive(socket, 0)
+            assert command(first, path, dict(channel='regional', body='First bulletin')).is_success
+            for socket in tabs:
+                receive(socket, 1)
+            for socket in (same_world, same_region):
+                assert socket.receive_json() == {'type': 'heartbeat', 'sequence': 0}
+        assert command(first, path, dict(channel='regional', body='While disconnected')).is_success
+        with live(peer, wid, 'regional') as socket:
+            receive(socket, 0)
+            response = peer.get('/api/v1/worlds' + path + '?channel=regional')
+            assert [row['body'] for row in response.json()] == ['While disconnected', 'First bulletin']
+            socket.send_json({'type': 'send', 'body': 'Wrong transport'})
+            with pytest.raises(WebSocketDisconnect) as closed:
+                socket.receive_json()
+            assert closed.value.code == 1008
 
 
 def test_scope_reconnect_missed_publication_and_revocation():
