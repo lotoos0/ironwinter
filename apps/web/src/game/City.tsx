@@ -32,7 +32,7 @@ export function City({ city, identity, command, stale }: {
     queryKey: ['game', identity.email, 'season', city.world.id],
     queryFn: () => api.season(city.world.id),
     enabled: city.world.mode === 'development',
-    refetchInterval: query => query.state.data?.phase ? 5000 : false,
+    refetchInterval: query => query.state.data && !query.state.data.successor_id ? 5000 : false,
   });
   const format = (amount: number) => new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 3 }).format(amount / city.quantity_scale);
   const active = city.jobs.filter(job => job.status === 'active');
@@ -55,9 +55,11 @@ export function City({ city, identity, command, stale }: {
       {t('season.status', { phase: t(`season.${season.data.phase ?? 'scheduleEnded'}`),
         end: gameDate(season.data.end_us, i18n.language) })}
     </p>}
+    {season.data?.successor_id && !season.isError && <p className="notice">{t('season.successorAvailable')}</p>}
     {season.data && !season.isError && <Quests key={city.world.id} world={city.world.id}
       email={identity.email} command={command} active={season.data.phase !== null}/>}
-    {season.data && !season.isError && <Standings world={city.world.id} email={identity.email}/>}
+    {(season.data?.phase || season.data?.archived) && !season.isError &&
+      <Standings world={city.world.id} email={identity.email}/>}
     <div className="city-metrics"><span>{t('population')}: <strong>{city.population}</strong></span><span>{t('workforce')}: <strong>{city.workforce}</strong></span>
       <span>{t('constructionWorkers')}: <strong>{city.construction_workers}</strong></span><span>{t('storagePerResource')}: <strong>{format(city.capacity)}</strong></span></div>
     {city.catching_up && <p className="notice" role="status">{t('catchingUp')}</p>}

@@ -5375,6 +5375,8 @@ export interface components {
             phase: ("awakening" | "expansion" | "resource_wars" | "final_winter") | null;
             /** Successor Id */
             successor_id: string | null;
+            /** Archived */
+            archived: boolean;
         };
         /** Send */
         Send: {

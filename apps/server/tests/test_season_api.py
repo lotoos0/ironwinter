@@ -44,7 +44,7 @@ def test_season_configuration_is_audited_isolated_and_follows_world_time():
                        dict(plot=2, building='coal_mine')).status_code == 200
         assert operator.get(f'/api/v1/worlds/{other}/season').json() is None
         assert operator.get(url).json() == dict(start_us=0, end_us=120 * DAY_US, game_us=0, days=120,
-                                              phase='awakening', successor_id=None)
+                                              phase='awakening', successor_id=None, archived=False)
         for days, phase in [(15, 'expansion'), (30, 'resource_wars'), (45, 'final_winter'), (30, None)]:
             advanced = admin_command(operator, f'/worlds/{wid}/advance',
                                      dict(seconds=days * 86400, reason='Advance to the next season boundary'))
@@ -53,6 +53,7 @@ def test_season_configuration_is_audited_isolated_and_follows_world_time():
         with player(admin=True) as late:
             assert command(late, f'/{wid}/join', dict(city_name='Late arrival', faction='foundry')).status_code == 200
         process_world(UUID(wid))
+        assert operator.get(url).json()['archived']
         standings_url = url + '/standings'
         archived = operator.get(standings_url).json()
         row, = archived

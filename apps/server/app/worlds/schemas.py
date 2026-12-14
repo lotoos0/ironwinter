@@ -16,6 +16,7 @@ class SeasonView(BaseModel):
     days: int
     phase: Phase | None
     successor_id: UUID | None
+    archived: bool
 
 
 class Command(BaseModel):

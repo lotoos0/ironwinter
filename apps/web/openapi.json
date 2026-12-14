@@ -16490,6 +16490,10 @@
               }
             ],
             "title": "Successor Id"
+          },
+          "archived": {
+            "type": "boolean",
+            "title": "Archived"
           }
         },
         "type": "object",
@@ -16499,7 +16503,8 @@
           "game_us",
           "days",
           "phase",
-          "successor_id"
+          "successor_id",
+          "archived"
         ],
         "title": "SeasonView"
       },

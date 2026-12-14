@@ -18,6 +18,9 @@ export function Admin({ identity, command, city, onCreated, onReport }: {
   const [ruleset, setRuleset] = useState('civic-progression-1');
   const audit = useQuery({ queryKey: ['game', identity.email, 'audit', offset],
     queryFn: () => api.audit(offset), refetchInterval: 10000 });
+  const season = useQuery({ queryKey: ['game', identity.email, 'season', city?.world.id],
+    queryFn: () => api.season(city!.world.id), enabled: city?.world.mode === 'development',
+    refetchInterval: 5000 });
   return <section><p className="eyebrow">{t('operatorAccess')}</p><h1>{t('gameMaster')}</h1>
     <div className="admin-grid"><section className="panel"><h2>{t('createWorld')}</h2>
       <form onSubmit={event => {
@@ -78,7 +81,22 @@ export function Admin({ identity, command, city, onCreated, onReport }: {
           }}><h3>{t('generateResources')}</h3><label>{t('resource')}<select name="resource">{Object.keys(city.balances).map(resource => <option key={resource} value={resource}>{t(`resourcesNames.${resource}`)}</option>)}</select></label>
             <label>{t('resourceAmount')}<input name="amount" inputMode="decimal" pattern="[0-9]+([.,][0-9]{1,3})?" required onChange={event => event.currentTarget.setCustomValidity('')}/></label>
             <label>{t('auditReason')}<input name="reason" minLength={8} maxLength={300} required/></label><button disabled={command.busy}>{t('generateResources')}</button>
-          </form><p>{t('developmentIsolation')}</p></>}
+          </form>
+          <ErrorNotice error={season.error} retry={() => void season.refetch()}/>
+          {!season.isError && season.data?.archived && !season.data.successor_id && <form onSubmit={event => {
+            event.preventDefault();
+            const fields = new FormData(event.currentTarget);
+            if (!window.confirm(t('season.rolloverConfirm'))) return;
+            command.run(`/admin/worlds/${city.world.id}/season/rollover`, {
+              name: String(fields.get('name')).trim(), reason: String(fields.get('reason')).trim(),
+            } satisfies components['schemas']['RolloverSeason'], onCreated);
+          }}>
+            <h3>{t('season.rollover')}</h3>
+            <label>{t('worldName')}<input name="name" minLength={3} maxLength={64} required/></label>
+            <label>{t('auditReason')}<input name="reason" minLength={8} maxLength={300} required/></label>
+            <button disabled={command.busy}>{t('season.rollover')}</button>
+          </form>}
+          <p>{t('developmentIsolation')}</p></>}
       </section></div>
     {city?.world.mode === 'development' && city.military_available && <Skirmish city={city} identity={identity} command={command} onReport={onReport}/>}
     <Moderation identity={identity} command={command}/>

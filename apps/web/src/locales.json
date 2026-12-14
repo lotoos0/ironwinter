@@ -119,7 +119,10 @@
         "expansion": "Expansion",
         "resource_wars": "Resource Wars",
         "final_winter": "Final Winter",
-        "scheduleEnded": "Season time elapsed"
+        "scheduleEnded": "Season time elapsed",
+        "rollover": "Open the next season",
+        "rolloverConfirm": "Create a fresh world for the next season and keep this archive?",
+        "successorAvailable": "The next season is available in the server list."
       },
       "worldType": "Server type",
       "serverSpeed": "Server speed",
@@ -1904,7 +1907,10 @@
         "expansion": "Ekspansja",
         "resource_wars": "Wojny o zasoby",
         "final_winter": "Ostatnia zima",
-        "scheduleEnded": "Czas sezonu upłynął"
+        "scheduleEnded": "Czas sezonu upłynął",
+        "rollover": "Otwórz kolejny sezon",
+        "rolloverConfirm": "Utworzyć nowy świat na kolejny sezon i zachować to archiwum?",
+        "successorAvailable": "Kolejny sezon jest dostępny na liście serwerów."
       },
       "worldType": "Typ serwera",
       "serverSpeed": "Prędkość serwera",
