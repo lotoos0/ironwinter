@@ -1,0 +1,78 @@
+from uuid import UUID, uuid4
+
+from sqlalchemy import select
+
+from app.cities.models import Ledger
+from app.database import sessions
+from app.economy.engine import INVENTORY_DENOMINATOR
+from app.exploration.mission_queue import decode
+from app.exploration.missions import Mission
+from app.exploration.models import CityPosition
+from app.military.models import Army
+from app.npc.models import Camp
+from app.worlds.models import WorldClock
+from app.worker import process_world
+from tests.test_city import admin_command, command, player
+from tests.test_expeditions import attack
+from tests.test_military import recruit
+from tests.test_scout_missions import send
+
+
+def test_sole_player_completes_paid_expedition_on_manual_development_clock():
+    with player(admin=True) as operator:
+        created = admin_command(operator, '/worlds', dict(name='Winter expedition', mode='development',
+            ruleset='frontier-1', seed='46', manual_clock=True, reason='Repeat a lone-player expedition'))
+        assert created.status_code == 201, created.text
+        wid = UUID(created.json()['world_id'])
+
+        def advance(seconds):
+            response = admin_command(operator, f'/worlds/{wid}/advance',
+                                     dict(seconds=seconds, reason='Advance the expedition scenario'))
+            assert response.status_code == 200, response.text
+            for _ in range(12):
+                process_world(wid)
+
+        joined = command(operator, f'/{wid}/join', dict(city_name='Survey Hearth', faction='foundry'))
+        assert joined.status_code == 200, joined.text
+        cid = UUID(joined.json()['result']['city_id'])
+        assert command(operator, f'/{wid}/city/construction', dict(plot=2, building='barracks')).status_code == 200
+        advance(600)
+        assert recruit(operator, wid, count=6).status_code == 200
+        advance(9000)
+        assert command(operator, f'/{wid}/city/survival', dict(setting=1, automation=True, reserve_hours=1,
+            priorities=['heating', 'food', 'construction', 'extraction', 'industry', 'civic'])).status_code == 200
+        formed = command(operator, f'/{wid}/armies', dict(name='Survey patrol'))
+        assert formed.status_code == 200, formed.text
+        army = formed.json()['result']['army_id']
+        with sessions() as db:
+            garrison = db.scalars(select(Army).where(Army.world_id == wid, Army.kind == 'garrison')).one()
+            position = db.get_one(CityPosition, (wid, cid))
+            camp = db.scalars(select(Camp).where(Camp.world_id == wid, Camp.x == position.x + 4,
+                                                Camp.y == position.y + 4)).one()
+        assert command(operator, f'/{wid}/armies/transfer', dict(source_id=str(garrison.id),
+            target_id=army, unit='frost_riflemen', count=5)).status_code == 200
+
+        def finish(mid):
+            with sessions() as db:
+                mission = db.get_one(Mission, mid)
+                end = mission.started_us + decode(mission).duration_us
+                now = db.get_one(WorldClock, wid).game_us
+            advance((end - now + 999_999) // 1_000_000)
+
+        finish(send(operator, wid, dict(army_id=army, x=camp.x, y=camp.y)))
+        key = uuid4()
+        mid = attack(operator, wid, army, camp.id, key)
+        assert attack(operator, wid, army, camp.id, key) == mid
+        finish(mid)
+        with sessions() as db:
+            mission = db.get_one(Mission, mid)
+            assert mission.status == 'completed' and mission.outcome == 'victory' and mission.delivered
+            assert db.get_one(Camp, camp.id).phase == 'ruins'
+            rows = list(db.scalars(select(Ledger).where(Ledger.world_id == wid, Ledger.correlation_id == mid,
+                                                       Ledger.reason == 'expedition_loot')))
+            assert rows and all(row.city_id == cid and row.delta > 0 for row in rows)
+            assert len({row.resource for row in rows}) == len(rows)
+            assert {row.resource: row.delta * INVENTORY_DENOMINATOR for row in rows} == mission.delivered
+            bid = mission.battle_id
+        replay = operator.get(f'/api/v1/worlds/{wid}/reports/{bid}/replay')
+        assert replay.status_code == 200 and replay.json()['matches']
