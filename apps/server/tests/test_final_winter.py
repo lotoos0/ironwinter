@@ -5,6 +5,7 @@ from sqlalchemy import select
 from app.database import sessions
 from app.npc.raids import Raid
 from app.season_clock import DAY_US
+from app.standings import FinalStandings
 from app.worker import process_world
 from app.worlds.models import WorldClock
 from tests.test_city import admin_command, command, player
@@ -51,3 +52,34 @@ def test_final_winter_achievement_uses_the_actual_city_defense():
         assert claimed.status_code == 200, claimed.text
         assert command(operator, path, body, key).json() == claimed.json()
         assert command(operator, path, body).json()['detail'] == 'quest_already_claimed'
+        with sessions() as db:
+            now = db.get_one(WorldClock, wid).game_us
+        advance(operator, wid, (120 * DAY_US - now) // 1_000_000)
+        season_url = f'/api/v1/worlds/{wid}/season'
+        for _ in range(32):
+            process_world(wid)
+            with sessions() as db:
+                if db.get(FinalStandings, wid):
+                    break
+        season = operator.get(season_url).json()
+        assert season['archived'] and season['phase'] is None
+        row, = operator.get(season_url + '/standings').json()
+        assert row['name'] == 'Winter Hearth' and row['rank'] == 1 and row['score'] == 2
+        medal, = operator.get('/api/v1/worlds/season/medals').json()
+        assert medal['world_id'] == str(wid) and medal['place'] == 1
+        successor = admin_command(operator, f'/worlds/{wid}/season/rollover',
+                                  dict(name='Winter after the thaw', reason='Verify a clean season reset'))
+        assert successor.status_code == 201, successor.text
+        new_id = successor.json()['world_id']
+        new_url = f'/api/v1/worlds/{new_id}'
+        assert operator.get(new_url + '/city').status_code == 404
+        assert command(operator, f'/{new_id}/join',
+                       dict(faction='foundry', city_name='New Hearth')).status_code == 200
+        next_season = operator.get(new_url + '/season').json()
+        assert next_season['game_us'] == 0 and next_season['phase'] == 'awakening'
+        new_row, = operator.get(new_url + '/season/standings').json()
+        assert new_row['score'] == 0
+        assert operator.get(new_url + '/quests/history').json() == []
+        old_history = operator.get(f'/api/v1/worlds/{wid}/quests/history').json()
+        assert len(old_history) == 1 and old_history[0]['quest'] == 'repel_raid'
+        assert operator.get('/api/v1/worlds/season/medals').json() == [medal]
