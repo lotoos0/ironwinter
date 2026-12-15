@@ -3,6 +3,7 @@ import os
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack, contextmanager
+from datetime import UTC, datetime
 from math import ceil
 from threading import Event
 from time import perf_counter
@@ -115,6 +116,7 @@ def test_single_world_capacity() -> None:
             return reads, ledger
 
         started = perf_counter()
+        print(f"Workload started at {datetime.now(UTC).isoformat()} for world {world_id}", flush=True)
         with ThreadPoolExecutor(max_workers=CONCURRENT + 1) as pool:
             background = pool.submit(monitor)
             try:
@@ -127,6 +129,7 @@ def test_single_world_capacity() -> None:
                 Job.world_id == world_id, Job.status == "completed"))
 
         print(f"Workload: {CONCURRENT} clients, {perf_counter() - started:.1f}s, {completed} completed builds")
+        print(f"Workload finished at {datetime.now(UTC).isoformat()}")
         for label, values in [
             ("city", [timing for reads, _ in samples for timing in reads]),
             ("ledger", [timing for _, ledger in samples for timing in ledger]),
