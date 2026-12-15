@@ -6,3 +6,11 @@ M4 milestone evidence: see M4_ACCEPTANCE.md and balance/M4-common-progression.js
 
 Readiness regression: docker compose run --rm test .venv/bin/pytest -q tests/test_readiness.py tests/test_auth.py covers actual rollback-only PostgreSQL revision mismatches/missing version table, generic503, liveness independence, recovery after rollback and existing auth.9cases pass. Never edit main alembic_version to exercise health faults; the fixture uses an isolated test session/transaction and restores all state.
 M10 TestDB 0064 restore rehearsal. pg_dump -Fc produced a 264558408-byte archive and pg_restore --exit-on-error restored it into a separate empty database. Compare alembic_version, sorted world/catalog bindings and canonical JSON fingerprints for world_seasons, final_standings, season_medals and quest_claims. The rehearsal matched 9077 worlds, 32 schedules, 12 archives, 7 medals and 18 quest claims. The restored database passed alembic check and API readiness. A separate empty database passed alembic upgrade head, check and readiness. Use isolated databases and remove rehearsal copies after verification.
+
+M10 single-world capacity probe. Create a disposable database with `docker compose exec -T db createdb -U ironwinter ironwinter_capacity`. Apply migrations and run the probe with the command below.
+
+```sh
+docker compose --profile test run --rm -T --name ironwinter-capacity -e IRONWINTER_CAPACITY_PROBE=1 test sh -c 'export DATABASE_URL=${DATABASE_URL%/*}/ironwinter_capacity; .venv/bin/alembic upgrade head && .venv/bin/pytest -q -s tests/test_capacity_probe.py'
+```
+
+Record CPU and RAM during the workload with `docker stats ironwinter-capacity ironwinter-db-1 ironwinter-redis-1`. The probe uses real registration, login and city setup for 500 accounts in one x1 world with the Interception catalog. Twenty clients each start one paid mine and then request their city and ledger once per second. It calls the native worker and outbox for this world and samples scheduled-event lag and PostgreSQL lock waiters. The ASGI test client measures application latency. A release capacity run also needs network and proxy timings, separate API and worker processes, and representative gameplay and multi-world traffic.

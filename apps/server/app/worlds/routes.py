@@ -2,7 +2,7 @@ from datetime import UTC, datetime
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Header, Query
+from fastapi import APIRouter, Depends, Header, Query, Request
 from sqlalchemy import and_, select
 
 from app.cities.models import Ledger
@@ -104,8 +104,18 @@ def join(world_id: UUID, body: JoinWorld, db: DB, actor: Commander, key: Key) ->
 
 
 @router.get("/{world_id}/city", response_model=CityView)
-def overview(world_id: UUID, db: DB, actor: Reader) -> CityView:
-    return city_view(db, visible_world(db, world_id, actor.account_id, lock=True), actor.account_id)
+def overview(world_id: UUID, db: DB, request: Request) -> CityView:
+    # Projected city reads need one consistent snapshot across their queries.
+    db.connection(execution_options={"isolation_level": "REPEATABLE READ", "postgresql_readonly": True})
+    account_id = current_session(request, db).account_id
+    world = visible_world(db, world_id, account_id, lock=False)
+    catalog = world_catalog(db, world)
+    if catalog.survival is None:
+        # Foundation worlds still settle jobs during a city read.
+        db.rollback()
+        world = visible_world(db, world_id, account_id, lock=True)
+        catalog = world_catalog(db, world)
+    return city_view(db, world, account_id, catalog)
 
 
 @router.post("/{world_id}/city/construction", response_model=CommandResult)
