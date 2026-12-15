@@ -23,10 +23,20 @@ export function Admin({ identity, command, city, onCreated, onReport }: {
     refetchInterval: 5000 });
   const worker = useQuery({ queryKey: ['game', identity.email, 'worker-health'],
     queryFn: api.workerHealth, refetchInterval: 15000 });
+  const lag = useQuery({ queryKey: ['game', identity.email, 'event-lag', city?.world.id],
+    queryFn: () => api.worldEventLag(city!.world.id), enabled: !!city, refetchInterval: 15000 });
   return <section><p className="eyebrow">{t('operatorAccess')}</p><h1>{t('gameMaster')}</h1>
     <ErrorNotice error={worker.error} retry={() => void worker.refetch()}/>
     {worker.data && !worker.isError && <p className="notice">
       {t(`workerHealth.${worker.data.status}`, { seconds: worker.data.age_seconds })}
+    </p>}
+    {city && <ErrorNotice error={lag.error} retry={() => void lag.refetch()}/>}
+    {city && lag.data && !lag.isError && <p className="notice">
+      {lag.data.next_due_us === null
+        ? t('workerHealth.noEvents', { world: city.world.name })
+        : t('workerHealth.lag', { world: city.world.name, seconds: new Intl.NumberFormat(i18n.language, {
+          maximumFractionDigits: 3,
+        }).format(lag.data.lag_us / 1_000_000) })}
     </p>}
     <div className="admin-grid"><section className="panel"><h2>{t('createWorld')}</h2>
       <form onSubmit={event => {

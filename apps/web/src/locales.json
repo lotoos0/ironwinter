@@ -82,7 +82,9 @@
       "workerHealth": {
         "running": "Simulation worker completed a cycle {{seconds}} s ago.",
         "stale": "Simulation worker last completed a cycle {{seconds}} s ago.",
-        "unknown": "No recent simulation worker heartbeat."
+        "unknown": "No recent simulation worker heartbeat.",
+        "noEvents": "No scheduled events in {{world}}.",
+        "lag": "Oldest scheduled event lag in {{world}} is {{seconds}} simulation seconds."
       },
       "standings": {
         "title": "Dominion standings",
@@ -1883,7 +1885,9 @@
       "workerHealth": {
         "running": "Worker symulacji ukończył cykl {{seconds}} s temu.",
         "stale": "Ostatni ukończony cykl workera symulacji: {{seconds}} s temu.",
-        "unknown": "Brak aktualnego sygnału od workera symulacji."
+        "unknown": "Brak aktualnego sygnału od workera symulacji.",
+        "noEvents": "Brak zaplanowanych zdarzeń w świecie {{world}}.",
+        "lag": "Opóźnienie najstarszego zaplanowanego zdarzenia w świecie {{world}} wynosi {{seconds}} s symulacji."
       },
       "standings": {
         "title": "Ranking dominacji",
