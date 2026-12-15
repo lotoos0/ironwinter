@@ -44,6 +44,10 @@ def test_season_configuration_is_audited_isolated_and_follows_world_time():
         assert command(operator, f'/{wid}/city/construction',
                        dict(plot=2, building='coal_mine')).status_code == 200
         assert operator.get(f'/api/v1/worlds/{other}/season').json() is None
+        quest_url = f'/api/v1/worlds/{wid}/quests'
+        assert [item['quest'] for item in operator.get(quest_url).json()] == ['build']
+        unavailable = command(operator, f'/{wid}/quests/claim', dict(quest='research', period_start_us=0))
+        assert unavailable.status_code == 409 and unavailable.json()['detail'] == 'quest_unavailable'
         assert operator.get(url).json() == dict(start_us=0, end_us=120 * DAY_US, game_us=0, days=120,
                                               phase='awakening', successor_id=None, archived=False)
         for days, phase in [(15, 'expansion'), (30, 'resource_wars'), (45, 'final_winter'), (30, None)]:
@@ -51,6 +55,7 @@ def test_season_configuration_is_audited_isolated_and_follows_world_time():
                                      dict(seconds=days * 86400, reason='Advance to the next season boundary'))
             assert advanced.status_code == 200, advanced.text
             assert operator.get(url).json()['phase'] == phase
+            assert [item['quest'] for item in operator.get(quest_url).json()] == ([] if phase is None else ['build'])
         with player(admin=True) as late:
             assert command(late, f'/{wid}/join', dict(city_name='Late arrival', faction='foundry')).status_code == 200
             process_world(UUID(wid))

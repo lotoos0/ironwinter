@@ -10,6 +10,7 @@ from sqlalchemy.orm import Mapped, Session, mapped_column
 
 from app.cities.models import City
 from app.cities.service import own_city, world_clock
+from app.content import Catalog
 from app.database import Base
 from app.exploration.missions import Mission
 from app.combat.models import Battle
@@ -20,7 +21,7 @@ from app.simulation.clock import game_time
 from app.simulation.models import Job
 from app.worlds.models import World, WorldSeason
 from app.worlds.schemas import Command, CommandResult
-from app.worlds.service import clock_view
+from app.worlds.service import clock_view, world_catalog
 
 Quest = Literal['build', 'recruit', 'research', 'expedition', 'hold_deposit', 'repel_raid']
 QUESTS: dict[Quest, Cadence] = {
@@ -28,6 +29,21 @@ QUESTS: dict[Quest, Cadence] = {
     'hold_deposit': 'resource_wars',
     'repel_raid': 'final_winter',
 }
+
+
+def available_quests(catalog: Catalog) -> set[Quest]:
+    available: set[Quest] = {'build'}
+    if catalog.military is not None:
+        available.add('recruit')
+    if catalog.research is not None:
+        available.add('research')
+    if catalog.npc is not None:
+        available.add('expedition')
+        if catalog.npc.raids is not None:
+            available.add('repel_raid')
+    if catalog.outposts is not None:
+        available.add('hold_deposit')
+    return available
 
 
 class QuestClaim(Base):
@@ -115,11 +131,12 @@ def list_quests(db: Session, world: World, actor: UUID) -> list[QuestView]:
     season = schedule(db, world)
     if season is None:
         return []
+    available = available_quests(world_catalog(db, world))
     at_us = game_time(world_clock(db, world), datetime.now(UTC))
     result = []
     for quest, cadence in QUESTS.items():
         window = season.quest_window(cadence, at_us)
-        if window is None:
+        if quest not in available or window is None:
             continue
         claimed = db.get(QuestClaim, (world.id, city.id, quest, window.start_us)) is not None
         result.append(QuestView(quest=quest, cadence=cadence, period_start_us=window.start_us,
@@ -139,6 +156,8 @@ def claim(db: Session, world: World, actor: UUID, body: ClaimQuest) -> CommandRe
     window = season.quest_window(QUESTS[body.quest], at_us) if season else None
     if window is None or body.period_start_us != window.start_us:
         raise HTTPException(409, 'quest_period_ended')
+    if body.quest not in available_quests(world_catalog(db, world)):
+        raise HTTPException(409, 'quest_unavailable')
     if db.get(QuestClaim, (world.id, city.id, body.quest, window.start_us)) is not None:
         raise HTTPException(409, 'quest_already_claimed')
     earned = evidence(db, city, body.quest, window, at_us)
