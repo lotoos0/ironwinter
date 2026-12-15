@@ -13,7 +13,6 @@ from httpx import Client
 from sqlalchemy import func, select, text
 
 from app.database import engine, sessions
-from app.security import origin
 from app.simulation.models import Job
 from app.worker import process_world, publish_outbox
 from app.worker_health import event_lag
@@ -23,6 +22,7 @@ from tests.test_city import admin_command, authenticate_player, command, player
 MEMBERS = 500
 CONCURRENT = 20
 ROUNDS = 75
+NETWORK_ORIGIN = "http://web:8080"
 
 
 def percentile(values: list[float], fraction: float) -> float:
@@ -37,7 +37,8 @@ def test_single_world_capacity() -> None:
     @contextmanager
     def account(*, admin: bool = False) -> Iterator[Client]:
         if network:
-            with Client(base_url="http://web:8080", headers={"origin": origin}, timeout=15, trust_env=False) as citizen:
+            with Client(base_url=NETWORK_ORIGIN, headers={"origin": NETWORK_ORIGIN},
+                        timeout=15, trust_env=False) as citizen:
                 authenticate_player(citizen, admin=admin)
                 yield citizen
         else:
