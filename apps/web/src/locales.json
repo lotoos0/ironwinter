@@ -79,6 +79,11 @@
       "worldName": "Server name",
       "scenarioSeed": "Development map seed (optional)",
       "scenarioManualClock": "Advance time only with GM commands",
+      "workerHealth": {
+        "running": "Simulation worker completed a cycle {{seconds}} s ago.",
+        "stale": "Simulation worker last completed a cycle {{seconds}} s ago.",
+        "unknown": "No recent simulation worker heartbeat."
+      },
       "standings": {
         "title": "Dominion standings",
         "scope": "Ranking scope",
@@ -1875,6 +1880,11 @@
       "worldName": "Nazwa serwera",
       "scenarioSeed": "Ziarno mapy deweloperskiej (opcjonalne)",
       "scenarioManualClock": "Przesuwaj czas tylko poleceniami GM",
+      "workerHealth": {
+        "running": "Worker symulacji ukończył cykl {{seconds}} s temu.",
+        "stale": "Ostatni ukończony cykl workera symulacji: {{seconds}} s temu.",
+        "unknown": "Brak aktualnego sygnału od workera symulacji."
+      },
       "standings": {
         "title": "Ranking dominacji",
         "scope": "Klasyfikacja",

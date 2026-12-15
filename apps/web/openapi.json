@@ -890,6 +890,27 @@
         }
       }
     },
+    "/api/v1/admin/worker-health": {
+      "get": {
+        "tags": [
+          "game master"
+        ],
+        "summary": "Worker Health",
+        "operationId": "worker_health_api_v1_admin_worker_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkerHealth"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/worlds/{world_id}/season/rollover": {
       "post": {
         "tags": [
@@ -18667,6 +18688,36 @@
           "condition_before"
         ],
         "title": "WorkEdgeView"
+      },
+      "WorkerHealth": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "running",
+              "stale",
+              "unknown"
+            ],
+            "title": "Status"
+          },
+          "age_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Age Seconds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "age_seconds"
+        ],
+        "title": "WorkerHealth"
       },
       "WorldView": {
         "properties": {

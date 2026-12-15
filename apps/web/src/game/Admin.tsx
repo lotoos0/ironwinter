@@ -21,7 +21,13 @@ export function Admin({ identity, command, city, onCreated, onReport }: {
   const season = useQuery({ queryKey: ['game', identity.email, 'season', city?.world.id],
     queryFn: () => api.season(city!.world.id), enabled: city?.world.mode === 'development',
     refetchInterval: 5000 });
+  const worker = useQuery({ queryKey: ['game', identity.email, 'worker-health'],
+    queryFn: api.workerHealth, refetchInterval: 15000 });
   return <section><p className="eyebrow">{t('operatorAccess')}</p><h1>{t('gameMaster')}</h1>
+    <ErrorNotice error={worker.error} retry={() => void worker.refetch()}/>
+    {worker.data && !worker.isError && <p className="notice">
+      {t(`workerHealth.${worker.data.status}`, { seconds: worker.data.age_seconds })}
+    </p>}
     <div className="admin-grid"><section className="panel"><h2>{t('createWorld')}</h2>
       <form onSubmit={event => {
         event.preventDefault(); const data = new FormData(event.currentTarget);

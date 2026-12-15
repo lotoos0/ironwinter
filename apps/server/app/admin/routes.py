@@ -16,10 +16,17 @@ from app.security import DB, command_session, current_session
 from app.worlds.routes import Key
 from app.worlds.schemas import CommandResult, CreateWorld
 from app.worlds.service import create_world, execute_command
+from app.worker_health import WorkerHealth, read_worker_health
 
 router = APIRouter(prefix="/api/v1/admin", tags=["game master"])
 Commander = Annotated[LoginSession, Depends(command_session)]
 Reader = Annotated[LoginSession, Depends(current_session)]
+
+
+@router.get("/worker-health")
+def worker_health(db: DB, actor: Reader) -> WorkerHealth:
+    require_admin(db, actor.account_id)
+    return read_worker_health()
 
 
 @router.post("/worlds/{world_id}/season/rollover", response_model=CommandResult, status_code=201)

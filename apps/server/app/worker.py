@@ -31,6 +31,7 @@ from app.outposts.models import Outpost
 from app.quests import schedule
 from app.standings import FinalStandings, archive
 from app.worlds.models import WorldSeason
+from app.worker_health import record_worker_progress
 
 stop = Event()
 logging.basicConfig(level=logging.INFO, format='{"level":"%(levelname)s","message":"%(message)s"}')
@@ -68,9 +69,12 @@ def main() -> None:
                 if stop.is_set():
                     break
                 process_world(world_id)
-            publish_outbox()
+            if not stop.is_set() and publish_outbox():
+                record_worker_progress()
         except SQLAlchemyError:
             logging.error("Worker database operation failed; retrying")
+        except RedisError:
+            logging.error("Worker heartbeat unavailable; retrying")
         stop.wait(1)
 
 
@@ -96,7 +100,7 @@ def process_world(world_id: UUID) -> None:
                 archive(db, world, season.window)
 
 
-def publish_outbox() -> None:
+def publish_outbox() -> bool:
     try:
         with sessions.begin() as db:
             entries = db.scalars(select(Outbox).where(Outbox.published.is_(False))
@@ -107,8 +111,10 @@ def publish_outbox() -> None:
                     "kind": entry.kind, "payload": entry.payload,
                 }))
                 entry.published = True
+        return True
     except RedisError:
         logging.error("Outbox publication unavailable; entries retained for retry")
+        return False
 
 
 if __name__ == "__main__":

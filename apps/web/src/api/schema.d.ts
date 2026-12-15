@@ -259,6 +259,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/worker-health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Worker Health */
+        get: operations["worker_health_api_v1_admin_worker_health_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/worlds/{world_id}/season/rollover": {
         parameters: {
             query?: never;
@@ -6211,6 +6228,16 @@ export interface components {
             /** Condition Before */
             condition_before: number | null;
         };
+        /** WorkerHealth */
+        WorkerHealth: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "running" | "stale" | "unknown";
+            /** Age Seconds */
+            age_seconds: number | null;
+        };
         /** WorldView */
         WorldView: {
             /**
@@ -6747,6 +6774,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    worker_health_api_v1_admin_worker_health_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkerHealth"];
                 };
             };
         };
