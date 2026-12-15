@@ -1,7 +1,10 @@
 import json
+import subprocess
+import sys
 from unittest.mock import patch
 from uuid import UUID
 
+import pytest
 from redis.exceptions import ConnectionError
 from sqlalchemy import select
 
@@ -13,7 +16,8 @@ from app.worlds.models import WorldClock
 from tests.test_city import admin_command, command, player
 
 
-def test_outbox_retries_after_redis_failure_without_reapplying_construction():
+@pytest.mark.parametrize('interruption', ['redis_error', 'process_exit'])
+def test_outbox_retries_after_interruption_without_reapplying_construction(interruption):
     with player(admin=True) as operator:
         made = admin_command(operator, '/worlds', dict(name='Outbox recovery', mode='development',
                              manual_clock=True, reason='Verify durable notification recovery'))
@@ -47,10 +51,35 @@ def test_outbox_retries_after_redis_failure_without_reapplying_construction():
         with cache.pubsub() as listener:
             listener.subscribe(topic)
             assert listener.get_message(timeout=5)['type'] == 'subscribe'
-            with patch('app.worker.cache.publish', side_effect=fail_second):
-                assert not publish_outbox(wid)
+            if interruption == 'process_exit':
+                interrupted = subprocess.run([sys.executable, '-c', '''
+import os
+import sys
+from unittest.mock import patch
+from uuid import UUID
+from app.worker import cache, publish_outbox
+
+publish = cache.publish
+
+def exit_after_first_frame(channel, data):
+    publish(channel, data)
+    os._exit(73)
+
+with patch.object(cache, 'publish', side_effect=exit_after_first_frame):
+    publish_outbox(UUID(sys.argv[1]))
+''', str(wid)], timeout=15)
+                assert interrupted.returncode == 73
+            else:
+                with patch('app.worker.cache.publish', side_effect=fail_second):
+                    assert not publish_outbox(wid)
             assert not any(row.published for row in messages())
-            assert publish_outbox(wid)
+            if interruption == 'process_exit':
+                subprocess.run([sys.executable, '-c',
+                    'import sys; from uuid import UUID; from app.worker import publish_outbox; '
+                    'sys.exit(0 if publish_outbox(UUID(sys.argv[1])) else 1)', str(wid)],
+                    timeout=15, check=True)
+            else:
+                assert publish_outbox(wid)
             frames = [json.loads(listener.get_message(timeout=5)['data']) for _ in range(len(before) + 1)]
             assert [frame['id'] for frame in frames] == [str(before[0].id), *[str(row.id) for row in before]]
             assert publish_outbox(wid)
