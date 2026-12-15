@@ -301,10 +301,11 @@ def settle_command(db: Session, world: World, city: City, catalog: Catalog, now:
     return state.time_us < target or trace.pending_events
 
 
-def city_view(db: Session, world: World, account_id: UUID, catalog: Catalog) -> CityView:
+def city_view(db: Session, world: World, account_id: UUID) -> CityView:
     membership = member(db, world.id, account_id)
     now = datetime.now(UTC)
     city = own_city(db, world.id, account_id)
+    catalog = world_catalog(db, world)
     clock = world_clock(db, world)
     projected = None
     projected_orders = {}

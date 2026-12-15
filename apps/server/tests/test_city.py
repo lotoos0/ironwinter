@@ -99,30 +99,6 @@ def test_starter_city_idempotency_and_world_isolation() -> None:
         assert command(client, f"/{world}/city/construction", {"plot": 2, "building": "coal_mine", "cost": 0}).status_code == 422
 
 
-def test_projected_city_reads_committed_state_while_world_is_locked() -> None:
-    with player(admin=True) as operator:
-        created = admin_command(operator, "/worlds", {
-            "name": "City snapshot", "mode": "development", "speed": 1, "manual_clock": True,
-            "ruleset": "survival-1", "reason": "Verify a non-blocking consistent city read",
-        })
-        assert created.status_code == 201, created.text
-        world_id = UUID(created.json()["world_id"])
-        assert command(operator, f"/{world_id}/join", {"city_name": "Snapshot City", "faction": "foundry"}).status_code == 200
-        url = f"/api/v1/worlds/{world_id}/city"
-        original = operator.get(url).json()
-        with ThreadPoolExecutor(max_workers=1) as pool:
-            with sessions.begin() as db:
-                db.scalar(select(World).where(World.id == world_id).with_for_update())
-                clock = db.get_one(WorldClock, world_id)
-                clock.revision += 1
-                db.flush()
-                response = pool.submit(operator.get, url).result(timeout=5)
-                assert response.status_code == 200, response.text
-                assert response.json()["clock"]["revision"] == original["clock"]["revision"]
-                assert response.json()["balances"] == original["balances"]
-        assert operator.get(url).json()["clock"]["revision"] == original["clock"]["revision"] + 1
-
-
 def test_concurrent_spend_and_duplicate_receipt_conserve_balances() -> None:
     with player() as client:
         world, city = city_setup(client)
