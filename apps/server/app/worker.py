@@ -100,11 +100,13 @@ def process_world(world_id: UUID) -> None:
                 archive(db, world, season.window)
 
 
-def publish_outbox() -> bool:
+def publish_outbox(world_id: UUID | None = None) -> bool:
     try:
         with sessions.begin() as db:
-            entries = db.scalars(select(Outbox).where(Outbox.published.is_(False))
-                                  .order_by(Outbox.id).limit(100).with_for_update(skip_locked=True))
+            query = select(Outbox).where(Outbox.published.is_(False))
+            if world_id is not None:
+                query = query.where(Outbox.world_id == world_id)
+            entries = db.scalars(query.order_by(Outbox.id).limit(100).with_for_update(skip_locked=True))
             for entry in entries:
                 cache.publish(f"world:{entry.world_id}:account:{entry.account_id}", json.dumps({
                     "id": str(entry.id), "revision": entry.revision,
