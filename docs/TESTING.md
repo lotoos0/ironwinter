@@ -16,4 +16,13 @@ M10 single-world capacity probe. Create a disposable database with `docker compo
 docker compose --profile test run --rm -T --name ironwinter-capacity -e IRONWINTER_CAPACITY_PROBE=1 test sh -c 'export DATABASE_URL=${DATABASE_URL%/*}/ironwinter_capacity; .venv/bin/alembic upgrade head && .venv/bin/pytest -q -s tests/test_capacity_probe.py'
 ```
 
-Record CPU and RAM during the workload with `docker stats ironwinter-capacity ironwinter-db-1 ironwinter-redis-1`. The probe uses real registration, login and city setup for 500 accounts in one x1 world with the Interception catalog. Twenty clients each start one paid mine and then request their city and ledger once per second. It calls the native worker and outbox for this world and samples scheduled-event lag and PostgreSQL lock waiters. The ASGI test client measures application latency. A release capacity run also needs network and proxy timings, separate API and worker processes, and representative gameplay and multi-world traffic.
+Record CPU and RAM during the workload with `docker stats ironwinter-capacity ironwinter-db-1 ironwinter-redis-1`. The probe uses real registration, login and city setup for 500 accounts in one x1 world with the Interception catalog. Twenty clients each start one paid mine and then request their city and ledger once per second. The ASGI variant calls the native worker and outbox for this world. Both variants sample scheduled-event lag and PostgreSQL lock waiters.
+
+The network variant uses a separate Compose project and database volume with no host ports. The same probe requests the API through Caddy over the container network while the normal worker runs independently.
+
+```sh
+docker compose -f compose.yaml -f infrastructure/compose.capacity.yaml up -d --wait --build web worker
+docker compose -f compose.yaml -f infrastructure/compose.capacity.yaml --profile test run --rm --build -T --name ironwinter-network-probe test .venv/bin/pytest -q -s tests/test_capacity_probe.py
+```
+
+During the workload, record CPU and RAM for the probe, API, worker, proxy, PostgreSQL and Redis containers. Stop this stack with `docker compose -f compose.yaml -f infrastructure/compose.capacity.yaml down`. The command retains its test database volume. Representative gameplay and multi-world traffic remain part of the release capacity gate.

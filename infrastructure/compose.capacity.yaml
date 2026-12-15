@@ -1,0 +1,24 @@
+name: ironwinter-load
+
+x-capacity-environment: &capacity-environment
+  DATABASE_URL: postgresql+psycopg://ironwinter:${POSTGRES_PASSWORD}@db:5432/ironwinter_capacity
+  APP_ORIGIN: http://web:8080
+  COOKIE_SECURE: "false"
+
+services:
+  db:
+    environment:
+      POSTGRES_DB: ironwinter_capacity
+  migrate:
+    environment: *capacity-environment
+  api:
+    environment: *capacity-environment
+  worker:
+    environment: *capacity-environment
+  web:
+    ports: !reset []
+  test:
+    environment:
+      <<: *capacity-environment
+      IRONWINTER_CAPACITY_PROBE: "1"
+      IRONWINTER_CAPACITY_NETWORK: "1"

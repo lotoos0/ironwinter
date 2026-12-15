@@ -7,6 +7,7 @@ from uuid import UUID, uuid4
 
 import pytest
 from fastapi.testclient import TestClient
+from httpx import Client
 from pydantic import ValidationError
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
@@ -27,8 +28,7 @@ from app.worlds.service import clock_view, execute_command
 from app.worker import process_world
 
 
-def player(*, admin: bool = False) -> TestClient:
-    client = TestClient(app, base_url=origin, headers={"origin": origin})
+def authenticate_player(client: Client, *, admin: bool = False) -> None:
     body = {"email": f"city-{uuid4().hex}@example.com", "password": "integration-city-password"}
     assert client.post("/api/v1/auth/register", json=body).status_code == 202
     if admin:
@@ -39,15 +39,20 @@ def player(*, admin: bool = False) -> TestClient:
     response = client.post("/api/v1/auth/login", json=body)
     assert response.status_code == 200
     client.headers["x-csrf-token"] = response.json()["csrf"]
+
+
+def player(*, admin: bool = False) -> TestClient:
+    client = TestClient(app, base_url=origin, headers={"origin": origin})
+    authenticate_player(client, admin=admin)
     return client
 
 
-def command(client: TestClient, path: str, data: dict, key: UUID | None = None):
+def command(client: Client, path: str, data: dict, key: UUID | None = None):
     return client.post("/api/v1/worlds" + path, json=data,
                        headers={"Idempotency-Key": str(key or uuid4())})
 
 
-def admin_command(client: TestClient, path: str, data: dict, key: UUID | None = None):
+def admin_command(client: Client, path: str, data: dict, key: UUID | None = None):
     # M1 compatibility fixtures deliberately retain their immutable foundation
     # rules; M2 default-world tests use the HTTP endpoint without this override.
     if path == "/worlds":

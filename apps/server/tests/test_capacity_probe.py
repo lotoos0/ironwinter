@@ -1,22 +1,24 @@
 """Opt-in single-world capacity probe. Run against a disposable migrated TestDB."""
 import os
+from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
 from math import ceil
 from threading import Event
 from time import perf_counter
 from uuid import UUID
 
 import pytest
-from fastapi.testclient import TestClient
+from httpx import Client
 from sqlalchemy import func, select, text
 
 from app.database import engine, sessions
+from app.security import origin
 from app.simulation.models import Job
 from app.worker import process_world, publish_outbox
 from app.worker_health import event_lag
 from app.worlds.models import Membership, World
-from tests.test_city import admin_command, command, player
+from tests.test_city import admin_command, authenticate_player, command, player
 
 MEMBERS = 500
 CONCURRENT = 20
@@ -30,7 +32,19 @@ def percentile(values: list[float], fraction: float) -> float:
 @pytest.mark.skipif(os.getenv("IRONWINTER_CAPACITY_PROBE") != "1", reason="opt-in capacity measurement")
 def test_single_world_capacity() -> None:
     assert engine.url.database == "ironwinter_capacity"
-    with player(admin=True) as operator:
+    network = os.getenv("IRONWINTER_CAPACITY_NETWORK") == "1"
+
+    @contextmanager
+    def account(*, admin: bool = False) -> Iterator[Client]:
+        if network:
+            with Client(base_url="http://web:8080", headers={"origin": origin}, timeout=15, trust_env=False) as citizen:
+                authenticate_player(citizen, admin=admin)
+                yield citizen
+        else:
+            with player(admin=admin) as citizen:
+                yield citizen
+
+    with account(admin=True) as operator:
         response = admin_command(operator, "/worlds", {
             "name": "Capacity probe", "mode": "public", "speed": 1,
             "ruleset": "interception-1", "reason": "Isolated capacity measurement",
@@ -40,7 +54,7 @@ def test_single_world_capacity() -> None:
     prefix = f"/api/v1/worlds/{world_id}"
 
     def join(index: int) -> None:
-        with player() as citizen:
+        with account() as citizen:
             response = command(citizen, f"/{world_id}/join", {
                 "city_name": f"Capacity City {index}", "faction": "foundry",
             })
@@ -51,9 +65,9 @@ def test_single_world_capacity() -> None:
     with ThreadPoolExecutor(max_workers=4) as setup:
         list(setup.map(join, range(MEMBERS - CONCURRENT)))
     with ExitStack() as stack:
-        citizens = []
+        citizens: list[Client] = []
         for index in range(MEMBERS - CONCURRENT, MEMBERS):
-            citizen = stack.enter_context(player())
+            citizen = stack.enter_context(account())
             response = command(citizen, f"/{world_id}/join", {
                 "city_name": f"Capacity City {index}", "faction": "foundry",
             })
@@ -69,7 +83,7 @@ def test_single_world_capacity() -> None:
         lag_samples: list[int] = []
         lock_samples: list[int] = []
 
-        def worker() -> None:
+        def monitor() -> None:
             while not stopped.is_set():
                 with sessions() as db:
                     lag_samples.append(event_lag(db, db.get_one(World, world_id)).lag_us)
@@ -77,13 +91,14 @@ def test_single_world_capacity() -> None:
                         SELECT count(*) FROM pg_stat_activity
                         WHERE datname = current_database() AND wait_event_type = 'Lock'
                     """)).scalar_one())
-                tick = perf_counter()
-                process_world(world_id)
-                assert publish_outbox(world_id)
-                worker_samples.append((perf_counter() - tick) * 1000)
+                if not network:
+                    tick = perf_counter()
+                    process_world(world_id)
+                    assert publish_outbox(world_id)
+                    worker_samples.append((perf_counter() - tick) * 1000)
                 stopped.wait(0.5)
 
-        def traffic(citizen: TestClient) -> tuple[list[float], list[float]]:
+        def traffic(citizen: Client) -> tuple[list[float], list[float]]:
             reads: list[float] = []
             ledger: list[float] = []
             response = command(citizen, f"/{world_id}/city/construction", {"plot": 2, "building": "coal_mine"})
@@ -100,7 +115,7 @@ def test_single_world_capacity() -> None:
 
         started = perf_counter()
         with ThreadPoolExecutor(max_workers=CONCURRENT + 1) as pool:
-            background = pool.submit(worker)
+            background = pool.submit(monitor)
             try:
                 samples = list(pool.map(traffic, citizens))
             finally:
@@ -116,7 +131,8 @@ def test_single_world_capacity() -> None:
             ("ledger", [timing for _, ledger in samples for timing in ledger]),
             ("worker tick", worker_samples),
         ]:
-            print(f"{label}: n={len(values)}, p95={percentile(values, 0.95):.1f}ms, max={max(values):.1f}ms")
+            if values:
+                print(f"{label}: n={len(values)}, p95={percentile(values, 0.95):.1f}ms, max={max(values):.1f}ms")
         print(f"Lag samples: n={len(lag_samples)}, max={max(lag_samples) / 1e6:.3f}s")
         print(f"DB lock samples: max={max(lock_samples)}, positive={sum(value > 0 for value in lock_samples)}")
         assert completed == CONCURRENT
