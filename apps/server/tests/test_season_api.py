@@ -1,3 +1,4 @@
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
@@ -147,3 +148,31 @@ def test_archive_reconstructs_alliance_membership_before_the_exclusive_cutoff():
                     break
         assert leader.get(url).json() == [live]
         assert peer.get(url).json() == [live]
+        medals = '/api/v1/worlds/season/medals'
+        placements = {
+            entry['place']
+            for client in (leader, peer)
+            for entry in client.get(medals).json()
+            if entry['world_id'] == str(wid)
+        }
+        assert placements == {1, 2}
+
+        def rollover(client):
+            return admin_command(client, f'/worlds/{wid}/season/rollover',
+                                 dict(name='Winter League next season', reason='Verify a shared season reset'))
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            replies = list(pool.map(rollover, (leader, peer)))
+        assert sorted(reply.status_code for reply in replies) == [201, 409]
+        assert next(reply for reply in replies if reply.status_code == 409).json()['detail'] == 'season_successor_exists'
+        successor = next(reply.json()['world_id'] for reply in replies if reply.status_code == 201)
+        new_url = f'/api/v1/worlds/{successor}'
+        for client, name in [(leader, 'New Furnace'), (peer, 'New Railyard')]:
+            assert client.get(new_url + '/city').status_code == 404
+            joined = command(client, f'/{successor}/join', dict(city_name=name, faction='foundry'))
+            assert joined.status_code == 200, joined.text
+            assert client.get(new_url + '/alliances').json()['roster'] is None
+            assert client.get(new_url + '/quests/history').json() == []
+            assert client.get(url).json() == [live]
+        rows = leader.get(new_url + '/season/standings').json()
+        assert len(rows) == 2 and {row['score'] for row in rows} == {0}
