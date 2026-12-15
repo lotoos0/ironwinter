@@ -1,3 +1,5 @@
+import subprocess
+import sys
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
@@ -8,7 +10,7 @@ from app.admin.models import AdminAudit
 from app.cities.service import settle_jobs
 from app.database import sessions
 from app.season_clock import DAY_US
-from app.standings import FinalStandings
+from app.standings import FinalStandings, SeasonMedal
 from app.worker import process_world
 from app.worlds.models import World
 from tests.test_alliance_service import alliance_catalog
@@ -58,7 +60,29 @@ def test_season_configuration_is_audited_isolated_and_follows_world_time():
             assert [item['quest'] for item in operator.get(quest_url).json()] == ([] if phase is None else ['build'])
         with player(admin=True) as late:
             assert command(late, f'/{wid}/join', dict(city_name='Late arrival', faction='foundry')).status_code == 200
-            process_world(UUID(wid))
+            interrupted = subprocess.run([sys.executable, '-c', '''
+import os
+import sys
+from unittest.mock import patch
+from uuid import UUID
+from app.worker import archive, process_world
+
+def exit_after_archive(db, world, window):
+    archive(db, world, window)
+    db.flush()
+    os._exit(73)
+
+with patch('app.worker.archive', side_effect=exit_after_archive):
+    process_world(UUID(sys.argv[1]))
+''', wid], timeout=15)
+            assert interrupted.returncode == 73
+            with sessions() as db:
+                assert db.get(FinalStandings, UUID(wid)) is None
+                assert db.scalar(select(SeasonMedal).where(SeasonMedal.world_id == UUID(wid))) is None
+            assert not operator.get(url).json()['archived']
+            subprocess.run([sys.executable, '-c',
+                'import sys; from uuid import UUID; from app.worker import process_world; '
+                'process_world(UUID(sys.argv[1]))', wid], timeout=15, check=True)
             assert late.get('/api/v1/worlds/season/medals').json() == []
         assert operator.get(url).json()['archived']
         medals_url = '/api/v1/worlds/season/medals'
