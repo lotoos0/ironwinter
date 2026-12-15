@@ -1,12 +1,34 @@
+from threading import Event
 from unittest.mock import patch
 from uuid import UUID, uuid4
 
+from app import worker
 from app.database import sessions
 from app.security import cache
 from app.worker_health import record_worker_progress
 from app.worker import process_world
 from app.worlds.models import WorldClock
 from tests.test_city import admin_command, command, player
+
+
+def test_worker_revisits_a_short_world_page_on_the_next_poll():
+    world_id = uuid4()
+    stop = Event()
+    with patch.object(worker, "stop", stop), patch.object(stop, "wait") as wait, \
+            patch.object(worker, "sessions"), patch.object(worker.signal, "signal"), \
+            patch.object(worker, "purge"), patch.object(worker, "publish_outbox", return_value=True), \
+            patch.object(worker, "record_worker_progress"), \
+            patch.object(worker, "world_batch", return_value=[world_id]) as batch, \
+            patch.object(worker, "process_world") as process:
+        def finish_after_second_poll(_timeout: int) -> bool:
+            if wait.call_count == 2:
+                stop.set()
+            return stop.is_set()
+
+        wait.side_effect = finish_after_second_poll
+        worker.main()
+    assert [call.args[1] for call in batch.call_args_list] == [None, None]
+    assert [call.args for call in process.call_args_list] == [(world_id,), (world_id,)]
 
 
 def test_worker_heartbeat_distinguishes_fresh_stale_and_missing_progress():

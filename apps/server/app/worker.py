@@ -34,6 +34,7 @@ from app.worlds.models import WorldSeason
 from app.worker_health import record_worker_progress
 
 stop = Event()
+WORLD_BATCH_SIZE = 64
 logging.basicConfig(level=logging.INFO, format='{"level":"%(levelname)s","message":"%(message)s"}')
 
 
@@ -51,7 +52,7 @@ def world_batch(db: Session, cursor: UUID | None) -> list[UUID]:
         WorldSeason.world_id == World.id, ~exists().where(FinalStandings.world_id == WorldSeason.world_id)))
     if cursor:
         query = query.where(World.id > cursor)
-    return list(db.scalars(query.order_by(World.id).limit(64)))
+    return list(db.scalars(query.order_by(World.id).limit(WORLD_BATCH_SIZE)))
 
 
 def main() -> None:
@@ -64,7 +65,7 @@ def main() -> None:
                 db.execute(delete(LoginSession).where(LoginSession.expires_at <= datetime.now(UTC)))
                 purge(db, datetime.now(UTC))
                 world_ids = world_batch(db,cursor)
-            cursor = world_ids[-1] if world_ids else None
+            cursor = world_ids[-1] if len(world_ids) == WORLD_BATCH_SIZE else None
             for world_id in world_ids:
                 if stop.is_set():
                     break
