@@ -911,6 +911,49 @@
         }
       }
     },
+    "/api/v1/admin/worlds/{world_id}/event-lag": {
+      "get": {
+        "tags": [
+          "game master"
+        ],
+        "summary": "World Event Lag",
+        "operationId": "world_event_lag_api_v1_admin_worlds__world_id__event_lag_get",
+        "parameters": [
+          {
+            "name": "world_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "World Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventLag"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/worlds/{world_id}/season/rollover": {
       "post": {
         "tags": [
@@ -11584,6 +11627,36 @@
           "world_revision"
         ],
         "title": "EscortQuote"
+      },
+      "EventLag": {
+        "properties": {
+          "next_due_us": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Due Us"
+          },
+          "lag_us": {
+            "type": "integer",
+            "title": "Lag Us"
+          },
+          "speed": {
+            "type": "integer",
+            "title": "Speed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "next_due_us",
+          "lag_us",
+          "speed"
+        ],
+        "title": "EventLag"
       },
       "FactionCombat": {
         "properties": {

@@ -15,8 +15,9 @@ from app.models import LoginSession
 from app.security import DB, command_session, current_session
 from app.worlds.routes import Key
 from app.worlds.schemas import CommandResult, CreateWorld
-from app.worlds.service import create_world, execute_command
-from app.worker_health import WorkerHealth, read_worker_health
+from app.worlds.service import create_world, execute_command, visible_world
+from app.worker_health import EventLag, WorkerHealth, event_lag, read_worker_health
+from app.security import rate_limit
 
 router = APIRouter(prefix="/api/v1/admin", tags=["game master"])
 Commander = Annotated[LoginSession, Depends(command_session)]
@@ -27,6 +28,13 @@ Reader = Annotated[LoginSession, Depends(current_session)]
 def worker_health(db: DB, actor: Reader) -> WorkerHealth:
     require_admin(db, actor.account_id)
     return read_worker_health()
+
+
+@router.get("/worlds/{world_id}/event-lag")
+def world_event_lag(world_id: UUID, db: DB, actor: Reader) -> EventLag:
+    require_admin(db, actor.account_id)
+    rate_limit(str(actor.account_id), namespace='event-lag', limit=30)
+    return event_lag(db, visible_world(db, world_id, actor.account_id, lock=False))
 
 
 @router.post("/worlds/{world_id}/season/rollover", response_model=CommandResult, status_code=201)

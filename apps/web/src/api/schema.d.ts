@@ -276,6 +276,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/worlds/{world_id}/event-lag": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** World Event Lag */
+        get: operations["world_event_lag_api_v1_admin_worlds__world_id__event_lag_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/worlds/{world_id}/season/rollover": {
         parameters: {
             query?: never;
@@ -3411,6 +3428,15 @@ export interface components {
             permission_id: string;
             /** World Revision */
             world_revision: number;
+        };
+        /** EventLag */
+        EventLag: {
+            /** Next Due Us */
+            next_due_us: number | null;
+            /** Lag Us */
+            lag_us: number;
+            /** Speed */
+            speed: number;
         };
         /** FactionCombat */
         FactionCombat: {
@@ -6794,6 +6820,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WorkerHealth"];
+                };
+            };
+        };
+    };
+    world_event_lag_api_v1_admin_worlds__world_id__event_lag_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventLag"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

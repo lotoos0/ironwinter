@@ -1,9 +1,12 @@
 from unittest.mock import patch
-from uuid import uuid4
+from uuid import UUID, uuid4
 
+from app.database import sessions
 from app.security import cache
 from app.worker_health import record_worker_progress
-from tests.test_city import player
+from app.worker import process_world
+from app.worlds.models import WorldClock
+from tests.test_city import admin_command, command, player
 
 
 def test_worker_heartbeat_distinguishes_fresh_stale_and_missing_progress():
@@ -23,3 +26,24 @@ def test_worker_heartbeat_distinguishes_fresh_stale_and_missing_progress():
             assert operator.get('/api/v1/health/ready').status_code == 200
         finally:
             cache.delete(key)
+
+
+def test_world_event_lag_reports_oldest_wake_and_clears_after_settlement():
+    with player(admin=True) as operator, player() as citizen:
+        created = admin_command(operator, '/worlds', dict(name='Lag measurement', mode='development',
+            speed=5, manual_clock=True, reason='Measure a controlled worker backlog'))
+        assert created.status_code == 201, created.text
+        wid = UUID(created.json()['world_id'])
+        url = f'/api/v1/admin/worlds/{wid}/event-lag'
+        assert citizen.get(url).status_code == 403
+        assert operator.get(url).json() == dict(next_due_us=None, lag_us=0, speed=5)
+        assert command(operator, f'/{wid}/join', dict(city_name='Lag Hearth', faction='foundry')).status_code == 200
+        assert command(operator, f'/{wid}/city/construction', dict(plot=2, building='coal_mine')).status_code == 200
+        due = operator.get(url).json()['next_due_us']
+        assert due > 0
+        # Set the test clock without the GM advance command's immediate catch-up.
+        with sessions.begin() as db:
+            db.get_one(WorldClock, wid).game_us = due + 5_000_000
+        assert operator.get(url).json() == dict(next_due_us=due, lag_us=5_000_000, speed=5)
+        process_world(wid)
+        assert operator.get(url).json() == dict(next_due_us=None, lag_us=0, speed=5)
