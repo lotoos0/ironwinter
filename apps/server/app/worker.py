@@ -1,9 +1,11 @@
 """Durable bounded world catch-up and at-least-once scoped outbox publication."""
 import json
 import logging
+import os
 import signal
 from datetime import UTC, datetime
 from threading import Event
+from time import perf_counter
 from types import FrameType
 
 from uuid import UUID
@@ -35,6 +37,7 @@ from app.worker_health import record_worker_progress
 
 stop = Event()
 WORLD_BATCH_SIZE = 64
+TRACE_TIMING = os.getenv("IRONWINTER_WORKER_TIMING") == "1"
 logging.basicConfig(level=logging.INFO, format='{"level":"%(levelname)s","message":"%(message)s"}')
 
 
@@ -61,15 +64,22 @@ def main() -> None:
     cursor: UUID | None = None
     while not stop.is_set():
         try:
+            started = perf_counter()
             with sessions.begin() as db:
                 db.execute(delete(LoginSession).where(LoginSession.expires_at <= datetime.now(UTC)))
                 purge(db, datetime.now(UTC))
                 world_ids = world_batch(db,cursor)
+            if TRACE_TIMING:
+                logging.info("worker scan worlds=%d ms=%.1f", len(world_ids), (perf_counter() - started) * 1000)
             cursor = world_ids[-1] if len(world_ids) == WORLD_BATCH_SIZE else None
             for world_id in world_ids:
                 if stop.is_set():
                     break
-                process_world(world_id)
+                started = perf_counter()
+                acquired = process_world(world_id)
+                if TRACE_TIMING:
+                    logging.info("worker world=%s acquired=%s ms=%.1f",
+                                 world_id, acquired, (perf_counter() - started) * 1000)
             if not stop.is_set() and publish_outbox():
                 record_worker_progress()
         except SQLAlchemyError:
@@ -79,7 +89,7 @@ def main() -> None:
         stop.wait(1)
 
 
-def process_world(world_id: UUID) -> None:
+def process_world(world_id: UUID) -> bool:
     with sessions.begin() as db:
         world = db.scalar(select(World).where(World.id == world_id)
                            .with_for_update(skip_locked=True))
@@ -99,6 +109,7 @@ def process_world(world_id: UUID) -> None:
                 pending = settle_jobs(db, world, now)
             if closing and season is not None and not pending:
                 archive(db, world, season.window)
+        return world is not None
 
 
 def publish_outbox(world_id: UUID | None = None) -> bool:

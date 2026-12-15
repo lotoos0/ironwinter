@@ -2,12 +2,14 @@ from threading import Event
 from unittest.mock import patch
 from uuid import UUID, uuid4
 
+from sqlalchemy import select
+
 from app import worker
 from app.database import sessions
 from app.security import cache
 from app.worker_health import record_worker_progress
 from app.worker import process_world
-from app.worlds.models import WorldClock
+from app.worlds.models import World, WorldClock
 from tests.test_city import admin_command, command, player
 
 
@@ -67,5 +69,9 @@ def test_world_event_lag_reports_oldest_wake_and_clears_after_settlement():
         with sessions.begin() as db:
             db.get_one(WorldClock, wid).game_us = due + 5_000_000
         assert operator.get(url).json() == dict(next_due_us=due, lag_us=5_000_000, speed=5)
-        process_world(wid)
+        with sessions.begin() as db:
+            db.scalar(select(World).where(World.id == wid).with_for_update())
+            assert process_world(wid) is False
+            assert operator.get(url).json() == dict(next_due_us=due, lag_us=5_000_000, speed=5)
+        assert process_world(wid) is True
         assert operator.get(url).json() == dict(next_due_us=None, lag_us=0, speed=5)

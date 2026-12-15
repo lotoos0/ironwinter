@@ -14,7 +14,9 @@ services:
   api:
     environment: *capacity-environment
   worker:
-    environment: *capacity-environment
+    environment:
+      <<: *capacity-environment
+      IRONWINTER_WORKER_TIMING: "1"
   web:
     ports: !reset []
   test:
