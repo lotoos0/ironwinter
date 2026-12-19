@@ -20,6 +20,12 @@ The last documented main rollout was 0039 with 33 worlds. Isolated verification 
 
 ## Current work
 
+### M10 economy work under the world lock
+
+Reused the just-flushed state in economy/kernel.py when updating rail wakes at the same timestamp. Kept both ledger writes and the world lock. In economy/persistence.py validate the catalog ID computed by the checkpoint encoder once per save. Ruff and mypy app (222 files) passed. `pytest -q tests/test_{economy_persistence,survival_commands,city,rail_work,rail_disruption,rail_api,building_research,research_support_operations,market_api}.py` (expanded paths) passed 52 with the existing Starlette warning. A separate new test in test_rail_work.py passed, checking a single load, corrected due time and equality with a fresh session.
+
+Repeated the five-world mixed market probe on eight replicas. All 100 constructions completed in 76.6s of traffic. POST p95 2205.7ms. World lookup, build, receipt and remaining p95 were 1656.0/191.9/10.7/490.5ms. The build phase fell slightly but the locking lookup rose, so no queue improvement established. City/ledger/map/market p95 46.0/10.4/51.4/55.2ms. Maximum sampled lag 4.136s. Stopped the isolated stack. Next profile SQL cost during settlement and verify sustained multiplayer workloads.
+
 ### M10 construction timing
 
 Added opt-in timings to worlds/routes.py and compose.capacity.yaml. Ran the [replica procedure](TESTING.md) with five x1 worlds, 100 clients and mixed plus market reads. The probe passed with 100 completed builds in 76.6s of traffic. Peak sampled lag was 3.807s. The locking world lookup dominated at p95 1568.5ms versus 199.9ms for construction, 16.9ms for receipt and commit, and 552.8ms outside those phases. The lookup includes authorization and database round trip. Up to 57 lock waiters appeared in 4/137 positive samples. Next profile settlement under the lock before changing concurrency semantics.

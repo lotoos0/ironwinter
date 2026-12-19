@@ -5,7 +5,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.cities.models import Balance, City, Ledger, Plot
-from app.content import Catalog, SECTORS, catalog_id
+from app.content import Catalog, SECTORS
 from app.economy.engine import (
     Building, INVENTORY_DENOMINATOR, State, Trace, advance,
 )
@@ -85,7 +85,10 @@ def load_state(db: Session, world: World, city: City, catalog: Catalog, *,
 
 def save_state(db: Session, world: World, city: City, catalog: Catalog, state: State,
                trace: Trace, correlation_id: UUID | None = None) -> None:
-    if city.world_id != world.id or catalog_id(catalog) != world.catalog_id or state.seed != world.seed:
+    if city.world_id != world.id or state.seed != world.seed or catalog.survival is None:
+        raise RuntimeError("Cross-world economy write rejected")
+    payload = export_snapshot(state, catalog)
+    if payload["catalog_id"] != world.catalog_id:
         raise RuntimeError("Cross-world economy write rejected")
     balances = balances_for(db, city)
     for resource, quantity in state.stocks.items():
@@ -99,9 +102,7 @@ def save_state(db: Session, world: World, city: City, catalog: Catalog, state: S
         by_number[building.number].condition_accumulator = building.condition_accumulator
         by_number[building.number].combat_residual = building.combat_residual
     city.population, city.region = state.population, state.region
-    assert catalog.survival is not None
     city.workforce = max(0, state.population * catalog.survival.workforce_percent // 100 - state.mobilized)
-    payload = export_snapshot(state, catalog)
     for derived in ("stocks", "buildings", "population", "region", "priorities", "construction_jobs", "faction", "research_support_permille", "commander_industry_permille", "commander_research_permille"):
         payload["state"].pop(derived)
     if catalog.research is not None:

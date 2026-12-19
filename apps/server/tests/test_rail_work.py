@@ -12,6 +12,7 @@ from app.cities.models import Balance, City, Ledger, Plot
 from app.content import Catalog, load_catalog
 from app.database import sessions
 from app.economy.kernel import replan_city, settle_economy_timeline, settle_timeline
+from app.economy.persistence import load_state
 from app.logistics import work
 from app.logistics.models import RailTrack, RailWorkEdge
 from app.exploration.models import CityPosition
@@ -69,6 +70,25 @@ def start(wid, cid, points, *, fail=False):
         if fail:
             raise RuntimeError('Injected reservation rollback')
         return job.id
+
+
+def test_rail_replan_refreshes_wake_with_one_load_and_matches_fresh_checkpoint():
+    with player(admin=True) as client:
+        wid, cid, points = setup(client)
+        jid = start(wid, cid, points)
+        with sessions.begin() as db:
+            world, city, rules, at = context(db, wid, cid)
+            job = db.get_one(Job, jid)
+            expected_due = job.due_us
+            job.due_us = at + 1
+            with patch('app.economy.kernel.load_state', wraps=load_state) as loads:
+                state = replan_city(db, world, city, rules)
+                assert loads.call_count == 1
+            assert job.due_us == expected_due > at + 1
+        with sessions() as db:
+            world = db.get_one(World, wid)
+            assert state == load_state(db, world, db.get_one(City, cid), world_catalog(db, world))
+            assert db.get_one(Job, jid).due_us == expected_due
 
 
 def test_paid_concurrent_track_reservation_exact_completion_repair_and_no_station_upgrade():

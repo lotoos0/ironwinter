@@ -31,7 +31,9 @@ def replan_city(db: Session, world: World, city: City, catalog: Catalog) -> Stat
         # A heat/crew/facility change can advance a rail repair's completion.
         # Refresh durable wakes now so another city's train cannot pass its
         # actual completion boundary before the infrastructure owner wakes.
-        state, _ = settle_economy_timeline(db, world, city, catalog, state.time_us)
+        # save_state flushed this exact state under the same world lock. Keep
+        # the two ledger boundaries but avoid decoding the checkpoint again.
+        _settle_loaded_economy(db, world, city, catalog, state, state.time_us, max_segments=128)
     return state
 
 
@@ -114,6 +116,11 @@ def settle_timeline(db: Session, world: World, city: City, catalog: Catalog, tar
 def settle_economy_timeline(db: Session, world: World, city: City, catalog: Catalog, target_us: int,
                             *, max_segments: int = 128) -> tuple[State, TimelineTrace]:
     state = load_state(db, world, city, catalog)
+    return state, _settle_loaded_economy(db, world, city, catalog, state, target_us, max_segments=max_segments)
+
+
+def _settle_loaded_economy(db: Session, world: World, city: City, catalog: Catalog, state: State,
+                           target_us: int, *, max_segments: int) -> TimelineTrace:
     jobs, orders = work_orders(db, world, city)
     if support_enabled(catalog):
         from app.research.support_persistence import advance_city
@@ -171,7 +178,7 @@ def settle_economy_timeline(db: Session, world: World, city: City, catalog: Cata
     # writes their simulated conditions. All effects share this transaction.
     db.flush()
     save_state(db, world, city, catalog, state, result.economy)
-    return state, result
+    return result
 
 
 def settle_world(db: Session, world: World, catalog: Catalog, target_us: int,
