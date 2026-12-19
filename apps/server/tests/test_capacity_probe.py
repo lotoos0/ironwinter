@@ -38,6 +38,7 @@ def test_capacity() -> None:
     assert CONCURRENT in (20, 50, 100)
     assert world_count in (1, 2, 4, 5, 10, 20) and CONCURRENT % world_count == 0
     mixed = os.getenv("IRONWINTER_CAPACITY_MIXED") == "1"
+    market = os.getenv("IRONWINTER_CAPACITY_MARKET") == "1"
 
     @contextmanager
     def account(*, admin: bool = False) -> Iterator[Client]:
@@ -113,20 +114,30 @@ def test_capacity() -> None:
         def traffic(participant: tuple[Client, UUID]) -> dict[str, list[float]]:
             citizen, world_id = participant
             prefix = f"/api/v1/worlds/{world_id}"
-            timings: dict[str, list[float]] = {"/city": [], "/city/ledger": []}
+            paths = ["/city", "/city/ledger"]
             if mixed:
-                timings["/map"] = []
+                paths.append("/map")
+            if market:
+                paths.append("/market")
+            timings: dict[str, list[float]] = {path: [] for path in paths}
+            timings["round start delay"] = []
+            tick = perf_counter()
             response = command(citizen, f"/{world_id}/city/construction", {"plot": 2, "building": "coal_mine"})
+            timings["POST construction"] = [(perf_counter() - tick) * 1000]
             assert response.status_code == 200, response.text
             start = perf_counter()
             for round_number in range(ROUNDS):
-                stopped.wait(max(0, start + round_number - perf_counter()))
-                for suffix, durations in timings.items():
+                scheduled = start + round_number
+                stopped.wait(max(0, scheduled - perf_counter()))
+                timings["round start delay"].append(max(0, perf_counter() - scheduled) * 1000)
+                for suffix in paths:
                     if suffix == "/map" and round_number % 5:
+                        continue
+                    if suffix == "/market" and round_number % 10 != 3:
                         continue
                     tick = perf_counter()
                     response = citizen.get(prefix + suffix)
-                    durations.append((perf_counter() - tick) * 1000)
+                    timings[suffix].append((perf_counter() - tick) * 1000)
                     assert response.status_code == 200, response.text
             return timings
 
@@ -150,7 +161,8 @@ def test_capacity() -> None:
         if worker_samples:
             measurements["worker tick"] = worker_samples
         for label, values in measurements.items():
-            print(f"{label}: n={len(values)}, p95={percentile(values, 0.95):.1f}ms, max={max(values):.1f}ms")
+            print(f"{label}: n={len(values)}, p95={percentile(values, 0.95):.1f}ms, "
+                  f"p99={percentile(values, 0.99):.1f}ms, max={max(values):.1f}ms")
         for world_id, delays in lag_samples.items():
             print(f"World {world_id}: completed={completed.get(world_id, 0)}, "
                   f"lag samples={len(delays)}, max lag={max(delays) / 1e6:.3f}s")

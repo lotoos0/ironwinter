@@ -8,8 +8,9 @@ from sqlalchemy.orm import Session
 from app.cities.models import Balance, City, Ledger, Plot
 from app.content import Catalog, scaled
 from app.economy.engine import INVENTORY_DENOMINATOR as Q
+from app.economy.engine import State
 from app.economy.kernel import project_timeline, replan_city, settle_timeline, settle_world
-from app.economy.persistence import initialize_state, load_state, plots_for as plots_for
+from app.economy.persistence import initialize_state, plots_for as plots_for
 from app.economy.timeline import WorkOrder
 from app.economy.views import survival_view
 from app.simulation.clock import MICROSECOND, game_time
@@ -191,7 +192,8 @@ def start_construction(
     now = datetime.now(UTC)
     city = own_city(db, world.id, account_id)
     catalog = world_catalog(db, world)
-    if settle_command(db, world, city, catalog, now):
+    pending, settled = _settle_command_state(db, world, city, catalog, now)
+    if pending:
         raise HTTPException(409, "catchup_pending")
     clock = world_clock(db, world)
     if body.expected_revision is not None and body.expected_revision != clock.revision:
@@ -204,7 +206,7 @@ def start_construction(
         raise HTTPException(409, "plot_busy")
     if len(active) >= construction_capacity(catalog, city, plots):
         raise HTTPException(409, "construction_capacity")
-    researched = load_state(db, world, city, catalog).researched if catalog.research else []
+    researched = settled.researched if settled is not None and catalog.research else []
     chosen = next((q for q in building_quotes(catalog, plots, plot, researched) if q.building == body.building), None)
     if chosen is None:
         raise HTTPException(409, "building_prerequisites")
@@ -291,11 +293,17 @@ def cancel_construction(
 
 
 def settle_command(db: Session, world: World, city: City, catalog: Catalog, now: datetime) -> bool:
+    pending, _ = _settle_command_state(db, world, city, catalog, now)
+    return pending
+
+
+def _settle_command_state(db: Session, world: World, city: City, catalog: Catalog,
+                          now: datetime) -> tuple[bool, State | None]:
     if catalog.survival is None:
-        return settle_jobs(db, world, now)
+        return settle_jobs(db, world, now), None
     target = game_time(world_clock(db, world), now)
     state, trace = settle_timeline(db, world, city, catalog, target)
-    return state.time_us < target or trace.pending_events
+    return state.time_us < target or trace.pending_events, state
 
 
 def city_view(db: Session, world: World, account_id: UUID, catalog: Catalog) -> CityView:

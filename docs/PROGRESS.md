@@ -20,6 +20,13 @@ The last documented main rollout was 0039 with 33 worlds. Isolated verification 
 
 ## Current work
 
+### M10 market browsing and construction bursts, 2026-12-19
+
+Ran the [replica procedure](TESTING.md) twice with five x1 worlds, 100 clients, mixed reads and `IRONWINTER_CAPACITY_MARKET=1`. Both runs completed 100 builds and 17,300 reads including 800 market views. The probe now times construction, round schedule slip and p99 separately. In cities/service.py construction reuses the settled research list before reserving resources, avoiding an extra economy reload under the world lock.
+
+- Before and after construction p95 2567.2 → 2408.1ms, p99 2656.0 → 2511.7ms. City/ledger/map/market p95 34.4/7.5/39.9/37.0 → 47.0/10.8/58.3/64.6ms. Maximum sampled simulation lag 3.116 → 3.703s. Round start delay p99 2.2 → 5.9ms. One comparison cannot establish a stable speedup.
+- Ruff and mypy app (222 files) passed. `pytest -q tests/test_city.py tests/test_survival_commands.py tests/test_building_research.py tests/test_research.py` passed 34 with the existing Starlette warning. Next measure world lock wait versus actual construction service time and exercise paid trade with operating trading posts. Live chat and combat under sustained load remain open.
+
 ### M10 five-world concurrency, 2026-12-19
 
 Used the [network procedure](TESTING.md) on fresh isolated 0064 projects with five x1 worlds, 500 accounts and mixed traffic. Latencies below are city, ledger and map p95 in ms. Each client attempted one paid construction and 165 reads. The 15s HTTP timeout stayed unchanged.
