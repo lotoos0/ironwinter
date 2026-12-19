@@ -1,4 +1,5 @@
 import copy
+from concurrent.futures import ThreadPoolExecutor
 from uuid import UUID, uuid4
 
 from sqlalchemy import func, select
@@ -25,6 +26,20 @@ def setup(operator):
 def configuration():
     return {"setting": 1, "automation": True, "reserve_hours": 12,
             "priorities": ["heating", "food", "construction", "extraction", "industry", "civic"]}
+
+
+def test_city_reads_last_commit_while_world_writer_is_busy() -> None:
+    with player(admin=True) as operator, ThreadPoolExecutor(max_workers=1) as pool:
+        world_id, city_id = setup(operator)
+        with sessions() as writer:
+            writer.get_one(World, world_id, with_for_update=True)
+            city = writer.get_one(City, city_id)
+            committed = city.name
+            city.name = "Uncommitted rename"
+            writer.flush()
+            response = pool.submit(operator.get, f"/api/v1/worlds/{world_id}/city").result(timeout=5)
+            assert response.status_code == 200, response.text
+            assert response.json()["name"] == committed
 
 
 def test_survival_reads_project_without_writes_and_do_not_disclose_seed() -> None:

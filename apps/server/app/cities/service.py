@@ -9,7 +9,7 @@ from app.cities.models import Balance, City, Ledger, Plot
 from app.content import Catalog, scaled
 from app.economy.engine import INVENTORY_DENOMINATOR as Q
 from app.economy.kernel import project_timeline, replan_city, settle_timeline, settle_world
-from app.economy.persistence import initialize_state, load_state
+from app.economy.persistence import initialize_state, load_state, plots_for as plots_for
 from app.economy.timeline import WorkOrder
 from app.economy.views import survival_view
 from app.simulation.clock import MICROSECOND, game_time
@@ -86,11 +86,6 @@ def repair_quote(catalog: Catalog, plot: Plot) -> Quote | None:
     return Quote(building=plot.building, target_level=plot.level,
                  cost={resource: max(1, amount * missing // 4000) for resource, amount in basis.cost.items()},
                  duration_us=max(60 * MICROSECOND, basis.duration_us * missing // 1000))
-
-
-def plots_for(db: Session, city: City) -> list[Plot]:
-    return list(db.scalars(select(Plot).where(Plot.world_id == city.world_id, Plot.city_id == city.id)
-                           .order_by(Plot.number)))
 
 
 def construction_capacity(catalog: Catalog, city: City, plots: list[Plot]) -> int:
@@ -303,21 +298,21 @@ def settle_command(db: Session, world: World, city: City, catalog: Catalog, now:
     return state.time_us < target or trace.pending_events
 
 
-def city_view(db: Session, world: World, account_id: UUID) -> CityView:
+def city_view(db: Session, world: World, account_id: UUID, catalog: Catalog) -> CityView:
     membership = member(db, world.id, account_id)
     now = datetime.now(UTC)
     city = own_city(db, world.id, account_id)
-    catalog = world_catalog(db, world)
     clock = world_clock(db, world)
     projected = None
     projected_orders = {}
     if catalog.survival is not None:
-        projected, orders, trace = project_timeline(db, world, city, catalog, game_time(clock, now))
+        plots = plots_for(db, city)
+        projected, orders, trace = project_timeline(db, world, city, catalog, game_time(clock, now), plots=plots)
         projected_orders = {order.identifier: order for order in orders}
         catching_up = projected.time_us < game_time(clock, now) or trace.pending_events
     else:
         catching_up = settle_jobs(db, world, now)
-    plots = plots_for(db, city)
+        plots = plots_for(db, city)
     if projected is not None:
         # Transient view rows keep projection completely separate from ORM state.
         buildings = {building.number: building for building in projected.buildings}

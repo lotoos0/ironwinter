@@ -16,7 +16,7 @@ from app.database import sessions
 from app.economy.activation import activate_survival
 from app.economy.engine import INVENTORY_DENOMINATOR as Q
 from app.economy.models import EconomyCheckpoint, WorkforcePriority
-from app.economy.persistence import load_state, project_city, settle_city
+from app.economy.persistence import load_state, plots_for, project_city, settle_city
 from app.models import Account
 from app.weather.engine import HOUR_US, weather_at
 from app.weather.models import WeatherFront, WeatherRegion
@@ -45,6 +45,27 @@ def setup_development(operator, *, productive: bool = True) -> tuple[UUID, UUID,
         actor = db.scalar(select(Account.id).where(Account.email == email))
         assert actor is not None
     return UUID(world), UUID(joined.json()["result"]["city_id"]), actor
+
+
+def test_prefetched_plots_preserve_checkpoint_and_city_scope() -> None:
+    with player(admin=True) as operator:
+        world_id, city_id, actor_id = setup_development(operator)
+        _, other_city, _ = setup_development(operator)
+        with sessions.begin() as db:
+            activate_survival(db, actor_id, world_id, AdminCommand(reason="Check projection isolation"))
+        with sessions() as db:
+            world = db.get_one(World, world_id)
+            catalog = world_catalog(db, world)
+            city = db.get_one(City, city_id)
+            checkpoint = db.get_one(EconomyCheckpoint, (world_id, city_id))
+            before = copy.deepcopy(checkpoint.payload)
+            state = load_state(db, world, city, catalog, plots=plots_for(db, city))
+            assert state == load_state(db, world, city, catalog)
+            state.priorities.clear()
+            assert checkpoint.payload == before
+            foreign = plots_for(db, db.get_one(City, other_city))
+            with pytest.raises(RuntimeError, match="Mismatched city plots"):
+                load_state(db, world, city, catalog, plots=foreign)
 
 
 def test_activation_is_explicit_audited_and_does_not_charge_legacy_time() -> None:

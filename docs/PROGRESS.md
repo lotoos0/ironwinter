@@ -20,6 +20,31 @@ The last documented main rollout was 0039 with 33 worlds. Isolated verification 
 
 ## Current work
 
+### M10 five-world concurrency, 2026-12-19
+
+Used the [network procedure](TESTING.md) on fresh isolated 0064 projects with five x1 worlds, 500 accounts and mixed traffic. Latencies below are city, ledger and map p95 in ms. Each client attempted one paid construction and 165 reads. The 15s HTTP timeout stayed unchanged.
+
+- Baseline single CPU at 50 clients finished 50 builds in 136.3s of traffic, 1710.5/38.3/1574.3, peak lag 1.741s, API peak 103.31% CPU and 137.4 MiB. At 100 clients the initial POST burst timed out. Only 15 jobs were visible at inspection. The API logged SQLAlchemy pool exhaustion (5 + 10 connections). No valid read percentiles for that run.
+- In database.py and main.py, queue before synchronous authentication and retain at most eight concurrent database permits per process through session cleanup. Keep the two-slot projection gate. City and economy code reuse scoped plots and avoid deep-copying the checkpoint before independent JSON decoding.
+- Optional four-process API overlay, four CPUs and 2 GiB. Before changing the city lock, 100 clients finished 100 builds in 84.7s, 1517.3/27.5/1477.9, peak lag 4.070s. Lock waiters in 137/149 samples. API peak 352.84% and 464.9 MiB.
+- Revisited read-only repeatable read in worlds/routes.py with both concurrency gates after the earlier unbounded snapshot regression. Legacy settlement still reauthorizes under a write transaction. At 50 clients on four CPUs, 50 builds finished in 77.7s, 240.3/28.0/227.2, peak lag 1.905s. Lock waiters in 6/137 samples. API peak 238.53% and 459.3 MiB. Hardware and application changes both contribute to the comparison with the single CPU baseline.
+- Initial local pytest collection failed with stale FastAPI dependencies. Rebuilt the verification image. Final Ruff checks and mypy app (222 files) passed. `pytest -q tests/test_economy_persistence.py tests/test_city.py tests/test_survival_commands.py tests/test_map_intelligence.py tests/test_transit_sight.py tests/test_auth.py` passed 48 with the existing Starlette warning. Includes a 48-request authenticated burst, plot isolation and reading through an uncommitted world lock.
+
+- At 100 clients with snapshots on four CPUs, 100 builds finished in 101.2s, 1561.9/31.6/1540.0, peak lag 2.987s. Lock waiters in 11/179 samples. API peak 314.89% and 459.4 MiB. Lock contention and lag improved, but throughput and tail latency regressed in this run. The exported OpenAPI SHA-256 matched apps/web/openapi.json.
+
+- Eight Uvicorn processes sharing one listener (8 CPUs, 2 GiB) at 100 clients finished 100 builds in 79.8s, 1261.0/39.8/1240.3, peak lag 4.138s. API peak 502.37% and 865.5 MiB. Cumulative CPU time per process ranged from 4 to 150 seconds including setup.
+- In infrastructure/Caddyfile and compose.capacity.replicas.yaml, opt into eight separately addressable replicas with least-connection routing. Each has a one CPU and 512 MiB limit (4 GiB total limit). Default single-upstream configuration passed Caddy validation. No main rollout. The following mixed runs used the replica profile.
+
+| Clients | Builds | Traffic seconds | City / ledger / map p95 ms | Peak lag by world, seconds | Samples with lock waiters | Per-replica peak CPU range |
+| --- | --- | --- | --- | --- | --- | --- |
+| 50 | 50 | 75.6 | 36.4 / 8.5 / 31.8 | 2.259 / 1.709 / 2.541 / 2.154 / 2.057 | 3/135 | 28–35% |
+| 100 | 100 | 78.1 | 61.5 / 14.5 / 64.5 | 3.852 / 3.359 / 3.653 / 4.263 / 3.931 | 7/134 | 51–61% |
+| 100 repeat | 100 | 78.2 | 61.3 / 14.2 / 53.8 | 2.976 / 2.943 / 3.310 / 2.894 / 2.985 | 7/136 | 58–100% |
+
+The repeat logged 2022/2013/2047/2027/2116/2021/2134/2120 successful reads per API instance. Maximum city/ledger/map latencies were 2203.3/1086.8/922.7ms despite passing p95 and sampled lag targets. Next investigate burst outliers and test sustained mixed gameplay including combat, trade and live chat. No single-CPU post-fix capacity claim or general production acceptance.
+
+### Earlier measurements
+
 - [TESTING.md](TESTING.md) documents the isolated capacity probe. Run against disposable data only. [OPERATIONS.md](OPERATIONS.md) covers backup and restore.
 - One x1 world with 500 members and 20 active clients met both targets once (city p95 158.1ms, ledger 10.9ms, peak sampled lag 2.888s). Earlier trials exceeded 10s lag. The worker skipped up to eight consecutive visits under contention. The earlier snapshot experiment regressed and was reverted.
 - The previous five-world database retained 100 members and four completed builds per world. Its ephemeral runner output was unavailable after Docker restarted. Latencies for that trial are unknown.

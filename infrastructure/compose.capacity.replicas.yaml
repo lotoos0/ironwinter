@@ -1,0 +1,8 @@
+# Use instead of the multicore overlay. One API process per DNS address.
+services:
+  api:
+    deploy:
+      replicas: 8
+  web:
+    environment:
+      IRONWINTER_UPSTREAM: balanced_api

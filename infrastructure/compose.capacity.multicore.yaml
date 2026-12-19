@@ -1,0 +1,7 @@
+# Optional API scaling experiment. Layer after compose.capacity.yaml.
+services:
+  api:
+    cpus: ${IRONWINTER_CAPACITY_CPUS:-4}
+    mem_limit: 2g
+    environment:
+      WEB_CONCURRENCY: "${IRONWINTER_CAPACITY_CPUS:-4}"

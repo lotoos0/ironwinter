@@ -1,5 +1,4 @@
 """Transactional economy checkpoints. Callers hold the world's mutation lock."""
-import copy
 from uuid import UUID, uuid4
 
 from sqlalchemy import func, select
@@ -31,17 +30,24 @@ def building_states(plots: list[Plot]) -> list[Building]:
             for p in plots if p.building is not None and p.level > 0]
 
 
-def load_state(db: Session, world: World, city: City, catalog: Catalog) -> State:
+def load_state(db: Session, world: World, city: City, catalog: Catalog, *,
+               plots: list[Plot] | None = None) -> State:
     checkpoint = db.get(EconomyCheckpoint, (world.id, city.id))
     if checkpoint is None or city.world_id != world.id or checkpoint.catalog_id != world.catalog_id:
         raise RuntimeError("Missing or mismatched economy checkpoint")
     # Authoritative tables supply mutable resources/population/buildings. They are
     # deliberately excluded from the JSON checkpoint to avoid two sources of truth.
-    payload = copy.deepcopy(checkpoint.payload)
-    data = payload["state"]
+    # Only replace top-level fields. The snapshot decoder creates independent
+    # nested objects via JSON before simulation mutates any state.
+    payload = checkpoint.payload.copy()
+    data = payload["state"] = payload["state"].copy()
     data["stocks"] = {resource: balance.amount * INVENTORY_DENOMINATOR + balance.residual
                       for resource, balance in balances_for(db, city).items()}
-    data["buildings"] = [vars(building) for building in building_states(plots_for(db, city))]
+    if plots is None:
+        plots = plots_for(db, city)
+    elif any(p.world_id != world.id or p.city_id != city.id for p in plots):
+        raise RuntimeError("Mismatched city plots")
+    data["buildings"] = [vars(building) for building in building_states(plots)]
     data["population"] = city.population
     data["region"] = city.region
     membership = db.get(Membership, (world.id, city.account_id))

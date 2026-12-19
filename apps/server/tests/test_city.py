@@ -3,6 +3,7 @@ from datetime import UTC, datetime, timedelta
 from decimal import Decimal, ROUND_HALF_UP
 import subprocess
 import sys
+from threading import Barrier
 from uuid import UUID, uuid4
 
 import pytest
@@ -45,6 +46,20 @@ def player(*, admin: bool = False) -> TestClient:
     client = TestClient(app, base_url=origin, headers={"origin": origin})
     authenticate_player(client, admin=admin)
     return client
+
+
+def test_authenticated_burst_releases_connections_after_missing_world() -> None:
+    # Exceed both the connection pool and the sync thread limit. Authentication
+    # holds a connection until the endpoint finishes, even for a private 404.
+    burst = Barrier(48, timeout=10)
+    with player() as client:
+        def read(_: int) -> int:
+            burst.wait()
+            return client.get(f"/api/v1/worlds/{uuid4()}/city/ledger").status_code
+
+        with ThreadPoolExecutor(max_workers=burst.parties) as pool:
+            assert list(pool.map(read, range(burst.parties))) == [404] * burst.parties
+        assert client.get("/api/v1/auth/session").status_code == 200
 
 
 def command(client: Client, path: str, data: dict, key: UUID | None = None):

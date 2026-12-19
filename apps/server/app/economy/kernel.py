@@ -51,8 +51,9 @@ def work_orders(db: Session, world: World, city: City) -> tuple[list[Job], list[
 
 
 def project_timeline(db: Session, world: World, city: City, catalog: Catalog, target_us: int,
-                     *, max_segments: int = 128) -> tuple[State, list[WorkOrder], TimelineTrace]:
-    state = load_state(db, world, city, catalog)
+                     *, max_segments: int = 128,
+                     plots: list[Plot] | None = None) -> tuple[State, list[WorkOrder], TimelineTrace]:
+    state = load_state(db, world, city, catalog, plots=plots)
     _, orders = work_orders(db, world, city)
     boundary_us = None
     if catalog.npc is not None:

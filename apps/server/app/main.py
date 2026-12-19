@@ -39,7 +39,9 @@ from app.diplomacy.alliance_routes import router as alliance_router
 async def lifespan(app: FastAPI) -> AsyncIterator[dict[str, Semaphore]]:
     # The API container has one CPU. Leave connections available for commands
     # while the two most expensive polling routes are busy.
-    yield {"projection_slots": Semaphore(2)}
+    # Per process, below the 5 + 10 connection ceiling. Sync handlers need
+    # free threads after authentication to finish and release their sessions.
+    yield {"projection_slots": Semaphore(2), "database_slots": Semaphore(8)}
 
 
 app = FastAPI(title="IRONWINTER", version="0.1.0", lifespan=lifespan)

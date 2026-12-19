@@ -1,3 +1,17 @@
+(single_api) {
+    reverse_proxy api:8000
+}
+
+(balanced_api) {
+    reverse_proxy {
+        dynamic a api 8000 {
+            versions ipv4
+            refresh 5s
+        }
+        lb_policy least_conn
+    }
+}
+
 :8080 {
     header {
         Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
@@ -5,7 +19,7 @@
         Referrer-Policy same-origin
     }
     handle /api/* {
-        reverse_proxy api:8000
+        import {$IRONWINTER_UPSTREAM:single_api}
     }
     handle {
         root * /srv

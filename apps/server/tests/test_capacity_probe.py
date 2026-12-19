@@ -21,7 +21,7 @@ from app.worlds.models import Membership, World
 from tests.test_city import admin_command, authenticate_player, command, player
 
 MEMBERS = 500
-CONCURRENT = 20
+CONCURRENT = int(os.getenv("IRONWINTER_CAPACITY_CLIENTS", "20"))
 ROUNDS = 75
 NETWORK_ORIGIN = "http://web:8080"
 
@@ -35,7 +35,8 @@ def test_capacity() -> None:
     assert engine.url.database == "ironwinter_capacity"
     network = os.getenv("IRONWINTER_CAPACITY_NETWORK") == "1"
     world_count = int(os.getenv("IRONWINTER_CAPACITY_WORLDS", "1"))
-    assert world_count in (1, 2, 4, 5, 10, 20)
+    assert CONCURRENT in (20, 50, 100)
+    assert world_count in (1, 2, 4, 5, 10, 20) and CONCURRENT % world_count == 0
     mixed = os.getenv("IRONWINTER_CAPACITY_MIXED") == "1"
 
     @contextmanager

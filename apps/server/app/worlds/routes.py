@@ -2,8 +2,8 @@ from datetime import UTC, datetime
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Header, Query
-from sqlalchemy import and_, select
+from fastapi import APIRouter, Depends, Header, Query, Request
+from sqlalchemy import and_, select, text
 
 from app.cities.models import Ledger
 from app.database import projection_slot
@@ -105,8 +105,20 @@ def join(world_id: UUID, body: JoinWorld, db: DB, actor: Commander, key: Key) ->
 
 
 @router.get("/{world_id}/city", response_model=CityView, dependencies=[Depends(projection_slot, scope="function")])
-def overview(world_id: UUID, db: DB, actor: Reader) -> CityView:
-    return city_view(db, visible_world(db, world_id, actor.account_id, lock=True), actor.account_id)
+def overview(world_id: UUID, db: DB, request: Request) -> CityView:
+    # Begin before authentication so every query observes one committed revision.
+    db.execute(text("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY"))
+    actor = current_session(request, db)
+    world = visible_world(db, world_id, actor.account_id, lock=False)
+    catalog = world_catalog(db, world)
+    if catalog.survival is None:
+        # Legacy reads settle jobs. Recheck access and catalog under the original
+        # write lock, including worlds upgraded between the two transactions.
+        db.rollback()
+        actor = current_session(request, db)
+        world = visible_world(db, world_id, actor.account_id, lock=True)
+        catalog = world_catalog(db, world)
+    return city_view(db, world, actor.account_id, catalog)
 
 
 @router.post("/{world_id}/city/construction", response_model=CommandResult)
