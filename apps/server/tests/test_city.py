@@ -97,6 +97,11 @@ def test_starter_city_idempotency_and_world_isolation() -> None:
         city = client.get(f"/api/v1/worlds/{world}/city").json()
         assert city["balances"]["steel"] == 3_000_000
         assert len(city["plots"]) == 12 and city["plots"][0]["building"] == "generator"
+        vacant = [p for p in city["plots"] if p["unlocked"] and p["building"] is None]
+        assert len(vacant) > 1 and vacant[0]["quotes"]
+        assert all(p["quotes"] == vacant[0]["quotes"] for p in vacant)
+        assert all(not p["quotes"] for p in city["plots"] if not p["unlocked"])
+        assert all(q["building"] == "generator" for q in city["plots"][0]["quotes"])
         assert city["plots"][0]["level"] == 1 and city["population"] == 100
         assert len(client.get(f"/api/v1/worlds/{world}/city/ledger").json()) == 8
         assert command(client, f"/{world}/city/construction", {"plot": 11, "building": "coal_mine"}).status_code == 409

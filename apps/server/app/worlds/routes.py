@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, Header, Query
 from sqlalchemy import and_, select
 
 from app.cities.models import Ledger
+from app.database import projection_slot
 from app.season_clock import SeasonClock
 from app import quests
 from app import standings
@@ -103,7 +104,7 @@ def join(world_id: UUID, body: JoinWorld, db: DB, actor: Commander, key: Key) ->
                                                                  lock=True), actor.account_id, body))
 
 
-@router.get("/{world_id}/city", response_model=CityView)
+@router.get("/{world_id}/city", response_model=CityView, dependencies=[Depends(projection_slot, scope="function")])
 def overview(world_id: UUID, db: DB, actor: Reader) -> CityView:
     return city_view(db, visible_world(db, world_id, actor.account_id, lock=True), actor.account_id)
 

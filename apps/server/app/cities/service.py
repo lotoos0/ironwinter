@@ -105,8 +105,10 @@ def construction_capacity(catalog: Catalog, city: City, plots: list[Plot]) -> in
 
 def building_quotes(catalog: Catalog, plots: list[Plot], plot: Plot,
                     researched: list[str] | None = None) -> list[Quote]:
-    levels = {name: max((p.level for p in plots if p.building == name), default=0)
-              for name in catalog.buildings}
+    levels = dict.fromkeys(catalog.buildings, 0)
+    for existing in plots:
+        if existing.building is not None:
+            levels[existing.building] = max(levels[existing.building], existing.level)
     if plot.number >= min(12, 6 + levels["command_center"] * 2):
         return []
     result = []
@@ -327,6 +329,21 @@ def city_view(db: Session, world: World, account_id: UUID) -> CityView:
     jobs = list(db.scalars(select(Job).where(Job.world_id == world.id, Job.city_id == city.id, Job.kind.in_(["construction", "repair"]))
                             .order_by((Job.status == "active").desc(), Job.started_us.desc(), Job.id)
                             .limit(50)))
+    unlocked_count = min(12, 6 + command_level * 2)
+    researched = projected.researched if projected else []
+    empty_quotes: list[Quote] | None = None
+
+    def offers(plot: Plot) -> list[Quote]:
+        nonlocal empty_quotes
+        if plot.number >= unlocked_count:
+            return []
+        if plot.building is not None or plot.level != 0:
+            return building_quotes(catalog, plots, plot, researched)
+        # All unlocked vacant plots share the same prerequisites and prices.
+        if empty_quotes is None:
+            empty_quotes = building_quotes(catalog, plots, plot, researched)
+        return empty_quotes
+
     response = CityView(
         id=city.id, name=city.name, world=world_view(world, True, clock.speed), clock=clock_view(clock, now),
         faction=membership.faction, population=projected.population if projected else city.population,
@@ -361,8 +378,8 @@ def city_view(db: Session, world: World, account_id: UUID) -> CityView:
                   {b.resource: b.amount for b in db.scalars(select(Balance).where(
                       Balance.world_id == world.id, Balance.city_id == city.id).order_by(Balance.resource))}),
         plots=[PlotView(number=p.number, ring=p.ring, building=p.building, level=p.level,
-                         unlocked=p.number < min(12, 6 + command_level * 2),
-                         quotes=building_quotes(catalog, plots, p, projected.researched if projected else []), condition=p.condition,
+                         unlocked=p.number < unlocked_count,
+                         quotes=offers(p), condition=p.condition,
                          temperature_centi=projected.plan.temperatures.get(p.number) if projected and projected.plan else None,
                          workers=projected.plan.workers.get(str(p.number), 0) if projected and projected.plan else 0,
                          repair_quote=repair_quote(catalog, p))

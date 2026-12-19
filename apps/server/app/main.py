@@ -1,4 +1,7 @@
 import secrets
+from asyncio import Semaphore
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -32,7 +35,14 @@ from app.communication.routes import admin_router as chat_admin_router
 from app.communication.routes import router as chat_router
 from app.diplomacy.alliance_routes import router as alliance_router
 
-app = FastAPI(title="IRONWINTER", version="0.1.0")
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[dict[str, Semaphore]]:
+    # The API container has one CPU. Leave connections available for commands
+    # while the two most expensive polling routes are busy.
+    yield {"projection_slots": Semaphore(2)}
+
+
+app = FastAPI(title="IRONWINTER", version="0.1.0", lifespan=lifespan)
 app.include_router(worlds_router)
 app.include_router(admin_router)
 app.include_router(military_router)

@@ -6,7 +6,6 @@ Contacts describe visible formations, not a promise of hostile legality or cargo
 """
 from uuid import UUID
 
-from fastapi import HTTPException
 from pydantic import BaseModel
 from sqlalchemy import case, select, tuple_
 from sqlalchemy.orm import Session
@@ -42,9 +41,7 @@ def read(db: Session, world_id: UUID, actor: UUID, *, x: int | None = None, y: i
     world = visible_world(db, world_id, actor, lock=True)
     member(db, world.id, actor)
     catalog = world_catalog(db, world)
-    if catalog.exploration is None:
-        raise HTTPException(409, 'exploration_not_active')
-    view = map_view(db, world, actor, catalog.exploration, x, y, width, height, frontier=catalog.npc is not None)
+    view = map_view(db, world, actor, catalog, x, y, width, height)
     result = FormationSight(observed_us=view.game_us, catching_up=view.catching_up, contacts=[])
     if view.catching_up:
         return result

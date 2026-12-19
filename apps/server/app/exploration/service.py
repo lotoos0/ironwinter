@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from app.cities.models import City
 from app.exploration.geography import Point, circle, region, spawn_slots, tile
 from app.exploration.models import CityPosition, Observation
+from app.content import Catalog
 from app.exploration.rules import ExplorationRules
 from app.exploration.schemas import CampContact, Contact, MapView, OutpostContact, Position, TileIntel, TileView
 from app.outposts.models import Outpost
@@ -98,8 +99,11 @@ def observe(db: Session, world: World, account_id: UUID, points: set[Point], gam
         where=Observation.observed_us <= statement.excluded.observed_us))
 
 
-def map_view(db: Session, world: World, account_id: UUID, rules: ExplorationRules,
-             x: int | None, y: int | None, width: int, height: int, *, frontier: bool = False) -> MapView:
+def map_view(db: Session, world: World, account_id: UUID, catalog: Catalog,
+             x: int | None, y: int | None, width: int, height: int) -> MapView:
+    rules = catalog.exploration
+    if rules is None:
+        raise HTTPException(409, "exploration_not_active")
     position = db.scalar(select(CityPosition).where(CityPosition.world_id == world.id, CityPosition.account_id == account_id))
     if position is None:
         raise HTTPException(404, "city_not_found")
@@ -114,17 +118,15 @@ def map_view(db: Session, world: World, account_id: UUID, rules: ExplorationRule
     assert clock is not None
     now = game_time(clock, datetime.now(UTC))
     catching_up=False
-    if frontier:
+    if catalog.npc is not None:
         from app.npc.timeline import next_event
-        event=next_event(db,world)
+        event = next_event(db, world, catalog)
         if event is not None and event.due_us<=now:
             now=max(0,event.due_us-1)
             catching_up=True
     from app.exploration.missions import Mission
     from app.exploration.mission_queue import decode
     from app.exploration.mission_stock import current_vision
-    from app.worlds.service import world_catalog
-    catalog = world_catalog(db, world)
     if catalog.outposts is not None:
         for post in db.scalars(select(Outpost).where(Outpost.world_id == world.id,
                 Outpost.account_id == account_id, Outpost.created_us <= now)):

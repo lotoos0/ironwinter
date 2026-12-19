@@ -9,6 +9,7 @@ from datetime import UTC, datetime
 from app.exploration.schemas import MapView
 from app.exploration.service import map_view
 from app.models import LoginSession
+from app.database import projection_slot
 from app.security import DB, command_session, current_session, rate_limit
 from app.worlds.service import execute_command, member, visible_world, world_catalog
 from app.worlds.schemas import Command, CommandResult
@@ -125,7 +126,7 @@ def raids(world_id: UUID,db: DB,actor: Reader,
     return history(db,world,actor.account_id,world_catalog(db,world),offset,limit)
 
 
-@router.get("/{world_id}/map", response_model=MapView)
+@router.get("/{world_id}/map", response_model=MapView, dependencies=[Depends(projection_slot, scope="function")])
 def chunk(world_id: UUID, db: DB, actor: Reader,
           x: Annotated[int | None, Query(ge=0, le=255)] = None,
           y: Annotated[int | None, Query(ge=0, le=255)] = None,
@@ -138,7 +139,7 @@ def chunk(world_id: UUID, db: DB, actor: Reader,
     if rules is None:
         raise HTTPException(409, "exploration_not_active")
     rate_limit(str(actor.account_id), limit=120, namespace="map-read")
-    return map_view(db, world, actor.account_id, rules, x, y, width, height,frontier=catalog.npc is not None)
+    return map_view(db, world, actor.account_id, catalog, x, y, width, height)
 
 
 @router.get("/{world_id}/missions/quote", response_model=MissionQuote)

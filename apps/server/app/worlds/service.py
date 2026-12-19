@@ -33,9 +33,12 @@ def visible_world(db: Session, world_id: UUID, account_id: UUID, *, lock: bool) 
     if lock:
         query = query.with_for_update().execution_options(populate_existing=True)
     world = db.scalar(query)
-    account = db.get(Account, account_id)
-    if world is None or (world.mode != "public" and (account is None or not account.is_admin)):
+    if world is None:
         raise HTTPException(404, "world_not_found")
+    if world.mode != "public":
+        account = db.get(Account, account_id)
+        if account is None or not account.is_admin:
+            raise HTTPException(404, "world_not_found")
     return world
 
 
