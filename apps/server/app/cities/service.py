@@ -9,7 +9,7 @@ from app.cities.models import Balance, City, Ledger, Plot
 from app.content import Catalog, scaled
 from app.economy.engine import INVENTORY_DENOMINATOR as Q
 from app.economy.engine import State
-from app.economy.kernel import project_timeline, replan_city, settle_timeline, settle_world
+from app.economy.kernel import project_timeline, replan_city, replan_loaded_city, settle_timeline, settle_world
 from app.economy.persistence import initialize_state, plots_for as plots_for
 from app.economy.timeline import WorkOrder
 from app.economy.views import survival_view
@@ -192,7 +192,7 @@ def start_construction(
     now = datetime.now(UTC)
     city = own_city(db, world.id, account_id)
     catalog = world_catalog(db, world)
-    pending, settled = _settle_command_state(db, world, city, catalog, now)
+    pending, settled, completed = _settle_command_state(db, world, city, catalog, now)
     if pending:
         raise HTTPException(409, "catchup_pending")
     clock = world_clock(db, world)
@@ -231,8 +231,16 @@ def start_construction(
     db.flush()
     db.add(ScheduledEvent(world_id=world.id, job_id=job_id, due_us=job.due_us, priority=0, done=False))
     db.flush()
-    if catalog.survival is not None:
-        replan_city(db, world, city, catalog)
+    if settled is not None:
+        if completed:
+            # Completions can change derived military and commander effects.
+            replan_city(db, world, city, catalog)
+        else:
+            # Reservation changes stocks and crew demand only. A new level-zero
+            # plot has no production until completion. Preserve fractional stock.
+            settled.stocks = {r: b.amount * Q + b.residual for r, b in balances.items()}
+            settled.construction_jobs = len(active) + 1
+            replan_loaded_city(db, world, city, catalog, settled)
     clock.revision += 1
     notify(db, city, clock, "construction_started", job_id)
     return CommandResult(world_id=world.id, clock=clock_view(clock, now),
@@ -293,17 +301,17 @@ def cancel_construction(
 
 
 def settle_command(db: Session, world: World, city: City, catalog: Catalog, now: datetime) -> bool:
-    pending, _ = _settle_command_state(db, world, city, catalog, now)
+    pending, _, _ = _settle_command_state(db, world, city, catalog, now)
     return pending
 
 
 def _settle_command_state(db: Session, world: World, city: City, catalog: Catalog,
-                          now: datetime) -> tuple[bool, State | None]:
+                          now: datetime) -> tuple[bool, State | None, bool]:
     if catalog.survival is None:
-        return settle_jobs(db, world, now), None
+        return settle_jobs(db, world, now), None, False
     target = game_time(world_clock(db, world), now)
     state, trace = settle_timeline(db, world, city, catalog, target)
-    return state.time_us < target or trace.pending_events, state
+    return state.time_us < target or trace.pending_events, state, bool(trace.completed)
 
 
 def city_view(db: Session, world: World, account_id: UUID, catalog: Catalog) -> CityView:

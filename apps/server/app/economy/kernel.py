@@ -20,7 +20,11 @@ from app.research.support import enabled as support_enabled
 
 def replan_city(db: Session, world: World, city: City, catalog: Catalog) -> State:
     """After a settled command changes stocks/jobs/settings, refund then replan."""
-    state = load_state(db, world, city, catalog)
+    return replan_loaded_city(db, world, city, catalog, load_state(db, world, city, catalog))
+
+
+def replan_loaded_city(db: Session, world: World, city: City, catalog: Catalog, state: State) -> State:
+    """Replan the current transaction's city state with all command changes applied."""
     trace = Trace()
     release_plan(state, trace)
     part = advance(state, catalog, state.time_us)

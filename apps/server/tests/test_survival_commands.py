@@ -6,6 +6,8 @@ from sqlalchemy import func, select
 
 from app.admin.service import AdminCommand
 from app.cities.models import City, Ledger, Plot
+from app.cities import service as cities
+from app.economy.persistence import load_state
 from app.database import sessions
 from app.economy.activation import activate_survival
 from app.economy.models import EconomyCheckpoint, WorkforcePriority
@@ -26,6 +28,23 @@ def setup(operator):
 def configuration():
     return {"setting": 1, "automation": True, "reserve_hours": 12,
             "priorities": ["heating", "food", "construction", "extraction", "industry", "civic"]}
+
+
+def test_construction_replan_matches_authoritative_reload(monkeypatch) -> None:
+    original = cities.replan_loaded_city
+    checked = []
+
+    def compare(db, world, city, catalog, state):
+        assert state == load_state(db, world, city, catalog)
+        checked.append(city.id)
+        return original(db, world, city, catalog, state)
+
+    with player(admin=True) as operator:
+        world_id, city_id = setup(operator)
+        monkeypatch.setattr(cities, "replan_loaded_city", compare)
+        response = command(operator, f"/{world_id}/city/construction", {"plot": 2, "building": "coal_mine"})
+        assert response.status_code == 200, response.text
+        assert checked == [city_id]
 
 
 def test_city_reads_last_commit_while_world_writer_is_busy() -> None:

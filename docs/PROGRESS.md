@@ -20,6 +20,12 @@ The last documented main rollout was 0039 with 33 worlds. Isolated verification 
 
 ## Current work
 
+### M10 construction reservation
+
+SQLAlchemy before_cursor_execute counts on a warmed authenticated interception-1 starter coal mine POST fell from 71 to 57 statements. cities/service.py updates fixed-point stocks and construction demand on the settled state before economy/kernel.py replans. If work completed during settlement, reload derived effects. No change to world locking. Added a comparison against a full transactional reload in test_survival_commands.py.
+
+Ruff and mypy app (222 files) passed. The nine economy, city, rail, research and market suites listed below passed 54 with the existing Starlette warning. Five-world replica probe with mixed and market reads, 100 clients, 76.4s, 100 builds completed. POST p95 2205.7 → 2038.0ms and locking lookup 1656.0 → 1458.8ms. Build p95 rose 191.9 → 201.6ms. One run cannot establish stable gains. Peak sampled lag 3.657s. City/ledger/map/market p95 47.9/11.9/62.7/60.8ms. Stopped the isolated stack. Next verify paid trade under sustained load and continue multiplayer acceptance.
+
 ### M10 economy work under the world lock
 
 Reused the just-flushed state in economy/kernel.py when updating rail wakes at the same timestamp. Kept both ledger writes and the world lock. In economy/persistence.py validate the catalog ID computed by the checkpoint encoder once per save. Ruff and mypy app (222 files) passed. `pytest -q tests/test_{economy_persistence,survival_commands,city,rail_work,rail_disruption,rail_api,building_research,research_support_operations,market_api}.py` (expanded paths) passed 52 with the existing Starlette warning. A separate new test in test_rail_work.py passed, checking a single load, corrected due time and equality with a fresh session.
