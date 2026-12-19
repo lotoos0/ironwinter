@@ -29,7 +29,7 @@ def tick(wid, seconds):
         db.scalar(select(World).where(World.id == wid).with_for_update())
         db.get(WorldClock, wid).game_us += seconds * 1000000
     for _ in range(16):
-        process_world(wid)
+        process_world(wid, wait_for_lock=True)
 
 
 def setup(operator, seller, buyer, *, posts=True, ruleset='market-1'):
@@ -171,50 +171,56 @@ def test_operating_gates_strict_inputs_book_capacity_and_limits_cannot_be_bypass
         assert seller.get(f'/api/v1/worlds/{wid}/market?limit=51').status_code == 422
 
 
+def dispatch_paid_convoy(wid, seller, buyer):
+    for plot, kind in [(3, 'iron_mine'), (4, 'steelworks'), (5, 'vehicle_factory')]:
+        built = command(seller, f'/{wid}/city/construction', {'plot': plot, 'building': kind})
+        assert built.status_code == 200, built.text
+        tick(wid, 1200)
+    military = seller.get(f'/api/v1/worlds/{wid}/military').json()
+    price = next(option['unit_cost'] for option in military['catalog'] if option['unit'] == 'supply_crawler')
+    for _ in range(24):
+        balances = view(seller, wid)['balances']
+        if all(balances[resource] >= amount for resource, amount in price.items()):
+            break
+        tick(wid, 1800)
+    else:
+        raise AssertionError(('Normal industry did not fund carrier', price, view(seller, wid)))
+    trained = command(seller, f'/{wid}/military/recruit', {'plot': 5, 'unit': 'supply_crawler', 'count': 1})
+    assert trained.status_code == 200, trained.text
+    tick(wid, 9000)
+    army = command(seller, f'/{wid}/armies', {'name': 'Market Courier'})
+    assert army.status_code == 200, army.text
+    aid = army.json()['result']['army_id']
+    with sessions() as db:
+        sid = UUID(view(seller, wid)['city_id'])
+        garrison = db.scalar(select(Army.id).where(Army.world_id == wid, Army.city_id == sid, Army.kind == 'garrison'))
+    moved = command(seller, f'/{wid}/armies/transfer', {'source_id': str(garrison), 'target_id': aid,
+        'unit': 'supply_crawler', 'count': 1})
+    assert moved.status_code == 200, moved.text
+    tid = buy(buyer, wid, offer(seller, wid))
+    params = {'order_id': str(tid), 'army_id': aid}
+    quote = seller.get(f'/api/v1/worlds/{wid}/market/shipment-quote', params=params)
+    assert quote.status_code == 200, quote.text
+    assert quote.json()['quantity_milli'] == 10000 and quote.json()['payment_milli'] == 7500
+    assert buyer.get(f'/api/v1/worlds/{wid}/market/shipment-quote', params=params).status_code == 404
+    key = uuid4()
+    dispatched = command(seller, f'/{wid}/market/dispatch', params, key)
+    assert dispatched.status_code == 200, dispatched.text
+    assert command(seller, f'/{wid}/market/dispatch', params, key).json() == dispatched.json()
+    mid = UUID(dispatched.json()['result']['mission_id'])
+    assert view(buyer, wid)['orders'][0]['mission_id'] is None
+    assert command(buyer, f'/{wid}/market/orders/cancel', {'order_id': str(tid)}).status_code == 409
+    with sessions() as db:
+        mission = db.get(Mission, mid)
+        arrival = mission.started_us + sum(decode(mission).durations_us[:decode(mission).turn_index])
+    return tid, arrival, quote.json()['cost']
+
+
 def test_two_ordinary_accounts_use_real_http_convoy_delivery_then_collect_actual_payment():
     with player(admin=True) as operator, player() as seller, player() as buyer:
         wid = setup(operator, seller, buyer)
-        for plot, kind in [(3, 'iron_mine'), (4, 'steelworks'), (5, 'vehicle_factory')]:
-            built = command(seller, f'/{wid}/city/construction', {'plot': plot, 'building': kind})
-            assert built.status_code == 200, built.text
-            tick(wid, 1200)
-        military = seller.get(f'/api/v1/worlds/{wid}/military').json()
-        price = next(option['unit_cost'] for option in military['catalog'] if option['unit'] == 'supply_crawler')
-        for _ in range(24):
-            balances = view(seller, wid)['balances']
-            if all(balances[resource] >= amount for resource, amount in price.items()):
-                break
-            tick(wid, 1800)
-        else:
-            raise AssertionError(('Normal industry did not fund carrier', price, view(seller, wid)))
-        trained = command(seller, f'/{wid}/military/recruit', {'plot': 5, 'unit': 'supply_crawler', 'count': 1})
-        assert trained.status_code == 200, trained.text
-        tick(wid, 9000)
-        army = command(seller, f'/{wid}/armies', {'name': 'Market Courier'})
-        assert army.status_code == 200, army.text
-        aid = army.json()['result']['army_id']
+        tid, arrival, _ = dispatch_paid_convoy(wid, seller, buyer)
         with sessions() as db:
-            sid = UUID(view(seller, wid)['city_id'])
-            garrison = db.scalar(select(Army.id).where(Army.world_id == wid, Army.city_id == sid, Army.kind == 'garrison'))
-        moved = command(seller, f'/{wid}/armies/transfer', {'source_id': str(garrison), 'target_id': aid,
-            'unit': 'supply_crawler', 'count': 1})
-        assert moved.status_code == 200, moved.text
-        tid = buy(buyer, wid, offer(seller, wid))
-        params = {'order_id': str(tid), 'army_id': aid}
-        quote = seller.get(f'/api/v1/worlds/{wid}/market/shipment-quote', params=params)
-        assert quote.status_code == 200, quote.text
-        assert quote.json()['quantity_milli'] == 10000 and quote.json()['payment_milli'] == 7500
-        assert buyer.get(f'/api/v1/worlds/{wid}/market/shipment-quote', params=params).status_code == 404
-        key = uuid4()
-        dispatched = command(seller, f'/{wid}/market/dispatch', params, key)
-        assert dispatched.status_code == 200, dispatched.text
-        assert command(seller, f'/{wid}/market/dispatch', params, key).json() == dispatched.json()
-        mid = UUID(dispatched.json()['result']['mission_id'])
-        assert view(buyer, wid)['orders'][0]['mission_id'] is None
-        assert command(buyer, f'/{wid}/market/orders/cancel', {'order_id': str(tid)}).status_code == 409
-        with sessions() as db:
-            mission = db.get(Mission, mid)
-            arrival = mission.started_us + sum(decode(mission).durations_us[:decode(mission).turn_index])
             current = db.get(WorldClock, wid).game_us
         tick(wid, (arrival - current + 999999) // 1000000)
         after = view(buyer, wid)['orders'][0]

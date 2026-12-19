@@ -20,6 +20,17 @@ The last documented main rollout was 0039 with 33 worlds. Isolated verification 
 
 ## Current work
 
+### M10 physical delivery under mixed load
+
+Extended tests/test_capacity_probe.py and shared paid dispatch in tests/test_market_api.py. Ran [the replica chat procedure with CONVOY](TESTING.md) on five seed-46 alliance fixture worlds. The first setup hit catchup_pending during joins. Setup now waits for locks and checks the due event queue. A second run exposed missing food and fuel in the expected ledger. Final checks include the quoted supplies. Ruff passed and `pytest -q tests/test_market_api.py tests/test_rail_shipments.py` passed 10 with the existing Starlette warning.
+
+| Clients | Traffic s | Mines | Deliveries | Chat histories | City / map / buy p95 ms | Peak lag s | Peak sampled DB connections |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 50 | 120.0 | 40 | 5 | 320 | 51.0 / 72.4 / 182.5 | 2.118 | 61 |
+| 100 | 121.6 | 90 | 5 | 720 | 174.5 / 197.1 / 514.8 | 3.817 | 80 |
+
+Each final run verified 40 cancelled trades plus five physical arrivals at exact simulation timestamps and 7500 milli credits collected once per 10000 milli steel shipment. No logged HTTP 500 or pool rejection. Stopped isolated stacks. Carrier production, dispatch and accelerated staging precede measurement. Full return, dispatch bursts and combat under load remain open. No source activation or full M10 acceptance.
+
 ### M10 chat under construction and market traffic
 
 Used the [replica trade procedure with CHAT](TESTING.md), 500 accounts and five x1 worlds with a test-only alliance catalog. First 100-client run passed functional checks but peak lag hit 5.637s. After scoping communication/service.py and live.py queries to skip unrelated alliance checks, the next run failed with HTTP 500 and PostgreSQL too many clients. Capped the shared SQLAlchemy pool in database.py at 8 + 2 per process. Eight replicas previously allowed up to 120 connections. The two final runs had no logged HTTP 500, pool exhaustion or PostgreSQL connection rejection.

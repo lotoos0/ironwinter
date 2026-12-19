@@ -8,6 +8,7 @@ from datetime import UTC, datetime
 from math import ceil
 from threading import Event
 from time import perf_counter
+from unittest.mock import patch
 from uuid import UUID, uuid4
 
 import pytest
@@ -18,12 +19,13 @@ from websockets.sync.client import ClientConnection, connect
 from app.cities.models import Ledger
 from app.database import engine, sessions
 from app.market.models import MarketOrder
+from app.npc.timeline import next_event
 from app.simulation.models import Job
 from app.worker import process_world, publish_outbox
 from app.worker_health import event_lag
 from app.worlds.models import Membership, World, WorldClock
 from tests.test_city import admin_command, authenticate_player, command, player
-from tests.test_market_api import prepare_traders
+from tests.test_market_api import dispatch_paid_convoy, prepare_traders, tick as advance_setup, view
 
 MEMBERS = 500
 CONCURRENT = int(os.getenv("IRONWINTER_CAPACITY_CLIENTS", "20"))
@@ -58,7 +60,8 @@ def chat_reader(client: Client, wid: UUID, socket: ClientConnection,
 
 
 def trade_cycles(wid: UUID, seller: Client, buyer: Client, started: float, stopped: Event,
-                 sent: dict[tuple[UUID, int], float] | None) -> dict[str, list[float]]:
+                 sent: dict[tuple[UUID, int], float] | None,
+                 delivery: tuple[UUID, int] | None) -> dict[str, list[float]]:
     timings: dict[str, list[float]] = {}
 
     def submit(client, action, body, key=None, *, replay=False):
@@ -72,6 +75,17 @@ def trade_cycles(wid: UUID, seller: Client, buyer: Client, started: float, stopp
     for sequence, offset in enumerate(range(5, 120, 15), 1):
         if stopped.wait(max(0, started + offset - perf_counter())):
             break
+        if delivery and sequence in (1, 5):
+            tid, arrival = delivery
+            shipment = next(row for row in view(buyer, wid)["orders"] if row["id"] == str(tid))
+            if sequence == 1:
+                assert shipment["phase"] == "transit"
+            else:
+                assert shipment["phase"] == "settled" and shipment["settled_us"] == arrival
+                assert shipment["delivered_milli"] == 10000
+                claim = {"order_id": str(tid)}
+                assert submit(seller, "orders/claim", claim)["claimed_milli"] == 7500
+                assert submit(seller, "orders/claim", claim)["claimed_milli"] == 0
         offer = submit(seller, "offers", {"resource": "steel", "quantity_milli": 10000, "unit_price_milli": 750})
         body = {"offer_id": offer["offer_id"], "quantity_milli": 4000}
         key = uuid4()
@@ -101,6 +115,8 @@ def test_capacity() -> None:
     market = os.getenv("IRONWINTER_CAPACITY_MARKET") == "1"
     trade = os.getenv("IRONWINTER_CAPACITY_TRADE") == "1"
     live = os.getenv("IRONWINTER_CAPACITY_CHAT") == "1"
+    convoy = os.getenv("IRONWINTER_CAPACITY_CONVOY") == "1"
+    assert not convoy or live
     assert not live or trade
     if trade:
         assert network and mixed and market and CONCURRENT > 2 * world_count
@@ -124,6 +140,8 @@ def test_capacity() -> None:
             from tests.test_alliance_service import alliance_catalog
             operator = creation.enter_context(player(admin=True))
             creation.enter_context(alliance_catalog())
+            if convoy:
+                creation.enter_context(patch("app.worlds.service.secrets.randbits", return_value=46))
         else:
             operator = creation.enter_context(account(admin=True))
         for index in range(world_count):
@@ -146,10 +164,30 @@ def test_capacity() -> None:
     # Password hashing during setup is outside the measured workload.
     with ExitStack() as stack:
         traders = []
+        deliveries: dict[UUID, tuple[UUID, int]] = {}
+        provisions: dict[UUID, dict[str, int]] = {}
         if trade:
             for wid in world_ids:
                 seller, buyer = stack.enter_context(account()), stack.enter_context(account())
                 prepare_traders(wid, seller, buyer)
+                if convoy:
+                    tid, arrival, costs = dispatch_paid_convoy(wid, seller, buyer)
+                    provisions[wid] = {r: amount for r, amount in costs.items() if amount}
+                    assert set(provisions[wid]) == {"food", "fuel"}
+                    with sessions() as db:
+                        remaining = arrival - db.get_one(WorldClock, wid).game_us
+                    assert remaining > 45_000_000
+                    advance_setup(wid, remaining // 1_000_000 - 45)
+                    for _ in range(32):
+                        with sessions() as db:
+                            world = db.get_one(World, wid, with_for_update=True)
+                            due = next_event(db, world)
+                            if due is None or due.due_us > db.get_one(WorldClock, wid).game_us:
+                                break
+                        process_world(wid, wait_for_lock=True)
+                    else:
+                        pytest.fail("Convoy setup did not drain due world events")
+                    deliveries[wid] = tid, arrival
                 traders.append((wid, seller, buyer))
         with ThreadPoolExecutor(max_workers=4) as setup:
             list(setup.map(join, range(MEMBERS - CONCURRENT)))
@@ -252,7 +290,8 @@ def test_capacity() -> None:
         with ThreadPoolExecutor(max_workers=CONCURRENT + 1 + len(listeners)) as pool:
             background = pool.submit(monitor)
             readers = [pool.submit(chat_reader, *listener, sent) for listener in listeners]
-            contracts = [pool.submit(trade_cycles, *pair, started, stopped, sent if live else None) for pair in traders]
+            contracts = [pool.submit(trade_cycles, *pair, started, stopped, sent if live else None,
+                                     deliveries.get(pair[0])) for pair in traders]
             try:
                 samples = list(pool.map(traffic, citizens))
                 samples.extend(task.result() for task in contracts)
@@ -265,16 +304,29 @@ def test_capacity() -> None:
                 Job.world_id.in_(world_ids), Job.building == "coal_mine",
                 Job.status == "completed").group_by(Job.world_id)).all())
             for wid, _, _ in traders:
-                assert db.scalar(select(func.count()).select_from(MarketOrder).where(MarketOrder.world_id == wid)) == 8
+                count = 9 if convoy else 8
+                assert db.scalar(select(func.count()).select_from(MarketOrder).where(MarketOrder.world_id == wid)) == count
                 entries = select(Ledger.city_id, Ledger.resource, func.count(), func.sum(Ledger.delta),
                                  func.sum(-Ledger.delta).filter(Ledger.delta < 0)).where(
                     Ledger.world_id == wid, Ledger.reason.like("market_%")).group_by(Ledger.city_id, Ledger.resource)
                 rows = db.execute(entries).all()
                 assert len({row[0] for row in rows}) == 2
-                assert sorted(tuple(row[1:]) for row in rows) == [
-                    ("credits", 16, 0, 24000), ("steel", 16, 0, 80000)]
+                if convoy:
+                    order = db.get_one(MarketOrder, deliveries[wid][0])
+                    assert order.world_id == wid
+                    assert {(cid, resource): (n, net, reserved) for cid, resource, n, net, reserved in rows} == {
+                        (order.seller_city_id, "credits"): (1, 7500, None),
+                        (order.seller_city_id, "steel"): (17, -10000, 90000),
+                        (order.buyer_city_id, "credits"): (17, -7500, 31500),
+                        (order.buyer_city_id, "steel"): (1, 10000, None),
+                        **{(order.seller_city_id, r): (1, -amount, amount)
+                           for r, amount in provisions[wid].items()},
+                    }
+                else:
+                    assert sorted(tuple(row[1:]) for row in rows) == [
+                        ("credits", 16, 0, 24000), ("steel", 16, 0, 80000)]
                 assert db.scalar(select(func.count()).select_from(Ledger).where(
-                    Ledger.world_id == wid, Ledger.reason == "market_payment_reserved")) == 8
+                    Ledger.world_id == wid, Ledger.reason == "market_payment_reserved")) == count
 
         print(f"Workload: {CONCURRENT} clients, {perf_counter() - started:.1f}s, {sum(completed.values())} completed builds")
         print(f"Workload finished at {datetime.now(UTC).isoformat()}")
