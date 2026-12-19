@@ -83,18 +83,24 @@ def affiliation(db: Session, city: City) -> UUID | None:
     return row.alliance_id if row else None
 
 
-def visible(db: Session, city: City, now: datetime) -> Select[tuple[Message]]:
+def visible(db: Session, city: City, now: datetime, channel: Channel | None = None) -> Select[tuple[Message]]:
     m = Message
+    ignored = select(ChatFilter.other_id).where(ChatFilter.world_id == city.world_id, ChatFilter.owner_id == city.id)
+    query = select(m).where(m.world_id == city.world_id, m.sent_at > now - RETENTION, ~m.hidden,
+                            m.sender_id.not_in(ignored))
+    scopes = {
+        'global': m.channel == 'global',
+        'regional': (m.channel == 'regional') & (m.region == city.region),
+        'private': (m.channel == 'private') & or_(m.sender_id == city.id, m.recipient_id == city.id),
+    }
+    if channel is not None and channel in scopes:
+        return query.where(scopes[channel])
     aid = affiliation(db, city)
     floor = select(func.max(AllianceEvent.revision)).where(AllianceEvent.world_id == city.world_id,
         AllianceEvent.alliance_id == aid, AllianceEvent.actor_id == city.id,
         AllianceEvent.action.in_(['create', 'accept'])).scalar_subquery()
-    ignored = select(ChatFilter.other_id).where(ChatFilter.world_id == city.world_id, ChatFilter.owner_id == city.id)
-    return select(m).where(m.world_id == city.world_id, m.sent_at > now - RETENTION, ~m.hidden,
-        m.sender_id.not_in(ignored), or_(m.channel == 'global',
-            (m.channel == 'regional') & (m.region == city.region),
-            (m.channel == 'alliance') & (m.alliance_id == aid) & (m.roster_revision >= floor),
-            (m.channel == 'private') & or_(m.sender_id == city.id, m.recipient_id == city.id)))
+    scopes['alliance'] = (m.channel == 'alliance') & (m.alliance_id == aid) & (m.roster_revision >= floor)
+    return query.where(scopes[channel] if channel is not None else or_(*scopes.values()))
 
 
 def history(db: Session, world: World, actor: UUID, channel: Channel, before: UUID | None,
@@ -102,7 +108,7 @@ def history(db: Session, world: World, actor: UUID, channel: Channel, before: UU
     city = reader(db, world, actor)
     if channel == 'alliance' and not affiliation(db, city):
         raise HTTPException(404, 'alliance_not_found')
-    query = visible(db, city, datetime.now(UTC)).where(Message.channel == channel)
+    query = visible(db, city, datetime.now(UTC), channel)
     if before:
         anchor = db.scalar(query.where(Message.id == before))
         if not anchor:

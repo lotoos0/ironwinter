@@ -9,7 +9,7 @@ from sqlalchemy import select
 from app.admin.models import AdminAudit
 from app.cities.models import City
 from app.communication.models import ChatReport, ChatSilence, Message
-from app.communication.service import RETENTION, purge
+from app.communication.service import RETENTION, purge, visible
 from app.database import sessions
 from app.worlds.models import WorldClock
 from tests.test_alliance_service import alliance_catalog
@@ -82,6 +82,14 @@ def test_private_inbox_filters_reports_moderation_and_expiry():
         item, = first.get(url+'?channel=private').json()
         assert item['body'] == private['body'] and item['sender_id'] == str(b)
         assert third.get(url+'?channel=private').json() == []
+        with sessions() as db:
+            now = datetime.now(UTC)
+            for cid in (a, b, c):
+                city = db.get_one(City, cid)
+                feed = list(db.scalars(visible(db, city, now)))
+                for channel in ('global', 'regional', 'private', 'alliance'):
+                    scoped = db.scalars(visible(db, city, now, channel))
+                    assert {row.id for row in scoped} == {row.id for row in feed if row.channel == channel}
         assert third.get(url+'?channel=private&before='+item['id']).status_code == 404
         report = dict(message_id=item['id'], category='abuse')
         assert command(third, path+'/reports', report).status_code == 404

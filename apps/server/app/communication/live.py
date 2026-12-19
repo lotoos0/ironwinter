@@ -66,8 +66,8 @@ def snapshot(token: str, wid: UUID, channel: Channel, catalog_id: str | None = N
             scope = affiliation(db, city)
             if not scope:
                 raise HTTPException(403)
-        query = visible(db, city, datetime.now(UTC)).with_only_columns(Message.id).where(
-            Message.channel == channel).order_by(Message.sent_at.desc(), Message.id.desc()).limit(25)
+        query = visible(db, city, datetime.now(UTC), channel).with_only_columns(Message.id).order_by(
+            Message.sent_at.desc(), Message.id.desc()).limit(25)
         return world.catalog_id, topic(wid, channel, scope), list(db.scalars(query))
 
 

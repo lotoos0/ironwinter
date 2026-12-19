@@ -1,4 +1,5 @@
 """Opt-in capacity probe. Run against a disposable migrated TestDB."""
+import json
 import os
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
@@ -12,6 +13,7 @@ from uuid import UUID, uuid4
 import pytest
 from httpx import Client
 from sqlalchemy import func, select, text
+from websockets.sync.client import ClientConnection, connect
 
 from app.cities.models import Ledger
 from app.database import engine, sessions
@@ -33,7 +35,30 @@ def percentile(values: list[float], fraction: float) -> float:
     return sorted(values)[ceil(len(values) * fraction) - 1]
 
 
-def trade_cycles(wid: UUID, seller: Client, buyer: Client, started: float, stopped: Event) -> dict[str, list[float]]:
+def chat_reader(client: Client, wid: UUID, socket: ClientConnection,
+                sent: dict[tuple[UUID, int], float]) -> dict[str, list[float]]:
+    timings: dict[str, list[float]] = {"chat notification": [], "chat visible": []}
+    expected: set[str] = set()
+    for sequence in range(1, 9):
+        deadline = perf_counter() + 35
+        while True:
+            frame = json.loads(socket.recv(timeout=max(0, deadline - perf_counter())))
+            if frame == {"type": "sync", "sequence": sequence}:
+                break
+            assert frame == {"type": "heartbeat", "sequence": sequence - 1}
+        start = sent[wid, sequence]
+        timings["chat notification"].append((perf_counter() - start) * 1000)
+        history = client.get(f"/api/v1/worlds/{wid}/chat?channel=global")
+        timings["chat visible"].append((perf_counter() - start) * 1000)
+        assert history.status_code == 200, history.text
+        expected.add(f"Trade {wid} round {sequence}")
+        entries = history.json()
+        assert len(entries) == sequence and {entry["body"] for entry in entries} == expected
+    return timings
+
+
+def trade_cycles(wid: UUID, seller: Client, buyer: Client, started: float, stopped: Event,
+                 sent: dict[tuple[UUID, int], float] | None) -> dict[str, list[float]]:
     timings: dict[str, list[float]] = {}
 
     def submit(client, action, body, key=None, *, replay=False):
@@ -44,7 +69,7 @@ def trade_cycles(wid: UUID, seller: Client, buyer: Client, started: float, stopp
         assert response.status_code == 200, response.text
         return response.json()["result"]
 
-    for offset in range(5, 120, 15):
+    for sequence, offset in enumerate(range(5, 120, 15), 1):
         if stopped.wait(max(0, started + offset - perf_counter())):
             break
         offer = submit(seller, "offers", {"resource": "steel", "quantity_milli": 10000, "unit_price_milli": 750})
@@ -52,6 +77,11 @@ def trade_cycles(wid: UUID, seller: Client, buyer: Client, started: float, stopp
         key = uuid4()
         order = submit(buyer, "buy", body, key)
         assert order["payment_milli"] == 3000
+        if sent is not None:
+            sent[wid, sequence] = perf_counter()
+            message = command(seller, f"/{wid}/chat", {"channel": "global", "body": f"Trade {wid} round {sequence}"})
+            assert message.status_code == 200, message.text
+            timings.setdefault("POST chat", []).append((perf_counter() - sent[wid, sequence]) * 1000)
         assert submit(buyer, "buy", body, key, replay=True) == order
         target = {"order_id": order["order_id"]}
         submit(buyer, "orders/cancel", target)
@@ -70,6 +100,8 @@ def test_capacity() -> None:
     mixed = os.getenv("IRONWINTER_CAPACITY_MIXED") == "1"
     market = os.getenv("IRONWINTER_CAPACITY_MARKET") == "1"
     trade = os.getenv("IRONWINTER_CAPACITY_TRADE") == "1"
+    live = os.getenv("IRONWINTER_CAPACITY_CHAT") == "1"
+    assert not live or trade
     if trade:
         assert network and mixed and market and CONCURRENT > 2 * world_count
     builders = CONCURRENT - (2 * world_count if trade else 0)
@@ -86,7 +118,14 @@ def test_capacity() -> None:
                 yield citizen
 
     world_ids = []
-    with account(admin=True) as operator:
+    with ExitStack() as creation:
+        if live:
+            # Only world creation uses the unselectable test catalog locally.
+            from tests.test_alliance_service import alliance_catalog
+            operator = creation.enter_context(player(admin=True))
+            creation.enter_context(alliance_catalog())
+        else:
+            operator = creation.enter_context(account(admin=True))
         for index in range(world_count):
             response = admin_command(operator, "/worlds", {
                 "name": f"Capacity probe {index + 1}", "mode": "public", "speed": 1,
@@ -139,10 +178,14 @@ def test_capacity() -> None:
         worker_samples: list[float] = []
         lag_samples: dict[UUID, list[int]] = {world_id: [] for world_id in world_ids}
         lock_samples: list[int] = []
+        connection_samples: list[int] = []
 
         def monitor() -> None:
             while not stopped.is_set():
                 with sessions() as db:
+                    connection_samples.append(db.execute(text("""
+                        SELECT count(*) FROM pg_stat_activity WHERE datname = current_database()
+                    """)).scalar_one())
                     for world_id in world_ids:
                         lag_samples[world_id].append(event_lag(db, db.get_one(World, world_id)).lag_us)
                     lock_samples.append(db.execute(text("""
@@ -194,14 +237,26 @@ def test_capacity() -> None:
                     assert response.status_code == 200, response.text
             return timings
 
+        listeners = []
+        sent: dict[tuple[UUID, int], float] = {}
+        if live:
+            for citizen, wid in citizens:
+                socket = stack.enter_context(connect(
+                    f"ws://web:8080/api/v1/worlds/{wid}/chat/live?channel=global",
+                    origin=NETWORK_ORIGIN, proxy=None,
+                    additional_headers={"Cookie": "iw_session=" + citizen.cookies["iw_session"]}))
+                assert json.loads(socket.recv(timeout=10)) == {"type": "sync", "sequence": 0}
+                listeners.append((citizen, wid, socket))
         started = perf_counter()
         print(f"Workload started at {datetime.now(UTC).isoformat()} for worlds {world_ids}", flush=True)
-        with ThreadPoolExecutor(max_workers=CONCURRENT + 1) as pool:
+        with ThreadPoolExecutor(max_workers=CONCURRENT + 1 + len(listeners)) as pool:
             background = pool.submit(monitor)
-            contracts = [pool.submit(trade_cycles, *pair, started, stopped) for pair in traders]
+            readers = [pool.submit(chat_reader, *listener, sent) for listener in listeners]
+            contracts = [pool.submit(trade_cycles, *pair, started, stopped, sent if live else None) for pair in traders]
             try:
                 samples = list(pool.map(traffic, citizens))
                 samples.extend(task.result() for task in contracts)
+                samples.extend(task.result() for task in readers)
             finally:
                 stopped.set()
             background.result()
@@ -236,4 +291,5 @@ def test_capacity() -> None:
             print(f"World {world_id}: completed={completed.get(world_id, 0)}, "
                   f"lag samples={len(delays)}, max lag={max(delays) / 1e6:.3f}s")
         print(f"DB lock samples: max={max(lock_samples)}, positive={sum(value > 0 for value in lock_samples)}")
+        print(f"DB connections: sampled peak={max(connection_samples)}")
         assert completed == dict.fromkeys(world_ids, builders // world_count)

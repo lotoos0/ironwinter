@@ -10,7 +10,9 @@ class Base(DeclarativeBase):
     pass
 
 
-engine = create_engine(os.environ["DATABASE_URL"], pool_pre_ping=True)
+# WebSocket refreshes share this pool with HTTP handlers. Eight API processes
+# must leave room for the simulation worker and monitoring on a 100-slot DB.
+engine = create_engine(os.environ["DATABASE_URL"], pool_pre_ping=True, pool_size=8, max_overflow=2)
 sessions = sessionmaker(engine, expire_on_commit=False)
 
 

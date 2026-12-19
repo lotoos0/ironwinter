@@ -20,6 +20,17 @@ The last documented main rollout was 0039 with 33 worlds. Isolated verification 
 
 ## Current work
 
+### M10 chat under construction and market traffic
+
+Used the [replica trade procedure with CHAT](TESTING.md), 500 accounts and five x1 worlds with a test-only alliance catalog. First 100-client run passed functional checks but peak lag hit 5.637s. After scoping communication/service.py and live.py queries to skip unrelated alliance checks, the next run failed with HTTP 500 and PostgreSQL too many clients. Capped the shared SQLAlchemy pool in database.py at 8 + 2 per process. Eight replicas previously allowed up to 120 connections. The two final runs had no logged HTTP 500, pool exhaustion or PostgreSQL connection rejection.
+
+| Clients | Mines | Verified sync and history pairs | Chat send / notification / history p95 ms | Peak DB connections sampled | Peak lag s |
+| --- | --- | --- | --- | --- | --- |
+| 50 | 40 | 320 | 71.4 / 217.4 / 285.1 | 62 | 2.163 |
+| 100 | 90 | 720 | 238.6 / 276.0 / 449.1 | 77 | 4.696 |
+
+Each final run verified 40 paid orders and their retries and refunds. At 100 clients buy p95 was 593.6ms, construction p95 1828.4ms. Ruff and mypy app (222 files) passed. `pytest -q tests/test_chat.py tests/test_chat_live.py tests/test_city.py tests/test_auth.py` passed 22 with the existing Starlette warning. Added channel visibility equivalence assertions. Stopped isolated stacks. No catalog rollout. Next stress physical deliveries and combat and repeat peak lag checks before capacity acceptance.
+
 ### M10 concurrent paid market reservations
 
 Extended tests/test_capacity_probe.py with the shared paid setup from tests/test_market_api.py. Ran [the replica procedure](TESTING.md) twice with five worlds, 500 accounts and MIXED, MARKET and TRADE enabled. Only setup uses test clock advances. Ten traders are included in each active count. Each run completed 40 reservations, 40 exact retries and all cancellations, refunds and withdrawals with 40 payment debits. Per-city SQL verification after the 100-client run found 16 entries per participant, 24000 milli credits or 80000 milli steel debited and zero net change. The 50-client run checked these invariants in the probe.
