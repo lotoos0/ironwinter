@@ -20,6 +20,17 @@ The last documented main rollout was 0039 with 33 worlds. Isolated verification 
 
 ## Current work
 
+### M10 concurrent convoy dispatch
+
+Split paid preparation from launch in tests/test_market_api.py. Added tests/test_market_dispatch.py and reused its barrier race in tests/test_capacity_probe.py. Ruff passed. `pytest -q tests/test_market_dispatch.py tests/test_market_api.py tests/test_rail_shipments.py` passed 11 with the existing Starlette warning. Ran the [replica convoy procedure with DISPATCH](TESTING.md) twice on five seed-46 alliance fixture worlds. In each run 20 simultaneous submissions produced five outbound missions, five identical retries and ten expected 409s. Checked private mission IDs, committed receipts, cargo, deployment and provisioning against the quote.
+
+| Clients | Traffic s | Mines | Chat histories | Accepted or replayed / rejected max ms | Peak lag s | Peak sampled DB connections |
+| --- | --- | --- | --- | --- | --- | --- |
+| 50 | 120.1 | 40 | 320 | 660.1 / 753.6 | 1.992 | 63 |
+| 100 | 121.7 | 90 | 720 | 1197.5 / 1201.3 | 4.250 | 80 |
+
+No logged HTTP 500 or pool rejection. Stopped isolated stacks. These are simultaneous submissions for one order per world. Independent simultaneous orders, combat under load and longer sustained traffic remain open.
+
 ### M10 physical convoy returns
 
 Extended tests/test_market_api.py and tests/test_capacity_probe.py. The two-player HTTP case now follows dispatch through return with clock advances. Ruff passed. `pytest -q tests/test_market_api.py tests/test_rail_shipments.py` passed 10 with the existing Starlette warning. Ran the [replica convoy procedure with RETURN](TESTING.md) twice on five seed-46 alliance fixture worlds. The native queue advanced through delivery during setup. The final return step ran at x1 under load. Both runs verified five original owners' crawlers deployed before return and stationed on the final home tile at the exact planned time, no cargo duplication, and zero additional sale payout.

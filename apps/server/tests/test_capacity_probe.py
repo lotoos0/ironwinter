@@ -6,7 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack, contextmanager
 from datetime import UTC, datetime
 from math import ceil
-from threading import Event
+from threading import Barrier, Event
 from time import perf_counter
 from unittest.mock import patch
 from uuid import UUID, uuid4
@@ -26,8 +26,10 @@ from app.worker_health import event_lag
 from app.worlds.models import Membership, World, WorldClock
 from tests.test_city import admin_command, authenticate_player, command, player
 from tests.test_market_api import (
-    convoy_home_time, dispatch_paid_convoy, prepare_traders, tick as advance_setup, verify_convoy_return, view,
+    convoy_home_time, dispatch_paid_convoy, prepare_paid_convoy, prepare_traders,
+    tick as advance_setup, verify_convoy_return, view,
 )
+from tests.test_market_dispatch import dispatch_race
 
 MEMBERS = 500
 CONCURRENT = int(os.getenv("IRONWINTER_CAPACITY_CLIENTS", "20"))
@@ -63,7 +65,8 @@ def chat_reader(client: Client, wid: UUID, socket: ClientConnection,
 
 def trade_cycles(wid: UUID, seller: Client, buyer: Client, started: float, stopped: Event,
                  sent: dict[tuple[UUID, int], float] | None,
-                 delivery: tuple[UUID, int] | None, home_time: int | None) -> dict[str, list[float]]:
+                 delivery: tuple[UUID, int] | None, home_time: int | None,
+                 race: tuple[dict[str, str], Barrier] | None) -> dict[str, list[float]]:
     timings: dict[str, list[float]] = {}
 
     def submit(client, action, body, key=None, *, replay=False):
@@ -77,6 +80,8 @@ def trade_cycles(wid: UUID, seller: Client, buyer: Client, started: float, stopp
     for sequence, offset in enumerate(range(5, 120, 15), 1):
         if stopped.wait(max(0, started + offset - perf_counter())):
             break
+        if race and sequence == 3:
+            timings.update(dispatch_race(wid, seller, buyer, *race))
         if delivery and sequence in (1, 5):
             tid, arrival = delivery
             shipment = next(row for row in view(buyer, wid)["orders"] if row["id"] == str(tid))
@@ -122,6 +127,8 @@ def test_capacity() -> None:
     live = os.getenv("IRONWINTER_CAPACITY_CHAT") == "1"
     convoy = os.getenv("IRONWINTER_CAPACITY_CONVOY") == "1"
     returning = os.getenv("IRONWINTER_CAPACITY_RETURN") == "1"
+    dispatch = os.getenv("IRONWINTER_CAPACITY_DISPATCH") == "1"
+    assert not dispatch or (convoy and not returning)
     assert not returning or convoy
     assert not convoy or live
     assert not live or trade
@@ -174,11 +181,19 @@ def test_capacity() -> None:
         deliveries: dict[UUID, tuple[UUID, int]] = {}
         home_times: dict[UUID, int] = {}
         provisions: dict[UUID, dict[str, int]] = {}
+        races: dict[UUID, tuple[dict[str, str], Barrier]] = {}
+        if dispatch:
+            barrier = Barrier(world_count * 4)
         if trade:
             for wid in world_ids:
                 seller, buyer = stack.enter_context(account()), stack.enter_context(account())
                 prepare_traders(wid, seller, buyer)
-                if convoy:
+                if dispatch:
+                    params, costs = prepare_paid_convoy(wid, seller, buyer)
+                    races[wid] = params, barrier
+                    provisions[wid] = {r: amount for r, amount in costs.items() if amount}
+                    assert set(provisions[wid]) == {"food", "fuel"}
+                elif convoy:
                     tid, arrival, costs = dispatch_paid_convoy(wid, seller, buyer)
                     provisions[wid] = {r: amount for r, amount in costs.items() if amount}
                     assert set(provisions[wid]) == {"food", "fuel"}
@@ -301,7 +316,8 @@ def test_capacity() -> None:
             background = pool.submit(monitor)
             readers = [pool.submit(chat_reader, *listener, sent) for listener in listeners]
             contracts = [pool.submit(trade_cycles, *pair, started, stopped, sent if live else None,
-                                     deliveries.get(pair[0]), home_times.get(pair[0])) for pair in traders]
+                                     deliveries.get(pair[0]), home_times.get(pair[0]), races.get(pair[0]))
+                         for pair in traders]
             try:
                 samples = list(pool.map(traffic, citizens))
                 samples.extend(task.result() for task in contracts)
@@ -322,16 +338,21 @@ def test_capacity() -> None:
                 rows = db.execute(entries).all()
                 assert len({row[0] for row in rows}) == 2
                 if convoy:
-                    order = db.get_one(MarketOrder, deliveries[wid][0])
+                    tid = UUID(races[wid][0]["order_id"]) if dispatch else deliveries[wid][0]
+                    order = db.get_one(MarketOrder, tid)
                     assert order.world_id == wid
-                    assert {(cid, resource): (n, net, reserved) for cid, resource, n, net, reserved in rows} == {
-                        (order.seller_city_id, "credits"): (1, 7500, None),
+                    expected = {
                         (order.seller_city_id, "steel"): (17, -10000, 90000),
                         (order.buyer_city_id, "credits"): (17, -7500, 31500),
-                        (order.buyer_city_id, "steel"): (1, 10000, None),
                         **{(order.seller_city_id, r): (1, -amount, amount)
                            for r, amount in provisions[wid].items()},
                     }
+                    if dispatch:
+                        assert order.phase == "transit"
+                    else:
+                        expected[order.seller_city_id, "credits"] = (1, 7500, None)
+                        expected[order.buyer_city_id, "steel"] = (1, 10000, None)
+                    assert {(cid, resource): (n, net, reserved) for cid, resource, n, net, reserved in rows} == expected
                 else:
                     assert sorted(tuple(row[1:]) for row in rows) == [
                         ("credits", 16, 0, 24000), ("steel", 16, 0, 80000)]

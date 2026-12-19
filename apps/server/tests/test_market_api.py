@@ -172,7 +172,7 @@ def test_operating_gates_strict_inputs_book_capacity_and_limits_cannot_be_bypass
         assert seller.get(f'/api/v1/worlds/{wid}/market?limit=51').status_code == 422
 
 
-def dispatch_paid_convoy(wid, seller, buyer):
+def prepare_paid_convoy(wid, seller, buyer):
     for plot, kind in [(3, 'iron_mine'), (4, 'steelworks'), (5, 'vehicle_factory')]:
         built = command(seller, f'/{wid}/city/construction', {'plot': plot, 'building': kind})
         assert built.status_code == 200, built.text
@@ -204,6 +204,12 @@ def dispatch_paid_convoy(wid, seller, buyer):
     assert quote.status_code == 200, quote.text
     assert quote.json()['quantity_milli'] == 10000 and quote.json()['payment_milli'] == 7500
     assert buyer.get(f'/api/v1/worlds/{wid}/market/shipment-quote', params=params).status_code == 404
+    return params, quote.json()['cost']
+
+
+def dispatch_paid_convoy(wid, seller, buyer):
+    params, costs = prepare_paid_convoy(wid, seller, buyer)
+    tid = UUID(params['order_id'])
     key = uuid4()
     dispatched = command(seller, f'/{wid}/market/dispatch', params, key)
     assert dispatched.status_code == 200, dispatched.text
@@ -214,7 +220,7 @@ def dispatch_paid_convoy(wid, seller, buyer):
     with sessions() as db:
         mission = db.get(Mission, mid)
         arrival = mission.started_us + sum(decode(mission).durations_us[:decode(mission).turn_index])
-    return tid, arrival, quote.json()['cost']
+    return tid, arrival, costs
 
 
 def convoy_home_time(db, wid, tid):
