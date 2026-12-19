@@ -11,8 +11,8 @@ from types import FrameType
 from uuid import UUID
 
 from redis.exceptions import RedisError
-from sqlalchemy import delete, exists, select
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy import delete, exists, select, text
+from sqlalchemy.exc import OperationalError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.database import sessions
@@ -62,6 +62,7 @@ def main() -> None:
     signal.signal(signal.SIGTERM, shutdown)
     signal.signal(signal.SIGINT, shutdown)
     cursor: UUID | None = None
+    retry_offset = 0
     while not stop.is_set():
         try:
             started = perf_counter()
@@ -72,13 +73,31 @@ def main() -> None:
             if TRACE_TIMING:
                 logging.info("worker scan worlds=%d ms=%.1f", len(world_ids), (perf_counter() - started) * 1000)
             cursor = world_ids[-1] if len(world_ids) == WORLD_BATCH_SIZE else None
+            busy = []
             for world_id in world_ids:
                 if stop.is_set():
                     break
                 started = perf_counter()
                 acquired = process_world(world_id)
+                if not acquired:
+                    busy.append(world_id)
                 if TRACE_TIMING:
                     logging.info("worker world=%s acquired=%s ms=%.1f",
+                                 world_id, acquired, (perf_counter() - started) * 1000)
+            # Service free worlds first. Rotate two bounded waits per page so
+            # persistent reader traffic cannot always win the next poll.
+            if busy:
+                start = retry_offset % len(busy)
+                busy = busy[start:] + busy[:start]
+            if cursor is None:
+                retry_offset += 2
+            for world_id in busy[:2]:
+                if stop.is_set():
+                    break
+                started = perf_counter()
+                acquired = process_world(world_id, wait_for_lock=True)
+                if TRACE_TIMING:
+                    logging.info("worker retry world=%s acquired=%s ms=%.1f",
                                  world_id, acquired, (perf_counter() - started) * 1000)
             if not stop.is_set() and publish_outbox():
                 record_worker_progress()
@@ -89,10 +108,20 @@ def main() -> None:
         stop.wait(1)
 
 
-def process_world(world_id: UUID) -> bool:
+def process_world(world_id: UUID, *, wait_for_lock: bool = False) -> bool:
     with sessions.begin() as db:
-        world = db.scalar(select(World).where(World.id == world_id)
-                           .with_for_update(skip_locked=True))
+        if wait_for_lock:
+            db.execute(text("SET LOCAL lock_timeout = '500ms'"))
+        try:
+            world = db.scalar(select(World).where(World.id == world_id)
+                              .with_for_update(skip_locked=not wait_for_lock))
+        except OperationalError as error:
+            if not wait_for_lock or getattr(error.orig, "sqlstate", None) != "55P03":
+                raise
+            db.rollback()
+            return False
+        if wait_for_lock:
+            db.execute(text("SET LOCAL lock_timeout = DEFAULT"))
         if world:
             catalog = world_catalog(db, world)
             now = datetime.now(UTC)

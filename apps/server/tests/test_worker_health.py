@@ -13,15 +13,16 @@ from app.worlds.models import World, WorldClock
 from tests.test_city import admin_command, command, player
 
 
-def test_worker_revisits_a_short_world_page_on_the_next_poll():
-    world_id = uuid4()
+def test_worker_revisits_short_pages_and_rotates_bounded_retries_after_free_worlds():
+    worlds = [uuid4() for _ in range(5)]
     stop = Event()
     with patch.object(worker, "stop", stop), patch.object(stop, "wait") as wait, \
             patch.object(worker, "sessions"), patch.object(worker.signal, "signal"), \
             patch.object(worker, "purge"), patch.object(worker, "publish_outbox", return_value=True), \
             patch.object(worker, "record_worker_progress"), \
-            patch.object(worker, "world_batch", return_value=[world_id]) as batch, \
+            patch.object(worker, "world_batch", return_value=worlds) as batch, \
             patch.object(worker, "process_world") as process:
+        process.side_effect = lambda world_id, **kwargs: world_id == worlds[-1]
         def finish_after_second_poll(_timeout: int) -> bool:
             if wait.call_count == 2:
                 stop.set()
@@ -30,7 +31,10 @@ def test_worker_revisits_a_short_world_page_on_the_next_poll():
         wait.side_effect = finish_after_second_poll
         worker.main()
     assert [call.args[1] for call in batch.call_args_list] == [None, None]
-    assert [call.args for call in process.call_args_list] == [(world_id,), (world_id,)]
+    visits = [(call.args[0], call.kwargs.get("wait_for_lock", False)) for call in process.call_args_list]
+    first_pass = [(world_id, False) for world_id in worlds]
+    assert visits == (first_pass + [(worlds[0], True), (worlds[1], True)]
+                      + first_pass + [(worlds[2], True), (worlds[3], True)])
 
 
 def test_worker_heartbeat_distinguishes_fresh_stale_and_missing_progress():
@@ -72,6 +76,7 @@ def test_world_event_lag_reports_oldest_wake_and_clears_after_settlement():
         with sessions.begin() as db:
             db.scalar(select(World).where(World.id == wid).with_for_update())
             assert process_world(wid) is False
+            assert process_world(wid, wait_for_lock=True) is False
             assert operator.get(url).json() == dict(next_due_us=due, lag_us=5_000_000, speed=5)
-        assert process_world(wid) is True
+        assert process_world(wid, wait_for_lock=True) is True
         assert operator.get(url).json() == dict(next_due_us=None, lag_us=0, speed=5)
