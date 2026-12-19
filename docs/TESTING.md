@@ -44,3 +44,5 @@ docker compose -p ironwinter-bench100 -f compose.yaml -f infrastructure/compose.
 docker compose -p ironwinter-bench100 -f compose.yaml -f infrastructure/compose.capacity.yaml -f infrastructure/compose.capacity.replicas.yaml --profile test run --rm --build -T -e IRONWINTER_CAPACITY_WORLDS=5 -e IRONWINTER_CAPACITY_MIXED=1 -e IRONWINTER_CAPACITY_CLIENTS=100 test .venv/bin/pytest -q -s tests/test_capacity_probe.py
 docker compose -p ironwinter-bench100 -f compose.yaml -f infrastructure/compose.capacity.yaml -f infrastructure/compose.capacity.replicas.yaml down
 ```
+
+The capacity overlay enables `IRONWINTER_CONSTRUCTION_TIMING=1` on API instances. Fresh construction responses expose three durations via Server-Timing. World includes the locking query and visibility check. Build includes settlement, validation and reservation. Receipt includes receipt persistence and commit. Outside phases is the remaining client elapsed time including network, admission, authentication and account locking. Percentiles are independent and cannot be summed. Replays omit these metrics.

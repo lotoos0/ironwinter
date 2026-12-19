@@ -1,8 +1,10 @@
+import os
 from datetime import UTC, datetime
+from time import perf_counter
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Header, Query, Request
+from fastapi import APIRouter, Depends, Header, Query, Request, Response
 from sqlalchemy import and_, select, text
 
 from app.cities.models import Ledger
@@ -123,11 +125,30 @@ def overview(world_id: UUID, db: DB, request: Request) -> CityView:
 
 @router.post("/{world_id}/city/construction", response_model=CommandResult)
 def construct(
-    world_id: UUID, body: ConstructionCommand, db: DB, actor: Commander, key: Key,
+    world_id: UUID, body: ConstructionCommand, db: DB, actor: Commander, key: Key, response: Response,
 ) -> CommandResult:
-    return execute_command(db, actor.account_id, key, ["build", str(world_id), body.model_dump()],
-                            lambda: start_construction(db, visible_world(
-                                db, world_id, actor.account_id, lock=True), actor.account_id, body))
+    marks: list[float] = []
+
+    def build() -> CommandResult:
+        if os.getenv("IRONWINTER_CONSTRUCTION_TIMING") == "1":
+            marks.append(perf_counter())
+        world = visible_world(db, world_id, actor.account_id, lock=True)
+        if marks:
+            marks.append(perf_counter())
+        result = start_construction(db, world, actor.account_id, body)
+        if marks:
+            marks.append(perf_counter())
+        return result
+
+    result = execute_command(db, actor.account_id, key, ["build", str(world_id), body.model_dump()], build)
+    if marks:  # A receipt replay does not run the action.
+        started, acquired, reserved = marks
+        response.headers["Server-Timing"] = (
+            f"world;dur={(acquired - started) * 1000:.3f}, "
+            f"build;dur={(reserved - acquired) * 1000:.3f}, "
+            f"receipt;dur={(perf_counter() - reserved) * 1000:.3f}"
+        )
+    return result
 
 
 @router.post("/{world_id}/city/survival", response_model=CommandResult)

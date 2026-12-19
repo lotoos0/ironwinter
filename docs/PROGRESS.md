@@ -20,6 +20,12 @@ The last documented main rollout was 0039 with 33 worlds. Isolated verification 
 
 ## Current work
 
+### M10 construction timing
+
+Added opt-in timings to worlds/routes.py and compose.capacity.yaml. Ran the [replica procedure](TESTING.md) with five x1 worlds, 100 clients and mixed plus market reads. The probe passed with 100 completed builds in 76.6s of traffic. Peak sampled lag was 3.807s. The locking world lookup dominated at p95 1568.5ms versus 199.9ms for construction, 16.9ms for receipt and commit, and 552.8ms outside those phases. The lookup includes authorization and database round trip. Up to 57 lock waiters appeared in 4/137 positive samples. Next profile settlement under the lock before changing concurrency semantics.
+
+Ruff and mypy app (222 files) passed. `pytest -q tests/test_city.py` passed 12 with the existing Starlette warning, including disabled timing and idempotent replay. Exported OpenAPI matched apps/web/openapi.json. Stopped the isolated stack.
+
 ### M10 market browsing and construction bursts, 2026-12-19
 
 Ran the [replica procedure](TESTING.md) twice with five x1 worlds, 100 clients, mixed reads and `IRONWINTER_CAPACITY_MARKET=1`. Both runs completed 100 builds and 17,300 reads including 800 market views. The probe now times construction, round schedule slip and p99 separately. In cities/service.py construction reuses the settled research list before reserving resources, avoiding an extra economy reload under the world lock.

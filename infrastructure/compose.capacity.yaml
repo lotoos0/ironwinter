@@ -12,7 +12,9 @@ services:
   migrate:
     environment: *capacity-environment
   api:
-    environment: *capacity-environment
+    environment:
+      <<: *capacity-environment
+      IRONWINTER_CONSTRUCTION_TIMING: "1"
   worker:
     environment:
       <<: *capacity-environment

@@ -125,6 +125,13 @@ def test_capacity() -> None:
             response = command(citizen, f"/{world_id}/city/construction", {"plot": 2, "building": "coal_mine"})
             timings["POST construction"] = [(perf_counter() - tick) * 1000]
             assert response.status_code == 200, response.text
+            if network:
+                phases = dict(part.strip().split(";dur=") for part in response.headers["Server-Timing"].split(","))
+                assert phases.keys() == {"world", "build", "receipt"}
+                for phase, value in phases.items():
+                    timings[f"construction {phase}"] = [float(value)]
+                measured = sum(map(float, phases.values()))
+                timings["construction outside phases"] = [timings["POST construction"][0] - measured]
             start = perf_counter()
             for round_number in range(ROUNDS):
                 scheduled = start + round_number

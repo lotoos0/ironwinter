@@ -164,6 +164,25 @@ def test_concurrent_spend_and_duplicate_receipt_conserve_balances() -> None:
         assert current["balances"]["steel"] == 2_850_000 and len(current["jobs"]) == 1
 
 
+def test_construction_timing_is_opt_in_and_excludes_replays(monkeypatch) -> None:
+    with player() as client:
+        body = {"plot": 2, "building": "coal_mine"}
+        monkeypatch.delenv("IRONWINTER_CONSTRUCTION_TIMING", raising=False)
+        world, _ = city_setup(client)
+        normal = command(client, f"/{world}/city/construction", body)
+        assert normal.status_code == 200 and "Server-Timing" not in normal.headers
+        monkeypatch.setenv("IRONWINTER_CONSTRUCTION_TIMING", "1")
+        world, _ = city_setup(client)
+        path, key = f"/{world}/city/construction", uuid4()
+        first = command(client, path, body, key)
+        assert first.status_code == 200
+        phases = dict(part.strip().split(";dur=") for part in first.headers["Server-Timing"].split(","))
+        assert phases.keys() == {"world", "build", "receipt"}
+        assert all(float(value) >= 0 for value in phases.values())
+        replay = command(client, path, body, key)
+        assert replay.json() == first.json() and "Server-Timing" not in replay.headers
+
+
 def test_cancel_refund_revision_and_job_authorization() -> None:
     with player() as client, player() as stranger:
         world, city = city_setup(client)
