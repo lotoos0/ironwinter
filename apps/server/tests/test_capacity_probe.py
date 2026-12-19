@@ -7,18 +7,21 @@ from datetime import UTC, datetime
 from math import ceil
 from threading import Event
 from time import perf_counter
-from uuid import UUID
+from uuid import UUID, uuid4
 
 import pytest
 from httpx import Client
 from sqlalchemy import func, select, text
 
+from app.cities.models import Ledger
 from app.database import engine, sessions
+from app.market.models import MarketOrder
 from app.simulation.models import Job
 from app.worker import process_world, publish_outbox
 from app.worker_health import event_lag
-from app.worlds.models import Membership, World
+from app.worlds.models import Membership, World, WorldClock
 from tests.test_city import admin_command, authenticate_player, command, player
+from tests.test_market_api import prepare_traders
 
 MEMBERS = 500
 CONCURRENT = int(os.getenv("IRONWINTER_CAPACITY_CLIENTS", "20"))
@@ -30,6 +33,33 @@ def percentile(values: list[float], fraction: float) -> float:
     return sorted(values)[ceil(len(values) * fraction) - 1]
 
 
+def trade_cycles(wid: UUID, seller: Client, buyer: Client, started: float, stopped: Event) -> dict[str, list[float]]:
+    timings: dict[str, list[float]] = {}
+
+    def submit(client, action, body, key=None, *, replay=False):
+        tick = perf_counter()
+        response = command(client, f"/{wid}/market/{action}", body, key)
+        label = "buy replay" if replay else action
+        timings.setdefault("POST market " + label, []).append((perf_counter() - tick) * 1000)
+        assert response.status_code == 200, response.text
+        return response.json()["result"]
+
+    for offset in range(5, 120, 15):
+        if stopped.wait(max(0, started + offset - perf_counter())):
+            break
+        offer = submit(seller, "offers", {"resource": "steel", "quantity_milli": 10000, "unit_price_milli": 750})
+        body = {"offer_id": offer["offer_id"], "quantity_milli": 4000}
+        key = uuid4()
+        order = submit(buyer, "buy", body, key)
+        assert order["payment_milli"] == 3000
+        assert submit(buyer, "buy", body, key, replay=True) == order
+        target = {"order_id": order["order_id"]}
+        submit(buyer, "orders/cancel", target)
+        assert submit(buyer, "orders/claim", target)["claimed_milli"] == 3000
+        assert submit(seller, "offers/close", {"offer_id": offer["offer_id"]})["withdrawn_milli"] == 10000
+    return timings
+
+
 @pytest.mark.skipif(os.getenv("IRONWINTER_CAPACITY_PROBE") != "1", reason="opt-in capacity measurement")
 def test_capacity() -> None:
     assert engine.url.database == "ironwinter_capacity"
@@ -39,6 +69,10 @@ def test_capacity() -> None:
     assert world_count in (1, 2, 4, 5, 10, 20) and CONCURRENT % world_count == 0
     mixed = os.getenv("IRONWINTER_CAPACITY_MIXED") == "1"
     market = os.getenv("IRONWINTER_CAPACITY_MARKET") == "1"
+    trade = os.getenv("IRONWINTER_CAPACITY_TRADE") == "1"
+    if trade:
+        assert network and mixed and market and CONCURRENT > 2 * world_count
+    builders = CONCURRENT - (2 * world_count if trade else 0)
 
     @contextmanager
     def account(*, admin: bool = False) -> Iterator[Client]:
@@ -71,11 +105,17 @@ def test_capacity() -> None:
 
     started = perf_counter()
     # Password hashing during setup is outside the measured workload.
-    with ThreadPoolExecutor(max_workers=4) as setup:
-        list(setup.map(join, range(MEMBERS - CONCURRENT)))
     with ExitStack() as stack:
+        traders = []
+        if trade:
+            for wid in world_ids:
+                seller, buyer = stack.enter_context(account()), stack.enter_context(account())
+                prepare_traders(wid, seller, buyer)
+                traders.append((wid, seller, buyer))
+        with ThreadPoolExecutor(max_workers=4) as setup:
+            list(setup.map(join, range(MEMBERS - CONCURRENT)))
         citizens: list[tuple[Client, UUID]] = []
-        for index in range(MEMBERS - CONCURRENT, MEMBERS):
+        for index in range(MEMBERS - builders, MEMBERS):
             world_id = world_ids[index % world_count]
             citizen = stack.enter_context(account())
             response = command(citizen, f"/{world_id}/join", {
@@ -87,6 +127,12 @@ def test_capacity() -> None:
             for world_id in world_ids:
                 assert db.scalar(select(func.count()).select_from(Membership).where(
                     Membership.world_id == world_id)) == MEMBERS // world_count
+        if trade:
+            with sessions.begin() as db:
+                for wid in world_ids:
+                    db.get_one(World, wid, with_for_update=True)
+                    clock = db.get_one(WorldClock, wid)
+                    clock.wall_anchor, clock.paused = datetime.now(UTC), False
         print(f"Setup: {MEMBERS} memberships across {world_count} worlds in {perf_counter() - started:.1f}s", flush=True)
 
         stopped = Event()
@@ -133,7 +179,7 @@ def test_capacity() -> None:
                 measured = sum(map(float, phases.values()))
                 timings["construction outside phases"] = [timings["POST construction"][0] - measured]
             start = perf_counter()
-            for round_number in range(ROUNDS):
+            for round_number in range(120 if trade else ROUNDS):
                 scheduled = start + round_number
                 stopped.wait(max(0, scheduled - perf_counter()))
                 timings["round start delay"].append(max(0, perf_counter() - scheduled) * 1000)
@@ -152,19 +198,35 @@ def test_capacity() -> None:
         print(f"Workload started at {datetime.now(UTC).isoformat()} for worlds {world_ids}", flush=True)
         with ThreadPoolExecutor(max_workers=CONCURRENT + 1) as pool:
             background = pool.submit(monitor)
+            contracts = [pool.submit(trade_cycles, *pair, started, stopped) for pair in traders]
             try:
                 samples = list(pool.map(traffic, citizens))
+                samples.extend(task.result() for task in contracts)
             finally:
                 stopped.set()
             background.result()
         with sessions() as db:
             completed = dict(db.execute(select(Job.world_id, func.count()).where(
-                Job.world_id.in_(world_ids), Job.status == "completed").group_by(Job.world_id)).all())
+                Job.world_id.in_(world_ids), Job.building == "coal_mine",
+                Job.status == "completed").group_by(Job.world_id)).all())
+            for wid, _, _ in traders:
+                assert db.scalar(select(func.count()).select_from(MarketOrder).where(MarketOrder.world_id == wid)) == 8
+                entries = select(Ledger.city_id, Ledger.resource, func.count(), func.sum(Ledger.delta),
+                                 func.sum(-Ledger.delta).filter(Ledger.delta < 0)).where(
+                    Ledger.world_id == wid, Ledger.reason.like("market_%")).group_by(Ledger.city_id, Ledger.resource)
+                rows = db.execute(entries).all()
+                assert len({row[0] for row in rows}) == 2
+                assert sorted(tuple(row[1:]) for row in rows) == [
+                    ("credits", 16, 0, 24000), ("steel", 16, 0, 80000)]
+                assert db.scalar(select(func.count()).select_from(Ledger).where(
+                    Ledger.world_id == wid, Ledger.reason == "market_payment_reserved")) == 8
 
         print(f"Workload: {CONCURRENT} clients, {perf_counter() - started:.1f}s, {sum(completed.values())} completed builds")
         print(f"Workload finished at {datetime.now(UTC).isoformat()}")
-        measurements = {path: [duration for sample in samples for duration in sample[path]]
-                        for path in samples[0]}
+        measurements: dict[str, list[float]] = {}
+        for sample in samples:
+            for path, durations in sample.items():
+                measurements.setdefault(path, []).extend(durations)
         if worker_samples:
             measurements["worker tick"] = worker_samples
         for label, values in measurements.items():
@@ -174,4 +236,4 @@ def test_capacity() -> None:
             print(f"World {world_id}: completed={completed.get(world_id, 0)}, "
                   f"lag samples={len(delays)}, max lag={max(delays) / 1e6:.3f}s")
         print(f"DB lock samples: max={max(lock_samples)}, positive={sum(value > 0 for value in lock_samples)}")
-        assert completed == dict.fromkeys(world_ids, CONCURRENT // world_count)
+        assert completed == dict.fromkeys(world_ids, builders // world_count)

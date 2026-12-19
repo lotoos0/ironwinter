@@ -39,7 +39,13 @@ def setup(operator, seller, buyer, *, posts=True, ruleset='market-1'):
             headers={'Idempotency-Key': str(uuid4())})
     assert response.status_code == 201, response.text
     wid = UUID(response.json()['world_id'])
+    prepare_traders(wid, seller, buyer, posts=posts)
+    return wid
+
+
+def prepare_traders(wid, seller, buyer, *, posts=True):
     with sessions.begin() as db:
+        db.scalar(select(World).where(World.id == wid).with_for_update())
         clock = db.get(WorldClock, wid)
         clock.game_us, clock.paused = 0, True
     for client, name in [(seller, 'Seller Forge'), (buyer, 'Buyer Forge')]:
@@ -60,7 +66,6 @@ def setup(operator, seller, buyer, *, posts=True, ruleset='market-1'):
                 assert reply.status_code == 200, reply.text
             tick(wid, 1200)
         assert view(seller, wid)['operating'] and view(buyer, wid)['operating']
-    return wid
 
 
 def view(client, wid):

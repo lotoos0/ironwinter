@@ -20,6 +20,17 @@ The last documented main rollout was 0039 with 33 worlds. Isolated verification 
 
 ## Current work
 
+### M10 concurrent paid market reservations
+
+Extended tests/test_capacity_probe.py with the shared paid setup from tests/test_market_api.py. Ran [the replica procedure](TESTING.md) twice with five worlds, 500 accounts and MIXED, MARKET and TRADE enabled. Only setup uses test clock advances. Ten traders are included in each active count. Each run completed 40 reservations, 40 exact retries and all cancellations, refunds and withdrawals with 40 payment debits. Per-city SQL verification after the 100-client run found 16 entries per participant, 24000 milli credits or 80000 milli steel debited and zero net change. The 50-client run checked these invariants in the probe.
+
+| Clients | Traffic s | Mines | Buy / retry / refund p95 ms | City / ledger / map / market p95 ms | Peak lag s |
+| --- | --- | --- | --- | --- | --- |
+| 50 | 119.8 | 40/40 | 195.6 / 15.8 / 142.7 | 31.6 / 7.4 / 32.2 / 38.3 | 1.983 |
+| 100 | 120.9 | 90/90 | 178.2 / 20.4 / 288.2 | 48.9 / 11.3 / 48.1 / 48.3 | 3.259 |
+
+Ruff passed. `pytest -q tests/test_market_api.py` passed seven with the existing Starlette warning. Stopped both stacks. Next cover physical dispatch and delivery under load, combat and live chat. No full capacity acceptance.
+
 ### M10 construction reservation
 
 SQLAlchemy before_cursor_execute counts on a warmed authenticated interception-1 starter coal mine POST fell from 71 to 57 statements. cities/service.py updates fixed-point stocks and construction demand on the settled state before economy/kernel.py replans. If work completed during settlement, reload derived effects. No change to world locking. Added a comparison against a full transactional reload in test_survival_commands.py.
