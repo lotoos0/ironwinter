@@ -12,10 +12,11 @@ from app.content import Catalog, catalog_id, load_catalog
 from app.database import sessions
 from app.exploration.mission_queue import decode
 from app.exploration.missions import Mission
+from app.exploration.models import CityPosition
 from app.economy.kernel import replan_city
 from app.main import app
 from app.market.models import MarketOffer, MarketOrder
-from app.military.models import Army
+from app.military.models import Army, UnitStack
 from app.security import origin
 from app.worlds.models import World, WorldClock
 from app.worlds.service import world_catalog
@@ -216,18 +217,58 @@ def dispatch_paid_convoy(wid, seller, buyer):
     return tid, arrival, quote.json()['cost']
 
 
+def convoy_home_time(db, wid, tid):
+    order = db.get_one(MarketOrder, tid)
+    trip = db.get_one(Mission, order.mission_id)
+    assert trip.world_id == order.world_id == wid
+    assert trip.city_id == order.seller_city_id and trip.kind == 'market_delivery'
+    return trip.started_us + sum(decode(trip).durations_us)
+
+
+def verify_convoy_return(wid, tid, arrival, home_time, *, completed):
+    with sessions() as db:
+        order = db.get_one(MarketOrder, tid)
+        trip = db.get_one(Mission, order.mission_id)
+        army = db.get_one(Army, trip.army_id)
+        home = db.get_one(CityPosition, (wid, order.seller_city_id))
+        plan = decode(trip)
+        assert trip.world_id == order.world_id == army.world_id == wid
+        assert army.city_id == trip.city_id == order.seller_city_id
+        assert army.account_id == order.seller_account_id
+        assert order.phase == 'settled' and order.settled_us == arrival
+        assert trip.outcome == 'market_delivered' and not trip.loot and not trip.delivered
+        assert db.get_one(UnitStack, (wid, army.id, 'supply_crawler')).count == 1
+        assert plan.points[-1] == (home.x, home.y)
+        if completed:
+            assert trip.status == 'completed' and army.status == 'stationed'
+            assert trip.settled_us == home_time and trip.step == len(plan.points) - 1
+            assert trip.supplies == {'food': 0, 'fuel': 0}
+        else:
+            assert trip.status == 'returning' and army.status == 'deployed'
+            assert plan.turn_index <= trip.step < len(plan.points) - 1
+            assert trip.settled_us < home_time
+
+
 def test_two_ordinary_accounts_use_real_http_convoy_delivery_then_collect_actual_payment():
     with player(admin=True) as operator, player() as seller, player() as buyer:
         wid = setup(operator, seller, buyer)
         tid, arrival, _ = dispatch_paid_convoy(wid, seller, buyer)
         with sessions() as db:
             current = db.get(WorldClock, wid).game_us
+            home_time = convoy_home_time(db, wid, tid)
         tick(wid, (arrival - current + 999999) // 1000000)
         after = view(buyer, wid)['orders'][0]
         assert after['phase'] == 'settled' and after['delivered_milli'] == 10000
         assert after['settled_us'] == arrival
         claimed = command(seller, f'/{wid}/market/orders/claim', {'order_id': str(tid)})
         assert claimed.status_code == 200 and claimed.json()['result']['claimed_milli'] == 7500
+        verify_convoy_return(wid, tid, arrival, home_time, completed=False)
+        with sessions() as db:
+            remaining = home_time - db.get_one(WorldClock, wid).game_us
+        tick(wid, (remaining + 999999) // 1000000)
+        verify_convoy_return(wid, tid, arrival, home_time, completed=True)
+        repeated = command(seller, f'/{wid}/market/orders/claim', {'order_id': str(tid)})
+        assert repeated.status_code == 200 and repeated.json()['result']['claimed_milli'] == 0
         with sessions() as db:
             assert db.scalar(select(func.sum(Ledger.delta)).where(Ledger.world_id == wid,
                 Ledger.reason == 'market_goods_delivered')) == 10000

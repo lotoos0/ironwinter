@@ -20,6 +20,17 @@ The last documented main rollout was 0039 with 33 worlds. Isolated verification 
 
 ## Current work
 
+### M10 physical convoy returns
+
+Extended tests/test_market_api.py and tests/test_capacity_probe.py. The two-player HTTP case now follows dispatch through return with clock advances. Ruff passed. `pytest -q tests/test_market_api.py tests/test_rail_shipments.py` passed 10 with the existing Starlette warning. Ran the [replica convoy procedure with RETURN](TESTING.md) twice on five seed-46 alliance fixture worlds. The native queue advanced through delivery during setup. The final return step ran at x1 under load. Both runs verified five original owners' crawlers deployed before return and stationed on the final home tile at the exact planned time, no cargo duplication, and zero additional sale payout.
+
+| Clients | Traffic s | Mines | Chat histories | City / map / buy p95 ms | Peak lag s | Peak sampled DB connections |
+| --- | --- | --- | --- | --- | --- | --- |
+| 50 | 120.0 | 40 | 320 | 44.0 / 53.2 / 291.6 | 2.031 | 63 |
+| 100 | 121.3 | 90 | 720 | 206.7 / 237.9 / 612.7 | 3.427 | 79 |
+
+No logged HTTP 500 or pool rejection. Stopped isolated stacks. Arrival and return were measured in separate windows. Next cover combat under load and simultaneous dispatch. No sustained full-trip or M10 acceptance.
+
 ### M10 physical delivery under mixed load
 
 Extended tests/test_capacity_probe.py and shared paid dispatch in tests/test_market_api.py. Ran [the replica chat procedure with CONVOY](TESTING.md) on five seed-46 alliance fixture worlds. The first setup hit catchup_pending during joins. Setup now waits for locks and checks the due event queue. A second run exposed missing food and fuel in the expected ledger. Final checks include the quoted supplies. Ruff passed and `pytest -q tests/test_market_api.py tests/test_rail_shipments.py` passed 10 with the existing Starlette warning.

@@ -25,7 +25,9 @@ from app.worker import process_world, publish_outbox
 from app.worker_health import event_lag
 from app.worlds.models import Membership, World, WorldClock
 from tests.test_city import admin_command, authenticate_player, command, player
-from tests.test_market_api import dispatch_paid_convoy, prepare_traders, tick as advance_setup, view
+from tests.test_market_api import (
+    convoy_home_time, dispatch_paid_convoy, prepare_traders, tick as advance_setup, verify_convoy_return, view,
+)
 
 MEMBERS = 500
 CONCURRENT = int(os.getenv("IRONWINTER_CAPACITY_CLIENTS", "20"))
@@ -61,7 +63,7 @@ def chat_reader(client: Client, wid: UUID, socket: ClientConnection,
 
 def trade_cycles(wid: UUID, seller: Client, buyer: Client, started: float, stopped: Event,
                  sent: dict[tuple[UUID, int], float] | None,
-                 delivery: tuple[UUID, int] | None) -> dict[str, list[float]]:
+                 delivery: tuple[UUID, int] | None, home_time: int | None) -> dict[str, list[float]]:
     timings: dict[str, list[float]] = {}
 
     def submit(client, action, body, key=None, *, replay=False):
@@ -78,13 +80,16 @@ def trade_cycles(wid: UUID, seller: Client, buyer: Client, started: float, stopp
         if delivery and sequence in (1, 5):
             tid, arrival = delivery
             shipment = next(row for row in view(buyer, wid)["orders"] if row["id"] == str(tid))
-            if sequence == 1:
+            if sequence == 1 and home_time is None:
                 assert shipment["phase"] == "transit"
             else:
                 assert shipment["phase"] == "settled" and shipment["settled_us"] == arrival
                 assert shipment["delivered_milli"] == 10000
+                if home_time is not None:
+                    verify_convoy_return(wid, tid, arrival, home_time, completed=sequence == 5)
                 claim = {"order_id": str(tid)}
-                assert submit(seller, "orders/claim", claim)["claimed_milli"] == 7500
+                if home_time is None or sequence == 1:
+                    assert submit(seller, "orders/claim", claim)["claimed_milli"] == 7500
                 assert submit(seller, "orders/claim", claim)["claimed_milli"] == 0
         offer = submit(seller, "offers", {"resource": "steel", "quantity_milli": 10000, "unit_price_milli": 750})
         body = {"offer_id": offer["offer_id"], "quantity_milli": 4000}
@@ -116,6 +121,8 @@ def test_capacity() -> None:
     trade = os.getenv("IRONWINTER_CAPACITY_TRADE") == "1"
     live = os.getenv("IRONWINTER_CAPACITY_CHAT") == "1"
     convoy = os.getenv("IRONWINTER_CAPACITY_CONVOY") == "1"
+    returning = os.getenv("IRONWINTER_CAPACITY_RETURN") == "1"
+    assert not returning or convoy
     assert not convoy or live
     assert not live or trade
     if trade:
@@ -165,6 +172,7 @@ def test_capacity() -> None:
     with ExitStack() as stack:
         traders = []
         deliveries: dict[UUID, tuple[UUID, int]] = {}
+        home_times: dict[UUID, int] = {}
         provisions: dict[UUID, dict[str, int]] = {}
         if trade:
             for wid in world_ids:
@@ -175,7 +183,9 @@ def test_capacity() -> None:
                     provisions[wid] = {r: amount for r, amount in costs.items() if amount}
                     assert set(provisions[wid]) == {"food", "fuel"}
                     with sessions() as db:
-                        remaining = arrival - db.get_one(WorldClock, wid).game_us
+                        if returning:
+                            home_times[wid] = convoy_home_time(db, wid, tid)
+                        remaining = home_times.get(wid, arrival) - db.get_one(WorldClock, wid).game_us
                     assert remaining > 45_000_000
                     advance_setup(wid, remaining // 1_000_000 - 45)
                     for _ in range(32):
@@ -291,7 +301,7 @@ def test_capacity() -> None:
             background = pool.submit(monitor)
             readers = [pool.submit(chat_reader, *listener, sent) for listener in listeners]
             contracts = [pool.submit(trade_cycles, *pair, started, stopped, sent if live else None,
-                                     deliveries.get(pair[0])) for pair in traders]
+                                     deliveries.get(pair[0]), home_times.get(pair[0])) for pair in traders]
             try:
                 samples = list(pool.map(traffic, citizens))
                 samples.extend(task.result() for task in contracts)
