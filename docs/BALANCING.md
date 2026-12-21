@@ -6,6 +6,57 @@ Victory weights: territory 30%, strategic sites 25%, military 20%, economy 15%, 
 
 ## Multiplayer v31 scoring
 
+### Season-length competition
+
+Four ordinary accounts joined at the start of successive phases. Each paid
+for one coal mine. The fourth entrant also paid for a greenhouse six game
+hours after joining. All dates use simulation time. The table shows final
+scores in join order, independent of how tied cities sort by ID.
+
+| Days | Speed | Seed | Awakening | Expansion | Resource Wars | Final Winter |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 90 | 1 | 46 | 30 | 30 | 30 | 60 |
+| 120 | 5 | 1213 | 30 | 30 | 30 | 60 |
+| 180 | 10 | 9157 | 30 | 30 | 30 | 60 |
+
+The late entrant passed three inactive rivals. This checks late entry and
+consistent scoring, without estimating the chance of beating active rivals.
+In the 120-day world two alliances tied at 60 before the greenhouse. The
+southern pair finished ahead 90 to 60. Leaving after archival preserved both
+team totals. All four accounts read the same final tables. Only the three
+highest ranked cities received medals. Ties use the existing city ID order.
+
+The 120-day paid deposit route on seed 1213 yielded 1,125 holding points
+at day 46, 2,225 at day 90 and 2,500 at day 101. The archive at day 120
+still held 2,500. A single early deposit can therefore exhaust the entire
+holdings category before the end. Separately, a successful raid defense
+on seed 46 unlocked its quest once and left the city at 30 construction
+points. A raid defense does not count as a victorious expedition.
+
+### Recovery from food shortages
+
+On seed 1213 at x5, four rotations placed each faction once at each spawn.
+After a paid coal mine and 90 unattended simulation days, every city had
+20 residents and no food. On day 90 each player prioritized heating, food
+and construction, enabled automation at setting 1 with one hour of reserve
+and paid for a greenhouse. By day 120 all 16 cities had 100 residents,
+1,000 stability, 700 morale and 60 points without grants.
+
+| Spawn | Black Oil food | Food for each of the other three factions |
+| --- | ---: | ---: |
+| 48, 8 | 11264.103 | 14169.518 |
+| 128, 48 | 5681.537 | 8414.332 |
+| 188, 88 | 19138.251 | 19919.999 |
+| 188, 218 | 7827.235 | 11286.879 |
+
+Black Oil averaged 18.4% less stored food on this map. The largest relative
+gap was 32.5% at (128, 48). This route exercises the approved insulation
+penalty but does not measure fuel savings, production bonuses in other
+industries or armor. Keep the approved parameters pending broader evidence.
+See [the 16 observations](balance/M9-final-winter-recovery.json).
+
+### Category targets
+
 Each city can earn 10,000 points. Multiply the capped progress of each category (0 to 100) by its percentage weight. Store the resulting integer contributions in the breakdown so they sum exactly to the displayed score. Use identical calculations for live and archived results. Alliance totals sum the weighted contributions of eligible cities.
 
 | Category | Progress target | Points at cap |

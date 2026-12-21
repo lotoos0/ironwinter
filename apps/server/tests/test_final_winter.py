@@ -1,5 +1,6 @@
 from uuid import UUID, uuid4
 
+import pytest
 from sqlalchemy import select
 
 from app.database import sessions
@@ -13,10 +14,11 @@ from tests.test_m4_progression import advance
 from tests.test_military import recruit
 
 
-def test_final_winter_achievement_uses_the_actual_city_defense():
+@pytest.mark.parametrize('ruleset,score', [('raids-1', 2), ('multiplayer-1', 30)])
+def test_final_winter_achievement_uses_the_actual_city_defense(ruleset, score):
     with player(admin=True) as operator:
         created = admin_command(operator, '/worlds', dict(name='Winter Defense', mode='development',
-            ruleset='raids-1', seed='46', manual_clock=True, season_days=120,
+            ruleset=ruleset, seed='46', manual_clock=True, season_days=120,
             reason='Verify a Final Winter raid defense'))
         assert created.status_code == 201, created.text
         wid = UUID(created.json()['world_id'])
@@ -64,7 +66,7 @@ def test_final_winter_achievement_uses_the_actual_city_defense():
         season = operator.get(season_url).json()
         assert season['archived'] and season['phase'] is None
         row, = operator.get(season_url + '/standings').json()
-        assert row['name'] == 'Winter Hearth' and row['rank'] == 1 and row['score'] == 2
+        assert row['name'] == 'Winter Hearth' and row['rank'] == 1 and row['score'] == score
         medal, = operator.get('/api/v1/worlds/season/medals').json()
         assert medal['world_id'] == str(wid) and medal['place'] == 1
         successor = admin_command(operator, f'/worlds/{wid}/season/rollover',

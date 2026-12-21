@@ -20,6 +20,12 @@ The last documented main rollout was 0039 with 33 worlds. Isolated verification 
 
 ## Current work
 
+### M6–M9 competition through the season cutoff
+
+Extended test_final_winter.py and test_strategic_objective.py to v31. Added test_season_competition.py. Four ordinary accounts joined at successive phase boundaries over 90/120/180 days. The last entrant overtook three inactive rivals. A 120-day two-alliance tie broke 90 to 60 and remained frozen after departure. Paid deposit holdings reached the 2,500 cap. A paid raid defense unlocked its Final Winter claim once. Four position rotations recovered all 16 depleted cities without grants. Black Oil ended with 18.4% less food on average on seed 1213. See BALANCING.md, balance/M9-final-winter-recovery.json and TESTING.md for evidence and limitations.
+
+Isolated Docker pytest -q batches passed 12 (final winter and clock), 2 (strategic objective), 11 (staggered competition and both season API files) and 4 (rotated recovery). Existing Starlette warning. Ruff passed on the three changed tests. Public-mode fixtures control seed, time and invitation contact. No main rollout, new mechanics or balance changes. Active sustained rivalry, varied maps and fuel/armor tradeoffs remain unmeasured. Keep full release acceptance open.
+
 ### M6–M9 public multiplayer catalog v31
 
 Explicit multiplayer-1 selection for new public or development worlds through the GM panel, API and CLI. Default ruleset, earlier world bindings, database schema and v29/v30 selection restrictions retained. V31 uses the existing alliance gameplay with 90–180 day seasons (default 120) and approved victory weights. Updated game-data, server world creation, rollover and standings, PL/EN web views, generated contract and tests. The worker archives the original standings. Operator rollover preserves clock mode, speed, duration and frozen catalog. No main rollout or external deployment.

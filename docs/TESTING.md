@@ -84,6 +84,28 @@ Use `-e IRONWINTER_CAPACITY_DISPATCH=1` with the convoy run and omit RETURN to m
 
 ## Public multiplayer v31
 
+### Full season competition and recovery
+
+In the isolated server test container run
+
+```sh
+pytest -q tests/test_season_competition.py tests/test_final_winter.py tests/test_strategic_objective.py
+pytest -q tests/test_season_api.py tests/test_season_clock.py tests/test_multiplayer_season.py
+```
+
+The competition suite uses ordinary accounts on public-mode test worlds.
+Only the fixture sets the seed and simulation clock. It advances the real worker
+until all city checkpoints reach each whole-hour sample or the final archive
+commits. The two invitations use remembered contact fixtures. No player obtains
+GM clock, unit or inventory privileges. The strategic deposit and raid scenarios
+use seeded manual development worlds and actual paid orders.
+
+The recovery matrix rotates the four factions through the same four spawn
+locations. Compare food in thousandths within each location, keeping the seed,
+phase, worker priorities, construction sequence and elapsed game time fixed.
+The competition matrix pairs distinct seeds, speeds and durations. Do not
+interpret differences between those worlds as isolated effects of speed.
+
 Use the isolated Compose test database for `pytest -q tests/test_multiplayer_season.py tests/test_season_api.py`. The public test advances elapsed time in the database, never through an administrator endpoint. The operator CLI test also uses fresh processes. For the repeatable four-faction opening run `pytest -q tests/test_scenario_pve.py::test_multiplayer_season_expedition_score_and_quests`. See BALANCING.md for targets.
 
 In a local browser create an explicit public multiplayer-1 world as GM. Confirm seed and manual clock inputs are absent, join and verify that development operations are unavailable. Sign out and register a different ordinary account. Confirm that it can join, read the shared city ranking and form an alliance, with no operator navigation. Keep production credentials and data out of this check.

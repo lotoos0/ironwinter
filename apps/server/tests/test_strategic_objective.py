@@ -1,5 +1,6 @@
 from uuid import UUID, uuid4
 
+import pytest
 from sqlalchemy import select
 
 from app.database import sessions
@@ -9,15 +10,18 @@ from app.military.models import Army
 from app.outposts.models import Outpost
 from app.quests import QuestClaim
 from app.season_clock import DAY_US
+from app.standings import FinalStandings
+from app.worker import process_world
 from app.worlds.models import WorldClock
 from tests.test_city import admin_command, command, player
 from tests.test_m4_progression import advance, finish, sent
 
 
-def test_resource_wars_objective_requires_a_paid_deposit_and_a_full_day_of_control():
+@pytest.mark.parametrize('ruleset', ['outposts-1', 'multiplayer-1'])
+def test_resource_wars_objective_requires_a_paid_deposit_and_a_full_day_of_control(ruleset):
     with player(admin=True) as operator:
         created = admin_command(operator, '/worlds', dict(name='Resource Wars', mode='development',
-            ruleset='outposts-1', seed='1213', manual_clock=True, season_days=120,
+            ruleset=ruleset, seed='1213', manual_clock=True, season_days=120,
             reason='Verify a paid strategic deposit objective'))
         assert created.status_code == 201, created.text
         wid = UUID(created.json()['world_id'])
@@ -66,8 +70,9 @@ def test_resource_wars_objective_requires_a_paid_deposit_and_a_full_day_of_contr
         earned = command(operator, path, body, key)
         assert earned.status_code == 200, earned.text
         standing, = operator.get(f'/api/v1/worlds/{wid}/season/standings').json()
-        assert standing['breakdown']['territory'] == 10
-        assert standing['breakdown']['holdings'] == 45
+        weighted = ruleset == 'multiplayer-1'
+        assert standing['breakdown']['territory'] == (300 if weighted else 10)
+        assert standing['breakdown']['holdings'] == (1125 if weighted else 45)
         assert command(operator, path, body, key).json() == earned.json()
         assert command(operator, path, body).json()['detail'] == 'quest_already_claimed'
         with sessions() as db:
@@ -75,3 +80,16 @@ def test_resource_wars_objective_requires_a_paid_deposit_and_a_full_day_of_contr
             assert claim.evidence_id == oid
         jump(44 * 86400)
         assert command(operator, path, body).json()['detail'] == 'quest_period_ended'
+        if weighted:
+            ranking = f'/api/v1/worlds/{wid}/season/standings'
+            assert operator.get(ranking).json()[0]['breakdown']['holdings'] == 89 * 25
+            jump(11 * 86400)
+            capped, = operator.get(ranking).json()
+            assert capped['breakdown']['holdings'] == 2500
+            jump(19 * 86400)
+            for _ in range(96):
+                process_world(wid)
+                with sessions() as db:
+                    if db.get(FinalStandings, wid):
+                        break
+            assert operator.get(ranking).json() == [capped]

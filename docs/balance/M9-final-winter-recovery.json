@@ -1,0 +1,158 @@
+{
+  "ruleset": "multiplayer-1",
+  "seed": 1213,
+  "speed": 5,
+  "days": 120,
+  "source": "tests/test_season_competition.py::test_final_winter_food_recovery_without_grants",
+  "join_order": "Rotate foundry, black_oil, iron_rail, eternal_flame left by 0 to 3 positions",
+  "day_90": {
+    "food_milli": 0,
+    "population": 20
+  },
+  "day_120": [
+    {
+      "x": 48,
+      "y": 8,
+      "faction": "black_oil",
+      "population": 100,
+      "morale": 700,
+      "stability": 1000,
+      "food_milli": 11264103
+    },
+    {
+      "x": 48,
+      "y": 8,
+      "faction": "eternal_flame",
+      "population": 100,
+      "morale": 700,
+      "stability": 1000,
+      "food_milli": 14169518
+    },
+    {
+      "x": 48,
+      "y": 8,
+      "faction": "foundry",
+      "population": 100,
+      "morale": 700,
+      "stability": 1000,
+      "food_milli": 14169518
+    },
+    {
+      "x": 48,
+      "y": 8,
+      "faction": "iron_rail",
+      "population": 100,
+      "morale": 700,
+      "stability": 1000,
+      "food_milli": 14169518
+    },
+    {
+      "x": 128,
+      "y": 48,
+      "faction": "black_oil",
+      "population": 100,
+      "morale": 700,
+      "stability": 1000,
+      "food_milli": 5681537
+    },
+    {
+      "x": 128,
+      "y": 48,
+      "faction": "eternal_flame",
+      "population": 100,
+      "morale": 700,
+      "stability": 1000,
+      "food_milli": 8414332
+    },
+    {
+      "x": 128,
+      "y": 48,
+      "faction": "foundry",
+      "population": 100,
+      "morale": 700,
+      "stability": 1000,
+      "food_milli": 8414332
+    },
+    {
+      "x": 128,
+      "y": 48,
+      "faction": "iron_rail",
+      "population": 100,
+      "morale": 700,
+      "stability": 1000,
+      "food_milli": 8414332
+    },
+    {
+      "x": 188,
+      "y": 88,
+      "faction": "black_oil",
+      "population": 100,
+      "morale": 700,
+      "stability": 1000,
+      "food_milli": 19138251
+    },
+    {
+      "x": 188,
+      "y": 88,
+      "faction": "eternal_flame",
+      "population": 100,
+      "morale": 700,
+      "stability": 1000,
+      "food_milli": 19919999
+    },
+    {
+      "x": 188,
+      "y": 88,
+      "faction": "foundry",
+      "population": 100,
+      "morale": 700,
+      "stability": 1000,
+      "food_milli": 19919999
+    },
+    {
+      "x": 188,
+      "y": 88,
+      "faction": "iron_rail",
+      "population": 100,
+      "morale": 700,
+      "stability": 1000,
+      "food_milli": 19919999
+    },
+    {
+      "x": 188,
+      "y": 218,
+      "faction": "black_oil",
+      "population": 100,
+      "morale": 700,
+      "stability": 1000,
+      "food_milli": 7827235
+    },
+    {
+      "x": 188,
+      "y": 218,
+      "faction": "eternal_flame",
+      "population": 100,
+      "morale": 700,
+      "stability": 1000,
+      "food_milli": 11286879
+    },
+    {
+      "x": 188,
+      "y": 218,
+      "faction": "foundry",
+      "population": 100,
+      "morale": 700,
+      "stability": 1000,
+      "food_milli": 11286879
+    },
+    {
+      "x": 188,
+      "y": 218,
+      "faction": "iron_rail",
+      "population": 100,
+      "morale": 700,
+      "stability": 1000,
+      "food_milli": 11286879
+    }
+  ]
+}
