@@ -152,3 +152,58 @@ def test_final_winter_food_recovery_without_grants(rotation):
             assert city['survival']['stability'] == 1000
         rows = players[0].get(f'/api/v1/worlds/{wid}/season/standings').json()
         assert [row['score'] for row in rows] == [60] * 4
+
+
+@pytest.mark.parametrize('seed,rotation', [(46, 0), (1213, 1), (9157, 2)])
+def test_active_leagues_across_all_phases(seed, rotation):
+    """Two competing pairs pay for orders in every phase with no resource grants."""
+    factions = ['foundry', 'black_oil', 'iron_rail', 'eternal_flame']
+    factions = factions[rotation:] + factions[:rotation]
+    with player(admin=True) as gm, ExitStack() as stack:
+        players = [stack.enter_context(player()) for _ in factions]
+        with patch('app.worlds.service.secrets.randbits', return_value=seed):
+            created = admin_command(gm, '/worlds', dict(mode='public', ruleset='multiplayer-1',
+                name=f'Active League {seed}', speed=5, season_days=120, reason='Compare active pairs'))
+        assert created.status_code == 201, created.text
+        wid = UUID(created.json()['world_id'])
+        url = f'/api/v1/worlds/{wid}/season/standings'
+        teams = url + '?alliance=true'
+        end = 120 * DAY_US
+        settle(wid, 5, end, 0)
+        cities = []
+        for client, faction in zip(players, factions, strict=True):
+            joined = command(client, f'/{wid}/join', dict(city_name=faction.title().replace('_', ' '), faction=faction))
+            assert joined.status_code == 200, joined.text
+            cities.append(UUID(joined.json()['result']['city_id']))
+        north = form_pair(wid, players[0], players[1], cities[1], 'Northern League')
+        south = form_pair(wid, players[2], players[3], cities[3], 'Southern League')
+
+        def orders(indices, plot, kind):
+            for i in indices:
+                response = command(players[i], f'/{wid}/city/construction', dict(plot=plot, building=kind))
+                assert response.status_code == 200, (seed, factions[i], kind, response.text)
+
+        orders(range(4), 2, 'coal_mine')
+        settle(wid, 5, end, DAY_US // 4)
+        orders(range(4), 3, 'greenhouse')
+        settle(wid, 5, end, DAY_US // 2)
+        assert [row['score'] for row in players[0].get(teams).json()] == [120, 120]
+        for day, plot, building, bonus, expected in [
+            (15, 4, 'housing', [0], {north: 210, south: 180}),
+            (45, 5, 'iron_mine', [2, 3], {north: 270, south: 300}),
+            (90, 6, 'barracks', [0, 1], {north: 390, south: 360}),
+        ]:
+            settle(wid, 5, end, day * DAY_US)
+            orders(range(4), plot, building)
+            settle(wid, 5, end, day * DAY_US + DAY_US // 4)
+            # Plot 8 requires a command center upgrade. Improve the existing homes in winter.
+            orders(bonus, 7 if day != 90 else 4, 'housing')
+            settle(wid, 5, end, day * DAY_US + DAY_US // 2)
+            standings = players[0].get(teams).json()
+            assert {row['id']: row['score'] for row in standings} == expected, (seed, day, standings)
+            assert standings[0]['rank'] == 1 and standings[0]['id'] == max(expected, key=expected.get)
+            assert players[3].get(teams).json() == standings
+        settle(wid, 5, end, end)
+        for client in players:
+            assert client.get(teams).json() == standings
+            assert [r['score'] for r in client.get(url).json()] == [210, 180, 180, 180]

@@ -1,5 +1,20 @@
 # Milestones — multiplayer-first 1.0
 
+## Current milestone status
+
+M6–M9 are feature complete locally on the explicit `multiplayer-1` catalog.
+This checkpoint supersedes earlier implementation-pending notes below.
+Milestone evidence and remaining release checks are in [PROGRESS.md](PROGRESS.md).
+
+| Milestone | Implemented and exercised | Release follow-up |
+| --- | --- | --- |
+| M6 Logistics | Paid shipments, partial refunds, worker retry, rail and air transport, friendly supply and protected interception | Sustained mixed traffic and operator rollout |
+| M7 Multiplayer society | Ordinary-player alliances, diplomacy, privacy, protection, PvP, moderation and chat | Release-wide browser and security regression |
+| M8 Multiplayer and PvE hardening | Seeded scenarios, audited development controls, role revocation, restart and world isolation, lone-player progression | Full GM release audit and recovery rehearsal |
+| M9 Seasons | Active alliances through four phases, lone-player quests, weighted scores, archive, medals and successor | Further balance sampling under live play |
+
+M10 remains open. Production deployment requires separate authorization.
+
 Stationary patrol logistics (2026-12-09): actual courier travel, frozen paid-window receipts, scheduled hold wakes, exact need/capacity exchange, physical unused returns and deadline-preserving fuel recovery now pass9new/52shared cases. Standing wakes precede incoming movement/encounters, then couriers; adding a supply checkpoint cannot hide a stationary army. Approach forecasts stop at actual patrol arrival instead of treating hold+motion as another tile. Next broader all-mode/retreat/draw/partial-cargo/multiple-combat/concurrency and ordinary paid three-party cases, authenticated interception command/quote/history/private PL/EN/browser and source/operator activation. Full remaining M6–M10 scope is unchanged.
 
 Actual field interception (2026-12-09): native0037/real battle effects/owned reports/cargo/escrow/field custody now replace the legal-collision guard. One battle per movement event, further patrols wake separately; surviving defenders that win continue, losing/drawn survivors retreat and the interceptor returns physically. Source6case combat/return tests and88shared/final11field-readiness passes cover both capture sides, nonempty gear, real ransom, physical goods/refund, rollback/new-process retry and native army/report substitution rejection. Next stationary patrol courier integration, three-party paid/all-mode/draw/retreat/capacity/concurrent/private-UI/browser/activation gates and remaining reinforcement/escort/alliances/chat/moderation/M8–M10. No public activation or full M6/M7/1.0 acceptance.

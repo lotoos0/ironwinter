@@ -69,4 +69,33 @@ Each city can earn 10,000 points. Multiply the capped progress of each category 
 
 Previous catalogs keep their original scoring. A single construction contributes 30 points and a distinct expedition victory contributes 200 on v31. This verifies the weight arithmetic independently of faction parity or the long-run distribution of winners.
 
+### Active alliance competition
+
+Three 120-day public-mode worlds used x5, seeds 46, 1213 and 9157. Four ordinary accounts joined each world. The faction order rotated one position between maps. Both alliances paid for construction in every phase. The fixture controlled initial seed, elapsed time and remembered contact for invitations. It gave no city free resources or construction progress.
+
+| Sample day | North | South | Orders beyond the common build |
+| ---: | ---: | ---: | --- |
+| 0.5 | 120 | 120 | None |
+| 15.5 | 210 | 180 | One additional northern housing plot |
+| 45.5 | 270 | 300 | Two additional southern housing plots |
+| 90.5 | 390 | 360 | Two northern housing upgrades |
+| 120 | 390 | 360 | Frozen results |
+
+All three maps produced the same sequence. Each city built a coal mine, greenhouse, housing, iron mine and barracks. Additional orders drove both changes of leader. This checks access to the build path and score conservation across phases. It cannot estimate faction win rates under adaptive human play.
+
+### Black Oil fuel and armor
+
+The v31 operating refinery fixture produced 10% more fuel over a quarter of a game hour than Iron Rail under the same conditions. A supply crawler consumed 1.350 instead of 1.500 fuel per game hour, both stationed and in the scout quote. The quoted rate is distinct from the total cost of a route.
+
+The combat comparison used frozen plains, three defending Bulwarks and 5, 6, 7, 15 or 30 attacking Iron Grenadiers. For each strength and temperature, seeds 0 through 99 were played once with neutral defenders and once with the Black Oil combat profile. Across these 1,000 pairs the bonus lowered aggregate first-round incoming damage by about 9.2%. At six grenadiers the outcomes were particularly sensitive to armor.
+
+| Temperature | Defending profile | Wins | Draws | Losses |
+| ---: | --- | ---: | ---: | ---: |
+| −20 °C | Neutral | 0 | 10 | 90 |
+| −20 °C | Black Oil | 10 | 90 | 0 |
+| −60 °C | Neutral | 0 | 90 | 10 |
+| −60 °C | Black Oil | 0 | 100 | 0 |
+
+At 30 attackers neither profile won a battle. The benefits were situational. These matched encounters cannot establish an exchange rate between combat outcomes and lower food reserves. No faction parameters changed.
+
 V31 baseline on a manual development clock, seed 46 and 120 days. Each of four factions ran once at each fixed speed (12 independent worlds). All 12 completed paid construction, recruitment, scouting, a victorious expedition and quest claims. Each earned 30 economy and 200 military points with zero other categories. Public-mode paid construction separately earned 30 points at x1/90 days, x5/120 days and x10/180 days with accelerated elapsed time. These checks cover one opening route and exact score consistency. They do not measure faction win rates, late-season resource scarcity or recovery after losses.

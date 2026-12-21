@@ -10,6 +10,7 @@ from sqlalchemy import select
 from app.admin.models import AdminAudit
 from app.cities.service import settle_jobs
 from app.database import sessions
+from app.models import Account
 from app.season_clock import DAY_US
 from app.standings import FinalStandings, SeasonMedal
 from app.worker import process_world
@@ -119,6 +120,13 @@ with patch('app.worker.archive', side_effect=exit_after_archive):
             assert audit.details['season_days'] == 120
             assert db.get_one(FinalStandings, UUID(wid)).ended_us == 120 * DAY_US
             assert db.get(FinalStandings, UUID(other)) is None
+        # Revoke the test operator while keeping the same authenticated session.
+        with sessions.begin() as db:
+            db.get_one(Account, audit.actor_id).is_admin = False
+        assert operator.get(medals_url).json() == []
+        assert operator.get(standings_url).status_code == 404
+        assert operator.get(new_url).status_code == 404
+        assert admin_command(operator, rollover_path, rollover_body, rollover_key).status_code == 403
 
 
 @pytest.mark.parametrize('ruleset,expected', [('alliance-1', 4), ('multiplayer-1', 60)])

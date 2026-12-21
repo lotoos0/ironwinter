@@ -196,11 +196,12 @@ def test_public_faction_rules_are_available_before_join_without_exposing_private
         assert visitor.get(f"/api/v1/worlds/{wid}/city").json()["faction_effects"] == profiles.json()["black_oil"]
 
 
-def test_black_oil_reduces_actual_stationed_and_carried_fuel_after_real_carrier_training():
+@pytest.mark.parametrize("ruleset", ["factions-1", "multiplayer-1"])
+def test_black_oil_reduces_actual_stationed_and_carried_fuel_after_real_carrier_training(ruleset):
     from tests.test_outpost_founding import prepared
 
     with player(admin=True) as operator:
-        wid, cid, aid, body = prepared(operator, ruleset="factions-1", faction="black_oil")
+        wid, cid, aid, body = prepared(operator, ruleset=ruleset, faction="black_oil")
         with sessions() as db:
             world, owned = db.get(World, wid), db.get(City, cid)
             catalog = world_catalog(db, world)
@@ -213,3 +214,46 @@ def test_black_oil_reduces_actual_stationed_and_carried_fuel_after_real_carrier_
                                game_time(db.get(WorldClock, wid), datetime.now(UTC)))
             assert plan.fuel_per_hour == expected
         assert operator.get(f"/api/v1/worlds/{wid}/military").json()["fuel_per_hour"] == expected
+
+
+@pytest.mark.parametrize('count', [5, 6, 7, 15, 30])
+def test_multiplayer_black_oil_matched_armor(count):
+    catalog = load_catalog('multiplayer-1')
+    profile = catalog.faction_profile('black_oil')
+    attacker = Side((Stack('grenadiers', 'iron_grenadiers', count),))
+    tanks = Side((Stack('tanks', 'bulwark', 3),))
+    armored = replace(tanks, faction=profile.combat())
+    for temperature in (-20, -60):
+        environment = Environment('frozen_plains', temperature)
+        damage = [0, 0]
+        survivors = [0, 0]
+        wins = [0, 0]
+        losses = [0, 0]
+        for seed in range(100):
+            for i, defenders in enumerate((tanks, armored)):
+                result = simulate(catalog.military, attacker, defenders, environment, seed)
+                damage[i] += sum(hit.damage_milli for hit in result.rounds[0].attacker_hits)
+                survivors[i] += sum(stack.count for stack in result.defender_survivors)
+                wins[i] += result.winner == 'defender'
+                losses[i] += result.winner == 'attacker'
+        assert losses[1] <= losses[0]
+        if count == 6:
+            assert losses[1] < losses[0]
+        assert 0 < damage[1] < damage[0]
+        assert survivors[1] >= survivors[0] and wins[1] >= wins[0]
+
+
+def test_multiplayer_black_oil_refinery_and_crawler():
+    catalog = load_catalog('multiplayer-1')
+    profile = catalog.faction_profile('black_oil')
+    base = city()
+    base.setting, base.buildings[0].level, base.automation = 3, 3, False
+    base.buildings.append(Building(4, 'refinery', 1, 1))
+    output = []
+    for faction in ('iron_rail', 'black_oil'):
+        state = copy.deepcopy(base)
+        state.faction = faction
+        output.append(advance(state, catalog, HOUR_US // 4).produced['fuel'])
+    crawler = catalog.military.units['supply_crawler']
+    assert profile.stationed_fuel(crawler.fuel_per_hour) * 10 == crawler.fuel_per_hour * 9
+    assert output[1] * 10 == output[0] * 11 > 0

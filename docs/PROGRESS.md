@@ -11,14 +11,25 @@ The [complete historical log through c7c3a8a](PROGRESS_ARCHIVE.md) preserves com
 | Stage | Verified progress | Open work |
 | --- | --- | --- |
 | M0–M5 | Local acceptance through civic-progression-1 | Release-wide balance, regression and browser coverage |
-| M6–M7 | Trade, transport, combat, interception, support/escort, alliance systems, chat and moderation on explicit v31 | Broader multiplayer combinations and release acceptance |
-| M8 | Seeded GM scenarios, manual clocks, grant isolation, lone-player paid PvE across four factions and three speeds | Full GM and multiplayer acceptance |
-| M9 | Public v31 and development seasons, quests, weighted standings, archives, medals and successor API | Wider multiplayer journeys and longitudinal balance |
+| M6–M7 | Feature complete locally on v31, including trade, transport, combat, interception, support, escorts, alliances, chat and moderation | Sustained mixed traffic and release regression |
+| M8 | Feature complete locally, including audited scenarios, grant isolation, revocation and lone-player paid PvE | Full GM release audit and recovery rehearsal |
+| M9 | Feature complete locally, including active competition, quests, weighted standings, archives, medals and successor | Wider balance sampling under real player decisions |
 | M10 | Worker monitoring, crash drills, restore, runtime dependency audits and load probes | Repeatable capacity, full E2E, security, accessibility, assets and operational release gates |
 
 The last documented main rollout was 0039 with 33 worlds. Isolated verification reached 0064. Preserve catalog bindings and defaults. Public deployment requires separate authorization.
 
 ## Current work
+
+### M6–M9 local feature checkpoint
+
+The explicit v31 catalog meets the local functional milestones in ROADMAP.md.
+No main database changes, public deployment or M10 acceptance. Keep the existing default and all earlier bindings.
+
+- M6 and M7. Rechecked settlement, partial loss and retry, friendly supply, rail, air, interception, protection, diplomacy, chat and moderation alongside the previous paid multi-account and browser evidence.
+- M8. Extended test_season_api.py to revoke a GM role within the existing authenticated session. Development medals disappeared, private rankings and the successor were inaccessible, and a previously successful admin command could not be replayed after revocation.
+- M9. Extended test_season_competition.py to run four active players in two competing alliances on three maps. The initial script tried locked plot 8. The corrected script upgrades existing housing and preserves the actual command-center requirement. Both sides paid for orders in every phase. Extended test_factions.py with v31 carrier training, refinery output and 1,000 paired combat comparisons. See BALANCING.md for results and limitations. No gameplay parameters changed.
+
+Verification used the isolated Docker test database. Two regression groups passed 69 and 74 tests. The faction suite passed 28. The final rerun passed all four cases covering agreement on team ranks and GM revocation. Ruff passed for all three changed tests. Existing Starlette test client deprecation warning remains. See TESTING.md for the commands. Next work is M10 release verification, including mixed-load capacity, recovery, security, responsive UI and asset checks.
 
 ### M6–M9 competition through the season cutoff
 

@@ -1,5 +1,43 @@
 # Verification and release gates
 
+## M6–M9 local feature regression
+
+Run inside the isolated Compose test service with the test database migrated.
+Keep the public-mode seed and clock fixtures confined to that database.
+
+```sh
+pytest -q tests/test_market_escrow.py \
+  tests/test_market_shipments.py \
+  tests/test_market_dispatch.py \
+  tests/test_interception_worker_race.py \
+  tests/test_chat.py \
+  tests/test_chat_live.py \
+  tests/test_alliance_api.py \
+  tests/test_protection_persistence.py \
+  tests/test_scenario_seed.py \
+  tests/test_outbox_recovery.py \
+  tests/test_multiplayer_season.py \
+  tests/test_season_api.py \
+  tests/test_season_clock.py \
+  tests/test_scenario_pve.py::test_paid_construction_recruitment_and_expedition_unlock_quest_claims --tb=short
+pytest -q tests/test_friendly_supply_api.py \
+  tests/test_field_supply_boundaries.py \
+  tests/test_interception_policy.py \
+  tests/test_interception_api.py \
+  tests/test_interception_combat.py \
+  tests/test_rail_shipments.py \
+  tests/test_air_intercity.py \
+  tests/test_relations_api.py \
+  tests/test_worker_health.py --tb=short
+pytest -q tests/test_factions.py --tb=short
+pytest -q tests/test_season_competition.py::test_active_leagues_across_all_phases \
+  tests/test_season_api.py::test_season_configuration_is_audited_isolated_and_follows_world_time --tb=short
+```
+
+The active league cases use remembered contact for invitations. The matched
+combat sample uses the deterministic battle engine. These checks complement
+the paid combat and browser runs documented in PROGRESS.md.
+
 ## Combined season and convoy checks
 
 Run on an isolated migrated stack with a worker, using a local bootstrap
