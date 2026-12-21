@@ -13,12 +13,18 @@ The [complete historical log through c7c3a8a](PROGRESS_ARCHIVE.md) preserves com
 | M0–M5 | Local acceptance through civic-progression-1 | Release-wide balance, regression and browser coverage |
 | M6–M7 | Trade, transport, combat, interception, development support/escort, alliance systems, chat and moderation | Public catalog and operator activation, broader multiplayer combinations and browser acceptance |
 | M8 | Seeded GM scenarios, manual clocks, grant isolation, lone-player paid PvE across four factions and three speeds | Full GM and multiplayer acceptance |
-| M9 | Development seasons, quests, objectives, standings, archives, medals and successor API scenarios | Browser journeys, balance and release activation |
+| M9 | Development seasons, quests, objectives, standings, archives, medals, successor API and PL/EN browser rollover | Wider multiplayer journeys, balance and release activation |
 | M10 | Worker monitoring, crash drills, restore, runtime dependency audits and load probes | Repeatable capacity, full E2E, security, accessibility, assets and operational release gates |
 
 The last documented main rollout was 0039 with 33 worlds. Isolated verification reached 0064. Preserve catalog bindings and defaults. Public deployment requires separate authorization.
 
 ## Current work
+
+### M6–M9 GM and multiplayer season transition
+
+Isolated iwseason Compose stack, real worker and Edge via Playwright. Created a manual x1 alliance-1 world in the Polish GM panel, checked public fallback, advanced 90 days twice across three worlds and confirmed rollover in English and Polish. Joined fresh cities in both successors. City.tsx, Standings.tsx and locales.json now separate archived standings from live cache entries and label the final table. Rebuilt web and verified archived city rows in EN at 1280 and PL at 390, empty alliance scope and fresh third-world live ranking. Width 390 on mobile. One operator in browser. Stopped isolated stack without removing its volume.
+
+Extended test_season_api.py with two operators, remembered contact fixture, alliance chat and treasury deposit, departure privacy, successor isolation and original records after concurrent rollover. Docker pytest -q tests/test_season_api.py tests/test_chat.py tests/test_alliance_treasury.py passed 7 with Starlette warning. Ruff, Docker web build and npm test (17) passed. No public activation or main DB change. Next verify ordinary multiplayer catalog access and broader multi-account gameplay, GM scenarios and seasonal balance.
 
 ### M6–M9 combined development catalog
 
@@ -26,7 +32,7 @@ Added game-data/catalog-v30.json, alliance-1, using the existing 50-member polic
 
 Docker test DB: pytest -q tests/test_support_catalog.py tests/test_diplomacy_activation.py tests/test_season_api.py passed 34. Support catalog rerun passed 9 including the new reciprocal policy substitution case. Verified x1/x5/x10, admin and public restrictions, CLI, archived membership, competing rollover and clean successor via authored rules. Alliance service and selected paid escort tests passed 5. The seasonal development combat scenario uses admin accounts, seed 9157 and real paid forces, with clock and meeting fixtures. Ordinary-player mid-patrol alliance cases still inject the catalog in public-mode test worlds. Final preview and mid-patrol rerun passed 3 after separating client and mission cleanup. mypy app (222 files), Ruff, pnpm typecheck, npm test (17) and npm run build passed. Existing Starlette and bundle warnings remain.
 
-Next verify the GM selection and season transition in PL/EN browsers, then wider combined gameplay and operator gates. M6–M9 remain open.
+M6–M9 remain open.
 
 ### M10 escorted interception under load
 

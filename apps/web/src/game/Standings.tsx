@@ -6,17 +6,18 @@ import { ErrorNotice, Pagination } from './common';
 
 const categories = ['territory', 'holdings', 'military', 'economy', 'research'] as const;
 
-export function Standings({ world, email }: { world: string; email: string }) {
+export function Standings({ world, email, archived }: { world: string; email: string; archived: boolean }) {
   const { t, i18n } = useTranslation();
   const [offset, setOffset] = useState(0);
   const [alliance, setAlliance] = useState(false);
   const [open, setOpen] = useState(false);
-  const query = useQuery({ queryKey: ['game', email, 'standings', world, alliance, offset],
+  const title = t(archived ? 'standings.final' : 'standings.title');
+  const query = useQuery({ queryKey: ['game', email, 'standings', world, alliance, offset, archived],
     queryFn: () => api.standings(world, alliance, offset), enabled: open });
   const format = new Intl.NumberFormat(i18n.language);
-  return <section className="panel" aria-label={t('standings.title')}>
+  return <section className="panel" aria-label={title}>
     <button className="secondary" aria-expanded={open} onClick={() => setOpen(!open)}>
-      {t('standings.title')}
+      {title}
     </button>
     {open && <>
       <label>{t('standings.scope')}<select value={alliance ? 'alliance' : 'city'} onChange={event => {
@@ -30,7 +31,7 @@ export function Standings({ world, email }: { world: string; email: string }) {
       {query.isPending && <p role="status">{t('waiting')}</p>}
       {!query.isError && query.data?.length === 0 && <p>{t('standings.empty')}</p>}
       {!query.isError && !!query.data?.length && <div className="table-scroll" tabIndex={0}
-        role="region" aria-label={t('standings.title')}>
+        role="region" aria-label={title}>
         <table>
           <thead><tr>
             <th scope="col">{t('standings.place')}</th>

@@ -88,6 +88,7 @@
       },
       "standings": {
         "title": "Dominion standings",
+        "final": "Final dominion standings",
         "scope": "Ranking scope",
         "cities": "Cities",
         "alliances": "Alliances",
@@ -1892,6 +1893,7 @@
       },
       "standings": {
         "title": "Ranking dominacji",
+        "final": "Końcowy ranking dominacji",
         "scope": "Klasyfikacja",
         "cities": "Miasta",
         "alliances": "Sojusze",

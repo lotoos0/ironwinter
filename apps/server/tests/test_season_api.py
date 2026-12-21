@@ -144,6 +144,17 @@ def test_archive_reconstructs_alliance_membership_before_the_exclusive_cutoff():
         assert action(leader, 'invite', 1, target_id=str(peer_city)).status_code == 200
         offer, = peer.get('/api/v1/worlds' + path).json()['incoming']
         assert action(peer, 'accept', 2, invitation_id=offer['invitation_id']).status_code == 200
+        message = dict(channel='alliance', body='First winter only', alliance_id=aid)
+        assert command(leader, f'/{wid}/chat', message).status_code == 200
+        history = f'/api/v1/worlds/{wid}/chat?channel=alliance'
+        assert [row['body'] for row in peer.get(history).json()] == [message['body']]
+        deposit = dict(alliance_id=aid, action='deposit', city_id=str(peer_city), amount_milli=100,
+                       expected_alliance_revision=3, expected_treasury_revision=0)
+        paid = command(peer, path + '/treasury', deposit)
+        assert paid.status_code == 200, paid.text
+        treasury = '/api/v1/worlds' + path + '/treasury'
+        entries = leader.get(treasury).json()['history']
+        assert len(entries) == 1
         for client in (leader, peer):
             built = command(client, f'/{wid}/city/construction', dict(plot=2, building='coal_mine'))
             assert built.status_code == 200, built.text
@@ -168,6 +179,7 @@ def test_archive_reconstructs_alliance_membership_before_the_exclusive_cutoff():
                 break
         left = action(peer, 'leave', 3)
         assert left.status_code == 200, left.text
+        assert peer.get(history).status_code == peer.get(treasury).status_code == 404
         for _ in range(64):
             process_world(wid)
             with sessions() as db:
@@ -199,7 +211,12 @@ def test_archive_reconstructs_alliance_membership_before_the_exclusive_cutoff():
             joined = command(client, f'/{successor}/join', dict(city_name=name, faction='foundry'))
             assert joined.status_code == 200, joined.text
             assert client.get(new_url + '/alliances').json()['roster'] is None
+            assert client.get(new_url + '/chat?channel=alliance').status_code == 404
+            assert client.get(new_url + '/alliances/treasury').status_code == 404
+            assert command(client, f'/{successor}/chat', message).status_code == 404
             assert client.get(new_url + '/quests/history').json() == []
             assert client.get(url).json() == [live]
         rows = leader.get(new_url + '/season/standings').json()
         assert len(rows) == 2 and {row['score'] for row in rows} == {0}
+        assert leader.get(treasury).json()['history'] == entries
+        assert [row['body'] for row in leader.get(history).json()] == [message['body']]
