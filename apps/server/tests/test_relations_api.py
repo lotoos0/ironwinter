@@ -33,7 +33,12 @@ def setup(operator, owner, peer, third=None, *, cap=16, ruleset='diplomacy-1', s
             'ruleset': ruleset, 'speed': speed, 'reason': 'Isolated diplomatic transaction acceptance'})
     assert response.status_code == 201, response.text
     wid = UUID(response.json()['world_id'])
+    return wid, join_parties(wid, owner, peer, third, factions)
+
+
+def join_parties(wid, owner, peer, third, factions):
     with sessions.begin() as db:
+        db.get_one(World, wid, with_for_update=True)
         db.get(WorldClock, wid).paused = True
         db.get(WorldClock, wid).game_us = 0
     ids = []
@@ -43,7 +48,7 @@ def setup(operator, owner, peer, third=None, *, cap=16, ruleset='diplomacy-1', s
         joined = command(client, f'/{wid}/join', {'city_name': name, 'faction': factions[index]})
         assert joined.status_code == 200, joined.text
         ids.append(UUID(joined.json()['result']['city_id']))
-    return wid, ids
+    return ids
 
 
 def discover(wid, client, target):

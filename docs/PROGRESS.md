@@ -20,6 +20,12 @@ The last documented main rollout was 0039 with 33 worlds. Isolated verification 
 
 ## Current work
 
+### M10 escorted interception under load
+
+Ran the five-world replica chat procedure with IRONWINTER_CAPACITY_COMBAT=1, CONVOY omitted and 100 active clients. Combat replaces cancellation cycles. Seed 9157, internal alliance rules and accelerated setup through 45 seconds before interception. Real recruitment, scouting, war, escort and dispatch. At x1 over 121s, five interceptions settled at planned timestamps, 15 owned replays matched, 30 foreign report/replay pairs returned 404, and each buyer received one refund. Verified troop counts and wounds, 85 builds and 680 chat histories. Peak lag 3.734s, sampled connections 85, city/map p95 110.7/114.6ms. No logged HTTP 500 or pool rejection. Stopped isolated stack.
+
+Shared setup in test_relations_api.py and test_escort_paid_combat.py, probe in test_capacity_probe.py and capacity_combat.py. Ruff passed. `pytest -q tests/test_relations_api.py tests/test_escort_paid_combat.py` passed 11 with the existing Starlette warning. Next repeat with 50 clients, broaden scenarios and continue multiplayer release integration.
+
 ### M10 concurrent convoy dispatch
 
 Split paid preparation from launch in tests/test_market_api.py. Added tests/test_market_dispatch.py and reused its barrier race in tests/test_capacity_probe.py. Ruff passed. `pytest -q tests/test_market_dispatch.py tests/test_market_api.py tests/test_rail_shipments.py` passed 11 with the existing Starlette warning. Ran the [replica convoy procedure with DISPATCH](TESTING.md) twice on five seed-46 alliance fixture worlds. In each run 20 simultaneous submissions produced five outbound missions, five identical retries and ten expected 409s. Checked private mission IDs, committed receipts, cargo, deployment and provisioning against the quote.

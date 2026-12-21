@@ -24,6 +24,7 @@ from app.simulation.models import Job
 from app.worker import process_world, publish_outbox
 from app.worker_health import event_lag
 from app.worlds.models import Membership, World, WorldClock
+from tests.capacity_combat import prepare_encounter, verify_encounter
 from tests.test_city import admin_command, authenticate_player, command, player
 from tests.test_market_api import (
     convoy_home_time, dispatch_paid_convoy, prepare_paid_convoy, prepare_traders,
@@ -60,6 +61,24 @@ def chat_reader(client: Client, wid: UUID, socket: ClientConnection,
         expected.add(f"Trade {wid} round {sequence}")
         entries = history.json()
         assert len(entries) == sequence and {entry["body"] for entry in entries} == expected
+    return timings
+
+
+def send_chat(wid, seller, sent, sequence, timings):
+    sent[wid, sequence] = perf_counter()
+    message = command(seller, f"/{wid}/chat", {"channel": "global", "body": f"Trade {wid} round {sequence}"})
+    assert message.status_code == 200, message.text
+    timings.setdefault("POST chat", []).append((perf_counter() - sent[wid, sequence]) * 1000)
+
+
+def combat_cycles(wid, seller, buyer, rival, scenario, started, stopped, sent):
+    timings = {}
+    for sequence, offset in enumerate(range(5, 120, 15), 1):
+        if stopped.wait(max(0, started + offset - perf_counter())):
+            break
+        send_chat(wid, seller, sent, sequence, timings)
+        if sequence == 5:
+            timings.update(verify_encounter(wid, seller, buyer, rival, scenario))
     return timings
 
 
@@ -102,10 +121,7 @@ def trade_cycles(wid: UUID, seller: Client, buyer: Client, started: float, stopp
         order = submit(buyer, "buy", body, key)
         assert order["payment_milli"] == 3000
         if sent is not None:
-            sent[wid, sequence] = perf_counter()
-            message = command(seller, f"/{wid}/chat", {"channel": "global", "body": f"Trade {wid} round {sequence}"})
-            assert message.status_code == 200, message.text
-            timings.setdefault("POST chat", []).append((perf_counter() - sent[wid, sequence]) * 1000)
+            send_chat(wid, seller, sent, sequence, timings)
         assert submit(buyer, "buy", body, key, replay=True) == order
         target = {"order_id": order["order_id"]}
         submit(buyer, "orders/cancel", target)
@@ -128,13 +144,15 @@ def test_capacity() -> None:
     convoy = os.getenv("IRONWINTER_CAPACITY_CONVOY") == "1"
     returning = os.getenv("IRONWINTER_CAPACITY_RETURN") == "1"
     dispatch = os.getenv("IRONWINTER_CAPACITY_DISPATCH") == "1"
+    combat = os.getenv("IRONWINTER_CAPACITY_COMBAT") == "1"
+    assert not combat or (live and not convoy and CONCURRENT > 3 * world_count)
     assert not dispatch or (convoy and not returning)
     assert not returning or convoy
     assert not convoy or live
     assert not live or trade
     if trade:
         assert network and mixed and market and CONCURRENT > 2 * world_count
-    builders = CONCURRENT - (2 * world_count if trade else 0)
+    builders = CONCURRENT - ((3 if combat else 2) * world_count if trade else 0)
 
     @contextmanager
     def account(*, admin: bool = False) -> Iterator[Client]:
@@ -154,8 +172,8 @@ def test_capacity() -> None:
             from tests.test_alliance_service import alliance_catalog
             operator = creation.enter_context(player(admin=True))
             creation.enter_context(alliance_catalog())
-            if convoy:
-                creation.enter_context(patch("app.worlds.service.secrets.randbits", return_value=46))
+            if convoy or combat:
+                creation.enter_context(patch("app.worlds.service.secrets.randbits", return_value=9157 if combat else 46))
         else:
             operator = creation.enter_context(account(admin=True))
         for index in range(world_count):
@@ -178,13 +196,21 @@ def test_capacity() -> None:
     # Password hashing during setup is outside the measured workload.
     with ExitStack() as stack:
         traders = []
+        encounters = []
         deliveries: dict[UUID, tuple[UUID, int]] = {}
         home_times: dict[UUID, int] = {}
         provisions: dict[UUID, dict[str, int]] = {}
         races: dict[UUID, tuple[dict[str, str], Barrier]] = {}
         if dispatch:
             barrier = Barrier(world_count * 4)
-        if trade:
+        if combat:
+            with ThreadPoolExecutor(max_workers=3) as setup:
+                for wid in world_ids:
+                    party = [stack.enter_context(account()) for _ in range(3)]
+                    encounters.append((wid, *party, setup.submit(prepare_encounter, wid, *party)))
+                for *_, future in encounters:
+                    future.result()
+        elif trade:
             for wid in world_ids:
                 seller, buyer = stack.enter_context(account()), stack.enter_context(account())
                 prepare_traders(wid, seller, buyer)
@@ -217,6 +243,7 @@ def test_capacity() -> None:
         with ThreadPoolExecutor(max_workers=4) as setup:
             list(setup.map(join, range(MEMBERS - CONCURRENT)))
         citizens: list[tuple[Client, UUID]] = []
+        builder_ids: list[UUID] = []
         for index in range(MEMBERS - builders, MEMBERS):
             world_id = world_ids[index % world_count]
             citizen = stack.enter_context(account())
@@ -225,6 +252,7 @@ def test_capacity() -> None:
             })
             assert response.status_code == 200, response.text
             citizens.append((citizen, world_id))
+            builder_ids.append(UUID(response.json()["result"]["city_id"]))
         with sessions() as db:
             for world_id in world_ids:
                 assert db.scalar(select(func.count()).select_from(Membership).where(
@@ -318,6 +346,8 @@ def test_capacity() -> None:
             contracts = [pool.submit(trade_cycles, *pair, started, stopped, sent if live else None,
                                      deliveries.get(pair[0]), home_times.get(pair[0]), races.get(pair[0]))
                          for pair in traders]
+            contracts.extend(pool.submit(combat_cycles, *party, future.result(), started, stopped, sent)
+                             for *party, future in encounters)
             try:
                 samples = list(pool.map(traffic, citizens))
                 samples.extend(task.result() for task in contracts)
@@ -328,6 +358,7 @@ def test_capacity() -> None:
         with sessions() as db:
             completed = dict(db.execute(select(Job.world_id, func.count()).where(
                 Job.world_id.in_(world_ids), Job.building == "coal_mine",
+                Job.city_id.in_(builder_ids),
                 Job.status == "completed").group_by(Job.world_id)).all())
             for wid, _, _ in traders:
                 count = 9 if convoy else 8

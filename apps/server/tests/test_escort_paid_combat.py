@@ -1,5 +1,6 @@
 """Three ordinary players. Internal catalog, seed, clock and meeting oracle only."""
 from contextlib import ExitStack
+from typing import NamedTuple
 from unittest.mock import patch
 from uuid import UUID, uuid4
 
@@ -93,83 +94,110 @@ def join_and_share(wid, seller, rival, rid, sid, bid, destination, revision):
     return aid
 
 
+class Encounter(NamedTuple):
+    convoy: UUID
+    escort: UUID
+    interceptor: UUID
+    order: UUID
+    encounter_us: int
+    body: dict
+    key: UUID
+    receipt: dict
+    attacker: str
+    destination: tuple[int, int]
+
+
+def stage_interception(wid, cities, seller, buyer, rival, *, waiting=False, speed=1,
+                       factions=('foundry',) * 3, join=False, trips=None):
+    sid, bid, rid = cities
+    carrier = owned_army(seller, wid, train(seller, wid, sid, 1), 1, 'Trade patrol')
+    guard = owned_army(buyer, wid, train(buyer, wid, bid, 1), 1, 'Buyer escort')
+    garrison = train(rival, wid, rid, 9)
+    observer = owned_army(rival, wid, garrison, 1, 'Observer')
+    attacker = owned_army(rival, wid, garrison, 8, 'Field patrol')
+    for client in (seller, buyer, rival):
+        fund(client, wid, {'food': 10000})
+    with sessions() as db:
+        assert db.get(WorldClock, wid).speed == speed
+        positions = [db.get(CityPosition, (wid, cid)) for cid in (sid, bid, rid)]
+        assert tuple(db.get(Membership, (wid, p.account_id)).faction for p in positions) == factions
+        home, destination, enemy = [(p.x, p.y) for p in positions]
+    if join:
+        assert listing(seller, wid, bid).status_code == 404
+        assert listing(seller, wid, rid).status_code == 404
+    finish(wid, scout(seller, wid, carrier, destination))
+    for client, army in [(seller, carrier), (buyer, guard)]:
+        if join and client is buyer:
+            # Keep the buyer unknown to the interceptor until the report arrives.
+            continue
+        finish(wid, scout(client, wid, army, enemy))
+        assert act(client, wid, rid, 'declare_war', 0).status_code == 200
+    sight = scout(rival, wid, observer, home)
+    if trips is not None:
+        trips.callback(finish, wid, sight)
+    with sessions() as db:
+        patrol = db.get(Mission, sight)
+        route = decode(patrol)
+        now = patrol.started_us + sum(route.durations_us[:route.turn_index])
+    at(wid, now)
+    order = buy(buyer, wid, offer(seller, wid, 1000), 1000)
+    sent = command(seller, f'/{wid}/market/dispatch', {'order_id': str(order), 'army_id': carrier})
+    assert sent.status_code == 200, sent.text
+    convoy = UUID(sent.json()['result']['mission_id'])
+    if trips is not None:
+        trips.callback(finish, wid, convoy)
+    escort, meeting = deploy(wid, seller, buyer, bid, UUID(guard), convoy)
+    if trips is not None:
+        trips.callback(finish, wid, escort)
+    # A waiting patrol can hit the carrier before the slower escort catches
+    # up. A later departure to a different tile meets both formations.
+    if not waiting:
+        # The mixed-faction run reaches this route under different travel
+        # conditions. Leave enough time for the guard to enter tile 12.
+        now += 95_000_000 if speed == 5 else 50_000_000
+        at(wid, now)
+    seen = rival.get(f'/api/v1/worlds/{wid}/formations', params={
+        'x': home[0], 'y': home[1], 'width': 8, 'height': 8})
+    assert seen.status_code == 200 and any(row['mission_id'] == str(convoy)
+        for row in seen.json()['contacts']), seen.text
+    with sessions() as db:
+        route = decode(db.get(Mission, convoy))
+        step = 14 if waiting else 12
+        x, y = route.points[step]
+        arrival = db.get(Mission, convoy).started_us + sum(route.durations_us[:step])
+        assert meeting < arrival and route.turn_index > step
+    params = {'army_id': attacker, 'target_mission_id': str(convoy), 'x': x, 'y': y, 'patrol_seconds': 3600}
+    quote = rival.get(f'/api/v1/worlds/{wid}/missions/interception-quote', params=params)
+    assert quote.status_code == 200, quote.text
+    plan = quote.json()
+    patrol_at = now + plan['outward_us']
+    encounter = max(arrival, patrol_at)
+    assert (patrol_at < arrival) == waiting
+    assert encounter < min(arrival + route.durations_us[step], patrol_at + 3600_000_000)
+    key = uuid4()
+    body = {**params, 'expected_revision': plan['world_revision'],
+            'expected_pair_revision': plan['pair_revision'], 'confirm_losses': True}
+    path = f'/{wid}/missions/interception'
+    attack = command(rival, path, body, key)
+    assert attack.status_code == 200, attack.text
+    iid = UUID(attack.json()['result']['mission_id'])
+    if trips is not None:
+        trips.callback(finish, wid, iid)
+    return Encounter(convoy, escort, iid, order, encounter, body, key, attack.json(), attacker, destination)
+
+
 def delivery(waiting, speed, factions, *, join=False, depart=False):
     with player(admin=True) as operator, player() as seller, player() as buyer, player() as rival, ExitStack() as trips:
         source = alliance_catalog() if join else patch('app.worlds.service.load_catalog', return_value=load_catalog('support-1'))
         with source, patch('app.worlds.service.secrets.randbits', return_value=9157):
             wid, (sid, bid, rid) = setup(
                 operator, seller, buyer, rival, ruleset='interception-1', speed=speed, factions=factions)
-        carrier = owned_army(seller, wid, train(seller, wid, sid, 1), 1, 'Trade patrol')
-        guard = owned_army(buyer, wid, train(buyer, wid, bid, 1), 1, 'Buyer escort')
-        garrison = train(rival, wid, rid, 9)
-        observer = owned_army(rival, wid, garrison, 1, 'Observer')
-        attacker = owned_army(rival, wid, garrison, 8, 'Field patrol')
-        for client in (seller, buyer, rival):
-            fund(client, wid, {'food': 10000})
-        with sessions() as db:
-            assert db.get(WorldClock, wid).speed == speed
-            positions = [db.get(CityPosition, (wid, cid)) for cid in (sid, bid, rid)]
-            assert tuple(db.get(Membership, (wid, p.account_id)).faction for p in positions) == factions
-            home, destination, enemy = [(p.x, p.y) for p in positions]
-        if join:
-            assert listing(seller, wid, bid).status_code == 404
-            assert listing(seller, wid, rid).status_code == 404
-        finish(wid, scout(seller, wid, carrier, destination))
-        for client, army in [(seller, carrier), (buyer, guard)]:
-            if join and client is buyer:
-                # Keep the buyer unknown to the interceptor until the report arrives.
-                continue
-            finish(wid, scout(client, wid, army, enemy))
-            assert act(client, wid, rid, 'declare_war', 0).status_code == 200
-        sight = scout(rival, wid, observer, home)
-        trips.callback(finish, wid, sight)
-        with sessions() as db:
-            patrol = db.get(Mission, sight)
-            route = decode(patrol)
-            now = patrol.started_us + sum(route.durations_us[:route.turn_index])
-        at(wid, now)
-        order = buy(buyer, wid, offer(seller, wid, 1000), 1000)
-        sent = command(seller, f'/{wid}/market/dispatch', {'order_id': str(order), 'army_id': carrier})
-        assert sent.status_code == 200, sent.text
-        convoy = UUID(sent.json()['result']['mission_id'])
-        trips.callback(finish, wid, convoy)
-        escort, meeting = deploy(wid, seller, buyer, bid, UUID(guard), convoy)
-        trips.callback(finish, wid, escort)
-        # A waiting patrol can hit the carrier before the slower escort catches
-        # up. A later departure to a different tile meets both formations.
-        if not waiting:
-            # The mixed-faction run reaches this route under different travel
-            # conditions. Leave enough time for the guard to enter tile 12.
-            now += 95_000_000 if speed == 5 else 50_000_000
-            at(wid, now)
-        seen = rival.get(f'/api/v1/worlds/{wid}/formations', params={
-            'x': home[0], 'y': home[1], 'width': 8, 'height': 8})
-        assert seen.status_code == 200 and any(row['mission_id'] == str(convoy)
-            for row in seen.json()['contacts']), seen.text
-        with sessions() as db:
-            route = decode(db.get(Mission, convoy))
-            step = 14 if waiting else 12
-            x, y = route.points[step]
-            arrival = db.get(Mission, convoy).started_us + sum(route.durations_us[:step])
-            assert meeting < arrival and route.turn_index > step
-        params = {'army_id': attacker, 'target_mission_id': str(convoy), 'x': x, 'y': y, 'patrol_seconds': 3600}
-        quote = rival.get(f'/api/v1/worlds/{wid}/missions/interception-quote', params=params)
-        assert quote.status_code == 200, quote.text
-        plan = quote.json()
-        patrol_at = now + plan['outward_us']
-        encounter = max(arrival, patrol_at)
-        assert (patrol_at < arrival) == waiting
-        assert encounter < min(arrival + route.durations_us[step], patrol_at + 3600_000_000)
-        key = uuid4()
-        body = {**params, 'expected_revision': plan['world_revision'],
-                'expected_pair_revision': plan['pair_revision'], 'confirm_losses': True}
+        convoy, escort, iid, order, encounter, body, key, attack, attacker, destination = stage_interception(
+            wid, (sid, bid, rid), seller, buyer, rival, waiting=waiting, speed=speed,
+            factions=factions, join=join, trips=trips)
         path = f'/{wid}/missions/interception'
-        attack = command(rival, path, body, key)
-        assert attack.status_code == 200, attack.text
-        iid = UUID(attack.json()['result']['mission_id'])
-        trips.callback(finish, wid, iid)
         if join:
-            aid = join_and_share(wid, seller, rival, rid, sid, bid, destination, plan['pair_revision'] + 1)
+            aid = join_and_share(wid, seller, rival, rid, sid, bid, destination, body['expected_pair_revision'] + 1)
         at(wid, encounter - 1)
         with sessions() as db:
             trip = db.get(Mission, convoy)
@@ -188,7 +216,7 @@ def delivery(waiting, speed, factions, *, join=False, depart=False):
         if join:
             assert listing(seller, wid, rid).json()[0]['relation'] == 'neutral'
         new_worker_at(wid, encounter)
-        assert command(rival, path, body, key).json() == attack.json()
+        assert command(rival, path, body, key).json() == attack
         if join and not depart:
             with sessions() as db:
                 assert db.get_one(Mission, iid).outcome == 'interception_blocked'
