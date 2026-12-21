@@ -20,7 +20,7 @@ from app.market.models import MarketOrder
 from app.military.models import Army, UnitLedger
 from app.worlds.models import Membership, World, WorldClock
 from tests.test_alliance_service import alliance_catalog
-from tests.test_city import command, player
+from tests.test_city import admin_command, command, player
 from tests.test_city_attack_progression import new_worker_at, owned_army
 from tests.test_city_attacks import at
 from tests.test_escort_progression import deploy
@@ -28,7 +28,7 @@ from tests.test_interception_paid_air import finish
 from tests.test_market_api import buy, offer
 from tests.test_rail_intercity import build, finish_job, fund, priorities
 from tests.test_reinforcement_paid_combat import scout
-from tests.test_relations_api import act, listing, setup
+from tests.test_relations_api import act, join_parties, listing, setup
 
 
 def train(client, wid, cid, count):
@@ -186,12 +186,26 @@ def stage_interception(wid, cities, seller, buyer, rival, *, waiting=False, spee
     return Encounter(convoy, escort, iid, order, encounter, body, key, attack.json(), attacker, destination)
 
 
-def delivery(waiting, speed, factions, *, join=False, depart=False):
-    with player(admin=True) as operator, player() as seller, player() as buyer, player() as rival, ExitStack() as trips:
-        source = alliance_catalog() if join else patch('app.worlds.service.load_catalog', return_value=load_catalog('support-1'))
-        with source, patch('app.worlds.service.secrets.randbits', return_value=9157):
-            wid, (sid, bid, rid) = setup(
-                operator, seller, buyer, rival, ruleset='interception-1', speed=speed, factions=factions)
+def test_development_alliance_preview_paid_interception():
+    delivery(False, 1, ('foundry', 'iron_rail', 'black_oil'), preview=True)
+
+
+def delivery(waiting, speed, factions, *, join=False, depart=False, preview=False):
+    with player(admin=True) as operator, ExitStack() as clients, ExitStack() as trips:
+        seller, buyer, rival = [clients.enter_context(player(admin=preview)) for _ in range(3)]
+        if preview:
+            created = admin_command(operator, '/worlds', dict(
+                name='Alliance convoy', mode='development', ruleset='alliance-1', seed='9157',
+                speed=speed, manual_clock=True, season_days=90, reason='Verify paid convoy interception'))
+            assert created.status_code == 201, created.text
+            wid = UUID(created.json()['world_id'])
+            sid, bid, rid = join_parties(wid, seller, buyer, rival, factions)
+        else:
+            source = alliance_catalog() if join else patch(
+                'app.worlds.service.load_catalog', return_value=load_catalog('support-1'))
+            with source, patch('app.worlds.service.secrets.randbits', return_value=9157):
+                wid, (sid, bid, rid) = setup(
+                    operator, seller, buyer, rival, ruleset='interception-1', speed=speed, factions=factions)
         convoy, escort, iid, order, encounter, body, key, attack, attacker, destination = stage_interception(
             wid, (sid, bid, rid), seller, buyer, rival, waiting=waiting, speed=speed,
             factions=factions, join=join, trips=trips)

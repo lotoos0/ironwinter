@@ -30,13 +30,32 @@ def test_support_extends_only_interception_and_does_not_change_default():
     assert [issue['loc'] for issue in error.value.errors()] == [('ruleset',)]
 
 
-@pytest.mark.parametrize('variant', ['wrong_version', 'escort', 'reinforcement', 'missing', 'invalid'])
+def test_alliance_preview_extends_only_support_and_requires_matching_policy(tmp_path, monkeypatch):
+    support = load_catalog('support-1')
+    source = load_catalog('alliance-1')
+    data = source.model_dump(exclude_unset=True)
+    assert data.pop('alliance') == {'algorithm': 'alliance-1', 'maximum_members': 50}
+    assert data.pop('version') == 'alliance-1'
+    assert data == support.model_dump(exclude_unset=True, exclude={'version'})
+    override = tmp_path / 'catalog.json'
+    monkeypatch.setenv('CATALOG_PATH', str(override))
+    for catalog, target in [(support, source), (source, support)]:
+        altered = catalog.model_copy(update={'version': target.version})
+        override.write_text(altered.model_dump_json(exclude_unset=True), encoding='utf8')
+        with pytest.raises(ValueError, match='Alliance policy'):
+            load_catalog(target.version)
+
+
+@pytest.mark.parametrize('variant', ['wrong_version', 'alliance', 'escort', 'reinforcement', 'missing', 'invalid'])
 def test_catalog_override_cannot_enable_support_on_public_world(tmp_path, monkeypatch, variant):
     source = load_catalog('support-1')
     expected = load_catalog('interception-1')
     override = tmp_path / 'catalog.json'
     if variant == 'wrong_version':
         override.write_text(source.model_dump_json(exclude_unset=True))
+    elif variant == 'alliance':
+        altered = expected.model_copy(update={'alliance': load_catalog('alliance-1').alliance})
+        override.write_text(altered.model_dump_json(exclude_unset=True))
     elif variant in {'escort', 'reinforcement'}:
         altered = expected.model_copy(update={variant: getattr(source, variant)})
         override.write_text(altered.model_dump_json(exclude_unset=True))

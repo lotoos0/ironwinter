@@ -1756,6 +1756,7 @@
         "expired": "Captivity ended"
       },
       "interceptionUI": {
+        "alliancePreview": "Alliances, reinforcements and escorts (development only)",
         "supportPreview": "Reinforcements and convoy escorts (development only)",
         "title": "Intercept a formation",
         "preview": "Field interception, physical cargo and commander capture (preview)",
@@ -3559,6 +3560,7 @@
         "expired": "Niewola zakończona"
       },
       "interceptionUI": {
+        "alliancePreview": "Sojusze, posiłki i eskorty konwojów (tylko serwer deweloperski)",
         "supportPreview": "Posiłki i eskorty konwojów (tylko serwer deweloperski)",
         "title": "Przechwyć formację",
         "preview": "Przechwytywanie w polu, fizyczny ładunek i pojmanie dowódców (podgląd)",

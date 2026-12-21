@@ -96,7 +96,7 @@ def create_world(db: Session, account_id: UUID, body: CreateWorld) -> CommandRes
         raise HTTPException(422, "development_world_required")
     if body.seed is not None and (body.mode != "development" or not 0 <= int(body.seed) < 2**63):
         raise HTTPException(422, "invalid_scenario_seed")
-    if body.ruleset == "support-1" and body.mode != "development":
+    if body.ruleset in {"support-1", "alliance-1"} and body.mode != "development":
         raise HTTPException(409, "catalog_unavailable")
     try:
         catalog = load_catalog(body.ruleset)

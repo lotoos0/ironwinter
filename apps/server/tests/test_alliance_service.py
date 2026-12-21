@@ -10,7 +10,7 @@ from sqlalchemy.exc import DBAPIError, IntegrityError
 
 from app.cities.models import City
 from app.combat.models import Battle
-from app.content import Catalog, load_catalog
+from app.content import load_catalog
 from app.database import sessions
 from app.diplomacy.alliance_models import Alliance, AllianceEvent, AllianceInvite, AllianceMember
 from app.diplomacy.alliance_service import ChangeAlliance, FoundAlliance, command, load_roster
@@ -34,10 +34,8 @@ def change(aid, revision, action, **kwargs):
 
 
 def alliance_catalog():
-    data = load_catalog('support-1').model_dump(exclude_unset=True)
-    data['version'] = 'alliance-fixture'
-    data['alliance'] = {'algorithm': 'alliance-1', 'maximum_members': 50}
-    return patch('app.worlds.service.load_catalog', return_value=Catalog.model_validate(data))
+    # Ordinary-player tests still require a public-mode fixture.
+    return patch('app.worlds.service.load_catalog', return_value=load_catalog('alliance-1'))
 
 
 def test_competing_cross_faction_acceptance_is_serialized_and_other_offer_does_not_revive():

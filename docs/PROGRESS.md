@@ -11,7 +11,7 @@ The [complete historical log through c7c3a8a](PROGRESS_ARCHIVE.md) preserves com
 | Stage | Verified progress | Open work |
 | --- | --- | --- |
 | M0–M5 | Local acceptance through civic-progression-1 | Release-wide balance, regression and browser coverage |
-| M6–M7 | Trade, transport, combat, interception, development support/escort, alliance systems, chat and moderation | Integrated catalog and operator activation, broader multiplayer combinations and browser acceptance |
+| M6–M7 | Trade, transport, combat, interception, development support/escort, alliance systems, chat and moderation | Public catalog and operator activation, broader multiplayer combinations and browser acceptance |
 | M8 | Seeded GM scenarios, manual clocks, grant isolation, lone-player paid PvE across four factions and three speeds | Full GM and multiplayer acceptance |
 | M9 | Development seasons, quests, objectives, standings, archives, medals and successor API scenarios | Browser journeys, balance and release activation |
 | M10 | Worker monitoring, crash drills, restore, runtime dependency audits and load probes | Repeatable capacity, full E2E, security, accessibility, assets and operational release gates |
@@ -19,6 +19,14 @@ The [complete historical log through c7c3a8a](PROGRESS_ARCHIVE.md) preserves com
 The last documented main rollout was 0039 with 33 worlds. Isolated verification reached 0064. Preserve catalog bindings and defaults. Public deployment requires separate authorization.
 
 ## Current work
+
+### M6–M9 combined development catalog
+
+Added game-data/catalog-v30.json, alliance-1, using the existing 50-member policy on top of support-1. Updated content loading, creation schema/service, operator bootstrap, GM selector, PL/EN and generated API types. Explicit development selection only. No migration, default change, public activation or main rollout.
+
+Docker test DB: pytest -q tests/test_support_catalog.py tests/test_diplomacy_activation.py tests/test_season_api.py passed 34. Support catalog rerun passed 9 including the new reciprocal policy substitution case. Verified x1/x5/x10, admin and public restrictions, CLI, archived membership, competing rollover and clean successor via authored rules. Alliance service and selected paid escort tests passed 5. The seasonal development combat scenario uses admin accounts, seed 9157 and real paid forces, with clock and meeting fixtures. Ordinary-player mid-patrol alliance cases still inject the catalog in public-mode test worlds. Final preview and mid-patrol rerun passed 3 after separating client and mission cleanup. mypy app (222 files), Ruff, pnpm typecheck, npm test (17) and npm run build passed. Existing Starlette and bundle warnings remain.
+
+Next verify the GM selection and season transition in PL/EN browsers, then wider combined gameplay and operator gates. M6–M9 remain open.
 
 ### M10 escorted interception under load
 

@@ -85,3 +85,7 @@ Source-only commander-capture-1/catalog-v27 hash7dd753d01685a4429b9378dfa1119816
 
 Source v27 resolution implementation (2026-12-07): unchanged commander-capture-1 hash/rules now support validated fixed-price owner ransom and captor free release, with deadline/capacity/conservation/idempotency and private party histories. No configurable captor price, implicit treaty permission, source/default promotion or retained-world rewrite. V27 remains unselectable before private PL/EN UI, paid/browser and explicit activation gates.
 Internal escort consent policy (2026-12-11): optional escort-1/maximum_active_grants is strict, frozen and requires interception+physical market capability. Missing policy leaves legacy worlds inactive. No authored catalog, default, hash or existing world binding changes; this is not an escort preview selector or full gameplay activation.
+
+## Combined development preview
+
+Select `alliance-1` (catalog v30) on a new development world through the GM panel, creation API or operator CLI. It inherits v29 unchanged except for the version and existing alliance policy with a 50-member limit. Optional seasons use the same frozen catalog on rollover. The default remains `civic-progression-1`. Public creation rejects both v29 and v30. Existing worlds retain their original bindings.

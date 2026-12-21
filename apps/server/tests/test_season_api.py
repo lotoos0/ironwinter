@@ -13,7 +13,6 @@ from app.season_clock import DAY_US
 from app.standings import FinalStandings, SeasonMedal
 from app.worker import process_world
 from app.worlds.models import World
-from tests.test_alliance_service import alliance_catalog
 from tests.test_city import admin_command, command, player
 from tests.test_relations_api import discover
 
@@ -123,10 +122,9 @@ with patch('app.worker.archive', side_effect=exit_after_archive):
 
 def test_archive_reconstructs_alliance_membership_before_the_exclusive_cutoff():
     with player(admin=True) as leader, player(admin=True) as peer:
-        with alliance_catalog():
-            created = admin_command(leader, '/worlds', dict(name='Alliance winter', mode='development',
-                                    ruleset='support-1', manual_clock=True, season_days=90,
-                                    reason='Verify closing alliance membership'))
+        created = admin_command(leader, '/worlds', dict(name='Alliance winter', mode='development',
+                                ruleset='alliance-1', manual_clock=True, season_days=90,
+                                reason='Verify closing alliance membership'))
         assert created.status_code == 201, created.text
         wid = UUID(created.json()['world_id'])
         for client, name in [(leader, 'Furnace'), (peer, 'Railyard')]:
