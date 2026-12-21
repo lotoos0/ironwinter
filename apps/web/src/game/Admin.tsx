@@ -19,7 +19,7 @@ export function Admin({ identity, command, city, onCreated, onReport }: {
   const audit = useQuery({ queryKey: ['game', identity.email, 'audit', offset],
     queryFn: () => api.audit(offset), refetchInterval: 10000 });
   const season = useQuery({ queryKey: ['game', identity.email, 'season', city?.world.id],
-    queryFn: () => api.season(city!.world.id), enabled: city?.world.mode === 'development',
+    queryFn: () => api.season(city!.world.id), enabled: city?.world.mode === 'development' || !!city?.alliance_available,
     refetchInterval: 5000 });
   const worker = useQuery({ queryKey: ['game', identity.email, 'worker-health'],
     queryFn: api.workerHealth, refetchInterval: 15000 });
@@ -47,7 +47,7 @@ export function Admin({ identity, command, city, onCreated, onReport }: {
           mode: String(data.get('mode')) as 'public' | 'development', reason: String(data.get('reason')).trim(),
           seed: mode === 'development' ? String(data.get('seed')).trim() || null : null,
           manual_clock: mode === 'development' && data.has('manual_clock'),
-          season_days: mode === 'development' && data.get('season_days') ? Number(data.get('season_days')) : null };
+          season_days: (mode === 'development' || ruleset === 'multiplayer-1') && data.get('season_days') ? Number(data.get('season_days')) : null };
         command.run('/admin/worlds', body, onCreated);
       }}><label>{t('worldName')}<input name="name" minLength={3} maxLength={64} required/></label>
         <label>{t('worldType')}<select name="mode" value={mode} onChange={event => {
@@ -56,6 +56,7 @@ export function Admin({ identity, command, city, onCreated, onReport }: {
         }}><option value="development">{t('worldMode.development')}</option><option value="public">{t('worldMode.public')}</option></select></label>
         <label>{t('serverSpeed')}<select name="speed" defaultValue="1">{[1, 5, 10].map(speed => <option key={speed} value={speed}>×{speed}</option>)}</select></label>
         <label>{t('militaryUI.ruleset')}<select name="ruleset" value={ruleset} onChange={event => setRuleset(event.target.value)}>
+          <option value="multiplayer-1">{t('season.multiplayer')}</option>
           {mode === 'development' && <option value="alliance-1">{t('interceptionUI.alliancePreview')}</option>}
           {mode === 'development' && <option value="support-1">{t('interceptionUI.supportPreview')}</option>}
           <option value="military-1">{t('militaryUI.militaryRules')}</option><option value="interception-1">{t('interceptionUI.preview')}</option><option value="commander-capture-1">{t('captivityUI.preview')}</option><option value="city-combat-1">{t('cityAttackUI.preview')}</option><option value="diplomacy-1">{t('diplomacyUI.preview')}</option><option value="friendly-supply-1">{t('friendlySupplyUI.preview')}</option><option value="field-supply-1">{t('fieldSupplyUI.preview')}</option><option value="rail-1">{t('railUI.preview')}</option><option value="market-1">{t('marketUI.preview')}</option><option value="civic-progression-1">{t('commanderUI.civicPreview')}</option><option value="building-research-1">{t('buildingResearch.preview')}</option><option value="special-commanders-1">{t('specialCommanderUI.preview')}</option><option value="equipment-1">{t('equipmentUI.preview')}</option><option value="commanders-1">{t('commanderUI.preview')}</option><option value="research-posts-1">{t('researchUI.postPreview')}</option><option value="factions-1">{t('factionUI.preview')}</option><option value="research-3">{t('researchUI.missionPreview')}</option><option value="research-2">{t('researchUI.thermalPreview')}</option><option value="research-1">{t('researchUI.preview')}</option><option value="outposts-1">{t('outpostUI.previewRules')}</option><option value="expeditions-1">{t('bossUI.previewRules')}</option><option value="raids-1">{t('raidUI.previewRules')}</option><option value="frontier-1">{t('npcUI.previewRules')}</option><option value="exploration-1">{t('mapUI.previewRules')}</option><option value="survival-1">{t('militaryUI.survivalRules')}</option><option value="foundation-1">{t('militaryUI.foundationRules')}</option></select></label>
@@ -64,7 +65,7 @@ export function Admin({ identity, command, city, onCreated, onReport }: {
           pattern="[0-9]{1,19}" maxLength={19}/></label>}
         {mode === 'development' && <label><input type="checkbox" name="manual_clock"/>
           {t('scenarioManualClock')}</label>}
-        {mode === 'development' && <label>{t('season.daysOptional')}
+        {(mode === 'development' || ruleset === 'multiplayer-1') && <label>{t(ruleset === 'multiplayer-1' ? 'season.daysDefault' : 'season.daysOptional')}
           <input type="number" name="season_days" min={90} max={180} step={1} placeholder="120"/>
         </label>}
         <p>{t('fixedSpeedExplanation')}</p><button disabled={command.busy}>{t('createWorld')}</button>
@@ -99,8 +100,9 @@ export function Admin({ identity, command, city, onCreated, onReport }: {
             <label>{t('resourceAmount')}<input name="amount" inputMode="decimal" pattern="[0-9]+([.,][0-9]{1,3})?" required onChange={event => event.currentTarget.setCustomValidity('')}/></label>
             <label>{t('auditReason')}<input name="reason" minLength={8} maxLength={300} required/></label><button disabled={command.busy}>{t('generateResources')}</button>
           </form>
+          <p>{t('developmentIsolation')}</p></>}
           <ErrorNotice error={season.error} retry={() => void season.refetch()}/>
-          {!season.isError && season.data?.archived && !season.data.successor_id && <form onSubmit={event => {
+          {city && !season.isError && season.data?.archived && !season.data.successor_id && <form onSubmit={event => {
             event.preventDefault();
             const fields = new FormData(event.currentTarget);
             if (!window.confirm(t('season.rolloverConfirm'))) return;
@@ -113,7 +115,6 @@ export function Admin({ identity, command, city, onCreated, onReport }: {
             <label>{t('auditReason')}<input name="reason" minLength={8} maxLength={300} required/></label>
             <button disabled={command.busy}>{t('season.rollover')}</button>
           </form>}
-          <p>{t('developmentIsolation')}</p></>}
       </section></div>
     {city?.world.mode === 'development' && city.military_available && <Skirmish city={city} identity={identity} command={command} onReport={onReport}/>}
     <Moderation identity={identity} command={command}/>

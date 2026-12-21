@@ -12,15 +12,13 @@ from app.cities.models import Balance, Ledger
 from app.database import sessions
 from app.diplomacy.alliance_models import TreasuryEntry
 from app.economy.persistence import load_state
-from tests.test_alliance_service import alliance_catalog
 from tests.test_city import command, player
 from tests.test_relations_api import discover, setup
 
 
 def test_treasury_conservation_privacy_and_disband():
     with player(admin=True) as operator, player() as leader, player() as peer, player() as other:
-        with alliance_catalog():
-            wid, (a, b, c) = setup(operator, leader, peer, other)
+        wid, (a, b, c) = setup(operator, leader, peer, other, ruleset='multiplayer-1')
         root = f'/{wid}/alliances'
         path = root + '/treasury'
         url = '/api/v1/worlds' + path
@@ -98,8 +96,7 @@ def test_treasury_conservation_privacy_and_disband():
 
 def test_concurrent_treasury_payouts_and_identical_retries():
     with player(admin=True) as operator, player() as leader, player() as peer:
-        with alliance_catalog():
-            wid, (a, b) = setup(operator, leader, peer)
+        wid, (a, b) = setup(operator, leader, peer, ruleset='multiplayer-1')
         root = f'/{wid}/alliances'
         path = root + '/treasury'
         url = '/api/v1/worlds' + path

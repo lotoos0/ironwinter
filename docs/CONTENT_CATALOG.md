@@ -89,3 +89,7 @@ Internal escort consent policy (2026-12-11): optional escort-1/maximum_active_gr
 ## Combined development preview
 
 Select `alliance-1` (catalog v30) on a new development world through the GM panel, creation API or operator CLI. It inherits v29 unchanged except for the version and existing alliance policy with a 50-member limit. Optional seasons use the same frozen catalog on rollover. The default remains `civic-progression-1`. Public creation rejects both v29 and v30. Existing worlds retain their original bindings.
+
+## Seasonal multiplayer
+
+Select `multiplayer-1` (v31) explicitly for a new public or development world. V31 uses the same gameplay parameters as v30 with mandatory seasons and weighted scoring bound to its version. Its canonical ID is `f865ea360eaac44fee05c93ef63841a6b699cf953ca9c032aa2b5a7cc07aab5f`. V29 and v30 remain development-only. No existing binding or default changes.

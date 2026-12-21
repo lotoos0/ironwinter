@@ -1,4 +1,4 @@
-"""Ordinary training, scouting and wave orders. Only source, seed and clock are fixtures."""
+"""Ordinary training, scouting and wave orders. Only seed and clock are fixtures."""
 from uuid import UUID, uuid4
 
 from sqlalchemy import select
@@ -10,7 +10,6 @@ from app.exploration.missions import Mission
 from app.exploration.models import CityPosition
 from app.military.models import Army
 from app.worlds.models import WorldClock
-from tests.test_alliance_service import alliance_catalog
 from tests.test_city import command, player
 from tests.test_city_attack_progression import new_worker_at, paid_prepared
 from tests.test_city_attacks import at
@@ -22,8 +21,7 @@ from tests.test_relations_api import act
 
 def test_paid_alliance_waves_use_personal_scouts_and_separate_physical_orders():
     with player(admin=True) as operator, player() as first, player() as defender, player() as second:
-        with alliance_catalog():
-            wid, a, d, army, _ = paid_prepared(operator, first, defender, ruleset='commander-capture-1')
+        wid, a, d, army, _ = paid_prepared(operator, first, defender, ruleset='multiplayer-1')
         joined = command(second, f'/{wid}/join', {'city_name': 'Ice wing', 'faction': 'foundry'})
         assert joined.status_code == 200, joined.text
         b = UUID(joined.json()['result']['city_id'])

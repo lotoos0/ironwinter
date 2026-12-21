@@ -105,8 +105,10 @@ def run_expedition(speed, *, faction='foundry', ruleset='frontier-1', with_quest
             assert observer.get(ranking_url).status_code == 404
             standing, = operator.get(ranking_url).json()
             assert standing['rank'] == 1 and standing['id'] == str(cid)
-            assert standing['score'] == 12
-            assert standing['breakdown'] == dict(territory=0, holdings=0, military=10, economy=2, research=0)
+            military, economy = (200, 30) if ruleset == 'multiplayer-1' else (10, 2)
+            assert standing['score'] == military + economy
+            assert standing['breakdown'] == dict(territory=0, holdings=0, military=military,
+                                                 economy=economy, research=0)
             assert operator.get(ranking_url + '?offset=25').json() == []
             advance(86400)
             assert command(operator, quest_path, dict(quest='recruit', period_start_us=0)).json()['detail'] == 'quest_period_ended'
@@ -138,3 +140,9 @@ def test_paid_expedition_with_current_catalog_faction_rules(faction, speed):
 
 def test_paid_construction_recruitment_and_expedition_unlock_quest_claims():
     run_expedition(1, ruleset='civic-progression-1', with_quests=True)
+
+
+@pytest.mark.parametrize('faction', ['black_oil', 'iron_rail', 'eternal_flame', 'foundry'])
+@pytest.mark.parametrize('speed', [1, 5, 10])
+def test_multiplayer_season_expedition_score_and_quests(faction, speed):
+    run_expedition(speed, faction=faction, ruleset='multiplayer-1', with_quests=True)

@@ -1,4 +1,4 @@
-"""Development season quests based on completed, world-owned gameplay."""
+"""Season quests based on completed, world-owned gameplay."""
 from datetime import UTC, datetime
 from typing import Literal, cast
 from uuid import UUID

@@ -92,7 +92,7 @@ def create_world(db: Session, account_id: UUID, body: CreateWorld) -> CommandRes
     require_admin(db, account_id)
     if body.manual_clock and body.mode != "development":
         raise HTTPException(422, "development_world_required")
-    if body.season_days is not None and body.mode != "development":
+    if body.season_days is not None and body.mode != "development" and body.ruleset != "multiplayer-1":
         raise HTTPException(422, "development_world_required")
     if body.seed is not None and (body.mode != "development" or not 0 <= int(body.seed) < 2**63):
         raise HTTPException(422, "invalid_scenario_seed")
@@ -121,9 +121,13 @@ def initialize_world(db: Session, account_id: UUID, body: CreateWorld, catalog: 
     if body.mode == "development":
         details["seed"] = str(world.seed)
         details["manual_clock"] = body.manual_clock
-    if body.season_days is not None:
-        details["season_days"] = body.season_days
-        db.add(WorldSeason(world_id=world.id, start_us=0, days=body.season_days))
+    days = body.season_days
+    if days is None and catalog.version == "multiplayer-1":
+        from app.season_clock import DEFAULT_SEASON_DAYS
+        days = DEFAULT_SEASON_DAYS
+    if days is not None:
+        details["season_days"] = days
+        db.add(WorldSeason(world_id=world.id, start_us=0, days=days))
     audit(db, account_id, world.id, "world_created", body.reason, details)
     clock = WorldClock(world_id=world.id, game_us=0, wall_anchor=now,
                        speed=body.speed, paused=body.manual_clock, revision=0)

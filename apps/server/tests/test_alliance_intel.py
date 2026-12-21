@@ -8,7 +8,6 @@ from app.cities.models import City
 from app.database import sessions
 from app.diplomacy.alliance_models import SharedObservation
 from app.exploration.models import CityPosition, Observation
-from tests.test_alliance_service import alliance_catalog
 from tests.test_city import command, player
 from tests.test_relations_api import discover, setup
 
@@ -16,8 +15,7 @@ from tests.test_relations_api import discover, setup
 @pytest.mark.parametrize('departing', ['sender', 'recipient'])
 def test_private_snapshot_is_not_discovery_and_expires_on_either_departure(departing):
     with player(admin=True) as operator, player() as first, player() as second, player() as leader:
-        with alliance_catalog():
-            wid, (a, b, c) = setup(operator, first, second, leader, ruleset='interception-1')
+        wid, (a, b, c) = setup(operator, first, second, leader, ruleset='multiplayer-1')
         path = f'/{wid}/alliances'
         url = '/api/v1/worlds' + path
         aid = command(leader, path, {'name': 'Ice Watch'}).json()['result']['alliance_id']

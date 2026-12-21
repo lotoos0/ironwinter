@@ -1,4 +1,4 @@
-"""Real Redis fan-out with isolated catalog, time and contact fixtures."""
+"""Real Redis fan-out with authored multiplayer rules, time and contact fixtures."""
 from contextlib import ExitStack
 from unittest.mock import patch
 from uuid import uuid4
@@ -11,7 +11,6 @@ from app.cities.models import City
 from app.database import sessions
 from app.main import app
 from app.security import origin
-from tests.test_alliance_service import alliance_catalog
 from tests.test_city import command, player
 from tests.test_relations_api import discover, setup
 
@@ -33,9 +32,8 @@ def receive(socket, sequence):
 
 def test_regional_fanout_isolated_by_world_and_region_with_reconnect():
     with player(admin=True) as gm, player() as first, player() as peer, player() as outsider:
-        with alliance_catalog():
-            wid, (a, b, c) = setup(gm, first, peer, outsider)
-            other, (_, d) = setup(gm, first, peer)
+        wid, (a, b, c) = setup(gm, first, peer, outsider, ruleset='multiplayer-1')
+        other, (_, d) = setup(gm, first, peer, ruleset='multiplayer-1')
         with sessions.begin() as db:
             for city_id, region in [(a, 0), (b, 0), (c, 1), (d, 0)]:
                 db.get_one(City, city_id).region = region
@@ -64,8 +62,7 @@ def test_regional_fanout_isolated_by_world_and_region_with_reconnect():
 
 def test_scope_reconnect_missed_publication_and_revocation():
     with player(admin=True) as gm, player() as first, player() as peer, player() as observer:
-        with alliance_catalog():
-            wid, (a, b, c) = setup(gm, first, peer, observer)
+        wid, (a, b, c) = setup(gm, first, peer, observer, ruleset='multiplayer-1')
         path = f'/{wid}/chat'
         with TestClient(app, base_url=origin) as anonymous:
             for connection in [live(anonymous, wid), live(gm, wid), live(first, uuid4()),
@@ -96,8 +93,7 @@ def test_scope_reconnect_missed_publication_and_revocation():
 
 def test_private_and_alliance_wakes_never_share_payloads():
     with player(admin=True) as gm, player() as first, player() as peer, player() as outsider:
-        with alliance_catalog():
-            wid, (a, b, c) = setup(gm, first, peer, outsider)
+        wid, (a, b, c) = setup(gm, first, peer, outsider, ruleset='multiplayer-1')
         discover(wid, first, b)
         path = f'/{wid}/chat'
         with patch('app.communication.live.HEARTBEAT', 0.4), live(peer, wid, 'private') as inbox, \

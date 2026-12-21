@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
+import pytest
 from sqlalchemy import select
 
 from app.admin.models import AdminAudit
@@ -120,10 +121,11 @@ with patch('app.worker.archive', side_effect=exit_after_archive):
             assert db.get(FinalStandings, UUID(other)) is None
 
 
-def test_archive_reconstructs_alliance_membership_before_the_exclusive_cutoff():
+@pytest.mark.parametrize('ruleset,expected', [('alliance-1', 4), ('multiplayer-1', 60)])
+def test_archive_reconstructs_alliance_membership_before_the_exclusive_cutoff(ruleset, expected):
     with player(admin=True) as leader, player(admin=True) as peer:
         created = admin_command(leader, '/worlds', dict(name='Alliance winter', mode='development',
-                                ruleset='alliance-1', manual_clock=True, season_days=90,
+                                ruleset=ruleset, manual_clock=True, season_days=90,
                                 reason='Verify closing alliance membership'))
         assert created.status_code == 201, created.text
         wid = UUID(created.json()['world_id'])
@@ -165,7 +167,7 @@ def test_archive_reconstructs_alliance_membership_before_the_exclusive_cutoff():
             process_world(wid)
         url = f'/api/v1/worlds/{wid}/season/standings?alliance=true'
         live, = leader.get(url).json()
-        assert live['score'] == 4
+        assert live['score'] == live['breakdown']['economy'] == expected
         ended = admin_command(leader, f'/worlds/{wid}/advance',
                               dict(seconds=90 * 86400 - 21600, reason='Advance to the exclusive season cutoff'))
         assert ended.status_code == 200, ended.text

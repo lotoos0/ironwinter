@@ -1,4 +1,4 @@
-"""Real HTTP, test-only catalog, remembered contact and regional boundaries."""
+"""Real HTTP, authored multiplayer catalog, remembered contact and regional boundaries."""
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from threading import Barrier
@@ -12,16 +12,14 @@ from app.communication.models import ChatReport, ChatSilence, Message
 from app.communication.service import RETENTION, purge, visible
 from app.database import sessions
 from app.worlds.models import WorldClock
-from tests.test_alliance_service import alliance_catalog
 from tests.test_city import command, player
 from tests.test_relations_api import discover, setup
 
 
 def test_chat_quota_counts_new_sends_across_worlds_but_preserves_receipt_recovery():
     with player(admin=True) as gm, player() as first, player() as second:
-        with alliance_catalog():
-            wid, _ = setup(gm, first, second)
-            other, _ = setup(gm, first, second)
+        wid, _ = setup(gm, first, second, ruleset='multiplayer-1')
+        other, _ = setup(gm, first, second, ruleset='multiplayer-1')
         path = f'/{wid}/chat'
         body = dict(channel='global', body='Final delivery')
         for i in range(19):
@@ -42,9 +40,8 @@ def test_chat_quota_counts_new_sends_across_worlds_but_preserves_receipt_recover
 
 def test_private_inbox_filters_reports_moderation_and_expiry():
     with player(admin=True) as gm, player() as first, player() as peer, player() as third:
-        with alliance_catalog():
-            wid, (a, b, c) = setup(gm, first, peer, third)
-            other, _ = setup(gm, first, peer)
+        wid, (a, b, c) = setup(gm, first, peer, third, ruleset='multiplayer-1')
+        other, _ = setup(gm, first, peer, ruleset='multiplayer-1')
         path = f'/{wid}/chat'
         url = '/api/v1/worlds' + path
         with sessions.begin() as db:
@@ -140,8 +137,7 @@ def test_private_inbox_filters_reports_moderation_and_expiry():
 
 def test_alliance_access_starts_at_last_acceptance():
     with player(admin=True) as gm, player() as first, player() as second:
-        with alliance_catalog():
-            wid, (a, b) = setup(gm, first, second)
+        wid, (a, b) = setup(gm, first, second, ruleset='multiplayer-1')
         discover(wid, first, b)
         root = f'/{wid}/alliances'
         path = f'/{wid}/chat'

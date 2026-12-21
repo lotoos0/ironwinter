@@ -3,3 +3,19 @@ All numbers are hypotheses. Default season 120 days, world 256x256, 64 regions, 
 Example rates per simulation hour: coal mine 250 coal; iron mine 120 ore; oil derrick 100 oil; greenhouse 100 food; refinery 100 oil → 80 fuel; steelworks 100 ore + 50 coal → 80 steel; workshop 40 steel → 10 components. Base food upkeep 0.2 per civilian/hour. Capacity 20000 per resource initially. Level scaling: cost ×1.55^(level−1), duration ×1.35^(level−1), output ×1.25^(level−1), rounded explicitly. Generator coal/hour = round(60 × power_setting^1.35 × (1+abs(outdoor_temp)/50)); setting 1–5 unlocked by level. Indoor temperature baseline outdoor + 20×setting − 15×(ring−1), plus insulation; tune to ensure viable starter. Production multiplier bounded 0–1 by workforce, heat, power, condition; emergency reserves target 24 real hours at configured speed. At x5/x10 scale production and consumption together, not only benefits. Test offline survivability and avoid punitive overnight loops.
 Combat starting formula: per-stack attack × count × counter × terrain × weather × supply × commander; armor mitigation bounded 0.15–1 using penetration/armor ratio; allocate damage by eligible target weights; convert damage to casualties with carried fractional HP within battle. Simultaneous rounds, cap 12, retreat below 25% morale; no eligible targets yields stalemate. Seeded variance ±5%. Example Bulwark HP420, soft65, hard110, armor80, penetration90, speed24, frost55, fuel8/hour, cost steel850 fuel120 components45, 4 manpower, 1800 seconds. All other stats must be authored and simulated before release.
 Victory weights: territory 30%, strategic sites 25%, military 20%, economy 15%, research 10%. Normalize against explicit season targets rather than raw incompatible units; cap each category. Holding points time-weighted; exclude collusive trades and repeated low-risk farming. Use simulation sweeps for faction parity, counter diversity, resource sinks, progression, comeback viability, x1/x5/x10, dynamic NPC encounters and lone-player PvE progression on a multiplayer server. Full civilization-AI balance is post-release. Record seeds, distributions and changes; do not claim balanced without evidence.
+
+## Multiplayer v31 scoring
+
+Each city can earn 10,000 points. Multiply the capped progress of each category (0 to 100) by its percentage weight. Store the resulting integer contributions in the breakdown so they sum exactly to the displayed score. Use identical calculations for live and archived results. Alliance totals sum the weighted contributions of eligible cities.
+
+| Category | Progress target | Points at cap |
+| --- | --- | --- |
+| Territory | 10 outposts | 3000 |
+| Strategic holdings | 100 completed deposit outpost-days | 2500 |
+| Military | 10 distinct camps defeated | 2000 |
+| Economy | 50 completed construction jobs | 1500 |
+| Research | 20 completed research jobs | 1000 |
+
+Previous catalogs keep their original scoring. A single construction contributes 30 points and a distinct expedition victory contributes 200 on v31. This verifies the weight arithmetic independently of faction parity or the long-run distribution of winners.
+
+V31 baseline on a manual development clock, seed 46 and 120 days. Each of four factions ran once at each fixed speed (12 independent worlds). All 12 completed paid construction, recruitment, scouting, a victorious expedition and quest claims. Each earned 30 economy and 200 military points with zero other categories. Public-mode paid construction separately earned 30 points at x1/90 days, x5/120 days and x10/180 days with accelerated elapsed time. These checks cover one opening route and exact score consistency. They do not measure faction win rates, late-season resource scarcity or recovery after losses.

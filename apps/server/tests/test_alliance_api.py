@@ -5,15 +5,13 @@ from fastapi.testclient import TestClient
 
 from app.main import app
 from app.security import origin
-from tests.test_alliance_service import alliance_catalog
 from tests.test_city import command, player
 from tests.test_relations_api import discover, setup
 
 
 def test_private_alliance_lifecycle_and_current_role_scope():
     with player(admin=True) as operator, player() as leader, player() as peer, player() as third:
-        with alliance_catalog():
-            wid, (a, b, c) = setup(operator, leader, peer, third,
+        wid, (a, b, c) = setup(operator, leader, peer, third, ruleset='multiplayer-1',
                 factions=('foundry', 'black_oil', 'iron_rail'))
         path = f'/{wid}/alliances'
         url = '/api/v1/worlds' + path

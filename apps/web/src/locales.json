@@ -125,6 +125,8 @@
         "empty": "No achievements claimed"
       },
       "season": {
+        "multiplayer": "Multiplayer with seasons and alliances",
+        "daysDefault": "Season length in days (default 120)",
         "daysOptional": "Season length in simulation days (optional)",
         "status": "Season · {{phase}} · Scheduled end {{end}}",
         "awakening": "Awakening",
@@ -1930,6 +1932,8 @@
         "empty": "Brak odebranych osiągnięć"
       },
       "season": {
+        "multiplayer": "Multiplayer z sezonami i sojuszami",
+        "daysDefault": "Czas trwania sezonu w dniach (domyślnie 120)",
         "daysOptional": "Długość sezonu w dniach symulacji (opcjonalnie)",
         "status": "Sezon · {{phase}} · Planowany koniec {{end}}",
         "awakening": "Przebudzenie",

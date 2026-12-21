@@ -1,4 +1,4 @@
-"""Three ordinary players. Internal catalog, seed, clock and meeting oracle only."""
+"""Ordinary multiplayer or development preview. Seed, clock and meeting oracle fixtures."""
 from contextlib import ExitStack
 from typing import NamedTuple
 from unittest.mock import patch
@@ -9,7 +9,6 @@ from sqlalchemy import func, select
 
 from app.cities.models import Ledger
 from app.combat.models import Battle
-from app.content import load_catalog
 from app.database import sessions
 from app.diplomacy.escort_defense import present
 from app.diplomacy.interception_battles import FieldParticipant, InterceptionBattle
@@ -19,7 +18,6 @@ from app.exploration.models import CityPosition, Observation
 from app.market.models import MarketOrder
 from app.military.models import Army, UnitLedger
 from app.worlds.models import Membership, World, WorldClock
-from tests.test_alliance_service import alliance_catalog
 from tests.test_city import admin_command, command, player
 from tests.test_city_attack_progression import new_worker_at, owned_army
 from tests.test_city_attacks import at
@@ -206,11 +204,9 @@ def delivery(waiting, speed, factions, *, join=False, depart=False, preview=Fals
             wid = UUID(created.json()['world_id'])
             sid, bid, rid = join_parties(wid, seller, buyer, rival, factions)
         else:
-            source = alliance_catalog() if join else patch(
-                'app.worlds.service.load_catalog', return_value=load_catalog('support-1'))
-            with source, patch('app.worlds.service.secrets.randbits', return_value=9157):
+            with patch('app.worlds.service.secrets.randbits', return_value=9157):
                 wid, (sid, bid, rid) = setup(
-                    operator, seller, buyer, rival, ruleset='interception-1', speed=speed, factions=factions)
+                    operator, seller, buyer, rival, ruleset='multiplayer-1', speed=speed, factions=factions)
         convoy, escort, iid, order, encounter, body, key, attack, attacker, destination = stage_interception(
             wid, (sid, bid, rid), seller, buyer, rival, waiting=waiting, speed=speed,
             factions=factions, join=join, trips=trips)

@@ -19,7 +19,7 @@ from app.season_clock import DAY_US, Window
 from app.simulation.clock import game_time
 from app.simulation.models import Job
 from app.worlds.models import World
-from app.worlds.service import member
+from app.worlds.service import member, world_catalog
 
 
 class Dominion(BaseModel):
@@ -84,7 +84,15 @@ def medals(db: Session, actor: UUID, offset: int) -> list[MedalView]:
             for medal, name, ended in rows]
 
 
-def points(db: Session, wid: UUID, window: Window, at_us: int) -> dict[UUID, Dominion]:
+def weighted(score: Dominion) -> Dominion:
+    """Scale capped city progress to 10,000 points before alliance aggregation."""
+    return Dominion(territory=30 * score.territory, holdings=25 * score.holdings,
+                    military=20 * score.military, economy=15 * score.economy,
+                    research=10 * score.research)
+
+
+def points(db: Session, world: World, window: Window, at_us: int) -> dict[UUID, Dominion]:
+    wid = world.id
     result: dict[UUID, Dominion] = {}
     jobs = db.execute(select(Job.city_id, Job.kind, func.count()).where(
         Job.world_id == wid, Job.status == 'completed', Job.kind.in_(['construction', 'research']),
@@ -111,6 +119,8 @@ def points(db: Session, wid: UUID, window: Window, at_us: int) -> dict[UUID, Dom
         score.territory = min(100, score.territory + 10)
         if deposit is not None:
             score.holdings = min(100, score.holdings + (at_us - created) // DAY_US)
+    if world_catalog(db, world).version == 'multiplayer-1':
+        return {city: weighted(score) for city, score in result.items()}
     return result
 
 
@@ -172,7 +182,7 @@ def add_member(totals: dict[UUID, tuple[str, Dominion]], scores: dict[UUID, Domi
 
 def archive(db: Session, world: World, window: Window) -> None:
     """Caller owns the world lock and has settled due work through the cutoff."""
-    scores = points(db, world.id, window, window.end_us)
+    scores = points(db, world, window, window.end_us)
     cities = rank(city_rows(db, world.id, scores, before_us=window.end_us), limit=None)
     alliances = rank(alliance_rows(db, world.id, scores, before_us=window.end_us), limit=None)
     db.add(FinalStandings(world_id=world.id, ended_us=window.end_us,
@@ -193,7 +203,7 @@ def standings(db: Session, world: World, actor: UUID, alliance: bool, offset: in
         final = db.get(FinalStandings, world.id) if season else None
         rows = (final.alliances if alliance else final.cities) if final else []
         return [Standing.model_validate(row) for row in rows[offset:offset + 25]]
-    scores = points(db, world.id, season.window, at_us)
+    scores = points(db, world, season.window, at_us)
     if not alliance:
         return rank(city_rows(db, world.id, scores), offset)
     return rank(alliance_rows(db, world.id, scores), offset)

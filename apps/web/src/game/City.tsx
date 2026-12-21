@@ -31,7 +31,7 @@ export function City({ city, identity, command, stale }: {
   const season = useQuery({
     queryKey: ['game', identity.email, 'season', city.world.id],
     queryFn: () => api.season(city.world.id),
-    enabled: city.world.mode === 'development',
+    enabled: city.world.mode === 'development' || city.alliance_available,
     refetchInterval: query => query.state.data && !query.state.data.successor_id ? 5000 : false,
   });
   const format = (amount: number) => new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 3 }).format(amount / city.quantity_scale);
@@ -50,7 +50,7 @@ export function City({ city, identity, command, stale }: {
     <div className="section-heading city-heading"><div><p className="eyebrow">{city.world.name} · ×{city.clock.speed} · {t(`factions.${city.faction}`)}</p>
       <h1>{city.name}</h1></div><div className="city-clock"><span>{t('worldTime')}</span><time>{gameDate(gameUs, i18n.language)}</time></div></div>
     <FactionEffects profile={city.faction_effects}/>
-    {city.world.mode === 'development' && <ErrorNotice error={season.error} retry={() => void season.refetch()}/>}
+    {(city.world.mode === 'development' || city.alliance_available) && <ErrorNotice error={season.error} retry={() => void season.refetch()}/>}
     {season.data && !season.isError && <p className="notice">
       {t('season.status', { phase: t(`season.${season.data.phase ?? 'scheduleEnded'}`),
         end: gameDate(season.data.end_us, i18n.language) })}

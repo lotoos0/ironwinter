@@ -31,13 +31,14 @@ class CreateWorld(Command):
     reason: str = Field(min_length=8, max_length=300)
     seed: str | None = Field(default=None, pattern=r"^[0-9]{1,19}$")
     manual_clock: bool = Field(default=False, strict=True)
+    ruleset: Literal["foundation-1", "survival-1", "military-1", "exploration-1", "frontier-1", "raids-1", "expeditions-1", "outposts-1", "research-1", "research-2", "research-3", "factions-1", "research-posts-1", "commanders-1", "equipment-1", "special-commanders-1", "building-research-1", "civic-progression-1", "market-1", "rail-1", "field-supply-1", "friendly-supply-1", "diplomacy-1", "city-combat-1", "commander-capture-1", "interception-1", "support-1", "alliance-1", "multiplayer-1"] = "civic-progression-1"
     season_days: int | None = Field(default=None, strict=True, ge=90, le=180)
 
     @field_validator("season_days")
     @classmethod
-    def development_season(cls, value: int | None, info: ValidationInfo) -> int | None:
-        if value is not None and info.data.get("mode") != "development":
-            raise ValueError("Season configuration requires a development world")
+    def validate_season(cls, value: int | None, info: ValidationInfo) -> int | None:
+        if value is not None and info.data.get("mode") != "development" and info.data.get("ruleset") != "multiplayer-1":
+            raise ValueError("Public seasons require multiplayer-1")
         return value
 
     @field_validator("manual_clock")
@@ -53,7 +54,6 @@ class CreateWorld(Command):
         if value is not None and (info.data.get("mode") != "development" or int(value) >= 2**63):
             raise ValueError("A scenario seed must be in the signed 63-bit range and requires a development world")
         return value
-    ruleset: Literal["foundation-1", "survival-1", "military-1", "exploration-1", "frontier-1", "raids-1", "expeditions-1", "outposts-1", "research-1", "research-2", "research-3", "factions-1", "research-posts-1", "commanders-1", "equipment-1", "special-commanders-1", "building-research-1", "civic-progression-1", "market-1", "rail-1", "field-supply-1", "friendly-supply-1", "diplomacy-1", "city-combat-1", "commander-capture-1", "interception-1", "support-1", "alliance-1"] = "civic-progression-1"
 
     @field_validator("ruleset")
     @classmethod

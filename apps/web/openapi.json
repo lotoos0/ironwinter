@@ -10745,19 +10745,6 @@
             "title": "Manual Clock",
             "default": false
           },
-          "season_days": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "maximum": 180.0,
-                "minimum": 90.0
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Season Days"
-          },
           "ruleset": {
             "type": "string",
             "enum": [
@@ -10788,10 +10775,24 @@
               "commander-capture-1",
               "interception-1",
               "support-1",
-              "alliance-1"
+              "alliance-1",
+              "multiplayer-1"
             ],
             "title": "Ruleset",
             "default": "civic-progression-1"
+          },
+          "season_days": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 180.0,
+                "minimum": 90.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Season Days"
           }
         },
         "additionalProperties": false,

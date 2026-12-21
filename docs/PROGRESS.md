@@ -11,14 +11,24 @@ The [complete historical log through c7c3a8a](PROGRESS_ARCHIVE.md) preserves com
 | Stage | Verified progress | Open work |
 | --- | --- | --- |
 | M0–M5 | Local acceptance through civic-progression-1 | Release-wide balance, regression and browser coverage |
-| M6–M7 | Trade, transport, combat, interception, development support/escort, alliance systems, chat and moderation | Public catalog and operator activation, broader multiplayer combinations and browser acceptance |
+| M6–M7 | Trade, transport, combat, interception, support/escort, alliance systems, chat and moderation on explicit v31 | Broader multiplayer combinations and release acceptance |
 | M8 | Seeded GM scenarios, manual clocks, grant isolation, lone-player paid PvE across four factions and three speeds | Full GM and multiplayer acceptance |
-| M9 | Development seasons, quests, objectives, standings, archives, medals, successor API and PL/EN browser rollover | Wider multiplayer journeys, balance and release activation |
+| M9 | Public v31 and development seasons, quests, weighted standings, archives, medals and successor API | Wider multiplayer journeys and longitudinal balance |
 | M10 | Worker monitoring, crash drills, restore, runtime dependency audits and load probes | Repeatable capacity, full E2E, security, accessibility, assets and operational release gates |
 
 The last documented main rollout was 0039 with 33 worlds. Isolated verification reached 0064. Preserve catalog bindings and defaults. Public deployment requires separate authorization.
 
 ## Current work
+
+### M6–M9 public multiplayer catalog v31
+
+Explicit multiplayer-1 selection for new public or development worlds through the GM panel, API and CLI. Default ruleset, earlier world bindings, database schema and v29/v30 selection restrictions retained. V31 uses the existing alliance gameplay with 90–180 day seasons (default 120) and approved victory weights. Updated game-data, server world creation, rollover and standings, PL/EN web views, generated contract and tests. The worker archives the original standings. Operator rollover preserves clock mode, speed, duration and frozen catalog. No main rollout or external deployment.
+
+Isolated iwpublic31 stack, Edge via Playwright. GM created a public x5 season in Polish without manual clock or seed options. The joined operator could not see time or resource forms. Signed out and registered a separate ordinary player. Joined a second city, read both ranking rows, verified English mobile diplomacy at 390px, created Winter Pact and saw leader and treasury controls without GM navigation. Initial signed-out session and a logout-time operator lag poll returned 401. Stopped the stack, retained its volume.
+
+Docker pytest -q batches passed for chat, alliance API, intel, treasury, scenario seed, season and Final Winter (15), multiplayer season creation, scoring and public rollover (4), CLI public selection, support catalog and diplomacy activation (34), four-faction PvE, quest research and season boundaries (23). Existing Starlette warning. Ruff, mypy app (222 files), pnpm api:generate, npm test (17) and npm run build passed with existing bundler warnings. Public seasonal tests accelerate elapsed simulation time directly. Browser uses the actual running clock.
+
+Additional regression batches passed for season archive, scenario seed and legacy expedition (7), battle report/skirmish authorization, alliance service and attack waves (15). A two-city paid construction scores 60 on v31 and 4 on v30, both retained after concurrent rollover. Docker pytest -q tests/test_chat_live.py tests/test_escort_paid_combat.py tests/test_paid_attack_waves.py -k "not development_alliance_preview" passed 10 in 545.56s. Three earlier v30 development cases were deliberately excluded. Public-mode ordinary accounts now use authored v31 selection for real Redis chat, six convoy combat cases and paid wave attacks. Combat retains clock and seed fixtures. See BALANCING.md for the seeded opening sample. Broader competitive outcomes and late-season recovery need longitudinal evidence before full balance acceptance.
 
 ### M6–M9 paid seasonal interception
 

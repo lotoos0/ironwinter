@@ -52,3 +52,7 @@ Once the API is healthy and the worker is running, start the loopback proxy with
 - Check `/api/v1/health/ready` through the proxy for dependency and schema readiness.
 - In the GM panel, check the worker heartbeat and the selected world's event lag. The heartbeat is based on wall time. Event lag is based on the world's simulation clock. A fresh worker heartbeat can coexist with a lagging world.
 - During acceptance, record resource usage, application latency, database lock waits and scheduled-event lag under the workload in [TESTING.md](TESTING.md). Use database and worker logs to investigate sustained lag. Record the world and catalog, clock speed, sample interval and a time window.
+
+## New multiplayer seasons
+
+On an upgraded stack select Multiplayer with seasons and alliances in the GM panel or pass `--mode public --ruleset multiplayer-1` to the operator create-world command. Choose a fixed speed and optionally set `--season-days` (90 to 180, default 120). Keep the default ruleset unchanged for existing automation. Public worlds reject manual clocks, scenario seeds, time advances and resource generation. Operators can open a successor after the worker finishes the archive. For the panel select the archived city first. The authenticated operator rollover endpoint also works without a city. Public mode on a local instance does not publish that instance to the internet.

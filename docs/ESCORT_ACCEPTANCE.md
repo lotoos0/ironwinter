@@ -5,7 +5,7 @@ are available for testing. The owned mission list displays approach, following,
 return and completion in Polish and English and supports owner recall. Following
 describes the assigned route. Combat admission still requires actual presence.
 The Diplomacy screen connects consent, quotes and dispatch to the internal
-HTTP API when the frozen catalog enables escorts. Public activation remains gated.
+HTTP API when the frozen catalog enables escorts. Public worlds require explicit multiplayer-1 selection for escorts.
 
 ## Development preview
 
@@ -17,9 +17,9 @@ public selection. Switching the form to public clears this choice and
 restores the default `civic-progression-1`. Existing worlds keep their bindings.
 
 Leave `CATALOG_PATH` unset for normal multi-version operation. An explicit
-override must exist and declare the exact requested version. The development
-catalogs `support-1` (v29) and `alliance-1` (v30) require both escort and
-reinforcement policies. Only v30 also requires the alliance policy. An
+override must exist and declare the exact requested version. The catalogs
+`support-1` (v29), `alliance-1` (v30) and `multiplayer-1` (v31) require both
+escort and reinforcement policies. V30 and v31 also require the alliance policy. An
 unavailable or incompatible file fails world creation or survival activation
 with HTTP 409 `catalog_unavailable`. Correct the configuration before retrying
 the original command. A completed command replays its saved receipt even if

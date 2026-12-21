@@ -309,7 +309,7 @@ def load_catalog(version: str = "foundation-1") -> Catalog:
                 "military-1": "catalog-v3.json", "exploration-1": "catalog-v4.json", "frontier-1": "catalog-v5.json",
                 "raids-1": "catalog-v6.json", "expeditions-1": "catalog-v7.json", "outposts-1": "catalog-v8.json",
                 "research-1": "catalog-v9.json", "research-2": "catalog-v10.json", "research-3": "catalog-v11.json", "factions-1": "catalog-v12.json", "research-posts-1": "catalog-v13.json", "commanders-1": "catalog-v14.json", "equipment-1": "catalog-v15.json", "special-commanders-1": "catalog-v16.json", "building-research-1": "catalog-v17.json", "civic-progression-1": "catalog-v18.json", "market-1": "catalog-v19.json", "rail-1": "catalog-v20.json", "field-supply-1": "catalog-v21.json", "friendly-supply-1": "catalog-v22.json", "protection-1": "catalog-v23.json", "diplomacy-1": "catalog-v24.json", "recovery-1": "catalog-v25.json", "city-combat-1": "catalog-v26.json", "commander-capture-1": "catalog-v27.json", "interception-1": "catalog-v28.json",
-                "support-1": "catalog-v29.json", "alliance-1": "catalog-v30.json"}.get(version)
+                "support-1": "catalog-v29.json", "alliance-1": "catalog-v30.json", "multiplayer-1": "catalog-v31.json"}.get(version)
     if filename is None:
         raise ValueError("Unsupported catalog version")
     override = os.environ.get("CATALOG_PATH")
@@ -319,10 +319,10 @@ def load_catalog(version: str = "foundation-1") -> Catalog:
     catalog = Catalog.model_validate_json(path.read_text(encoding="utf-8"))
     if catalog.version != version:
         raise ValueError("Catalog version does not match the selected ruleset")
-    if (catalog.alliance is not None) != (version == "alliance-1"):
+    if (catalog.alliance is not None) != (version in {"alliance-1", "multiplayer-1"}):
         raise ValueError("Alliance policy does not match the selected ruleset")
     # Check authored sources only. Existing worlds replay their frozen data.
-    support = version in {"support-1", "alliance-1"}
+    support = version in {"support-1", "alliance-1", "multiplayer-1"}
     if (catalog.escort is not None) != support or (catalog.reinforcement is not None) != support:
         raise ValueError("Support policies do not match the selected ruleset")
     return catalog
