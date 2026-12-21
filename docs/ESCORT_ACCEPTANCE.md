@@ -17,8 +17,9 @@ public selection. Switching the form to public clears this choice and
 restores the default `civic-progression-1`. Existing worlds keep their bindings.
 
 Leave `CATALOG_PATH` unset for normal multi-version operation. An explicit
-override must exist and declare the exact requested version. Only `support-1`
-can include escort and reinforcement policies, and it requires both. An
+override must exist and declare the exact requested version. The development
+catalogs `support-1` (v29) and `alliance-1` (v30) require both escort and
+reinforcement policies. Only v30 also requires the alliance policy. An
 unavailable or incompatible file fails world creation or survival activation
 with HTTP 409 `catalog_unavailable`. Correct the configuration before retrying
 the original command. A completed command replays its saved receipt even if

@@ -20,6 +20,10 @@ The last documented main rollout was 0039 with 33 worlds. Isolated verification 
 
 ## Current work
 
+### M6–M9 paid seasonal interception
+
+Expanded test_escort_paid_combat.py on authored development v30. Docker pytest -q tests/test_escort_paid_combat.py::test_development_alliance_preview_paid_interception passed 3 in 144s with the Starlette warning. Ruff passed. Three distinct faction combinations cover all four factions, escort present at x1/x5 and still approaching at x10. Verified recruitment, eligibility, owner-only replay where admitted, settlement and the single buyer refund. Seed, clock and encounter timing remain controlled. Updated TESTING.md and ESCORT_ACCEPTANCE.md. Public selection remains gated. Continue ordinary-player multi-account and operator acceptance before release.
+
 ### M6–M9 GM and multiplayer season transition
 
 Isolated iwseason Compose stack, real worker and Edge via Playwright. Created a manual x1 alliance-1 world in the Polish GM panel, checked public fallback, advanced 90 days twice across three worlds and confirmed rollover in English and Polish. Joined fresh cities in both successors. City.tsx, Standings.tsx and locales.json now separate archived standings from live cache entries and label the final table. Rebuilt web and verified archived city rows in EN at 1280 and PL at 390, empty alliance scope and fresh third-world live ranking. Width 390 on mobile. One operator in browser. Stopped isolated stack without removing its volume.

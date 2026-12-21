@@ -1,5 +1,30 @@
 # Verification and release gates
 
+## Combined season and convoy checks
+
+Run on an isolated migrated stack with a worker, using a local bootstrap
+operator. In the Polish GM panel select the alliance development rules and
+switch to public. Verify that both development choices disappear and the
+default returns. Switch back, select v30 again and create a 90-day manual
+world. Join and advance by 7776000 simulation seconds. Wait for the worker
+to finish archiving before confirming rollover in English. Join a different
+city on the successor and check Awakening. Repeat the advance and confirm
+rollover in Polish. Check the two archived cities separately from the fresh
+third city. At 390 and 1280 pixels verify the final ranking label, city and
+alliance scopes and the successor notice. The live ranking must not reuse
+an archived table or an earlier world's rows.
+
+Run these cases from the test container against the isolated test database.
+
+```sh
+pytest -q tests/test_season_api.py tests/test_chat.py tests/test_alliance_treasury.py
+pytest -q tests/test_escort_paid_combat.py::test_development_alliance_preview_paid_interception
+```
+
+The seasonal API test uses two operators and remembered contact. The convoy
+cases use three development participants, a fixed seed and controlled time.
+Do not treat these as public admission tests or real-time load benchmarks.
+
 The [operations guide](OPERATIONS.md) covers candidate builds, backup and restore, upgrades and monitoring.
 
 Unit: economy conservation, boundaries, storage, workforce, heat, weather, independent clocks, fixed x1/x5/x10 and administrator-only development acceleration, combat determinism/casualty bounds, pathfinding, research DAG, score, loot. Integration against real PostgreSQL/Redis: migrations, simultaneous spending, duplicate idempotency keys, worker crash/restart, outbox, escrow partial delivery/loss, capture, protection, world isolation, fog filtering, NPC event legality, audited administrator scenario controls, player rejection of world creation/time/resource controls, development/production isolation and season finalization. Property tests: no negative balances, no duplicated units/items, conserved transfers, same seed/snapshot/version gives same result. E2E Playwright: registration → world → upgrade → research → recruit → scout → battle → outpost → trade → alliance → season result; two independent accounts; complete lone-player PvE progression/season on a multiplayer server; PL/EN and mobile; admin moderation/development scenarios. Solo UI, player pause/speed and full civilization AI are excluded from 1.0 gates (POST_RELEASE.md). Use audited administrator-controlled accelerated test clocks/scenarios, not player controls or real multi-day waits. Test resource generation is ledgered and forbidden in production worlds. Verify browser console and network errors, accessibility and no dead controls. CI lint/type/unit/integration/build/E2E; report exact commands/results. Load test 500 simulated memberships with documented concurrent users and workload, measure p95 API latency, event lag, DB contention, CPU/RAM; provisional targets p95 <500ms ordinary reads and <5s event lag at normal load; revise only with evidence. Backup/restore and crash recovery drill. Release only when DEFINITION_OF_DONE.md and all preserved approved features work, no critical/high unresolved security defects, all required tests pass, capacity claims measured, assets licensed, complete season tested and deployment docs reproducible.

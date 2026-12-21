@@ -186,8 +186,13 @@ def stage_interception(wid, cities, seller, buyer, rival, *, waiting=False, spee
     return Encounter(convoy, escort, iid, order, encounter, body, key, attack.json(), attacker, destination)
 
 
-def test_development_alliance_preview_paid_interception():
-    delivery(False, 1, ('foundry', 'iron_rail', 'black_oil'), preview=True)
+@pytest.mark.parametrize('waiting,speed,factions', [
+    pytest.param(False, 1, ('foundry', 'iron_rail', 'black_oil'), id='arrival-x1'),
+    pytest.param(False, 5, ('black_oil', 'foundry', 'eternal_flame'), id='arrival-x5'),
+    pytest.param(True, 10, ('black_oil', 'iron_rail', 'eternal_flame'), id='waiting-x10'),
+])
+def test_development_alliance_preview_paid_interception(waiting, speed, factions):
+    delivery(waiting, speed, factions, preview=True)
 
 
 def delivery(waiting, speed, factions, *, join=False, depart=False, preview=False):
