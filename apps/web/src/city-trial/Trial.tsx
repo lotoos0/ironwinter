@@ -9,8 +9,6 @@ import './trial.css';
 
 const images=import.meta.glob<string>('./sprites/*.webp',{eager:true,query:'?url',import:'default'});
 const terrain=import.meta.glob<string>('./terrain/*.webp',{eager:true,query:'?url',import:'default'});
-const base=terrain['./terrain/terrain--1x.webp'];
-const native=terrain['./terrain/terrain--2x.webp'];
 const [cx,cy]=layout.origin;
 const [width,height]=layout.viewport;
 const ratio=layout.compression;
@@ -24,7 +22,13 @@ function Sprite({id,detail=false}:{id:string;detail?:boolean}){
     sizes={detail?'240px':id==='generator'?'270px':'186px'}/>;
 }
 
-function Ground({selected,roads,rings,registration}:{selected:number;roads:boolean;rings:boolean;registration:boolean}){
+function diamond(number:number){
+  const [w,h]=number===0?layout.generatorFootprint:layout.footprint;
+  return 'M0 '+(-h/2)+' L'+w/2+' 0 0 '+h/2+' '+(-w/2)+' 0 Z';
+}
+
+function Ground({roads,rings,view,plots}:{roads:boolean;rings:boolean;view:string;plots:{number:number;building?:string|null;locked:boolean}[]}){
+  const registration=view==='registration';
   return <svg className="trial-ground" aria-hidden="true" viewBox={'0 0 '+width+' '+height}>
     {roads && <g className="trial-roads" transform={'translate('+cx+' '+cy+') scale(1 '+ratio+')'}>
       {layout.ringRadii.map(r=><circle key={r} r={r} stroke="#253b4b" strokeOpacity=".6" strokeWidth="19" fill="none"/>)}
@@ -34,14 +38,14 @@ function Ground({selected,roads,rings,registration}:{selected:number;roads:boole
     {rings && <g className="trial-rings" fill="none" stroke="#094a62" strokeWidth="2.5" strokeDasharray="9 6">
       {layout.ringRadii.map(r=><ellipse key={r} cx={cx} cy={cy} rx={r} ry={r*ratio}/>)}
     </g>}
-    {layout.plots.filter(p=>registration || p.number===selected).map(p=>{
-      const [w,h]=p.number===0?layout.generatorFootprint:layout.footprint;
-      const active=selected===p.number;
+    {layout.plots.map(p=>{
+      const state=plots.find(plot=>plot.number===p.number)!;
+      if(!registration && !state.building && view==='buildings')return null;
       return <g key={p.number} transform={'translate('+p.x+' '+p.y+')'}>
-        <path
-        d={'M0 '+(-h/2)+' L'+w/2+' 0 0 '+h/2+' '+(-w/2)+' 0 Z'}
-        stroke={active?'#ffcd72':'#9b2518'} strokeWidth={active?6:2.5}
-        fill={active?'#af7926':'none'} fillOpacity=".42"/>
+        <path className="trial-foundation" d={diamond(p.number)}
+          stroke={registration?'#9b2518':state.building?'none':'#203749'} strokeWidth="2.5"
+          strokeDasharray={!registration && state.locked?'6 5':undefined}
+          fill={registration?'none':'#223853'} fillOpacity={state.building ? .12 : .2}/>
         {registration && <>
           <path d="M-9 0H9 M0 -9V9" stroke="#9b2518" strokeWidth="3"/>
           <text y="-14" fontSize="18" fontWeight="bold" textAnchor="middle" fill="#141e25"
@@ -61,6 +65,10 @@ export default function Trial({city,close}:{city:City;close:()=>void}){
   const [roads,setRoads]=useState(false);
   const [fallback,setFallback]=useState(false);
   const [failed,setFailed]=useState(false);
+  const [legacy,setLegacy]=useState(false);
+  const prefix=legacy?'terrain':'terrain-v2';
+  const base=terrain['./terrain/'+prefix+'--1x.webp'];
+  const native=terrain['./terrain/'+prefix+'--2x.webp'];
   const illustrated=base && !fallback && !failed;
   const interactive=view==='interactive';
   const buildings=interactive || view==='buildings';
@@ -88,12 +96,17 @@ export default function Trial({city,close}:{city:City;close:()=>void}){
   const status=(p:typeof current)=>p.locked?t('lockedPlot'):title(p.building);
   return <section className="trial">
     <div className="trial-bar">
-      <h1 tabIndex={-1} ref={heading}>UI-03B.1 · {city.name}</h1>
+      <h1 tabIndex={-1} ref={heading}>UI-03B.2 · {city.name}</h1>
       <button aria-pressed={study} onClick={()=>setStudy(true)}>{text('Art study','Studium grafiki')}</button>
       <button aria-pressed={!study} disabled={!compatible} onClick={()=>setStudy(false)}>{text('Live plots','Działki miasta')}</button>
       <button onClick={close}>{text('Back to city','Wróć do miasta')}</button>
     </div>
     <div className="terrain-controls">
+      <select aria-label={text('Terrain','Teren')} name="plate" value={prefix}
+        onChange={event=>{setLegacy(event.target.value==='terrain');setFallback(false);setFailed(false);}}>
+        <option value="terrain-v2">{text('Terrain','Teren')} v2</option>
+        <option value="terrain">{text('Terrain','Teren')} v1</option>
+      </select>
       <select aria-label={text('View','Widok')} value={view} onChange={event=>setView(event.target.value)}>
         <option value="interactive">{text('Inspect plots','Wybór działek')}</option>
         <option value="clean">{text('Terrain only','Sam teren')}</option>
@@ -116,13 +129,13 @@ export default function Trial({city,close}:{city:City;close:()=>void}){
     <div className="trial-grid">
       <div className="trial-viewport" ref={viewport}>
         <div className="trial-board" data-view={view}>
-          {illustrated && <img className="trial-terrain" alt="" draggable={false} src={base}
+          {illustrated && <img key={prefix} className="trial-terrain" alt="" draggable={false} src={base}
             srcSet={native?base+' 1x, '+native+' 2x':undefined} onError={()=>setFailed(true)}/>}
-          {view!=='clean' && <Ground selected={interactive?selected:-1} roads={roads} rings={rings} registration={view==='registration'}/>}
+          {view!=='clean' && <Ground plots={plots} roads={roads} rings={rings} view={view}/>}
           {buildings && plots.map(p=>{
             const available=p.building && Object.hasOwn(sprites,p.building);
             if(!interactive && !available)return null;
-            return <button type="button" className="trial-lot" data-plot={p.number} key={p.number}
+            return <button type="button" className="trial-lot" data-occupied={!!available} data-plot={p.number} key={p.number}
               aria-pressed={interactive && p.number===selected} data-locked={p.locked}
               aria-label={t('plotLabel',{number:p.number+1,building:title(p.building)})+' · '+t('ring',{number:p.ring})+(p.locked?' · '+t('lockedPlot'):'')}
               onClick={()=>{select(p.number);setView('interactive')}}>
@@ -131,6 +144,11 @@ export default function Trial({city,close}:{city:City;close:()=>void}){
               {interactive && <span className="trial-pin">{String(p.number+1).padStart(2,'0')}</span>}
             </button>;
           })}
+          {interactive && <svg className="trial-selection" aria-hidden="true" viewBox={'0 0 '+width+' '+height}>
+            {layout.plots.filter(p=>p.number===selected).map(p=>
+              <path key={p.number} transform={'translate('+p.x+' '+p.y+')'} d={diamond(p.number)}
+                fill="none" stroke="#ffca68" strokeWidth="4" pathLength="100" strokeDasharray="4 21" strokeDashoffset="2"/>)}
+          </svg>}
         </div>
       </div>
       {interactive && <aside aria-live="polite">

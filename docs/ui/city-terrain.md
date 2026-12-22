@@ -1,6 +1,8 @@
-# UI-03A · Terrain brief and heat bands
+# UI-03B.2 · Terrain candidate and heat bands
 
-The trial uses a **temporary procedural diagram**. CSS supplies a cool ground gradient and contact shading. SVG supplies the three dashed ellipses, radial guides and diamond footprints. These are geometric alignment aids. No production terrain artwork was created.
+The [v2 review](ui-03b2-report.md) proposes continuous snow as the production background. The trial defaults to the owner PNG's private WebP exports. The previous plate is available for comparison. The procedural gradient remains a development fallback. Do not copy the v1 offsets into scene coordinates or bake plot clearings into future plates.
+
+The board composites terrain, optional road guides, optional heat ellipses, foundation and state paths, ground contact shadows, depth-sorted sprites, selection corners and finally status labels. Terrain only hides every overlay. The road lines and annuli are schematic alignment guides. They do not define production paths. Use the same exclusion mask for all permanent road planning.
 
 ## Coordinate contract
 
@@ -16,7 +18,7 @@ These coordinates are presentational. [City service](../../apps/server/app/citie
 
 Render from back to front by increasing anchor y, then ascending plot number for equal rows. Terrain sits below the ground guides. Building images use anchor depth. Numbered HTML controls remain above all sprites, including the generator and headquarters overlap. Do not reorder selected buildings. Ground and pin highlights communicate selection. The scrollable board retains an 800 px minimum width. A narrow-layout selector recenters the board without changing plot IDs.
 
-## Commission the clean plate
+## Requirements for any higher-resolution replacement
 
 - Supply registered 1200 × 790 and 2400 × 1580 sRGB terrain plates from the same camera. Provide a layered lossless master with additional bleed outside the crop for later framing. Keep the generator pivot and twelve anchor positions identical at both densities.
 - Match R2's snowy industrial basin, distant tree line, subdued outer wall and packed snow. Keep the center and every diamond clear, with low contrast under buildings. Use the same light direction as R4. Maintain continuous ground behind all buildings, even the generator.

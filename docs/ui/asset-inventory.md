@@ -1,4 +1,6 @@
-# UI-03A · Visual asset inventory
+# UI-03B.2 · Visual asset inventory
+
+The [terrain validation](ui-03b2-report.md) covers two private owner PNGs under design/references, both 1546 × 1017 sRGB. city_terrain_base.png remains the v1 comparison. city_terrain_base_v2.png is the default trial plate with continuous snow. The registry tracks two derivatives per source under apps/web/src/city-trial/terrain. V2 Q90 exports are 1200 × 789 (354,116 bytes) and 1546 × 1017 (517,810 bytes). The procedural fallback has no image dependency. These exports are excluded from Git and ordinary production builds.
 
 The [isolated city trial](ui-03a-report.md) adds 27 private derivatives from R9–R17 to the registry. See the [sprite metadata](../../apps/web/src/city-trial/sprites.json) and [commission checklist](city-building-checklist.md). The normal game build excludes these city files.
 

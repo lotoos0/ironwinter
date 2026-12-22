@@ -1,4 +1,6 @@
-# UI-03A · Building delivery specification
+# UI-03B.2 · Building delivery specification
+
+The [v2 terrain check](ui-03b2-report.md) retains the UI-03A geometry below. The nine supplied buildings were reviewed against continuous snow. Never offset pivots to follow snow texture. Keep the low-opacity ground diamond and contact shading separate from source art. The shadow is enabled only on occupied lots with an available sprite. Selection corners draw above the image without promoting the selected building in the depth order. Inspect future low-profile bases on plots 7 and 9 against the local patches of rough snow.
 
 This is a commissioning proposal based on R2 City View, R4 Steelworks and the R9–R17 trial. The approved visual direction is frozen industrial architecture, blue-grey snow, dark steel and localized warm working lights. Keep the approved generator and headquarters identities. No new artwork was commissioned in this trial.
 

@@ -224,3 +224,9 @@ node tools/ui01/city-art.mjs exported 27 WebPs locally. pnpm test passed 18 tool
 UI-03A approved. See [terrain report](ui/ui-03b1-report.md) for private source verification, isolated trial controls, per-plot alignment, browser evidence and limitations. Added tools/ui01/terrain.mjs and updated city-trial.mjs, trial view and CSS, registry and roadmap. Original PNG unchanged. All twelve painted centers sit approximately 24–40 logical pixels too high. Recommend correcting artwork only. No anchor, gameplay or functional city changes.
 
 node tools/ui01/terrain.mjs exported private Q90 variants. pnpm test passed 18 tooling and 17 web cases. pnpm typecheck, pnpm build and pnpm --dir apps/web build:city-trial passed. node tools/ui01/city-trial.mjs passed five authenticated cases. City art measured 749,342 and 1,724,634 cold bytes with zero warm response body bytes. Ordinary build excludes trial assets. Stop for owner review.
+
+## UI-03B.2 · Terrain v2 ready for owner review
+
+[Report](ui/ui-03b2-report.md) recommends GO for the terrain only. Updated private terrain preparation, registry, trial layers and browser checks, terrain and sprite specifications, inventory and roadmap. V1 and procedural ground remain available. No changes to the anchors, gameplay, server, functional city or shell. Both PNG hashes and the regenerated asset registry were verified.
+
+pnpm test passed 18 tooling and 17 frontend cases. Type checking, normal, showcase and trial builds passed. Browser checks passed 5 city, 8 shell and 8 showcase cases. Initial city artwork measured 691,256 and 1,629,912 bytes with zero warm artwork body bytes. The 2 MiB limit remains. Isolated stack stopped. Keep private captures local and await approval before migration.

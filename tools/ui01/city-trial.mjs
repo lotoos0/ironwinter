@@ -6,7 +6,7 @@ import {mkdirSync,readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 
 const layout=JSON.parse(readFileSync('apps/web/src/city-trial/anchors.json'));
-const dir='output/playwright/ui-03b1/';
+const dir='output/playwright/ui-03b2/';
 mkdirSync(dir,{recursive:true});
 const server=await createRequire(import.meta.url)('../../apps/web/node_modules/vite').preview({
   configFile:false,root:'output',build:{outDir:'ui-03a-dist'},
@@ -80,17 +80,18 @@ try{
           await entry.click();
           await loc('.trial-terrain').waitFor();
           await loc('.trial img').evaluateAll(nodes=>Promise.all(nodes.map(img=>img.decode())));
-          assert(await loc('.trial-terrain').evaluate((n,d)=>n.currentSrc.includes('terrain--'+d+'x'),dpr));
+          assert(await loc('.trial-terrain').evaluate((n,d)=>n.currentSrc.includes('terrain-v2--'+d+'x'),dpr));
           const sum=key=>requests.filter(r=>r.url.includes(key)).reduce((n,r)=>n+r.bytes,0);
-          console.log(id,visit,'plate',sum('terrain--'),'sprites',sum('--city--'),'art',sum(''),'304',requests.filter(r=>r.status===304).length);
-          if(visit==='cold')assert(sum('terrain--')>0 && sum('--city--')>0);
+          console.log(id,visit,'plate',sum('terrain-v2--'),'sprites',sum('--city--'),'art',sum(''),'304',requests.filter(r=>r.status===304).length);
+          if(visit==='cold')assert(sum('terrain-v2--')>0 && sum('--city--')>0 && sum('terrain--')===0 && sum('')<=2*1024*1024);
           if(visit==='warm')assert.equal(sum(''),0);
         }
         const lots=loc('.trial-lot');
         assert.equal(await lots.count(),12);
         assert.equal(await loc('.trial-lot img').count(),9);
         await shot(world+'-study');
-        const view=loc('.terrain-controls select');
+        const view=loc('.terrain-controls select:not([name])');
+        const plate=loc('[name=plate]');
         await view.selectOption('clean');
         assert.equal(await loc('.trial-board > *').count(),1);
         await shot(world+'-clean');
@@ -98,17 +99,31 @@ try{
         await view.selectOption('registration');
         assert.deepEqual(await loc('.trial-ground text').allTextContents(),layout.plots.map(p=>String(p.number)));
         await shot(world+'-registration');
+        if(width>=1672){
+          await plate.selectOption('terrain');
+          await shot(world+'-v1-registration');
+          assert(await loc('.trial-terrain').evaluate(n=>n.currentSrc.includes('terrain--')));
+          await plate.selectOption('terrain-v2');
+        }
         await loc('[name=rings]').check();
         await shot(world+'-registration-rings');
         await loc('[name=rings]').uncheck();
         await view.selectOption('buildings');
         assert.equal(await loc('.trial-lot img').count(),9);
         await shot(world+'-buildings');
+        if(width>=1672){
+          await plate.selectOption('terrain');
+          await shot(world+'-v1-buildings');
+          await plate.selectOption('terrain-v2');
+        }
         await loc('[name=rings]').check();
         assert.equal(await loc('.trial-rings ellipse').count(),3);
         await shot(world+'-rings');
         await loc('[name=roads]').check();
         assert.equal(await loc('.trial-roads line').count(),8);
+        await loc('[name=rings]').uncheck();
+        assert.equal(await loc('.trial-rings').count(),0);
+        await shot(world+'-roads');
         await loc('[name=fallback]').check();
         assert.equal(await loc('.trial-terrain').count(),0);
         await loc('[name=fallback]').uncheck();
