@@ -8,6 +8,9 @@ import './geometry.css';
 import './trial.css';
 
 const images=import.meta.glob<string>('./sprites/*.webp',{eager:true,query:'?url',import:'default'});
+const terrain=import.meta.glob<string>('./terrain/*.webp',{eager:true,query:'?url',import:'default'});
+const base=terrain['./terrain/terrain--1x.webp'];
+const native=terrain['./terrain/terrain--2x.webp'];
 const [cx,cy]=layout.origin;
 const [width,height]=layout.viewport;
 const ratio=layout.compression;
@@ -21,23 +24,30 @@ function Sprite({id,detail=false}:{id:string;detail?:boolean}){
     sizes={detail?'240px':id==='generator'?'270px':'186px'}/>;
 }
 
-function Ground({selected}:{selected:number}){
+function Ground({selected,roads,rings,registration}:{selected:number;roads:boolean;rings:boolean;registration:boolean}){
   return <svg className="trial-ground" aria-hidden="true" viewBox={'0 0 '+width+' '+height}>
-    <g transform={'translate('+cx+' '+cy+') scale(1 '+ratio+')'}>
-      {layout.ringRadii.map(r=><g key={r}>
-        <circle r={r} stroke="#253b4b" strokeOpacity=".6" strokeWidth="19" fill="none"/>
-        <circle r={r} stroke="#d3e2e8" strokeWidth="2" strokeDasharray="9 6" fill="none"/>
-      </g>)}
-      {Array.from({length:8},(_,i)=><line key={i} x1={80} x2={556} transform={'rotate('+i*45+')'}
+    {roads && <g className="trial-roads" transform={'translate('+cx+' '+cy+') scale(1 '+ratio+')'}>
+      {layout.ringRadii.map(r=><circle key={r} r={r} stroke="#253b4b" strokeOpacity=".6" strokeWidth="19" fill="none"/>)}
+      {Array.from({length:8},(_,i)=><line key={i} x1={80} x2={layout.ringRadii.at(-1)} transform={'rotate('+i*45+')'}
         stroke="#374e60" strokeOpacity=".42" strokeWidth={12}/>)}
-    </g>
-    {layout.plots.map(p=>{
+    </g>}
+    {rings && <g className="trial-rings" fill="none" stroke="#094a62" strokeWidth="2.5" strokeDasharray="9 6">
+      {layout.ringRadii.map(r=><ellipse key={r} cx={cx} cy={cy} rx={r} ry={r*ratio}/>)}
+    </g>}
+    {layout.plots.filter(p=>registration || p.number===selected).map(p=>{
       const [w,h]=p.number===0?layout.generatorFootprint:layout.footprint;
       const active=selected===p.number;
-      return <path key={p.number} transform={'translate('+p.x+' '+p.y+')'}
+      return <g key={p.number} transform={'translate('+p.x+' '+p.y+')'}>
+        <path
         d={'M0 '+(-h/2)+' L'+w/2+' 0 0 '+h/2+' '+(-w/2)+' 0 Z'}
-        stroke={active?'#ffcd72':'#cbdee9'} strokeWidth={active?6:2} strokeDasharray={active?undefined:'6 5'}
-        fill={active?'#af7926':'#233b50'} fillOpacity=".42"/>;
+        stroke={active?'#ffcd72':'#9b2518'} strokeWidth={active?6:2.5}
+        fill={active?'#af7926':'none'} fillOpacity=".42"/>
+        {registration && <>
+          <path d="M-9 0H9 M0 -9V9" stroke="#9b2518" strokeWidth="3"/>
+          <text y="-14" fontSize="18" fontWeight="bold" textAnchor="middle" fill="#141e25"
+            stroke="white" strokeWidth="4" paintOrder="stroke">{p.number}</text>
+        </>}
+      </g>;
     })}
   </svg>;
 }
@@ -46,6 +56,14 @@ export default function Trial({city,close}:{city:City;close:()=>void}){
   const {t,i18n}=useTranslation();
   const text=(en:string,pl:string)=>i18n.language==='pl'?pl:en;
   const [study,setStudy]=useState(true);
+  const [view,setView]=useState('interactive');
+  const [rings,setRings]=useState(false);
+  const [roads,setRoads]=useState(false);
+  const [fallback,setFallback]=useState(false);
+  const [failed,setFailed]=useState(false);
+  const illustrated=base && !fallback && !failed;
+  const interactive=view==='interactive';
+  const buildings=interactive || view==='buildings';
   const [selected,select]=useState(0);
   const viewport=useRef<HTMLDivElement>(null);
   const heading=useRef<HTMLHeadingElement>(null);
@@ -70,35 +88,52 @@ export default function Trial({city,close}:{city:City;close:()=>void}){
   const status=(p:typeof current)=>p.locked?t('lockedPlot'):title(p.building);
   return <section className="trial">
     <div className="trial-bar">
-      <h1 tabIndex={-1} ref={heading}>UI-03A · {city.name}</h1>
+      <h1 tabIndex={-1} ref={heading}>UI-03B.1 · {city.name}</h1>
       <button aria-pressed={study} onClick={()=>setStudy(true)}>{text('Art study','Studium grafiki')}</button>
       <button aria-pressed={!study} disabled={!compatible} onClick={()=>setStudy(false)}>{text('Live plots','Działki miasta')}</button>
       <button onClick={close}>{text('Back to city','Wróć do miasta')}</button>
     </div>
-    <p className="trial-note">{text('Temporary procedural terrain','Tymczasowy teren proceduralny')} · {study?
+    <div className="terrain-controls">
+      <select aria-label={text('View','Widok')} value={view} onChange={event=>setView(event.target.value)}>
+        <option value="interactive">{text('Inspect plots','Wybór działek')}</option>
+        <option value="clean">{text('Terrain only','Sam teren')}</option>
+        <option value="registration">{text('Registration · IDs 0–11','Obrysy · ID 0–11')}</option>
+        <option value="buildings">{text('Buildings','Budynki')}</option>
+      </select>
+      <label><input type="checkbox" name="rings" checked={rings && view!=='clean'} disabled={view==='clean'}
+        onChange={e=>setRings(e.target.checked)}/>{t('heatRings')}</label>
+      <label><input type="checkbox" name="roads" checked={roads && view!=='clean'} disabled={view==='clean'}
+        onChange={e=>setRoads(e.target.checked)}/>{text('Road guides','Osie dróg')}</label>
+      <label><input type="checkbox" name="fallback" checked={!illustrated} disabled={!base || failed}
+        onChange={e=>setFallback(e.target.checked)}/>{text('Procedural','Proceduralny')}</label>
+    </div>
+    <p className="trial-note">{illustrated?text('Terrain validation','Weryfikacja terenu'):text('Temporary procedural terrain','Tymczasowy teren proceduralny')} · {study?
       text('Sample placements and locks only','Przykładowe rozmieszczenie i blokady'):text('Read-only city data','Dane miasta tylko do odczytu')}</p>
-    <select className="trial-jump" aria-label={t('cityPlots')} value={selected}
+    {interactive && <select className="trial-jump" aria-label={t('cityPlots')} value={selected}
       onChange={event=>{const n=Number(event.target.value);select(n);center(n);}}>
       {plots.map(p=><option key={p.number} value={p.number}>{p.number+1} · {status(p)}</option>)}
-    </select>
+    </select>}
     <div className="trial-grid">
       <div className="trial-viewport" ref={viewport}>
-        <div className="trial-board">
-          <Ground selected={selected}/>
-          {plots.map(p=>{
+        <div className="trial-board" data-view={view}>
+          {illustrated && <img className="trial-terrain" alt="" draggable={false} src={base}
+            srcSet={native?base+' 1x, '+native+' 2x':undefined} onError={()=>setFailed(true)}/>}
+          {view!=='clean' && <Ground selected={interactive?selected:-1} roads={roads} rings={rings} registration={view==='registration'}/>}
+          {buildings && plots.map(p=>{
             const available=p.building && Object.hasOwn(sprites,p.building);
+            if(!interactive && !available)return null;
             return <button type="button" className="trial-lot" data-plot={p.number} key={p.number}
-              aria-pressed={p.number===selected} data-locked={p.locked}
+              aria-pressed={interactive && p.number===selected} data-locked={p.locked}
               aria-label={t('plotLabel',{number:p.number+1,building:title(p.building)})+' · '+t('ring',{number:p.ring})+(p.locked?' · '+t('lockedPlot'):'')}
-              onClick={()=>select(p.number)}>
+              onClick={()=>{select(p.number);setView('interactive')}}>
               {available && p.building?<Sprite key={p.building} id={p.building}/>:
                 <span className="trial-empty">{status(p)}</span>}
-              <span className="trial-pin">{String(p.number+1).padStart(2,'0')}</span>
+              {interactive && <span className="trial-pin">{String(p.number+1).padStart(2,'0')}</span>}
             </button>;
           })}
         </div>
       </div>
-      <aside aria-live="polite">
+      {interactive && <aside aria-live="polite">
         <PanelFrame>
           <div className="eyebrow">{String(selected+1).padStart(2,'0')} · {t('ring',{number:current.ring})}</div>
           <h2>{title(current.building)}</h2>
@@ -107,7 +142,7 @@ export default function Trial({city,close}:{city:City;close:()=>void}){
           {current.building && !art && <p>{text('Artwork pending','Brak grafiki')}</p>}
           <p>{t(current.locked?'unlockPlots':current.building?'buildingDescriptions.'+current.building:'emptyPlotDescription')}</p>
         </PanelFrame>
-      </aside>
+      </aside>}
     </div>
   </section>;
 }

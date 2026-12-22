@@ -841,6 +841,36 @@
       "license": "Distribution rights pending owner confirmation",
       "attribution": null,
       "status": "internal-review"
+    },
+    {
+      "id": "city-terrain-base-1x",
+      "path": "apps/web/src/city-trial/terrain/terrain--1x.webp",
+      "provenance": "design/references/city_terrain_base.png",
+      "source_sha256": "422e61954a160ed9450665070a5e4d50501ea04c2c0f97880b3f5c36f7ee61d1",
+      "sha256": "ece9c9bafd010e5a1f5b38c2b5f329a286b682896d712d9c8b132776a8b4cbbb",
+      "width": 1200,
+      "height": 790,
+      "bytes": 412202,
+      "encoding": "webp-q90",
+      "density": 1,
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "status": "internal-review"
+    },
+    {
+      "id": "city-terrain-base-2x",
+      "path": "apps/web/src/city-trial/terrain/terrain--2x.webp",
+      "provenance": "design/references/city_terrain_base.png",
+      "source_sha256": "422e61954a160ed9450665070a5e4d50501ea04c2c0f97880b3f5c36f7ee61d1",
+      "sha256": "d492491cdd7235fcd28d09f42f0dd74ad11499245e1190c9f797fa193258f343",
+      "width": 1546,
+      "height": 1017,
+      "bytes": 612532,
+      "encoding": "webp-q90",
+      "density": 2,
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "status": "internal-review"
     }
   ]
 }

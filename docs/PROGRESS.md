@@ -218,3 +218,9 @@ pnpm test passed 15 tooling and 17 web cases. pnpm typecheck, pnpm build, pnpm -
 UI-02 approved. The [trial report](ui/ui-03a-report.md) links the 12-anchor manifest, nine sprite families, clean terrain specification and 15 outstanding commissions. Added the private export and browser tools, geometry tests and an isolated city-trial build in apps/web. The study distinguishes temporary terrain and sample placement from the live read-only view. Normal build excludes trial code and artwork. No server, API or gameplay changes.
 
 node tools/ui01/city-art.mjs exported 27 WebPs locally. pnpm test passed 18 tooling and 17 web tests. pnpm typecheck, pnpm build and pnpm --dir apps/web build:city-trial passed. node tools/ui01/city-trial.mjs passed five authenticated cases on two catalogs. node tools/ui01/shell.mjs passed all eight production shell cases. Fixed two overlapping central hit boxes and repeated checks. Stopped isolated stack. Keep artwork and screenshots local. Review scale, pivots and clean terrain before the full UI-03 migration.
+
+## UI-03B.1 · Terrain validation for owner review
+
+UI-03A approved. See [terrain report](ui/ui-03b1-report.md) for private source verification, isolated trial controls, per-plot alignment, browser evidence and limitations. Added tools/ui01/terrain.mjs and updated city-trial.mjs, trial view and CSS, registry and roadmap. Original PNG unchanged. All twelve painted centers sit approximately 24–40 logical pixels too high. Recommend correcting artwork only. No anchor, gameplay or functional city changes.
+
+node tools/ui01/terrain.mjs exported private Q90 variants. pnpm test passed 18 tooling and 17 web cases. pnpm typecheck, pnpm build and pnpm --dir apps/web build:city-trial passed. node tools/ui01/city-trial.mjs passed five authenticated cases. City art measured 749,342 and 1,724,634 cold bytes with zero warm response body bytes. Ordinary build excludes trial assets. Stop for owner review.

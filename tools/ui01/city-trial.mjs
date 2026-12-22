@@ -6,7 +6,7 @@ import {mkdirSync,readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 
 const layout=JSON.parse(readFileSync('apps/web/src/city-trial/anchors.json'));
-const dir='output/playwright/ui-03a/';
+const dir='output/playwright/ui-03b1/';
 mkdirSync(dir,{recursive:true});
 const server=await createRequire(import.meta.url)('../../apps/web/node_modules/vite').preview({
   configFile:false,root:'output',build:{outDir:'ui-03a-dist'},
@@ -14,6 +14,21 @@ const server=await createRequire(import.meta.url)('../../apps/web/node_modules/v
     proxy:{'/api':{target:'http://127.0.0.1:8193',ws:true}},
     headers:{'Content-Security-Policy':"default-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' ws://127.0.0.1:4188"}
   }
+});
+// Count actual image body bytes, including zero-body conditional responses.
+let requests=[];
+server.httpServer.prependListener('request',(req,res)=>{
+  if(!/\.(webp|svg)$/.test(req.url))return;
+  const active=requests;
+  let bytes=0;
+  for(const key of ['write','end']){
+    const fn=res[key];
+    res[key]=function(chunk,...args){
+      if(chunk && typeof chunk!=='function')bytes+=Buffer.byteLength(chunk);
+      return fn.call(this,chunk,...args);
+    };
+  }
+  res.on('finish',()=>active.push({url:req.url,status:res.statusCode,bytes:res.statusCode===304?0:bytes}));
 });
 const player='survey'+Date.now()+'@ui03.example.com', password=randomBytes(20).toString('hex');
 try{
@@ -57,12 +72,49 @@ try{
         const city=await (await response).json();
         assert.equal(city.world.name,world);
         const before=posts.length;
-        await p.getByRole('button',{name:/UI-03A/}).click();
-        await loc('.trial-board').waitFor();
+        for(const visit of world==='Nordhafen'?['cold','warm']:['switch']){
+          if(visit==='warm')await p.reload();
+          const entry=p.getByRole('button',{name:/UI-03A/});
+          await entry.waitFor();
+          requests=[];
+          await entry.click();
+          await loc('.trial-terrain').waitFor();
+          await loc('.trial img').evaluateAll(nodes=>Promise.all(nodes.map(img=>img.decode())));
+          assert(await loc('.trial-terrain').evaluate((n,d)=>n.currentSrc.includes('terrain--'+d+'x'),dpr));
+          const sum=key=>requests.filter(r=>r.url.includes(key)).reduce((n,r)=>n+r.bytes,0);
+          console.log(id,visit,'plate',sum('terrain--'),'sprites',sum('--city--'),'art',sum(''),'304',requests.filter(r=>r.status===304).length);
+          if(visit==='cold')assert(sum('terrain--')>0 && sum('--city--')>0);
+          if(visit==='warm')assert.equal(sum(''),0);
+        }
         const lots=loc('.trial-lot');
         assert.equal(await lots.count(),12);
-        assert.equal(await loc('.trial-board img').count(),9);
+        assert.equal(await loc('.trial-lot img').count(),9);
         await shot(world+'-study');
+        const view=loc('.terrain-controls select');
+        await view.selectOption('clean');
+        assert.equal(await loc('.trial-board > *').count(),1);
+        await shot(world+'-clean');
+        if(width>=1672)await loc('.trial-board').screenshot({path:dir+id+'-'+world+'-plate.png'});
+        await view.selectOption('registration');
+        assert.deepEqual(await loc('.trial-ground text').allTextContents(),layout.plots.map(p=>String(p.number)));
+        await shot(world+'-registration');
+        await loc('[name=rings]').check();
+        await shot(world+'-registration-rings');
+        await loc('[name=rings]').uncheck();
+        await view.selectOption('buildings');
+        assert.equal(await loc('.trial-lot img').count(),9);
+        await shot(world+'-buildings');
+        await loc('[name=rings]').check();
+        assert.equal(await loc('.trial-rings ellipse').count(),3);
+        await shot(world+'-rings');
+        await loc('[name=roads]').check();
+        assert.equal(await loc('.trial-roads line').count(),8);
+        await loc('[name=fallback]').check();
+        assert.equal(await loc('.trial-terrain').count(),0);
+        await loc('[name=fallback]').uncheck();
+        await loc('[name=roads]').uncheck();
+        await loc('[name=rings]').uncheck();
+        await view.selectOption('interactive');
         if(width===390){
           await loc('.trial-jump').selectOption('10');
           assert(await loc('.trial-viewport').evaluate(n=>n.scrollLeft>300));
@@ -116,8 +168,7 @@ try{
         await loc('.plot-grid').waitFor();
         assert.equal(await loc('.plot-grid button').count(),12);
         assert.equal(posts.length,before);
-        console.log(id,world,'passed',await p.evaluate(()=>performance.getEntriesByType('resource')
-          .filter(r=>r.name.includes('--city--')).reduce((n,r)=>n+r.encodedBodySize,0)));
+        console.log(id,world,'passed');
         if(first && world==='Nordhafen')await loc('#destinations button').first().click();
       }
       await loc('.identity button').click();
