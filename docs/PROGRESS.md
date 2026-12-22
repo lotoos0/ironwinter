@@ -230,3 +230,9 @@ node tools/ui01/terrain.mjs exported private Q90 variants. pnpm test passed 18 t
 [Report](ui/ui-03b2-report.md) recommends GO for the terrain only. Updated private terrain preparation, registry, trial layers and browser checks, terrain and sprite specifications, inventory and roadmap. V1 and procedural ground remain available. No changes to the anchors, gameplay, server, functional city or shell. Both PNG hashes and the regenerated asset registry were verified.
 
 pnpm test passed 18 tooling and 17 frontend cases. Type checking, normal, showcase and trial builds passed. Browser checks passed 5 city, 8 shell and 8 showcase cases. Initial city artwork measured 691,256 and 1,629,912 bytes with zero warm artwork body bytes. The 2 MiB limit remains. Isolated stack stopped. Keep private captures local and await approval before migration.
+
+## UI-03C · Twelve-building study
+
+Terrain v2 approved. [Validation report and commands](ui/ui-03c-report.md) recommend GO for Warehouse, Power Plant and Guard Tower pending owner review. Updated the isolated trial, expansion mapping, sprite metadata, CSS, registry, exporter, browser and geometry tests, inventory, checklist, standard and roadmap. Anchors and gameplay unchanged.
+
+Repeat export stable. 19 tooling, 17 web, 6 city, 8 shell and 8 showcase cases passed, as did type checking and production, trial and showcase builds. Cold image bodies were 782,736 / 1,839,446 bytes with zero warm bytes. Keep artwork and screenshots local pending rights clearance. Twelve identities still lack sprites. Await owner approval before proceeding.

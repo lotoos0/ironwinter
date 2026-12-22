@@ -1,8 +1,8 @@
-# UI-03B.2 · Visual asset inventory
+# UI-03C · Visual asset inventory
 
 The [terrain validation](ui-03b2-report.md) covers two private owner PNGs under design/references, both 1546 × 1017 sRGB. city_terrain_base.png remains the v1 comparison. city_terrain_base_v2.png is the default trial plate with continuous snow. The registry tracks two derivatives per source under apps/web/src/city-trial/terrain. V2 Q90 exports are 1200 × 789 (354,116 bytes) and 1546 × 1017 (517,810 bytes). The procedural fallback has no image dependency. These exports are excluded from Git and ordinary production builds.
 
-The [isolated city trial](ui-03a-report.md) adds 27 private derivatives from R9–R17 to the registry. See the [sprite metadata](../../apps/web/src/city-trial/sprites.json) and [commission checklist](city-building-checklist.md). The normal game build excludes these city files.
+The [expanded city trial](ui-03c-report.md) registers 36 private derivatives from R9–R20 to the registry. See the [sprite metadata](../../apps/web/src/city-trial/sprites.json) and [commission checklist](city-building-checklist.md). The normal game build excludes these city files.
 
 The [performance checkpoint](ui-011-report.md) supersedes the initial runtime counts. The 14 original kit files now supply 21 review derivatives. Seven sliced files are shared and seven other images have two density choices. Together with 10 navigation masks and 24 resource images the registry covers 55 local review files.
 
@@ -18,7 +18,7 @@ Read [v31](../../game-data/catalog-v31.json) and compared the union of IDs in al
 
 | Family | Implemented | Supplied candidates | Open work |
 | --- | ---: | --- | --- |
-| City buildings | 24 | 9 assigned | 15 without dedicated art |
+| City buildings | 24 | 12 assigned | 12 without dedicated art |
 | Stored resources | 8 | 8 on one sheet | 24 WebP exports verified in the showcase |
 | Military units | 29 | 0 individual | 29 distinct unit marks or illustrations |
 | Technologies | 40 | 0 individual | 40 node identities across 6 branches |
@@ -49,8 +49,11 @@ A candidate is a visual match only. The existing [manifest](../../assets/manifes
 | R15 | `build/Zimowa kopalnia żelaza przemysłowego.png` | 1254×1254 | Iron ore heaps and excavator |
 | R16 | `build/Zimowy warsztat mechaniczny w stylu dieselpunk.png` | 1254×1254 | Machine workshop |
 | R17 | `build/Заснеженная военная штаб-квартира.png` | 1536×1024 | Military headquarters with radio tower |
+| R18 | warehouse.png | 1254×1254 | Warehouse |
+| R19 | power_plant.png | 1254×1254 | Power Plant |
+| R20 | guard_tower.png | 1254×1254 | Guard Tower |
 
-R1–R7 contain flattened Polish text, sample balances, names, icons and chrome. Use the compositions as visual direction only. R8–R17 have alpha and transparent corners. Smoke reaches the upper boundary of R14. Check edge pixels, shadows and base alignment at delivery scale. R14 and R17 have wider canvases than the other buildings.
+R1–R7 contain flattened Polish text, sample balances, names, icons and chrome. Use the compositions as visual direction only. R8–R20 have alpha and transparent corners. Smoke reaches the upper boundary of R14. Check edge pixels, shadows and base alignment at delivery scale. R14 and R17 have wider canvases than the other buildings.
 
 ## Buildings
 
@@ -63,12 +66,12 @@ Source `buildings`. R4 supplies a detail composition, not a second standalone st
 | `coal_mine` | Coal Mine | Kopalnia Węgla | R11 · direct |
 | `iron_mine` | Iron Mine | Kopalnia Żelaza | R15 · direct |
 | `greenhouse` | Greenhouse | Szklarnia | R13 · direct |
-| `warehouse` | Warehouse | Magazyn | Missing |
+| `warehouse` | Warehouse | Magazyn | R18 · review |
 | `oil_derrick` | Oil Derrick | Szyb naftowy | R9 · direct |
 | `steelworks` | Steelworks | Huta | R10 · direct |
 | `refinery` | Refinery | Rafineria | R12 · direct |
 | `workshop` | Workshop | Warsztat | R16 · direct |
-| `power_plant` | Power Plant | Elektrownia | Missing · separate art planned |
+| `power_plant` | Power Plant | Elektrownia | R19 · review |
 | `heating_station` | Heating Station | Stacja grzewcza | Missing |
 | `housing` | Housing | Domy | Missing |
 | `barracks` | Barracks | Koszary | Missing |
@@ -76,7 +79,7 @@ Source `buildings`. R4 supplies a detail composition, not a second standalone st
 | `artillery_foundry` | Artillery Foundry | Odlewnia artylerii | Missing |
 | `airfield` | Airfield | Lotnisko | Missing |
 | `fortification` | Fortification | Umocnienia | Missing |
-| `guard_tower` | Guard Tower | Wieża strażnicza | Missing |
+| `guard_tower` | Guard Tower | Wieża strażnicza | R20 · review |
 | `anti_air_battery` | Anti-Air Battery | Bateria przeciwlotnicza | Missing |
 | `bunker` | Bunker | Bunkier | Missing |
 | `research_institute` | Research Institute | Instytut badawczy | Missing |

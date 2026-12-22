@@ -421,5 +421,170 @@
         "bytes": 265240
       }
     ]
+  },
+  "warehouse": {
+    "reference": "R18",
+    "source": "design/references/warehouse.png",
+    "sourceSize": [
+      1254,
+      1254
+    ],
+    "sha256": "f787d8a3304cbd92454734afe85ea4f9632a357227b1c799e3bc0f36ca5a35bc",
+    "trim": [
+      81,
+      252,
+      1098,
+      800
+    ],
+    "pivot": [
+      0.5,
+      0.790625
+    ],
+    "footprint": [
+      186,
+      96
+    ],
+    "render": [
+      178,
+      129.6903460837887
+    ],
+    "foundation": [
+      81,
+      717,
+      1098,
+      335
+    ],
+    "dust": 9267,
+    "fringe": 406,
+    "files": [
+      {
+        "width": 256,
+        "height": 189,
+        "pad": 4,
+        "bytes": 24648
+      },
+      {
+        "width": 512,
+        "height": 377,
+        "pad": 8,
+        "bytes": 79586
+      },
+      {
+        "width": 1024,
+        "height": 755,
+        "pad": 16,
+        "bytes": 236708
+      }
+    ]
+  },
+  "power_plant": {
+    "reference": "R19",
+    "source": "design/references/power_plant.png",
+    "sourceSize": [
+      1254,
+      1254
+    ],
+    "sha256": "245767d7b11be221c2bd79ec32441391a9ff97901d409f31579a4a9593f6a9db",
+    "trim": [
+      113,
+      104,
+      1011,
+      1052
+    ],
+    "pivot": [
+      0.5,
+      0.7994296577946768
+    ],
+    "footprint": [
+      186,
+      96
+    ],
+    "render": [
+      166,
+      172.73194856577646
+    ],
+    "foundation": [
+      113,
+      734,
+      1011,
+      422
+    ],
+    "dust": 13955,
+    "fringe": 437,
+    "files": [
+      {
+        "width": 256,
+        "height": 266,
+        "pad": 4,
+        "bytes": 28380
+      },
+      {
+        "width": 512,
+        "height": 532,
+        "pad": 8,
+        "bytes": 91496
+      },
+      {
+        "width": 1024,
+        "height": 1064,
+        "pad": 16,
+        "bytes": 260750
+      }
+    ]
+  },
+  "guard_tower": {
+    "reference": "R20",
+    "source": "design/references/guard_tower.png",
+    "sourceSize": [
+      1254,
+      1254
+    ],
+    "sha256": "488d5a4ad43957f0d5a0565c6621f4785f91d153d4a3961be40402a4c84c4ba5",
+    "trim": [
+      239,
+      81,
+      766,
+      1106
+    ],
+    "pivot": [
+      0.5,
+      0.8657323688969258
+    ],
+    "footprint": [
+      186,
+      96
+    ],
+    "render": [
+      110,
+      158.82506527415143
+    ],
+    "foundation": [
+      239,
+      890,
+      766,
+      297
+    ],
+    "dust": 11977,
+    "fringe": 595,
+    "files": [
+      {
+        "width": 256,
+        "height": 366,
+        "pad": 4,
+        "bytes": 38452
+      },
+      {
+        "width": 512,
+        "height": 732,
+        "pad": 8,
+        "bytes": 119138
+      },
+      {
+        "width": 768,
+        "height": 1098,
+        "pad": 12,
+        "bytes": 218074
+      }
+    ]
   }
 }

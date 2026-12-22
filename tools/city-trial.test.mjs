@@ -26,17 +26,19 @@ test('city trial respects the twelve server plot IDs and heat bands',()=>{
   }
 });
 
-test('study covers nine registered buildings and fits each trimmed silhouette',()=>{
-  assert.equal(Object.keys(sprites).length,9);
-  assert.deepEqual(scene.plots.map(p=>p.study).filter(Boolean).sort(),Object.keys(sprites).sort());
+const expansion=json('apps/web/src/city-trial/expansion.json');
+const study=scene.plots.map(p=>({...p,study:p.study??expansion[p.number]}));
+test('study covers twelve registered buildings and fits each trimmed silhouette',()=>{
+  assert.equal(Object.keys(sprites).length,12);
+  assert.deepEqual(study.map(p=>p.study).filter(Boolean).sort(),Object.keys(sprites).sort());
   assert.equal(sprites.generator.reference,'R14');
   assert.equal(sprites.command_center.reference,'R17');
-  for(const p of scene.plots.filter(p=>p.study)){
+  for(const p of study){
     const s=sprites[p.study];
     assert.deepEqual(s.footprint,size(p));
     const [w,h]=s.render, [x,y]=s.pivot;
     assert(p.x-w*x>=0 && p.x+w*(1-x)<=width && p.y-h*y>=0 && p.y+h*(1-y)<=height);
-    assert.deepEqual(s.files.map(f=>f.width),[256,512,1024]);
+    assert.deepEqual(s.files.map(f=>f.width),[256,512,s.reference==='R20'?768:1024]);
     for(const f of s.files)assert(f.width-2*f.pad<=s.trim[2]);
   }
 });
@@ -56,5 +58,23 @@ test('catalog union provides translated names and descriptions including art gap
     }
   }
   for(const id of Object.keys(sprites))assert(ids.has(id));
-  assert.equal([...ids].filter(id=>!Object.hasOwn(sprites,id)).length,15);
+  assert.equal([...ids].filter(id=>!Object.hasOwn(sprites,id)).length,12);
+});
+
+test('expansion fits all variable lots including transparent gutters',()=>{
+  for(const id of Object.values(expansion)){
+    const s=sprites[id];
+    const [w,h]=s.render, [x,y]=s.pivot;
+    const [left,top,fw,fh]=s.foundation;
+    assert.equal(left+fw/2,s.trim[0]+x*s.trim[2]);
+    assert.equal(top+fh/2,s.trim[1]+y*s.trim[3]);
+    assert(w<=scene.footprint[0]);
+    for(const f of s.files){
+      const pad=w*f.pad/(f.width-2*f.pad);
+      for(const p of study.slice(2)){
+        assert(p.x-w*x>=pad && p.x+w*(1-x)<=width-pad);
+        assert(p.y-h*y>=pad && p.y+h*(1-y)<=height-pad);
+      }
+    }
+  }
 });

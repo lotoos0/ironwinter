@@ -6,7 +6,7 @@ import {mkdirSync,readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 
 const layout=JSON.parse(readFileSync('apps/web/src/city-trial/anchors.json'));
-const dir='output/playwright/ui-03b2/';
+const dir='output/playwright/ui-03c/';
 mkdirSync(dir,{recursive:true});
 const server=await createRequire(import.meta.url)('../../apps/web/node_modules/vite').preview({
   configFile:false,root:'output',build:{outDir:'ui-03a-dist'},
@@ -33,7 +33,7 @@ server.httpServer.prependListener('request',(req,res)=>{
 const player='survey'+Date.now()+'@ui03.example.com', password=randomBytes(20).toString('hex');
 try{
   for(const [engine,width,height,dpr,lang] of [
-    [chromium,1672,941,1,'pl'],[firefox,1920,1080,2,'en'],[chromium,1280,800,1,'en'],[firefox,390,844,2,'pl']
+    [chromium,1672,941,1,'pl'],[firefox,1920,1080,2,'en'],[chromium,1280,800,1,'en'],[firefox,390,844,2,'pl'],[chromium,390,844,2,'en']
   ]){
     const b=await engine.launch(engine===chromium?{channel:'msedge',args:['--no-proxy-server']}:{});
     const p=await b.newPage({viewport:{width,height},deviceScaleFactor:dpr});
@@ -88,7 +88,7 @@ try{
         }
         const lots=loc('.trial-lot');
         assert.equal(await lots.count(),12);
-        assert.equal(await loc('.trial-lot img').count(),9);
+        assert.equal(await loc('.trial-lot img').count(),12);
         await shot(world+'-study');
         const view=loc('.terrain-controls select:not([name])');
         const plate=loc('[name=plate]');
@@ -109,7 +109,7 @@ try{
         await shot(world+'-registration-rings');
         await loc('[name=rings]').uncheck();
         await view.selectOption('buildings');
-        assert.equal(await loc('.trial-lot img').count(),9);
+        assert.equal(await loc('.trial-lot img').count(),12);
         await shot(world+'-buildings');
         if(width>=1672){
           await plate.selectOption('terrain');
@@ -161,10 +161,41 @@ try{
         }
         for(const a of layout.plots){
           const button=loc('[data-plot="'+a.number+'"]');
+          if(width===390)await loc('.trial-jump').selectOption(String(a.number));
           await button.locator('.trial-pin').click();
           assert.equal(await button.getAttribute('aria-pressed'),'true');
           assert.equal(await loc('.trial aside .eyebrow').innerText().then(s=>parseInt(s)),a.number+1);
-          if(a.number===9 || a.number===10)await shot(world+'-'+(a.number===9?'empty':'locked'));
+          if(a.number>=9){
+            const name=await button.locator('img').getAttribute('data-building');
+            await loc('aside [data-building="'+name+'"]').waitFor();
+            await shot(world+'-'+name);
+          }
+        }
+        const study=loc('[name=study]');
+        for(const name of ['warehouse','power_plant','guard_tower']){
+          await study.selectOption(name);
+          const copies=loc('.trial-lot img[data-building="'+name+'"]');
+          assert.equal(await copies.count(),10);
+          await copies.evaluateAll(nodes=>Promise.all(nodes.map(img=>img.decode())));
+          assert(await copies.evaluateAll(nodes=>{
+            const b=document.querySelector('.trial-board').getBoundingClientRect();
+            return nodes.every(img=>{
+              const r=img.getBoundingClientRect();
+              return r.top>=b.top && r.bottom<=b.bottom && r.left>=b.left && r.right<=b.right;
+            });
+          }));
+          if(width>=1672)await shot(world+'-'+name+'-sweep');
+          for(const a of layout.plots.slice(2)){
+            const button=loc('[data-plot="'+a.number+'"]');
+            await button.locator('img').click();
+            assert.equal(await button.getAttribute('aria-pressed'),'true');
+            assert(!/buildings\.|buildingDescriptions\./.test(await loc('.trial aside').innerText()));
+          }
+        }
+        await study.selectOption('original');
+        for(const n of [9,10]){
+          await loc('[data-plot="'+n+'"] .trial-pin').click();
+          await shot(world+'-'+(n===9?'empty':'locked'));
         }
         await loc('[data-building=steelworks]').first().click();
         await loc('aside [data-building=steelworks]').waitFor();

@@ -3,10 +3,12 @@ import {useTranslation} from 'react-i18next';
 import type {City} from '../api/client';
 import {PanelFrame} from '../design-system';
 import layout from './anchors.json';
+import expansion from './expansion.json';
 import sprites from './sprites.json';
 import './geometry.css';
 import './trial.css';
 
+const additions:Record<number,string>=expansion;
 const images=import.meta.glob<string>('./sprites/*.webp',{eager:true,query:'?url',import:'default'});
 const terrain=import.meta.glob<string>('./terrain/*.webp',{eager:true,query:'?url',import:'default'});
 const [cx,cy]=layout.origin;
@@ -16,10 +18,11 @@ const ratio=layout.compression;
 function Sprite({id,detail=false}:{id:string;detail?:boolean}){
   const [failed,fail]=useState(false);
   const src=(w:number)=>images['./sprites/'+id+'--city--'+w+'w.webp'];
-  if(failed || !src(256)) return null;
+  const spec=sprites[id as keyof typeof sprites];
+  if(!spec || failed || !src(256)) return null;
   return <img alt="" draggable={false} data-building={id} onError={()=>fail(true)}
-    src={src(256)} srcSet={[256,512,1024].map(w=>src(w)+' '+w+'w').join(',')}
-    sizes={detail?'240px':id==='generator'?'270px':'186px'}/>;
+    src={src(256)} srcSet={spec.files.map(({width:w})=>src(w)+' '+w+'w').join(',')}
+    sizes={detail?'240px':Math.ceil(spec.render[0]*64/62)+'px'}/>;
 }
 
 function diamond(number:number){
@@ -60,6 +63,7 @@ export default function Trial({city,close}:{city:City;close:()=>void}){
   const {t,i18n}=useTranslation();
   const text=(en:string,pl:string)=>i18n.language==='pl'?pl:en;
   const [study,setStudy]=useState(true);
+  const [arrangement,setArrangement]=useState('full');
   const [view,setView]=useState('interactive');
   const [rings,setRings]=useState(false);
   const [roads,setRoads]=useState(false);
@@ -86,8 +90,11 @@ export default function Trial({city,close}:{city:City;close:()=>void}){
   useEffect(()=>{ center(0); },[]);
   const plots=layout.plots.map(anchor=>{
     const real=city.plots.find(plot=>plot.number===anchor.number);
+    const base=anchor.study??additions[anchor.number];
+    const sample=arrangement==='original'?anchor.study:
+      arrangement==='full'||anchor.number<2?base:arrangement;
     return {number:anchor.number,ring:anchor.ring,
-      building:study?anchor.study:real?.building,locked:study?!!anchor.studyLocked:!real?.unlocked};
+      building:study?sample:real?.building,locked:study?arrangement==='original' && !!anchor.studyLocked:!real?.unlocked};
   });
   const title=(id:string|null|undefined)=>id?t('buildings.'+id):t('emptyPlot');
   const current=plots.find(p=>p.number===selected)!;
@@ -96,7 +103,7 @@ export default function Trial({city,close}:{city:City;close:()=>void}){
   const status=(p:typeof current)=>p.locked?t('lockedPlot'):title(p.building);
   return <section className="trial">
     <div className="trial-bar">
-      <h1 tabIndex={-1} ref={heading}>UI-03B.2 · {city.name}</h1>
+      <h1 tabIndex={-1} ref={heading}>UI-03C · {city.name}</h1>
       <button aria-pressed={study} onClick={()=>setStudy(true)}>{text('Art study','Studium grafiki')}</button>
       <button aria-pressed={!study} disabled={!compatible} onClick={()=>setStudy(false)}>{text('Live plots','Działki miasta')}</button>
       <button onClick={close}>{text('Back to city','Wróć do miasta')}</button>
@@ -113,6 +120,12 @@ export default function Trial({city,close}:{city:City;close:()=>void}){
         <option value="registration">{text('Registration · IDs 0–11','Obrysy · ID 0–11')}</option>
         <option value="buildings">{text('Buildings','Budynki')}</option>
       </select>
+      {study && <select name="study" aria-label={text('Art study','Studium grafiki')} value={arrangement}
+        onChange={event=>setArrangement(event.target.value)}>
+        <option value="full">{text('All 12 buildings','Wszystkie budynki (12)')}</option>
+        <option value="original">{text('9 buildings and locks','9 budynków i blokady')}</option>
+        {Object.values(expansion).map(id=><option key={id} value={id}>{title(id)} × 10</option>)}
+      </select>}
       <label><input type="checkbox" name="rings" checked={rings && view!=='clean'} disabled={view==='clean'}
         onChange={e=>setRings(e.target.checked)}/>{t('heatRings')}</label>
       <label><input type="checkbox" name="roads" checked={roads && view!=='clean'} disabled={view==='clean'}
