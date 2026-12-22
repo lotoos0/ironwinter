@@ -1,0 +1,17 @@
+id,visit,artBody,staticBody,entryArt,fcp,load,ready
+chromium-1440-pl,cold,101602,297863,148564,32,62,283
+chromium-1440-pl,warm,0,0,,28,16,
+firefox-390-en,cold,97378,293639,209752,59,100,276
+firefox-390-en,warm,0,0,,117,149,
+chromium-768-pl,cold,97378,293639,209752,28,50,231
+chromium-768-pl,warm,0,0,,32,17,
+chromium-390-pl,cold,97378,293639,209752,32,52,224
+chromium-390-pl,warm,0,0,,28,15,
+firefox-1440-en,cold,101602,297863,148564,70,101,292
+firefox-1440-en,warm,0,0,,119,141,
+chromium-1672-en,cold,147954,344215,209752,28,45,194
+chromium-1672-en,warm,0,0,,16,15,
+chromium-1280-pl,cold,101602,297863,148564,28,43,199
+chromium-1280-pl,warm,0,0,,20,15,
+chromium-320-en,cold,97378,293639,209752,32,50,200
+chromium-320-en,warm,0,0,,20,14,

@@ -1,6 +1,6 @@
 # IRONWINTER · UI and graphics roadmap
 
-**UI-00 and the UI-01 visual design are approved.** [UI-01.1 performance results](ui-011-report.md) are ready for review. UI-02 awaits approval. Gameplay, pricing, catalog defaults, permissions, time, map scale and command semantics remain unchanged.
+**UI-00 through UI-01.1 are approved.** [UI-02 Game Shell and Entry](ui-02-report.md) is in review. UI-03 awaits approval. Gameplay, pricing, catalog defaults, permissions, time, map scale and command semantics remain unchanged.
 
 [Frontend and screen audit](frontend-audit.md) · [Asset and reference register](asset-inventory.md) · [Asset standard](asset-standard.md)
 
@@ -40,4 +40,4 @@ UI-01 precedes shell work. UI-02 precedes screen migration. Source preparation f
 1. R14 is the generator and R17 is the command center. Supply a separate power plant.
 2. Confirm rights and source availability for the standalone art, brand, typography and portraits. Approve production sourcing for the cleared city plate, missing buildings, terrain and icon families. No new artwork is requested or generated in this phase.
 3. The layered DOM city and incremental Pixi map approaches are approved. Production and Quests remain links to existing functionality. Rail, Chat, Worlds and GM retain dedicated access.
-4. Review the standalone UI-01 gallery before UI-02.
+4. Review UI-02 before the city and building phase.

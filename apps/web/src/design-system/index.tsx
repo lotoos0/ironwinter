@@ -1,9 +1,6 @@
 /// <reference types="vite/client" />
 import { useId, useState, type ComponentProps, type ReactNode } from 'react';
-import logo from '../art/kit/runtime/branding/ui_logo_ironwinter.webp';
-import emblem from '../art/kit/runtime/branding/ui_emblem_ironwinter.webp';
-import logo2x from '../art/kit/runtime/branding/ui_logo_ironwinter--2x.webp';
-import emblem2x from '../art/kit/runtime/branding/ui_emblem_ironwinter--2x.webp';
+const marks = import.meta.glob<string>('../art/kit/runtime/branding/*.webp', { eager:true, query:'?url', import:'default' });
 import '../art/slices.css';
 import './system.css';
 
@@ -13,12 +10,15 @@ const icons = import.meta.glob<string>('../art/icons/resources/*.webp', { eager:
 
 export function ResourceIcon({name, size=32, alt=''}: {name:ResourceKey; size?:32|64|96; alt?:string}) {
   const src = (width:number) => icons['../art/icons/resources/'+name+'--hud--'+width+'w.webp'];
+  if (!src(size)) return alt || null;
   return <img alt={alt} width={size} height={size} src={src(size)} loading={size===96?'lazy':'eager'}
     srcSet={[32,64,96].map(w=>src(w)+' '+w+'w').join(', ')} sizes={size+'px'}/>;
 }
 
 export function Branding({variant='logo', alt='IRONWINTER'}:{variant?:'logo'|'emblem'; alt?:string}) {
-  const [normal,retina]=variant==='logo'?[logo,logo2x]:[emblem,emblem2x];
+  const path='../art/kit/runtime/branding/ui_'+variant+'_ironwinter';
+  const normal=marks[path+'.webp'], retina=marks[path+'--2x.webp'];
+  if (!normal) return alt ? <strong>{alt}</strong> : null;
   return <img className={'iw-'+variant} src={normal} srcSet={normal+' 1x, '+retina+' 2x'} alt={alt}/>;
 }
 
@@ -31,10 +31,10 @@ export function PanelFrame({children, frost=false}:{children:ReactNode; frost?:b
 }
 
 type Button = ComponentProps<'button'>;
-export function NavigationButton({icon, active, ...props}: Button & {icon:NavigationKey; active:boolean}) {
+export function NavigationButton({icon, active, ...props}: Button & {icon?:NavigationKey; active:boolean}) {
   return <button type="button" {...props} aria-current={active?'page':undefined}
     className={'iw-nav iw-art-ui_nav_button_'+(active?'active':'default')}>
-    <span aria-hidden="true" data-icon={icon}/>{props.children}
+    {icon && <span aria-hidden="true" data-icon={icon}/>}{props.children}
   </button>;
 }
 
@@ -69,8 +69,9 @@ export function ItemSlot({size,children}:{size:48|64|96;children:ReactNode}) {
   return <div className={'iw-slot iw-size-'+size}>{children}</div>;
 }
 
-export function ResourceContainer({name,label,amount,locale}:{name:ResourceKey; label:string; amount:number; locale:'pl'|'en'}) {
+export function ResourceContainer({name,label,amount,locale,rate}:{name:ResourceKey; label:string; amount:number; locale:'pl'|'en';rate?:ReactNode}) {
   return <div className="iw-resource iw-art-ui_resource_container">
     <ResourceIcon name={name}/><span>{label}</span><strong>{new Intl.NumberFormat(locale).format(amount)}</strong>
+    {rate}
   </div>;
 }

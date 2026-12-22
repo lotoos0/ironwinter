@@ -5,5 +5,5 @@ export default defineConfig(({ mode }) => ({
     outDir: '../../output/ui-01-dist',
     assetsInlineLimit: 0,
     rollupOptions: { input: 'showcase.html', output: { assetFileNames: 'assets/[name][extname]' } },
-  } : undefined,
+  } : { assetsInlineLimit: 0 },
 }));

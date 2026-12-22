@@ -1,6 +1,7 @@
 {
   "en": {
     "translation": {
+      "shell": {"production":"Production","paused":"Paused","season":"Season","stale":"Outdated data"},
       "tagline": "Keep the furnace burning.",
       "intro": "A civilization rebuilt in steel. A future held against the cold.",
       "access": "Command access",
@@ -1808,6 +1809,7 @@
   },
   "pl": {
     "translation": {
+      "shell": {"production":"Produkcja","paused":"Wstrzymano","season":"Sezon","stale":"Dane nieaktualne"},
       "tagline": "Niech piec nigdy nie zgaśnie.",
       "intro": "Cywilizacja odbudowana ze stali. Przyszłość wyrwana zimnu.",
       "access": "Dostęp dowódcy",
