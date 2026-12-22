@@ -13,3 +13,6 @@ test-results/
 .tools/
 .playwright-cli/
 output/
+# Internal owner review only. Recreate with tools/ui01/prepare.mjs.
+/apps/web/src/art/kit/runtime/
+/apps/web/src/art/icons/

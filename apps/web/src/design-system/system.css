@@ -1,0 +1,72 @@
+:root {
+  --iw-base:#141e25;
+  --iw-text:#e3e9ee;
+  --iw-gold:#dba84e;
+  --iw-positive:#91bc80;
+  --iw-negative:#d77b72;
+  --iw-muted:#b8cbd6;
+  --iw-line:#445661;
+  --iw-font:"Segoe UI",Arial,sans-serif;
+  --iw-display:"Bahnschrift","Arial Narrow",var(--iw-font);
+  --iw-texture:url('../art/kit/runtime/textures/ui_background_texture.webp');
+}
+.iw-panel {
+  position:relative;
+  min-width:0;
+  background:linear-gradient(#141e25d9,#09131aea),var(--iw-texture) repeat 0 0/256px;
+  background-clip:padding-box;
+  color:var(--iw-text);
+  font:1rem/1.4 var(--iw-font);
+  font-variant-numeric:tabular-nums;
+}
+.iw-logo,.iw-emblem {object-fit:contain;max-width:100%;display:block}
+.iw-logo {width:268px;height:90px}
+.iw-emblem {width:128px;height:128px}
+.iw-frost,.iw-frost>* ,.iw-frost::before,.iw-frost::after {
+  position:absolute;pointer-events:none;display:block;
+}
+.iw-frost {inset:-24px;overflow:hidden}
+.iw-frost::before,.iw-frost::after,.iw-frost span {content:"";inset:0}
+.iw-frost::before {background:url('../art/kit/runtime/frost/ui_frost_horizontal.webp') center top/auto 18px repeat-x}
+.iw-frost::after {background:url('../art/kit/runtime/frost/ui_frost_corner.webp') left top/68px auto no-repeat}
+.iw-frost span {background:url('../art/kit/runtime/frost/ui_frost_vertical.webp') left top/16px auto repeat-y;transform:scaleX(-1)}
+.iw-nav,.iw-primary,.iw-tabs button,.iw-resource {
+  display:flex;align-items:center;gap:10px;justify-content:center;
+  min-height:48px;box-sizing:border-box;padding:0;background-color:transparent;
+  font:600 1rem/1.3 var(--iw-font);color:var(--iw-text);text-shadow:0 1px 3px #000;
+  overflow-wrap:anywhere;
+}
+.iw-nav,.iw-primary,.iw-tabs button {cursor:pointer}
+.iw-nav {justify-content:flex-start;width:100%}
+.iw-nav [data-icon] {background:currentColor;flex:none;width:24px;height:24px;mask-size:contain}
+.iw-nav [data-icon="city"] {mask-image:url('../art/icons/navigation/city.svg')}
+.iw-nav [data-icon="world"] {mask-image:url('../art/icons/navigation/world.svg')}
+.iw-nav [data-icon="armies"] {mask-image:url('../art/icons/navigation/armies.svg')}
+.iw-nav [data-icon="commanders"] {mask-image:url('../art/icons/navigation/commanders.svg')}
+.iw-nav [data-icon="research"] {mask-image:url('../art/icons/navigation/research.svg')}
+.iw-nav [data-icon="production"] {mask-image:url('../art/icons/navigation/production.svg')}
+.iw-nav [data-icon="trade"] {mask-image:url('../art/icons/navigation/trade.svg')}
+.iw-nav [data-icon="alliance"] {mask-image:url('../art/icons/navigation/alliance.svg')}
+.iw-nav [data-icon="quests"] {mask-image:url('../art/icons/navigation/quests.svg')}
+.iw-nav [data-icon="reports"] {mask-image:url('../art/icons/navigation/reports.svg')}
+.iw-tabs {display:flex;gap:4px;border-bottom:1px solid var(--iw-line);margin-bottom:20px}
+.iw-tabs button {flex:1}
+.iw-nav[aria-current],.iw-tabs [aria-selected=true],.iw-primary {color:#fff1cd}
+.iw-nav[aria-current] span,.iw-resource strong {color:#ffd689}
+.iw-primary {min-height:54px;width:100%;font-family:var(--iw-display);color:#160e04;text-shadow:none;font-weight:700}
+:is(.iw-nav,.iw-primary,.iw-tabs button):enabled:hover {filter:brightness(1.2)}
+:is(.iw-nav,.iw-primary,.iw-tabs button):disabled {cursor:not-allowed;filter:grayscale(1);opacity:.65}
+:where(.iw-panel,.iw-nav,.iw-primary,.iw-tabs) :focus-visible,
+:is(.iw-nav,.iw-primary):focus-visible {outline:3px solid white;outline-offset:2px;z-index:1}
+.iw-resource {justify-content:flex-start;font-size:.94rem;font-variant-numeric:tabular-nums}
+.iw-resource strong {margin-left:auto;font-size:1.1rem}
+.iw-slot {display:grid;place-items:center;aspect-ratio:1;background:url('../art/kit/runtime/slots/ui_item_slot.webp') center/contain no-repeat}
+.iw-size-48 {width:48px}
+.iw-size-64 {width:64px}
+.iw-size-96 {width:96px}
+.iw-slot img {width:78%;height:auto}
+@media (forced-colors:active) {
+  .iw-panel,.iw-nav,.iw-primary,.iw-tabs button,.iw-resource {border-image:none;border:1px solid ButtonText}
+  .iw-nav[aria-current],.iw-tabs [aria-selected=true] {outline:2px solid Highlight}
+  .iw-frost {display:none}
+}

@@ -1,8 +1,506 @@
 {
   "version": 1,
   "assets": [
-    {"id": "foundation-furnace", "path": "apps/web/src/style.css", "provenance": "Original geometric CSS illustration authored for IRONWINTER", "license": "Project-owned original artwork", "attribution": null},
-    {"id": "city-building-marks", "path": "apps/web/src/style.css", "provenance": "Original CSS geometry for generator, command center, mines, greenhouse, warehouse and designated plots", "license": "Project-owned original artwork", "attribution": null},
-    {"id": "map-biome-marks", "path": "apps/web/src/game/MapCanvas.tsx", "provenance": "Original programmatic PixiJS geometry for six biomes, observed cities, resources, NPC encounter diamonds and fog; no external textures", "license": "Project-owned original artwork", "attribution": null}
+    {
+      "id": "foundation-furnace",
+      "path": "apps/web/src/style.css",
+      "provenance": "Original geometric CSS illustration authored for IRONWINTER",
+      "license": "Project-owned original artwork",
+      "attribution": null
+    },
+    {
+      "id": "city-building-marks",
+      "path": "apps/web/src/style.css",
+      "provenance": "Original CSS geometry for generator, command center, mines, greenhouse, warehouse and designated plots",
+      "license": "Project-owned original artwork",
+      "attribution": null
+    },
+    {
+      "id": "map-biome-marks",
+      "path": "apps/web/src/game/MapCanvas.tsx",
+      "provenance": "Original programmatic PixiJS geometry for six biomes, observed cities, resources, NPC encounter diamonds and fog; no external textures",
+      "license": "Project-owned original artwork",
+      "attribution": null
+    },
+    {
+      "id": "ui_panel_frame",
+      "path": "apps/web/src/art/kit/runtime/frames/ui_panel_frame.webp",
+      "provenance": "IRONWINTER_UI_Asset_Kit_Production_v1.0.zip / source/ui_panel_frame.png",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "source_sha256": "55572a058b26e42445be1c863d5ea820d96d121688c05f354436df2f3a8c2e47",
+      "sha256": "c54306ea686f9ff471f88ed5a0ac3f4c4d7140cb6d17b65677c333fbf69f9b29",
+      "status": "internal-review"
+    },
+    {
+      "id": "ui_nav_button_default",
+      "path": "apps/web/src/art/kit/runtime/buttons/ui_nav_button_default.webp",
+      "provenance": "IRONWINTER_UI_Asset_Kit_Production_v1.0.zip / source/ui_nav_button_default.png",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "source_sha256": "d813898ae4986ff2f7be567e15dba21e69b7b4507c6794bb998d2c7e9be9931c",
+      "sha256": "f200cb4bb6500465403b35f3fed529e0d48c6198ec9b5a243b224eea1838b5fc",
+      "status": "internal-review"
+    },
+    {
+      "id": "ui_nav_button_active",
+      "path": "apps/web/src/art/kit/runtime/buttons/ui_nav_button_active.webp",
+      "provenance": "IRONWINTER_UI_Asset_Kit_Production_v1.0.zip / source/ui_nav_button_active.png",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "source_sha256": "f3821ded7dfb071c240b451bf73a8fdb701f3dbb58e50fcca56c364bfd36f3da",
+      "sha256": "cbfae88f66a3d84d4ab333e3770aa1c5ae9228a0a3a29812148a7a2115c609c0",
+      "status": "internal-review"
+    },
+    {
+      "id": "ui_button_primary",
+      "path": "apps/web/src/art/kit/runtime/buttons/ui_button_primary.webp",
+      "provenance": "IRONWINTER_UI_Asset_Kit_Production_v1.0.zip / source/ui_button_primary.png",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "source_sha256": "5f0190f9d6c9187b9b2999a6cf699fec4d27c219e7036503580d721cce1c1594",
+      "sha256": "06da412645a7c77c6dc5c303eabecc00dc09cbb979cb176205cb11caddad9c9b",
+      "status": "internal-review"
+    },
+    {
+      "id": "ui_tab_default",
+      "path": "apps/web/src/art/kit/runtime/tabs/ui_tab_default.webp",
+      "provenance": "IRONWINTER_UI_Asset_Kit_Production_v1.0.zip / source/ui_tab_default.png",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "source_sha256": "a4be570c235b8fd68f210484ffd379bf7c68efd37c87eba84de25fe766a7ab81",
+      "sha256": "4359159495d0a8602de53e6e0b30f695e2eb157cec54cbcfe75098d33a09f5e6",
+      "status": "internal-review"
+    },
+    {
+      "id": "ui_tab_active",
+      "path": "apps/web/src/art/kit/runtime/tabs/ui_tab_active.webp",
+      "provenance": "IRONWINTER_UI_Asset_Kit_Production_v1.0.zip / source/ui_tab_active.png",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "source_sha256": "493b5beba9f0ec12bdbf2c95756580fe3425ae7e88bcec242b976a1c7eb240db",
+      "sha256": "bcb02353009bace8960713c260b665c6af28fd259747e2266590ae8717c76cc8",
+      "status": "internal-review"
+    },
+    {
+      "id": "ui_item_slot",
+      "path": "apps/web/src/art/kit/runtime/slots/ui_item_slot.webp",
+      "provenance": "IRONWINTER_UI_Asset_Kit_Production_v1.0.zip / source/ui_item_slot.png",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "source_sha256": "bf54b6b29fc91e5f81701ceddc336566595447df6ef5c74249c7114b3606f26a",
+      "sha256": "224c0a0b0f9511912e52623e947c272ebf383a2cf1ba514c6dd6cb83798694af",
+      "status": "internal-review"
+    },
+    {
+      "id": "ui_resource_container",
+      "path": "apps/web/src/art/kit/runtime/resources/ui_resource_container.webp",
+      "provenance": "IRONWINTER_UI_Asset_Kit_Production_v1.0.zip / source/ui_resource_container.png",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "source_sha256": "34fea798d3dc6746dc738985015a88626357ce50b6595a39225fec509683a775",
+      "sha256": "90d467750a434f5a0fe84b4971e00052b6b70f2576a0bee8f80124f3a4325395",
+      "status": "internal-review"
+    },
+    {
+      "id": "ui_background_texture",
+      "path": "apps/web/src/art/kit/runtime/textures/ui_background_texture.webp",
+      "provenance": "IRONWINTER_UI_Asset_Kit_Production_v1.0.zip / source/ui_background_texture.png",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "source_sha256": "720fe518ab1d4eaf60685667bdc87c615d1dbac8a154056bf396b5795d2f9a9c",
+      "sha256": "ad6c218d4877e2ee91e03d4974da16c5320764c4375b77977cae97cbc3a1ecb1",
+      "status": "internal-review"
+    },
+    {
+      "id": "ui_frost_horizontal",
+      "path": "apps/web/src/art/kit/runtime/frost/ui_frost_horizontal.webp",
+      "provenance": "IRONWINTER_UI_Asset_Kit_Production_v1.0.zip / source/ui_frost_horizontal.png",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "source_sha256": "368c7d3ec7f195da12f9adb5e06c733990a62956fb36fd3e5b7a80987132df1c",
+      "sha256": "8266d57b9576755fdba3a99d996813fb37bb55a178295a5bca90d90460719234",
+      "status": "internal-review"
+    },
+    {
+      "id": "ui_frost_corner",
+      "path": "apps/web/src/art/kit/runtime/frost/ui_frost_corner.webp",
+      "provenance": "IRONWINTER_UI_Asset_Kit_Production_v1.0.zip / source/ui_frost_corner.png",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "source_sha256": "f6781e2caf15a9b31a400b957b18e37b148b2551f33063cd2a6069cba2914535",
+      "sha256": "d730de5c5cb08c041f3838b89492c755679e79feb54dc735eb766748c6c57393",
+      "status": "internal-review"
+    },
+    {
+      "id": "ui_frost_vertical",
+      "path": "apps/web/src/art/kit/runtime/frost/ui_frost_vertical.webp",
+      "provenance": "IRONWINTER_UI_Asset_Kit_Production_v1.0.zip / source/ui_frost_vertical.png",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "source_sha256": "57cb4ee35659be73bf543fbc12a755a9013d4deb3e31f2234cbbab0633b178d7",
+      "sha256": "a3b1e064328d14880aeb7616a0e96c4ea580e7cdcc3bdbbf699d492e0d3699af",
+      "status": "internal-review"
+    },
+    {
+      "id": "ui_logo_ironwinter",
+      "path": "apps/web/src/art/kit/runtime/branding/ui_logo_ironwinter.webp",
+      "provenance": "IRONWINTER_UI_Asset_Kit_Production_v1.0.zip / source/ui_logo_ironwinter.png",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "source_sha256": "61ba61a4b26e29925f72e785822ac75794f0d2bf711af59d254138b75f2994fc",
+      "sha256": "c013015a75b8951cd94b22d4f53d098654bec34ac06a936161d69a8ad25ef8c8",
+      "status": "internal-review"
+    },
+    {
+      "id": "ui_emblem_ironwinter",
+      "path": "apps/web/src/art/kit/runtime/branding/ui_emblem_ironwinter.webp",
+      "provenance": "IRONWINTER_UI_Asset_Kit_Production_v1.0.zip / source/ui_emblem_ironwinter.png",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "source_sha256": "4f7cfbb8f77fc1a5913efbda30df62894cabaf88372e199f13e524ff683fc18d",
+      "sha256": "dd1d8af93dd334b9cf776fed30fe774439b18c0ab863ab70490f369880b39e3d",
+      "status": "internal-review"
+    },
+    {
+      "id": "nav-alliance",
+      "path": "apps/web/src/art/icons/navigation/alliance.svg",
+      "provenance": "design/references/ironwinter-navigation/alliance.svg",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "source_sha256": "2446154648b1244dc43cdce42ed5b6b175efb1c08883f94555b487b806a1467f",
+      "sha256": "2446154648b1244dc43cdce42ed5b6b175efb1c08883f94555b487b806a1467f",
+      "status": "internal-review"
+    },
+    {
+      "id": "nav-armies",
+      "path": "apps/web/src/art/icons/navigation/armies.svg",
+      "provenance": "design/references/ironwinter-navigation/armies.svg",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "source_sha256": "15f6a5548d14190bf9ade1747630cac5665b68b828819c9a8a1b650a333c3808",
+      "sha256": "15f6a5548d14190bf9ade1747630cac5665b68b828819c9a8a1b650a333c3808",
+      "status": "internal-review"
+    },
+    {
+      "id": "nav-city",
+      "path": "apps/web/src/art/icons/navigation/city.svg",
+      "provenance": "design/references/ironwinter-navigation/city.svg",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "source_sha256": "01de6cb88242855b72c12d34d5e385894267d01f2e8dec29596c83b841905b1c",
+      "sha256": "01de6cb88242855b72c12d34d5e385894267d01f2e8dec29596c83b841905b1c",
+      "status": "internal-review"
+    },
+    {
+      "id": "nav-commanders",
+      "path": "apps/web/src/art/icons/navigation/commanders.svg",
+      "provenance": "design/references/ironwinter-navigation/commanders.svg",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "source_sha256": "b6bd8c74f021d63df105aca705219a9acbcb0cefcdb32a79579903c7f348fb19",
+      "sha256": "b6bd8c74f021d63df105aca705219a9acbcb0cefcdb32a79579903c7f348fb19",
+      "status": "internal-review"
+    },
+    {
+      "id": "nav-production",
+      "path": "apps/web/src/art/icons/navigation/production.svg",
+      "provenance": "design/references/ironwinter-navigation/production.svg",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "source_sha256": "a944bdb17d0dfbff4160cb1458c147cd441692932f7ce06128f0cb521d505275",
+      "sha256": "a944bdb17d0dfbff4160cb1458c147cd441692932f7ce06128f0cb521d505275",
+      "status": "internal-review"
+    },
+    {
+      "id": "nav-quests",
+      "path": "apps/web/src/art/icons/navigation/quests.svg",
+      "provenance": "design/references/ironwinter-navigation/quests.svg",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "source_sha256": "ef14e20ff5c7c6f138134a146a5b296061326757e0c28113c036ad522bbd9882",
+      "sha256": "ef14e20ff5c7c6f138134a146a5b296061326757e0c28113c036ad522bbd9882",
+      "status": "internal-review"
+    },
+    {
+      "id": "nav-reports",
+      "path": "apps/web/src/art/icons/navigation/reports.svg",
+      "provenance": "design/references/ironwinter-navigation/reports.svg",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "source_sha256": "a01c619546a79ee0f5271995fcf523823ee6eb8db57efd9c82b81975e735b445",
+      "sha256": "a01c619546a79ee0f5271995fcf523823ee6eb8db57efd9c82b81975e735b445",
+      "status": "internal-review"
+    },
+    {
+      "id": "nav-research",
+      "path": "apps/web/src/art/icons/navigation/research.svg",
+      "provenance": "design/references/ironwinter-navigation/research.svg",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "source_sha256": "39b337979bc40622fb1ae5a85eb9e4ef05141b53d2de7188cd372b8eb86c602f",
+      "sha256": "39b337979bc40622fb1ae5a85eb9e4ef05141b53d2de7188cd372b8eb86c602f",
+      "status": "internal-review"
+    },
+    {
+      "id": "nav-trade",
+      "path": "apps/web/src/art/icons/navigation/trade.svg",
+      "provenance": "design/references/ironwinter-navigation/trade.svg",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "source_sha256": "978aa8a7f9473331eb04cb8f1c7c525c179b23eded5d3605322c3cc85d54fcd8",
+      "sha256": "978aa8a7f9473331eb04cb8f1c7c525c179b23eded5d3605322c3cc85d54fcd8",
+      "status": "internal-review"
+    },
+    {
+      "id": "nav-world",
+      "path": "apps/web/src/art/icons/navigation/world.svg",
+      "provenance": "design/references/ironwinter-navigation/world.svg",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "source_sha256": "ce7a58b7ca2c7bfdae7635807b736f5ae357617c41d16070d7e469b180edb27d",
+      "sha256": "ce7a58b7ca2c7bfdae7635807b736f5ae357617c41d16070d7e469b180edb27d",
+      "status": "internal-review"
+    },
+    {
+      "id": "resource-coal-32",
+      "path": "apps/web/src/art/icons/resources/coal--hud--32w.webp",
+      "provenance": "design/references/Realistyczne ikony surowców przemysłowych i skarbów.png via tools/ui01/prepare.mjs",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "source_sha256": "d6964d4849727a094c69bf1be4c49f7bfff097b3d479481740977f865a32743e",
+      "sha256": "abab0888723898607ede4994bba23e696a0c1e07b33f72cfb9087035b0529879",
+      "status": "internal-review"
+    },
+    {
+      "id": "resource-coal-64",
+      "path": "apps/web/src/art/icons/resources/coal--hud--64w.webp",
+      "provenance": "design/references/Realistyczne ikony surowców przemysłowych i skarbów.png via tools/ui01/prepare.mjs",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "source_sha256": "d6964d4849727a094c69bf1be4c49f7bfff097b3d479481740977f865a32743e",
+      "sha256": "24e4fb40188d71eef17e75343b213c9b18bb1a8beb07c086c067d783f834a3e3",
+      "status": "internal-review"
+    },
+    {
+      "id": "resource-coal-96",
+      "path": "apps/web/src/art/icons/resources/coal--hud--96w.webp",
+      "provenance": "design/references/Realistyczne ikony surowców przemysłowych i skarbów.png via tools/ui01/prepare.mjs",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "source_sha256": "d6964d4849727a094c69bf1be4c49f7bfff097b3d479481740977f865a32743e",
+      "sha256": "dd5554fddcabf2dd748e822b314146c2861d9b51cf3265be1d1bee7350471e60",
+      "status": "internal-review"
+    },
+    {
+      "id": "resource-ore-32",
+      "path": "apps/web/src/art/icons/resources/ore--hud--32w.webp",
+      "provenance": "design/references/Realistyczne ikony surowców przemysłowych i skarbów.png via tools/ui01/prepare.mjs",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "source_sha256": "d6964d4849727a094c69bf1be4c49f7bfff097b3d479481740977f865a32743e",
+      "sha256": "44cb10853c4d932eb6061c89288bbaffa8631c18809aec4bcd75efcbb1be40c1",
+      "status": "internal-review"
+    },
+    {
+      "id": "resource-ore-64",
+      "path": "apps/web/src/art/icons/resources/ore--hud--64w.webp",
+      "provenance": "design/references/Realistyczne ikony surowców przemysłowych i skarbów.png via tools/ui01/prepare.mjs",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "source_sha256": "d6964d4849727a094c69bf1be4c49f7bfff097b3d479481740977f865a32743e",
+      "sha256": "d6e87a41799022dbf95d0e166df8c474e05f1d16012637cc41b9540cce358e53",
+      "status": "internal-review"
+    },
+    {
+      "id": "resource-ore-96",
+      "path": "apps/web/src/art/icons/resources/ore--hud--96w.webp",
+      "provenance": "design/references/Realistyczne ikony surowców przemysłowych i skarbów.png via tools/ui01/prepare.mjs",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "source_sha256": "d6964d4849727a094c69bf1be4c49f7bfff097b3d479481740977f865a32743e",
+      "sha256": "438d610784db3fef317305f20ef3f6df6f88f314e3e7852bb65e6ff9b8dceb91",
+      "status": "internal-review"
+    },
+    {
+      "id": "resource-steel-32",
+      "path": "apps/web/src/art/icons/resources/steel--hud--32w.webp",
+      "provenance": "design/references/Realistyczne ikony surowców przemysłowych i skarbów.png via tools/ui01/prepare.mjs",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "source_sha256": "d6964d4849727a094c69bf1be4c49f7bfff097b3d479481740977f865a32743e",
+      "sha256": "00024b116e58ab9b07e5cf7963c85b6cb67bf421e7eaeaeeca6f9aa5c7ec1b16",
+      "status": "internal-review"
+    },
+    {
+      "id": "resource-steel-64",
+      "path": "apps/web/src/art/icons/resources/steel--hud--64w.webp",
+      "provenance": "design/references/Realistyczne ikony surowców przemysłowych i skarbów.png via tools/ui01/prepare.mjs",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "source_sha256": "d6964d4849727a094c69bf1be4c49f7bfff097b3d479481740977f865a32743e",
+      "sha256": "9a29ab739f72c00abe908a1acb3dd094098cffce57c5df92be52dc6f74177e45",
+      "status": "internal-review"
+    },
+    {
+      "id": "resource-steel-96",
+      "path": "apps/web/src/art/icons/resources/steel--hud--96w.webp",
+      "provenance": "design/references/Realistyczne ikony surowców przemysłowych i skarbów.png via tools/ui01/prepare.mjs",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "source_sha256": "d6964d4849727a094c69bf1be4c49f7bfff097b3d479481740977f865a32743e",
+      "sha256": "9c3f7b65d90c31f21ec74a87b85106762278d4cc4613d9e32dac5d1e5e4ebf5b",
+      "status": "internal-review"
+    },
+    {
+      "id": "resource-oil-32",
+      "path": "apps/web/src/art/icons/resources/oil--hud--32w.webp",
+      "provenance": "design/references/Realistyczne ikony surowców przemysłowych i skarbów.png via tools/ui01/prepare.mjs",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "source_sha256": "d6964d4849727a094c69bf1be4c49f7bfff097b3d479481740977f865a32743e",
+      "sha256": "1a28ff75fb72d49170aef2b30bd3196a8246748ecfecedd39b3b6a7daa7c9f3f",
+      "status": "internal-review"
+    },
+    {
+      "id": "resource-oil-64",
+      "path": "apps/web/src/art/icons/resources/oil--hud--64w.webp",
+      "provenance": "design/references/Realistyczne ikony surowców przemysłowych i skarbów.png via tools/ui01/prepare.mjs",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "source_sha256": "d6964d4849727a094c69bf1be4c49f7bfff097b3d479481740977f865a32743e",
+      "sha256": "26bdc8f505e28dd281b15c5472f1d49abcdfc48e3f27725e636741b124483627",
+      "status": "internal-review"
+    },
+    {
+      "id": "resource-oil-96",
+      "path": "apps/web/src/art/icons/resources/oil--hud--96w.webp",
+      "provenance": "design/references/Realistyczne ikony surowców przemysłowych i skarbów.png via tools/ui01/prepare.mjs",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "source_sha256": "d6964d4849727a094c69bf1be4c49f7bfff097b3d479481740977f865a32743e",
+      "sha256": "ce0ff090a94a6f56f5837571c7073fc5f331e8ec5f2606af4d7288e8feb402c9",
+      "status": "internal-review"
+    },
+    {
+      "id": "resource-fuel-32",
+      "path": "apps/web/src/art/icons/resources/fuel--hud--32w.webp",
+      "provenance": "design/references/Realistyczne ikony surowców przemysłowych i skarbów.png via tools/ui01/prepare.mjs",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "source_sha256": "d6964d4849727a094c69bf1be4c49f7bfff097b3d479481740977f865a32743e",
+      "sha256": "cf833202bae72dd8a2d101c7303246a667842ca15ca366afcc95dd452a4ca954",
+      "status": "internal-review"
+    },
+    {
+      "id": "resource-fuel-64",
+      "path": "apps/web/src/art/icons/resources/fuel--hud--64w.webp",
+      "provenance": "design/references/Realistyczne ikony surowców przemysłowych i skarbów.png via tools/ui01/prepare.mjs",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "source_sha256": "d6964d4849727a094c69bf1be4c49f7bfff097b3d479481740977f865a32743e",
+      "sha256": "3cbd3a0f6bf3c9c5de135e7d3d46ce3035b78b194b095d6312822501580ac880",
+      "status": "internal-review"
+    },
+    {
+      "id": "resource-fuel-96",
+      "path": "apps/web/src/art/icons/resources/fuel--hud--96w.webp",
+      "provenance": "design/references/Realistyczne ikony surowców przemysłowych i skarbów.png via tools/ui01/prepare.mjs",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "source_sha256": "d6964d4849727a094c69bf1be4c49f7bfff097b3d479481740977f865a32743e",
+      "sha256": "07003e140c82521d66dd9b19e47b87ba2fd120473d02316a93c178294a21c4b7",
+      "status": "internal-review"
+    },
+    {
+      "id": "resource-food-32",
+      "path": "apps/web/src/art/icons/resources/food--hud--32w.webp",
+      "provenance": "design/references/Realistyczne ikony surowców przemysłowych i skarbów.png via tools/ui01/prepare.mjs",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "source_sha256": "d6964d4849727a094c69bf1be4c49f7bfff097b3d479481740977f865a32743e",
+      "sha256": "f05482b620c750e9ef602dea96e3d654c9bdd98f2d901a97cc9fd67304f60ccc",
+      "status": "internal-review"
+    },
+    {
+      "id": "resource-food-64",
+      "path": "apps/web/src/art/icons/resources/food--hud--64w.webp",
+      "provenance": "design/references/Realistyczne ikony surowców przemysłowych i skarbów.png via tools/ui01/prepare.mjs",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "source_sha256": "d6964d4849727a094c69bf1be4c49f7bfff097b3d479481740977f865a32743e",
+      "sha256": "05617314f54051100550cee6127250aa94d519674c9a7aef2b547518d70e37fe",
+      "status": "internal-review"
+    },
+    {
+      "id": "resource-food-96",
+      "path": "apps/web/src/art/icons/resources/food--hud--96w.webp",
+      "provenance": "design/references/Realistyczne ikony surowców przemysłowych i skarbów.png via tools/ui01/prepare.mjs",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "source_sha256": "d6964d4849727a094c69bf1be4c49f7bfff097b3d479481740977f865a32743e",
+      "sha256": "1f6c1ed0791418421fa0fbe93019dd4a7effcb73e434e30214f0f0c79508ef18",
+      "status": "internal-review"
+    },
+    {
+      "id": "resource-components-32",
+      "path": "apps/web/src/art/icons/resources/components--hud--32w.webp",
+      "provenance": "design/references/Realistyczne ikony surowców przemysłowych i skarbów.png via tools/ui01/prepare.mjs",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "source_sha256": "d6964d4849727a094c69bf1be4c49f7bfff097b3d479481740977f865a32743e",
+      "sha256": "6a3143a9ab6421747cb4c1f17d92b5b7e85daa12a77db1c58604cac3f001c622",
+      "status": "internal-review"
+    },
+    {
+      "id": "resource-components-64",
+      "path": "apps/web/src/art/icons/resources/components--hud--64w.webp",
+      "provenance": "design/references/Realistyczne ikony surowców przemysłowych i skarbów.png via tools/ui01/prepare.mjs",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "source_sha256": "d6964d4849727a094c69bf1be4c49f7bfff097b3d479481740977f865a32743e",
+      "sha256": "87fd54bb5bde312cd3c2d68785afe45a688782c07ab5ee51524f1ec337215913",
+      "status": "internal-review"
+    },
+    {
+      "id": "resource-components-96",
+      "path": "apps/web/src/art/icons/resources/components--hud--96w.webp",
+      "provenance": "design/references/Realistyczne ikony surowców przemysłowych i skarbów.png via tools/ui01/prepare.mjs",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "source_sha256": "d6964d4849727a094c69bf1be4c49f7bfff097b3d479481740977f865a32743e",
+      "sha256": "177ee75e324a408e231f387821babef2122a1f2e22bd854b803e95dffca71d90",
+      "status": "internal-review"
+    },
+    {
+      "id": "resource-credits-32",
+      "path": "apps/web/src/art/icons/resources/credits--hud--32w.webp",
+      "provenance": "design/references/Realistyczne ikony surowców przemysłowych i skarbów.png via tools/ui01/prepare.mjs",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "source_sha256": "d6964d4849727a094c69bf1be4c49f7bfff097b3d479481740977f865a32743e",
+      "sha256": "0f705cb50c94bd2f6c9a8a228deeaf23ec003aeafcd9cde300600967a42baa5e",
+      "status": "internal-review"
+    },
+    {
+      "id": "resource-credits-64",
+      "path": "apps/web/src/art/icons/resources/credits--hud--64w.webp",
+      "provenance": "design/references/Realistyczne ikony surowców przemysłowych i skarbów.png via tools/ui01/prepare.mjs",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "source_sha256": "d6964d4849727a094c69bf1be4c49f7bfff097b3d479481740977f865a32743e",
+      "sha256": "04e9704f7e3d28d6ab093842f06279bad9bf912b63e900dd085e7157f3c5a0c1",
+      "status": "internal-review"
+    },
+    {
+      "id": "resource-credits-96",
+      "path": "apps/web/src/art/icons/resources/credits--hud--96w.webp",
+      "provenance": "design/references/Realistyczne ikony surowców przemysłowych i skarbów.png via tools/ui01/prepare.mjs",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "source_sha256": "d6964d4849727a094c69bf1be4c49f7bfff097b3d479481740977f865a32743e",
+      "sha256": "bc4a979d66428fc5bd7d1fba9fc831e28b053a058728e6fa34f3a7f55cf15eef",
+      "status": "internal-review"
+    }
   ]
 }

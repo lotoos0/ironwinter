@@ -1,6 +1,6 @@
-# UI-00 · Proposed visual asset standard
+# UI-00 · Approved visual asset standard
 
-**Status** — Proposed for approval. No directories below need to be created during the audit. [Inventory](asset-inventory.md) records the source files. [Rendering notes](frontend-audit.md#rendering-recommendations) describe their consumers.
+**Status** — Approved for UI-01. Preserve the kit names under apps/web/src/art/kit/runtime so that the supplied manifest remains usable. Generate slices.css from the manifest. Internal review exports stay local until rights are cleared. [Inventory](asset-inventory.md) records the source files. [Rendering notes](frontend-audit.md#rendering-recommendations) describe their consumers.
 
 ## Ownership and delivery
 

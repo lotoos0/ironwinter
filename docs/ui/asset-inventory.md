@@ -1,6 +1,10 @@
-# UI-00 · Visual asset inventory
+# UI-01 · Visual asset inventory
 
 Baseline `83176c7` plus the owner's local `design/references/` drop. [Screen inventory](frontend-audit.md) · [Delivery standard](asset-standard.md) · [Plan](ui-roadmap.md)
+
+## UI-01 package
+
+[Review report](ui-01-report.md) · [Kit metadata](../../apps/web/src/art/kit/ui_assets.json). The owner archive adds 14 originals, 14 cleaned masters and 14 runtime WebPs covering two brand marks, seven sliced controls and frames, three frost layers, one slot and one texture. The 10 supplied navigation SVGs and 24 R8 derivatives complete the gallery. Source, preview and reference files stay outside the bundle. Public distribution is pending for all three groups.
 
 ## Coverage and method
 
@@ -8,15 +12,15 @@ Read [v31](../../game-data/catalog-v31.json) and compared the union of IDs in al
 
 | Family | Implemented | Supplied candidates | Open work |
 | --- | ---: | --- | --- |
-| City buildings | 24 | 7 direct, 2 provisional | 15 without a dedicated candidate, 2 identities to resolve |
-| Stored resources | 8 | 8 on one sheet | Separate and validate all 8 |
+| City buildings | 24 | 9 assigned | 15 without dedicated art |
+| Stored resources | 8 | 8 on one sheet | 24 WebP exports verified in the showcase |
 | Military units | 29 | 0 individual | 29 distinct unit marks or illustrations |
 | Technologies | 40 | 0 individual | 40 node identities across 6 branches |
 | Factions | 4 | 0 identified | 4 distinct crests |
 | Navigation | 12 game states plus auth | 10 draft glyphs | Map 8 to pages, 2 to nested tasks. Four page glyphs missing |
 | Screen compositions | 7 PNG references | 6 primary views and 1 detail | Rebuild interactively, extend the visual language to other states |
 
-A candidate is a visual match only. The existing [manifest](../../assets/manifest.json) records three CSS or procedural works and none of these files. All 29 supplied files were local and untracked at audit time. Paths below are relative to `design/references/`. No original is moved or published by this audit.
+A candidate is a visual match only. The existing [manifest](../../assets/manifest.json) now records three prior works and 48 internal review files. All 29 supplied files were local and untracked at audit time. Paths below are relative to `design/references/`. No original is moved or published by this audit.
 
 ## PNG register
 
@@ -48,8 +52,8 @@ Source `buildings`. R4 supplies a detail composition, not a second standalone st
 
 | ID | English | Polish | Art assignment |
 | --- | --- | --- | --- |
-| `generator` | Central Generator | Generator Centralny | Missing · R2 focal silhouette only |
-| `command_center` | Command Center | Centrum Dowodzenia | R17 · provisional |
+| `generator` | Central Generator | Generator Centralny | R14 · owner approved |
+| `command_center` | Command Center | Centrum Dowodzenia | R17 · owner approved |
 | `coal_mine` | Coal Mine | Kopalnia Węgla | R11 · direct |
 | `iron_mine` | Iron Mine | Kopalnia Żelaza | R15 · direct |
 | `greenhouse` | Greenhouse | Szklarnia | R13 · direct |
@@ -58,7 +62,7 @@ Source `buildings`. R4 supplies a detail composition, not a second standalone st
 | `steelworks` | Steelworks | Huta | R10 · direct |
 | `refinery` | Refinery | Rafineria | R12 · direct |
 | `workshop` | Workshop | Warsztat | R16 · direct |
-| `power_plant` | Power Plant | Elektrownia | R14 · provisional |
+| `power_plant` | Power Plant | Elektrownia | Missing · separate art planned |
 | `heating_station` | Heating Station | Stacja grzewcza | Missing |
 | `housing` | Housing | Domy | Missing |
 | `barracks` | Barracks | Koszary | Missing |
@@ -73,13 +77,13 @@ Source `buildings`. R4 supplies a detail composition, not a second standalone st
 | `trading_post` | Trading Post | Punkt Handlowy | Missing |
 | `railway_station` | Railway Station | Stacja kolejowa | Missing |
 
-Reserve the city's center for the fixed `generator`. R14's filename indicates a power plant, but its glowing tower resembles the R2 center. Confirm the role before export and commission a distinguishable counterpart. Confirm whether R17 represents city administration rather than a military facility. Keep separate art for heat, power and command. No complete empty, locked, building, damage, repair or upgrade overlay set was supplied. Prefer shared state overlays and live level text.
+Reserve the city's center for the fixed `generator`. The owner assigned R14 to the generator and R17 to the command center. Keep separate art for heat, power and command. No complete empty, locked, building, damage, repair or upgrade overlay set was supplied. Prefer shared state overlays and live level text.
 
 ## Stored resources
 
 Source `starting_resources`, quantity scale 1,000. R8 rows A and B run left to right. The sheet dimensions do not divide evenly into a 4×2 grid. Measure each alpha island and include the wheat and loose coins.
 
-| ID | English | Polish | R8 proposed cut |
+| ID | English | Polish | R8 cut |
 | --- | --- | --- | --- |
 | `coal` | Coal | Węgiel | A1 · black rock |
 | `oil` | Crude oil | Ropa naftowa | A4 · black drum |
