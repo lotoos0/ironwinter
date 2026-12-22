@@ -1,4 +1,6 @@
-# UI-01 · Visual asset inventory
+# UI-01.1 · Visual asset inventory
+
+The [performance checkpoint](ui-011-report.md) supersedes the initial runtime counts. The 14 original kit files now supply 21 review derivatives. Seven sliced files are shared and seven other images have two density choices. Together with 10 navigation masks and 24 resource images the registry covers 55 local review files.
 
 Baseline `83176c7` plus the owner's local `design/references/` drop. [Screen inventory](frontend-audit.md) · [Delivery standard](asset-standard.md) · [Plan](ui-roadmap.md)
 
@@ -20,7 +22,7 @@ Read [v31](../../game-data/catalog-v31.json) and compared the union of IDs in al
 | Navigation | 12 game states plus auth | 10 draft glyphs | Map 8 to pages, 2 to nested tasks. Four page glyphs missing |
 | Screen compositions | 7 PNG references | 6 primary views and 1 detail | Rebuild interactively, extend the visual language to other states |
 
-A candidate is a visual match only. The existing [manifest](../../assets/manifest.json) now records three prior works and 48 internal review files. All 29 supplied files were local and untracked at audit time. Paths below are relative to `design/references/`. No original is moved or published by this audit.
+A candidate is a visual match only. The existing [manifest](../../assets/manifest.json) retains three prior works alongside the review files. All 29 supplied files were local and untracked at audit time. Paths below are relative to `design/references/`. No original is moved or published by this audit.
 
 ## PNG register
 

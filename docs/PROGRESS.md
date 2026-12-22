@@ -200,3 +200,9 @@ The repeat logged 2022/2013/2047/2027/2116/2021/2134/2120 successful reads per A
 See [implementation report](ui/ui-01-report.md) for reproduction, measurements, local screenshot paths and outstanding issues. Added apps/web/showcase.html, src/design-system, src/showcase, generated art metadata, separate Vite build mode, tools/ui01 and provenance records. Updated UI inventory, standard and roadmap. R14 generator and R17 command_center approved. Separate power_plant art pending.
 
 pnpm test passed 15 tooling and 17 frontend cases. pnpm typecheck, pnpm build, pnpm --dir apps/web build:showcase and node tools/ui01/verify.mjs passed. Eight Edge/Firefox PL/EN browser cases. Production game output unchanged in size. Kit exceeds the 200 KiB target by 1,616.3 KiB. Art and screenshots remain local pending distribution rights. Stop for owner review before UI-02.
+
+## UI-01.1 · Asset performance checkpoint
+
+UI-01 visually approved. [Performance report](ui/ui-011-report.md) records browser comparisons, source sizes, cold and warm body bytes and proposed budgets. Updated tools/ui01 export, measurement, reporting and verification scripts, design-system image selection and local art manifests. All original inputs preserved. Initial artwork fell to 280,200 B at 1× and 358,960 B at 2×. Repeat artwork bodies were zero with HTTP validation. All 55 exports total 470,800 B. The 200 KiB target remains exceeded.
+
+pnpm test passed 15 tooling and 17 web cases. pnpm typecheck, pnpm build, pnpm --dir apps/web build:showcase, node tools/ui01/report.mjs and node tools/ui01/verify.mjs passed. Eight UI-01 browser scenarios passed. Local images and captures remain excluded. Await owner approval before changing budgets or starting UI-02.

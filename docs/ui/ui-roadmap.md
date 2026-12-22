@@ -1,6 +1,6 @@
 # IRONWINTER · UI and graphics roadmap
 
-**UI-00 approved.** [UI-01](ui-01-report.md) is in review. UI-02 awaits approval. Gameplay, pricing, catalog defaults, permissions, time, map scale and command semantics remain unchanged.
+**UI-00 and the UI-01 visual design are approved.** [UI-01.1 performance results](ui-011-report.md) are ready for review. UI-02 awaits approval. Gameplay, pricing, catalog defaults, permissions, time, map scale and command semantics remain unchanged.
 
 [Frontend and screen audit](frontend-audit.md) · [Asset and reference register](asset-inventory.md) · [Asset standard](asset-standard.md)
 

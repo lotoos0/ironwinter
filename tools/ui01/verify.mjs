@@ -7,8 +7,8 @@ import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 
 const assets = JSON.parse(readFileSync('assets/manifest.json')).assets.filter(a=>a.path?.startsWith('apps/web/src/art/'));
-assert.equal(assets.length,48);
-const kit = JSON.parse(readFileSync('apps/web/src/art/kit/ui_assets.json')).assets;
+const kit = JSON.parse(readFileSync('apps/web/src/art/kit/exports.json'));
+assert.equal(assets.length,34+Object.keys(kit).length);
 const dir = 'output/playwright/ui-01/';
 mkdirSync(dir,{recursive:true});
 const server = await createRequire(import.meta.url)('../../apps/web/node_modules/vite').preview({
@@ -39,7 +39,8 @@ try {
         const capture = suffix=>p.screenshot({path:dir+name+suffix+'.png',fullPage:true});
         await capture('');
         console.log(name);
-        for(const [id,a] of Object.entries(kit)) assert(loaded.has(id+'.webp'),id);
+        for(const [id,a] of Object.entries(kit)) assert.equal(loaded.has(id+'.webp'),!a.density||a.density===dpr,id);
+        assert(!loaded.has('credits--hud--96w.webp'),'Hidden gallery downloaded early');
         if(width===1440){
           const texture = await p.screenshot({clip:{x:0,y:0,width:512,height:16}});
           const band = left=>sharp(texture).extract({left,top:0,width:256,height:16}).raw().toBuffer();
@@ -81,6 +82,7 @@ try {
         assert.equal(await tabs.last().getAttribute('aria-selected'),'true');
         assert(await tabs.last().evaluate(n=>n.matches(':focus-visible')));
         assert.deepEqual(await geometry(p),before);
+        await p.locator('.icons img').evaluateAll(nodes=>Promise.all(nodes.map(n=>n.decode())));
         await capture('-icons');
         await p.keyboard.press('Home');
         const actions=p.locator('.iw-primary');

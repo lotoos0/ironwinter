@@ -2,6 +2,8 @@
 import { useId, useState, type ComponentProps, type ReactNode } from 'react';
 import logo from '../art/kit/runtime/branding/ui_logo_ironwinter.webp';
 import emblem from '../art/kit/runtime/branding/ui_emblem_ironwinter.webp';
+import logo2x from '../art/kit/runtime/branding/ui_logo_ironwinter--2x.webp';
+import emblem2x from '../art/kit/runtime/branding/ui_emblem_ironwinter--2x.webp';
 import '../art/slices.css';
 import './system.css';
 
@@ -11,12 +13,13 @@ const icons = import.meta.glob<string>('../art/icons/resources/*.webp', { eager:
 
 export function ResourceIcon({name, size=32, alt=''}: {name:ResourceKey; size?:32|64|96; alt?:string}) {
   const src = (width:number) => icons['../art/icons/resources/'+name+'--hud--'+width+'w.webp'];
-  return <img alt={alt} width={size} height={size} src={src(size)}
+  return <img alt={alt} width={size} height={size} src={src(size)} loading={size===96?'lazy':'eager'}
     srcSet={[32,64,96].map(w=>src(w)+' '+w+'w').join(', ')} sizes={size+'px'}/>;
 }
 
 export function Branding({variant='logo', alt='IRONWINTER'}:{variant?:'logo'|'emblem'; alt?:string}) {
-  return <img className={'iw-'+variant} src={variant==='logo'?logo:emblem} alt={alt}/>;
+  const [normal,retina]=variant==='logo'?[logo,logo2x]:[emblem,emblem2x];
+  return <img className={'iw-'+variant} src={normal} srcSet={normal+' 1x, '+retina+' 2x'} alt={alt}/>;
 }
 
 export function FrostOverlay() {

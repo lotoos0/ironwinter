@@ -8,7 +8,7 @@
   --iw-line:#445661;
   --iw-font:"Segoe UI",Arial,sans-serif;
   --iw-display:"Bahnschrift","Arial Narrow",var(--iw-font);
-  --iw-texture:url('../art/kit/runtime/textures/ui_background_texture.webp');
+  --iw-texture:image-set(url(../art/kit/runtime/textures/ui_background_texture.webp) 1x, url(../art/kit/runtime/textures/ui_background_texture--2x.webp) 2x);
 }
 .iw-panel {
   position:relative;
@@ -27,9 +27,9 @@
 }
 .iw-frost {inset:-24px;overflow:hidden}
 .iw-frost::before,.iw-frost::after,.iw-frost span {content:"";inset:0}
-.iw-frost::before {background:url('../art/kit/runtime/frost/ui_frost_horizontal.webp') center top/auto 18px repeat-x}
-.iw-frost::after {background:url('../art/kit/runtime/frost/ui_frost_corner.webp') left top/68px auto no-repeat}
-.iw-frost span {background:url('../art/kit/runtime/frost/ui_frost_vertical.webp') left top/16px auto repeat-y;transform:scaleX(-1)}
+.iw-frost::before {background:image-set(url(../art/kit/runtime/frost/ui_frost_horizontal.webp) 1x, url(../art/kit/runtime/frost/ui_frost_horizontal--2x.webp) 2x) center top/auto 18px repeat-x}
+.iw-frost::after {background:image-set(url(../art/kit/runtime/frost/ui_frost_corner.webp) 1x, url(../art/kit/runtime/frost/ui_frost_corner--2x.webp) 2x) left top/68px auto no-repeat}
+.iw-frost span {background:image-set(url(../art/kit/runtime/frost/ui_frost_vertical.webp) 1x, url(../art/kit/runtime/frost/ui_frost_vertical--2x.webp) 2x) left top/16px auto repeat-y;transform:scaleX(-1)}
 .iw-nav,.iw-primary,.iw-tabs button,.iw-resource {
   display:flex;align-items:center;gap:10px;justify-content:center;
   min-height:48px;box-sizing:border-box;padding:0;background-color:transparent;
@@ -60,7 +60,7 @@
 :is(.iw-nav,.iw-primary):focus-visible {outline:3px solid white;outline-offset:2px;z-index:1}
 .iw-resource {justify-content:flex-start;font-size:.94rem;font-variant-numeric:tabular-nums}
 .iw-resource strong {margin-left:auto;font-size:1.1rem}
-.iw-slot {display:grid;place-items:center;aspect-ratio:1;background:url('../art/kit/runtime/slots/ui_item_slot.webp') center/contain no-repeat}
+.iw-slot {display:grid;place-items:center;aspect-ratio:1;background:image-set(url(../art/kit/runtime/slots/ui_item_slot.webp) 1x, url(../art/kit/runtime/slots/ui_item_slot--2x.webp) 2x) center/contain no-repeat}
 .iw-size-48 {width:48px}
 .iw-size-64 {width:64px}
 .iw-size-96 {width:96px}
