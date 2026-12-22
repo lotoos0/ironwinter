@@ -1,0 +1,53 @@
+.trial-bar {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.trial .trial-bar h1 {font-size:1.35rem;margin:0 auto 0 0}
+.trial-bar button {font-size:.875rem;min-height:44px;background:#111e26;color:var(--iw-text);padding:8px 14px}
+.trial-bar button[aria-pressed=true] {border-color:var(--iw-gold);color:var(--iw-gold)}
+.trial .trial-note {font-size:.82rem;margin:6px 0 12px;color:var(--iw-muted)}
+.trial-grid {display:grid;grid-template-columns:minmax(0,1fr) clamp(220px,17vw,290px);gap:12px;align-items:start}
+.trial-jump {display:none;margin:0 0 10px;width:100%;min-width:0}
+.trial-viewport {overflow:auto;border:1px solid #536a7c;min-width:0;background:#243849}
+.trial-board {
+  position:relative;isolation:isolate;width:100%;min-width:800px;aspect-ratio:1200/790;
+  background:radial-gradient(ellipse 66% 64% at 50% 52%,#cfdbdf 0%,#94abbf 52%,#587388 75%,#243849 100%);
+}
+.trial-ground {display:block;width:100%;position:absolute;inset:0;pointer-events:none}
+.trial-lot {
+  display:grid;place-items:center;position:absolute;padding:0;border:none;min-height:0;
+  background:none;color:#f5fbff;overflow:visible;font-size:clamp(.72rem,.85vw,.9rem);
+}
+.trial-lot img {
+  position:absolute;display:block;height:auto;user-select:none;filter:drop-shadow(1px 5px 3px #14233486);
+  z-index:var(--depth);
+}
+.trial-lot::before {
+  content:"";position:absolute;inset:14% 0 0;
+  background:radial-gradient(ellipse,#0c192bad,transparent 70%);pointer-events:none;
+}
+.trial-lot .trial-pin,.trial-empty {
+  z-index:900;background:#0e202eec;box-shadow:0 2px 6px #101e2b99;
+  font-variant-numeric:tabular-nums;padding:3px 7px;border:1px solid #aebfcb;
+}
+.trial-empty {font-weight:500;max-width:96%;overflow-wrap:anywhere}
+.trial-lot[data-locked=true] .trial-empty {border-style:dashed;background:#28333c}
+.trial-pin {position:absolute;top:88%;left:50%;transform:translateX(-50%);border-radius:3px}
+.trial-lot[aria-pressed=true] .trial-pin {background:#ffcf74;color:#231704;border-color:#805a21}
+.trial-lot:hover .trial-pin,.trial-lot:focus-visible .trial-pin {outline:3px solid white;outline-offset:2px}
+.trial-lot:focus-visible {outline:none}
+.trial-lot[aria-pressed=true] img {filter:drop-shadow(0 2px 3px #ffae32) drop-shadow(0 3px 3px #182632)}
+.trial aside {min-width:0;overflow-wrap:anywhere}
+.trial aside img {width:100%;max-height:250px;object-fit:contain;display:block}
+.trial aside h2 {margin-top:8px;font-size:1.25rem}
+.trial aside p {font-size:.9rem;line-height:1.5}
+@media(max-width:1320px) {
+  .trial-grid {grid-template-columns:100%}
+  .trial aside img {width:110px;float:left;margin-right:14px}
+  .trial aside .iw-panel {display:flow-root}
+}
+@media(max-width:860px),(min-width:1001px) and (max-width:1070px) {
+  .trial-jump {display:block}
+}
+@media(max-width:640px) {
+  .trial .trial-bar h1 {width:100%}
+  .trial-bar button {flex:1;padding:5px}
+  .trial-viewport {max-height:55vh}
+}

@@ -1,0 +1,425 @@
+{
+  "oil_derrick": {
+    "reference": "R9",
+    "source": "design/references/build/Izometryczna platforma wydobycia ropy w śniegu.png",
+    "sourceSize": [
+      1254,
+      1254
+    ],
+    "sha256": "853de709ead7bfc3251122b5af8d83be3b752391a2f5dd3d02af0e611b80ac97",
+    "trim": [
+      8,
+      29,
+      1233,
+      1164
+    ],
+    "pivot": [
+      0.51,
+      0.765
+    ],
+    "footprint": [
+      186,
+      96
+    ],
+    "render": [
+      186,
+      175.5912408759124
+    ],
+    "files": [
+      {
+        "width": 256,
+        "height": 242,
+        "pad": 4,
+        "bytes": 32632
+      },
+      {
+        "width": 512,
+        "height": 484,
+        "pad": 8,
+        "bytes": 106802
+      },
+      {
+        "width": 1024,
+        "height": 968,
+        "pad": 16,
+        "bytes": 335874
+      }
+    ]
+  },
+  "steelworks": {
+    "reference": "R10",
+    "source": "design/references/build/Izometryczne stalownie w zimowej scenerii.png",
+    "sourceSize": [
+      1254,
+      1254
+    ],
+    "sha256": "95d48430794f60cfea99945dccbd8c6a2f7ceeaa012d429deabadf3ad6d58c22",
+    "trim": [
+      20,
+      30,
+      1216,
+      1179
+    ],
+    "pivot": [
+      0.5,
+      0.765
+    ],
+    "footprint": [
+      186,
+      96
+    ],
+    "render": [
+      186,
+      180.34046052631578
+    ],
+    "files": [
+      {
+        "width": 256,
+        "height": 248,
+        "pad": 4,
+        "bytes": 33326
+      },
+      {
+        "width": 512,
+        "height": 497,
+        "pad": 8,
+        "bytes": 110192
+      },
+      {
+        "width": 1024,
+        "height": 994,
+        "pad": 16,
+        "bytes": 357176
+      }
+    ]
+  },
+  "coal_mine": {
+    "reference": "R11",
+    "source": "design/references/build/Pyszna kopalnia węgla pod śniegiem.png",
+    "sourceSize": [
+      1254,
+      1254
+    ],
+    "sha256": "2fc2b42dfaf0f0791fa88ad9893bd7b562f45214a97f24df1d631335234214cb",
+    "trim": [
+      16,
+      45,
+      1221,
+      1170
+    ],
+    "pivot": [
+      0.5,
+      0.765
+    ],
+    "footprint": [
+      186,
+      96
+    ],
+    "render": [
+      186,
+      178.23095823095824
+    ],
+    "files": [
+      {
+        "width": 256,
+        "height": 246,
+        "pad": 4,
+        "bytes": 30754
+      },
+      {
+        "width": 512,
+        "height": 491,
+        "pad": 8,
+        "bytes": 100530
+      },
+      {
+        "width": 1024,
+        "height": 983,
+        "pad": 16,
+        "bytes": 315060
+      }
+    ]
+  },
+  "refinery": {
+    "reference": "R12",
+    "source": "design/references/build/Zaśnieżona rafineria przemysłowa w izometrii.png",
+    "sourceSize": [
+      1254,
+      1254
+    ],
+    "sha256": "1e19435f0ca7e0fbb13efc6a9f3f853abb71d409299f6c7597d24aa9ab27ed2e",
+    "trim": [
+      22,
+      15,
+      1212,
+      1226
+    ],
+    "pivot": [
+      0.5,
+      0.765
+    ],
+    "footprint": [
+      186,
+      96
+    ],
+    "render": [
+      186,
+      188.14851485148515
+    ],
+    "files": [
+      {
+        "width": 256,
+        "height": 259,
+        "pad": 4,
+        "bytes": 34416
+      },
+      {
+        "width": 512,
+        "height": 518,
+        "pad": 8,
+        "bytes": 111678
+      },
+      {
+        "width": 1024,
+        "height": 1035,
+        "pad": 16,
+        "bytes": 357114
+      }
+    ]
+  },
+  "greenhouse": {
+    "reference": "R13",
+    "source": "design/references/build/Zimowa dieslowska szklarnia przemysłowa.png",
+    "sourceSize": [
+      1254,
+      1254
+    ],
+    "sha256": "7c10dd3cc6ba8c538a77f0dcbaf9015ac3476d974a0785fe7134a3d10d3e3719",
+    "trim": [
+      19,
+      239,
+      1216,
+      837
+    ],
+    "pivot": [
+      0.5,
+      0.69
+    ],
+    "footprint": [
+      186,
+      96
+    ],
+    "render": [
+      186,
+      128.02796052631578
+    ],
+    "files": [
+      {
+        "width": 256,
+        "height": 179,
+        "pad": 4,
+        "bytes": 23838
+      },
+      {
+        "width": 512,
+        "height": 357,
+        "pad": 8,
+        "bytes": 77006
+      },
+      {
+        "width": 1024,
+        "height": 715,
+        "pad": 16,
+        "bytes": 250048
+      }
+    ]
+  },
+  "generator": {
+    "reference": "R14",
+    "source": "design/references/build/Zimowa elektrownia z neonowym reaktorem.png",
+    "sourceSize": [
+      1536,
+      1024
+    ],
+    "sha256": "3e028aaf3fe8ca3c1924035f90ca700909df2e2bcb051734eca764aaf0ffb9a2",
+    "trim": [
+      15,
+      0,
+      1503,
+      1024
+    ],
+    "pivot": [
+      0.5,
+      0.7
+    ],
+    "footprint": [
+      270,
+      140
+    ],
+    "render": [
+      270,
+      183.95209580838323
+    ],
+    "files": [
+      {
+        "width": 256,
+        "height": 177,
+        "pad": 4,
+        "bytes": 24730
+      },
+      {
+        "width": 512,
+        "height": 354,
+        "pad": 8,
+        "bytes": 76702
+      },
+      {
+        "width": 1024,
+        "height": 708,
+        "pad": 16,
+        "bytes": 265876
+      }
+    ]
+  },
+  "iron_mine": {
+    "reference": "R15",
+    "source": "design/references/build/Zimowa kopalnia żelaza przemysłowego.png",
+    "sourceSize": [
+      1254,
+      1254
+    ],
+    "sha256": "6fb759981824b035db1d1155fc56023a8bca6583b686e16876c95723fb9bb97f",
+    "trim": [
+      16,
+      262,
+      1223,
+      829
+    ],
+    "pivot": [
+      0.5,
+      0.69
+    ],
+    "footprint": [
+      186,
+      96
+    ],
+    "render": [
+      186,
+      126.07849550286181
+    ],
+    "files": [
+      {
+        "width": 256,
+        "height": 176,
+        "pad": 4,
+        "bytes": 28798
+      },
+      {
+        "width": 512,
+        "height": 352,
+        "pad": 8,
+        "bytes": 96450
+      },
+      {
+        "width": 1024,
+        "height": 704,
+        "pad": 16,
+        "bytes": 309908
+      }
+    ]
+  },
+  "workshop": {
+    "reference": "R16",
+    "source": "design/references/build/Zimowy warsztat mechaniczny w stylu dieselpunk.png",
+    "sourceSize": [
+      1254,
+      1254
+    ],
+    "sha256": "a2dcf9ff06e684d4bdebce36a6518a6c429071254c0467a08b3c9e6414d87695",
+    "trim": [
+      4,
+      257,
+      1246,
+      884
+    ],
+    "pivot": [
+      0.5,
+      0.69
+    ],
+    "footprint": [
+      186,
+      96
+    ],
+    "render": [
+      186,
+      131.96147672552166
+    ],
+    "files": [
+      {
+        "width": 256,
+        "height": 184,
+        "pad": 4,
+        "bytes": 25114
+      },
+      {
+        "width": 512,
+        "height": 368,
+        "pad": 8,
+        "bytes": 83862
+      },
+      {
+        "width": 1024,
+        "height": 736,
+        "pad": 16,
+        "bytes": 269660
+      }
+    ]
+  },
+  "command_center": {
+    "reference": "R17",
+    "source": "design/references/build/Заснеженная военная штаб-квартира.png",
+    "sourceSize": [
+      1536,
+      1024
+    ],
+    "sha256": "f3205107e6843c42aba8b27a3bbb5c7aa896d94168fa8cc5b8884211cfdbe6dd",
+    "trim": [
+      110,
+      25,
+      1315,
+      975
+    ],
+    "pivot": [
+      0.5,
+      0.72
+    ],
+    "footprint": [
+      186,
+      96
+    ],
+    "render": [
+      186,
+      137.9087452471483
+    ],
+    "files": [
+      {
+        "width": 256,
+        "height": 192,
+        "pad": 4,
+        "bytes": 26830
+      },
+      {
+        "width": 512,
+        "height": 384,
+        "pad": 8,
+        "bytes": 83004
+      },
+      {
+        "width": 1024,
+        "height": 768,
+        "pad": 16,
+        "bytes": 265240
+      }
+    ]
+  }
+}

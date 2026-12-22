@@ -17,6 +17,7 @@ import { Hud, useShellSeason } from './Shell';
 import { ErrorNotice } from './common';
 
 const Market = lazy(() => import('./Market').then(module => ({ default: module.Market })));
+const CityTrial = import.meta.env.MODE === 'city-trial' ? lazy(() => import('../city-trial/Trial')) : null;
 const Rail = lazy(() => import('./Rail').then(module => ({ default: module.Rail })));
 const Diplomacy = lazy(() => import('./Diplomacy').then(module => ({ default: module.Diplomacy })));
 
@@ -27,7 +28,8 @@ class MarketBoundary extends Component<{ children: ReactNode; fallback: ReactNod
 }
 
 export function Game({ identity, logout, loggingOut, picker }: { picker:ReactNode; identity: Identity; logout: () => void; loggingOut: boolean }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const [trial, setTrial] = useState(false);
   const storageKey = `ironwinter-world:${identity.email}`;
   const [worldId, setWorldId] = useState<string | null>(() => localStorage.getItem(storageKey));
   const [page, setPage] = useState<'worlds' | 'city' | 'admin' | 'military' | 'reports' | 'map' | 'research' | 'commanders' | 'market' | 'rail' | 'diplomacy' | 'chat'>(worldId ? 'city' : 'worlds');
@@ -38,6 +40,7 @@ export function Game({ identity, logout, loggingOut, picker }: { picker:ReactNod
   const season = useShellSeason(identity.email,city.data);
   const [expanded,expand]=useState(false);
   function navigate(next:typeof page,anchor?:string) {
+    setTrial(false);
     expand(false);
     setPage(next);
     if(anchor) requestAnimationFrame(()=>document.getElementById(anchor)?.focus());
@@ -90,7 +93,13 @@ export function Game({ identity, logout, loggingOut, picker }: { picker:ReactNod
     {page === 'worlds' && <Worlds identity={identity} command={command} enter={enter}/>}
     {page !== 'worlds' && worldId && <ErrorNotice error={city.error} retry={() => void city.refetch()}/>}
     {page === 'city' && city.isPending && <p role="status">{t('waiting')}</p>}
-    {page === 'city' && city.data && <City season={season} key={city.data.id} city={city.data} identity={identity} command={command} stale={city.isError}/>}
+    {page === 'city' && city.data && CityTrial && !trial &&
+      <button className="secondary" onClick={()=>setTrial(true)}>UI-03A · {i18n.language==='pl'?'Podgląd miasta':'City trial'}</button>}
+    {page === 'city' && city.data && (CityTrial && trial ?
+      <Suspense fallback={<p role="status">{t('waiting')}</p>}>
+        <CityTrial key={city.data.id} city={city.data} close={()=>setTrial(false)}/>
+      </Suspense> :
+      <City season={season} key={city.data.id} city={city.data} identity={identity} command={command} stale={city.isError}/>)}
     {page === 'map' && city.data?.exploration_available && <WorldMap key={city.data.id} city={city.data} identity={identity} command={command} stale={city.isError} refreshing={city.isFetching} onReport={id => {setReportId(id);setPage('reports');}}/>}
     {page === 'research' && city.data?.research_available && <Research key={city.data.id} city={city.data} identity={identity} command={command} stale={city.isError}/>}
     {page === 'commanders' && city.data?.commanders_available && <Commanders key={city.data.id} city={city.data} identity={identity} command={command} stale={city.isError} refreshing={city.isFetching}/>}

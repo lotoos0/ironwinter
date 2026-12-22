@@ -571,6 +571,276 @@
       "source_sha256": "d6964d4849727a094c69bf1be4c49f7bfff097b3d479481740977f865a32743e",
       "sha256": "bc4a979d66428fc5bd7d1fba9fc831e28b053a058728e6fa34f3a7f55cf15eef",
       "status": "internal-review"
+    },
+    {
+      "id": "city-oil_derrick-256",
+      "path": "apps/web/src/city-trial/sprites/oil_derrick--city--256w.webp",
+      "provenance": "design/references/build/Izometryczna platforma wydobycia ropy w śniegu.png",
+      "source_sha256": "853de709ead7bfc3251122b5af8d83be3b752391a2f5dd3d02af0e611b80ac97",
+      "sha256": "9abbafebf8c6bef187a579d00bd5c434810f6d9c3fc01c37aa53be2143ee6ae9",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "status": "internal-review"
+    },
+    {
+      "id": "city-oil_derrick-512",
+      "path": "apps/web/src/city-trial/sprites/oil_derrick--city--512w.webp",
+      "provenance": "design/references/build/Izometryczna platforma wydobycia ropy w śniegu.png",
+      "source_sha256": "853de709ead7bfc3251122b5af8d83be3b752391a2f5dd3d02af0e611b80ac97",
+      "sha256": "e5673ec5bf6b8e4605a7d22154f2fea286d553d7c845786df8d6595f20769fe4",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "status": "internal-review"
+    },
+    {
+      "id": "city-oil_derrick-1024",
+      "path": "apps/web/src/city-trial/sprites/oil_derrick--city--1024w.webp",
+      "provenance": "design/references/build/Izometryczna platforma wydobycia ropy w śniegu.png",
+      "source_sha256": "853de709ead7bfc3251122b5af8d83be3b752391a2f5dd3d02af0e611b80ac97",
+      "sha256": "e48d50c015a616db9cd43678113bec9ef27f13d1161fde21df1dee56a4080891",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "status": "internal-review"
+    },
+    {
+      "id": "city-steelworks-256",
+      "path": "apps/web/src/city-trial/sprites/steelworks--city--256w.webp",
+      "provenance": "design/references/build/Izometryczne stalownie w zimowej scenerii.png",
+      "source_sha256": "95d48430794f60cfea99945dccbd8c6a2f7ceeaa012d429deabadf3ad6d58c22",
+      "sha256": "da9b1a35295ed0aa07d132209a24f0a8e7b329c7a79025ab43750f7bdb393303",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "status": "internal-review"
+    },
+    {
+      "id": "city-steelworks-512",
+      "path": "apps/web/src/city-trial/sprites/steelworks--city--512w.webp",
+      "provenance": "design/references/build/Izometryczne stalownie w zimowej scenerii.png",
+      "source_sha256": "95d48430794f60cfea99945dccbd8c6a2f7ceeaa012d429deabadf3ad6d58c22",
+      "sha256": "41f6e49946ac297440fad04cb0c627a5b56a681935caaa8f7a18303b81cfc85e",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "status": "internal-review"
+    },
+    {
+      "id": "city-steelworks-1024",
+      "path": "apps/web/src/city-trial/sprites/steelworks--city--1024w.webp",
+      "provenance": "design/references/build/Izometryczne stalownie w zimowej scenerii.png",
+      "source_sha256": "95d48430794f60cfea99945dccbd8c6a2f7ceeaa012d429deabadf3ad6d58c22",
+      "sha256": "1ccba1697cdd3cfe1cbf8cc5bbf62a0e823a85c2178282dbb6e562c966f98533",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "status": "internal-review"
+    },
+    {
+      "id": "city-coal_mine-256",
+      "path": "apps/web/src/city-trial/sprites/coal_mine--city--256w.webp",
+      "provenance": "design/references/build/Pyszna kopalnia węgla pod śniegiem.png",
+      "source_sha256": "2fc2b42dfaf0f0791fa88ad9893bd7b562f45214a97f24df1d631335234214cb",
+      "sha256": "825d158c498c78b6a8bc53f261fc8e3ea1788ee06fb7b745472e99f9cf99b700",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "status": "internal-review"
+    },
+    {
+      "id": "city-coal_mine-512",
+      "path": "apps/web/src/city-trial/sprites/coal_mine--city--512w.webp",
+      "provenance": "design/references/build/Pyszna kopalnia węgla pod śniegiem.png",
+      "source_sha256": "2fc2b42dfaf0f0791fa88ad9893bd7b562f45214a97f24df1d631335234214cb",
+      "sha256": "172eef7df6150e52fea1313165057fe7b96da6979fbb3078155e98fea81f6d69",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "status": "internal-review"
+    },
+    {
+      "id": "city-coal_mine-1024",
+      "path": "apps/web/src/city-trial/sprites/coal_mine--city--1024w.webp",
+      "provenance": "design/references/build/Pyszna kopalnia węgla pod śniegiem.png",
+      "source_sha256": "2fc2b42dfaf0f0791fa88ad9893bd7b562f45214a97f24df1d631335234214cb",
+      "sha256": "5a62fa42eb5a3c8d4b49d0029a576215a46a3273ec7e1760b9b7cac3b810828b",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "status": "internal-review"
+    },
+    {
+      "id": "city-refinery-256",
+      "path": "apps/web/src/city-trial/sprites/refinery--city--256w.webp",
+      "provenance": "design/references/build/Zaśnieżona rafineria przemysłowa w izometrii.png",
+      "source_sha256": "1e19435f0ca7e0fbb13efc6a9f3f853abb71d409299f6c7597d24aa9ab27ed2e",
+      "sha256": "bd199514dff548248f648fa5fa88ae5e77f5ea12bf70e5381b6c22f8f78c5317",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "status": "internal-review"
+    },
+    {
+      "id": "city-refinery-512",
+      "path": "apps/web/src/city-trial/sprites/refinery--city--512w.webp",
+      "provenance": "design/references/build/Zaśnieżona rafineria przemysłowa w izometrii.png",
+      "source_sha256": "1e19435f0ca7e0fbb13efc6a9f3f853abb71d409299f6c7597d24aa9ab27ed2e",
+      "sha256": "acfdc28a4c16ad98f65da9f43e23d3ec4cd4f8e107202b310dad967e9e437e70",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "status": "internal-review"
+    },
+    {
+      "id": "city-refinery-1024",
+      "path": "apps/web/src/city-trial/sprites/refinery--city--1024w.webp",
+      "provenance": "design/references/build/Zaśnieżona rafineria przemysłowa w izometrii.png",
+      "source_sha256": "1e19435f0ca7e0fbb13efc6a9f3f853abb71d409299f6c7597d24aa9ab27ed2e",
+      "sha256": "6d3681143461e6a9dd93f0bef3a15d21bf8fb6b8cb3e868270d6424b29d260a2",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "status": "internal-review"
+    },
+    {
+      "id": "city-greenhouse-256",
+      "path": "apps/web/src/city-trial/sprites/greenhouse--city--256w.webp",
+      "provenance": "design/references/build/Zimowa dieslowska szklarnia przemysłowa.png",
+      "source_sha256": "7c10dd3cc6ba8c538a77f0dcbaf9015ac3476d974a0785fe7134a3d10d3e3719",
+      "sha256": "df0afc7085859348d0e41e5c45f055679c67c860a8217920bbcae67ba215a0d2",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "status": "internal-review"
+    },
+    {
+      "id": "city-greenhouse-512",
+      "path": "apps/web/src/city-trial/sprites/greenhouse--city--512w.webp",
+      "provenance": "design/references/build/Zimowa dieslowska szklarnia przemysłowa.png",
+      "source_sha256": "7c10dd3cc6ba8c538a77f0dcbaf9015ac3476d974a0785fe7134a3d10d3e3719",
+      "sha256": "0d1d85d9a17dfadd46a2ad553f89683f5a2c0fe753019837b7a726d69a9fb472",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "status": "internal-review"
+    },
+    {
+      "id": "city-greenhouse-1024",
+      "path": "apps/web/src/city-trial/sprites/greenhouse--city--1024w.webp",
+      "provenance": "design/references/build/Zimowa dieslowska szklarnia przemysłowa.png",
+      "source_sha256": "7c10dd3cc6ba8c538a77f0dcbaf9015ac3476d974a0785fe7134a3d10d3e3719",
+      "sha256": "f423ebd6531c9d180709affd77cd86338a5c5c6636a889136390d3170b1b1351",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "status": "internal-review"
+    },
+    {
+      "id": "city-generator-256",
+      "path": "apps/web/src/city-trial/sprites/generator--city--256w.webp",
+      "provenance": "design/references/build/Zimowa elektrownia z neonowym reaktorem.png",
+      "source_sha256": "3e028aaf3fe8ca3c1924035f90ca700909df2e2bcb051734eca764aaf0ffb9a2",
+      "sha256": "02aff4d017fe73ef0821030d65c9e58d72cdc240186231480a901e482fcc8b2e",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "status": "internal-review"
+    },
+    {
+      "id": "city-generator-512",
+      "path": "apps/web/src/city-trial/sprites/generator--city--512w.webp",
+      "provenance": "design/references/build/Zimowa elektrownia z neonowym reaktorem.png",
+      "source_sha256": "3e028aaf3fe8ca3c1924035f90ca700909df2e2bcb051734eca764aaf0ffb9a2",
+      "sha256": "713433736d3571306c6280008f41623035fbb60d3c575fd130929077cb169a55",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "status": "internal-review"
+    },
+    {
+      "id": "city-generator-1024",
+      "path": "apps/web/src/city-trial/sprites/generator--city--1024w.webp",
+      "provenance": "design/references/build/Zimowa elektrownia z neonowym reaktorem.png",
+      "source_sha256": "3e028aaf3fe8ca3c1924035f90ca700909df2e2bcb051734eca764aaf0ffb9a2",
+      "sha256": "beaf657f3b5395a500766f4564eb5fdd93fb939f82d5958a7579c428277a3973",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "status": "internal-review"
+    },
+    {
+      "id": "city-iron_mine-256",
+      "path": "apps/web/src/city-trial/sprites/iron_mine--city--256w.webp",
+      "provenance": "design/references/build/Zimowa kopalnia żelaza przemysłowego.png",
+      "source_sha256": "6fb759981824b035db1d1155fc56023a8bca6583b686e16876c95723fb9bb97f",
+      "sha256": "32eecf11805ca30695d0aa086cd5835632e6e2cd203aa406222cb5eddbd9fa3d",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "status": "internal-review"
+    },
+    {
+      "id": "city-iron_mine-512",
+      "path": "apps/web/src/city-trial/sprites/iron_mine--city--512w.webp",
+      "provenance": "design/references/build/Zimowa kopalnia żelaza przemysłowego.png",
+      "source_sha256": "6fb759981824b035db1d1155fc56023a8bca6583b686e16876c95723fb9bb97f",
+      "sha256": "b717e4e6077979ff39a142c238293c7d6a2d7337b354b00e0ce161792f058c5a",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "status": "internal-review"
+    },
+    {
+      "id": "city-iron_mine-1024",
+      "path": "apps/web/src/city-trial/sprites/iron_mine--city--1024w.webp",
+      "provenance": "design/references/build/Zimowa kopalnia żelaza przemysłowego.png",
+      "source_sha256": "6fb759981824b035db1d1155fc56023a8bca6583b686e16876c95723fb9bb97f",
+      "sha256": "85d47f378365aa936a3d8a2c9fd55758aa04c467a8b521000a323b0338ee19fd",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "status": "internal-review"
+    },
+    {
+      "id": "city-workshop-256",
+      "path": "apps/web/src/city-trial/sprites/workshop--city--256w.webp",
+      "provenance": "design/references/build/Zimowy warsztat mechaniczny w stylu dieselpunk.png",
+      "source_sha256": "a2dcf9ff06e684d4bdebce36a6518a6c429071254c0467a08b3c9e6414d87695",
+      "sha256": "f36c63d7295955fdb2510612241f5657b76a86b85f33d61debb6df1d191b4120",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "status": "internal-review"
+    },
+    {
+      "id": "city-workshop-512",
+      "path": "apps/web/src/city-trial/sprites/workshop--city--512w.webp",
+      "provenance": "design/references/build/Zimowy warsztat mechaniczny w stylu dieselpunk.png",
+      "source_sha256": "a2dcf9ff06e684d4bdebce36a6518a6c429071254c0467a08b3c9e6414d87695",
+      "sha256": "a030afdfba0b038c5baa5ca0f3d8b201b692441068118a338bea9899512840f5",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "status": "internal-review"
+    },
+    {
+      "id": "city-workshop-1024",
+      "path": "apps/web/src/city-trial/sprites/workshop--city--1024w.webp",
+      "provenance": "design/references/build/Zimowy warsztat mechaniczny w stylu dieselpunk.png",
+      "source_sha256": "a2dcf9ff06e684d4bdebce36a6518a6c429071254c0467a08b3c9e6414d87695",
+      "sha256": "8236e7ad2419785202f1f68f7ef25e2eeefac8c9379957bd85f7f24c0159e9e9",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "status": "internal-review"
+    },
+    {
+      "id": "city-command_center-256",
+      "path": "apps/web/src/city-trial/sprites/command_center--city--256w.webp",
+      "provenance": "design/references/build/Заснеженная военная штаб-квартира.png",
+      "source_sha256": "f3205107e6843c42aba8b27a3bbb5c7aa896d94168fa8cc5b8884211cfdbe6dd",
+      "sha256": "261c5f2da83975213537a85ea8eaa752aaa1a682ea2a49210e17cc82db495032",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "status": "internal-review"
+    },
+    {
+      "id": "city-command_center-512",
+      "path": "apps/web/src/city-trial/sprites/command_center--city--512w.webp",
+      "provenance": "design/references/build/Заснеженная военная штаб-квартира.png",
+      "source_sha256": "f3205107e6843c42aba8b27a3bbb5c7aa896d94168fa8cc5b8884211cfdbe6dd",
+      "sha256": "8a0ff73057fa7ac02e10cd3f4302b60cfd1a2614a7aa5d3081d64a700d11bfbc",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "status": "internal-review"
+    },
+    {
+      "id": "city-command_center-1024",
+      "path": "apps/web/src/city-trial/sprites/command_center--city--1024w.webp",
+      "provenance": "design/references/build/Заснеженная военная штаб-квартира.png",
+      "source_sha256": "f3205107e6843c42aba8b27a3bbb5c7aa896d94168fa8cc5b8884211cfdbe6dd",
+      "sha256": "69fe330d4dec22edb73ea87e2c6a37cb547a4244c5fa44e91e498439adb7c8ab",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "status": "internal-review"
     }
   ]
 }

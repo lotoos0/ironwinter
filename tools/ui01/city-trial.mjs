@@ -1,0 +1,129 @@
+// Uses the disposable UI-02 stack only. No account credentials are persisted.
+import {chromium,firefox} from 'playwright';
+import {createRequire} from 'node:module';
+import {randomBytes} from 'node:crypto';
+import {mkdirSync,readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+
+const layout=JSON.parse(readFileSync('apps/web/src/city-trial/anchors.json'));
+const dir='output/playwright/ui-03a/';
+mkdirSync(dir,{recursive:true});
+const server=await createRequire(import.meta.url)('../../apps/web/node_modules/vite').preview({
+  configFile:false,root:'output',build:{outDir:'ui-03a-dist'},
+  preview:{host:'127.0.0.1',port:4188,strictPort:true,
+    proxy:{'/api':{target:'http://127.0.0.1:8193',ws:true}},
+    headers:{'Content-Security-Policy':"default-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' ws://127.0.0.1:4188"}
+  }
+});
+const player='survey'+Date.now()+'@ui03.example.com', password=randomBytes(20).toString('hex');
+try{
+  for(const [engine,width,height,dpr,lang] of [
+    [chromium,1672,941,1,'pl'],[firefox,1920,1080,2,'en'],[chromium,1280,800,1,'en'],[firefox,390,844,2,'pl']
+  ]){
+    const b=await engine.launch(engine===chromium?{channel:'msedge',args:['--no-proxy-server']}:{});
+    const p=await b.newPage({viewport:{width,height},deviceScaleFactor:dpr});
+    const loc=q=>p.locator(q);
+    const id=engine.name()+'-'+width+'-'+lang;
+    const posts=[],errors=[];
+    p.on('pageerror',e=>errors.push(e.message));
+    p.on('request',r=>{if(r.method()==='POST')posts.push(new URL(r.url()).pathname)});
+    p.setDefaultTimeout(7500);
+    const shot=async label=>{
+      await p.locator('.trial img').evaluateAll(nodes=>Promise.all(nodes.map(img=>img.decode())));
+      await p.screenshot({path:dir+id+'-'+label+'.png',fullPage:true});
+      assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    };
+    const first=width===1672;
+    try{
+      await p.goto('http://127.0.0.1:4188/');
+      await loc('.language select').selectOption(lang);
+      await loc('[name=email]').fill(player);
+      await loc('[name=password]').fill(password);
+      if(first){
+        const wait=p.waitForResponse(r=>r.url().endsWith('/auth/register'));
+        await loc('[value=register]').click();
+        assert.equal((await wait).status(),202);
+      }
+      await loc('[value=login]').click();
+      for(const world of first?['Nordhafen','Winterhold']:['Nordhafen']){
+        const response=p.waitForResponse(async r=>r.url().endsWith('/city') && r.status()===200 &&
+          (await r.json()).world.name===world);
+        await loc('.world-card').filter({hasText:world}).locator('button').click();
+        if(first){
+          await loc('.join-panel input').fill(world+' Station');
+          await loc('.join-panel [type=submit]').click();
+        }
+        await loc('.world-line').filter({hasText:world}).waitFor();
+        const city=await (await response).json();
+        assert.equal(city.world.name,world);
+        const before=posts.length;
+        await p.getByRole('button',{name:/UI-03A/}).click();
+        await loc('.trial-board').waitFor();
+        const lots=loc('.trial-lot');
+        assert.equal(await lots.count(),12);
+        assert.equal(await loc('.trial-board img').count(),9);
+        await shot(world+'-study');
+        if(width===390){
+          await loc('.trial-jump').selectOption('10');
+          assert(await loc('.trial-viewport').evaluate(n=>n.scrollLeft>300));
+          await loc('.trial-jump').selectOption('9');
+          assert.equal(await loc('.trial-viewport').evaluate(n=>n.scrollLeft),0);
+        }
+        const bad=await p.evaluate(layout=>{
+          const board=document.querySelector('.trial-board').getBoundingClientRect();
+          return layout.plots.filter(({number,x,y})=>{
+            const lot=document.querySelector('[data-plot="'+number+'"]');
+            const r=lot.getBoundingClientRect();
+            const dx=(r.left+r.width/2-board.left)/board.width*1200-x;
+            const dy=(r.top+r.height/2-board.top)/board.height*790-y;
+            return Math.max(Math.abs(dx),Math.abs(dy))>.1 || +getComputedStyle(lot).getPropertyValue('--depth')!==y;
+          });
+        },layout);
+        assert.deepEqual(bad,[]);
+        if(width>=1672){
+          // The generator and HQ image rectangles intersect. The front layer wins,
+          // while the rear lot's numbered control stays selectable above both.
+          const hit=await p.evaluate(()=>{
+            const rect=n=>document.querySelector('[data-plot="'+n+'"] img').getBoundingClientRect();
+            const a=rect(0),b=rect(1);
+            const x=(Math.max(a.left,b.left)+Math.min(a.right,b.right))/2;
+            const y=(Math.max(a.top,b.top)+Math.min(a.bottom,b.bottom))/2;
+            return document.elementsFromPoint(x,y).filter(e=>e.matches('.trial-lot img')).map(e=>e.dataset.building);
+          });
+          assert.deepEqual(hit,['generator','command_center']);
+        }
+        for(const a of layout.plots){
+          const button=loc('[data-plot="'+a.number+'"]');
+          await button.locator('.trial-pin').click();
+          assert.equal(await button.getAttribute('aria-pressed'),'true');
+          assert.equal(await loc('.trial aside .eyebrow').innerText().then(s=>parseInt(s)),a.number+1);
+          if(a.number===9 || a.number===10)await shot(world+'-'+(a.number===9?'empty':'locked'));
+        }
+        await loc('[data-building=steelworks]').first().click();
+        await loc('aside [data-building=steelworks]').waitFor();
+        await shot(world+'-steelworks');
+        await loc('.trial-bar [aria-pressed=false]').click();
+        for(const plot of city.plots){
+          const button=loc('[data-plot="'+plot.number+'"]');
+          assert.equal(await button.getAttribute('data-locked'),String(!plot.unlocked));
+          assert.equal(await button.locator('img').count(),Number(!!plot.building));
+        }
+        await lots.last().focus();
+        await p.keyboard.press('Enter');
+        assert.equal(await lots.last().getAttribute('aria-pressed'),'true');
+        await shot(world+'-live');
+        await loc('.trial-bar button').last().click();
+        await loc('.plot-grid').waitFor();
+        assert.equal(await loc('.plot-grid button').count(),12);
+        assert.equal(posts.length,before);
+        console.log(id,world,'passed',await p.evaluate(()=>performance.getEntriesByType('resource')
+          .filter(r=>r.name.includes('--city--')).reduce((n,r)=>n+r.encodedBodySize,0)));
+        if(first && world==='Nordhafen')await loc('#destinations button').first().click();
+      }
+      await loc('.identity button').click();
+      await loc('[name=email]').waitFor();
+      assert.deepEqual(errors,[]);
+    }catch(error){await p.screenshot({path:dir+'failure.png'}); throw error}
+    finally{await b.close()}
+  }
+}finally{server.httpServer.close()}

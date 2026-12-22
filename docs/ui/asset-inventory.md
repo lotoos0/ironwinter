@@ -1,4 +1,6 @@
-# UI-01.1 · Visual asset inventory
+# UI-03A · Visual asset inventory
+
+The [isolated city trial](ui-03a-report.md) adds 27 private derivatives from R9–R17 to the registry. See the [sprite metadata](../../apps/web/src/city-trial/sprites.json) and [commission checklist](city-building-checklist.md). The normal game build excludes these city files.
 
 The [performance checkpoint](ui-011-report.md) supersedes the initial runtime counts. The 14 original kit files now supply 21 review derivatives. Seven sliced files are shared and seven other images have two density choices. Together with 10 navigation masks and 24 resource images the registry covers 55 local review files.
 
