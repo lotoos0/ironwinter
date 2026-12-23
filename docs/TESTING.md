@@ -8,15 +8,52 @@ workflow in this repository. Documentation-only changes (`docs/**` and root
 Markdown) run the `changes` job: UTF-8 and merge-conflict checks on changed
 Markdown. Frontend-only changes also run `web` (typecheck, test, build).
 Backend, shared contracts, dependencies, infrastructure, workflow files and any
-unknown path run full CI, including `backend` (`pytest -q --durations=30`).
-`main`, `release/**` and tags always run full CI. If the baseline cannot be
-determined, CI is full. A later documentation commit does not skip validation
-left unproven by a cancelled or failed run.
+unknown path run full CI. Full CI runs `backend-static` (OpenAPI export and
+generated-client diff, ruff, mypy), six `backend` shard jobs, and
+`backend-coverage`. Jobs `backend-1` through `backend-6` each have their own
+PostgreSQL 17.4 and Redis 7.4.3, migrate with Alembic, run assigned tests with
+`pytest -q --durations=30`, then run `alembic check`. `main`, `release/**` and
+tags always run full CI. If the baseline cannot be determined, CI is full. A
+later documentation commit does not skip validation left unproven by a cancelled
+or failed run.
 
 Working branches and pull requests cancel superseded runs of the same workflow,
 event and ref. `main`, release branches and tags use a unique concurrency group
 per run. The `foundation` job always runs and succeeds only when `changes`
-succeeded and the jobs required by the chosen scope finished as expected.
+succeeded and the jobs required by the chosen scope finished as expected. Full
+scope requires `web`, `backend-static`, every backend shard and
+`backend-coverage` to succeed. Documentation and frontend scopes skip every
+backend job.
+
+### Parallel backend shards
+
+`tools/pytest-shard.mjs` collects the suite, reads `tools/pytest-times.json` and
+assigns each test to exactly one of six shards. Files stay together unless a
+file is heavier than one shard's target load. Tests inside a shard keep
+collection order. A test with no recorded time uses the median recorded time
+and still lands in one shard. The planner does not hardcode the collected
+count.
+
+Each shard writes a pytest JUnit XML report. `backend-coverage` collects the
+suite again and checks that the six reports contain every collected test exactly
+once. A missing shard report, a duplicated test in one shard or across shards, a
+missing test or an unknown test fails the job.
+
+Refresh times after a full run by downloading the `backend-shard-*` artifacts
+into one directory and running:
+
+```sh
+node tools/pytest-shard.mjs times --reports shard-reports --out tools/pytest-times.json
+```
+
+Run one shard locally from the repository root against a migrated test database:
+
+```sh
+cd apps/server && uv run pytest --collect-only -q --disable-warnings > ../../collected.txt
+cd ../..
+node tools/pytest-shard.mjs plan --collected collected.txt --out pytest-shard-plan.json
+node tools/pytest-shard.mjs run --plan pytest-shard-plan.json --shard 1
+```
 
 ## M6–M9 local feature regression
 
