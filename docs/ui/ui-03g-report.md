@@ -1,55 +1,52 @@
-# UI-03G · Playable city (city-trial)
+# UI-03G · Playable city (city-trial) — pass 3
 
-**Status:** Second-pass scope on `codex/ui-01` above `0791e72`. **Owner visual review: use updated store captures; full screenshot matrix still partial.**
+**Branch:** `codex/ui-01` · **Base reviewed:** `6991fda` · **Head:** `b3122b6` (`eaf5684` product, `b3122b6` harness/docs)
 
-## Commits (this branch, cumulative)
+**Store:** `/cursor/stores/bot/ironwinter-ui-03g-2026-12-23/` (not in git). Prior wrong claims (classic “expected drift”, 2-building bytes as 12-building proof) are withdrawn below.
 
-| Commit | SHA | Summary |
-| --- | --- | --- |
-| A–D | `4c10125` … `38617d6` | First pass (shared modules, trial UI, harness v1) |
-| docs fix | `0791e72` | Report SHA correction |
-| E | `40b5b4395936906a329419276531139260f33f70` | Trial chrome, map temp/a11y, timers, plot panel parity, PL/EN |
-| F | `82137b30343546b5396ac45027ad465beda8e5f0` | Harness/gameplay/intercept/parity/screens, fixture, docs |
+## Checklist (owner pass 3)
 
-Verified remote head: `82137b30343546b5396ac45027ad465beda8e5f0` on `codex/ui-01` (not merged to `main`).
+1. **Classic paused timer** — **done** · `PlotDetails` `timerMode="classic"` keeps `duration(due_us - gameUs)` on the old city screen; trial passes `timerMode="trial"`. Evidence: `PlotDetails.tsx`, `Trial.tsx`. **Product.**
+2. **Classic parity all variants PL+EN** — **done** · frozen clock, shared art pack on base `b64d3d1`; `city-classic-parity.mjs` exit **0** (8 variants × PL/EN). No product diff on classic path beyond trial-only entry button strip. **Intercepted DOM compare.**
+3. **Parity variants (paused, ledger, locked, full queue)** — **done** · same harness includes survival, foundation, active-job, repair, paused-job, ledger, locked-plot, full-queue. **Intercepted.**
+4. **Map-first layout** — **done** · map grid moved above chrome; shell Hud/nav hidden in trial; board top ~246–300px at 390–1672 (harness limits). Evidence: `Trial.tsx`, `Game.tsx`, `trial.css`, `city-trial.mjs`. **Product + harness.**
+5. **Temperature badge overlap** — **done** · CSS pin for plots 0–1; harness overlap check with 12 occupied survival fixtures at all widths. **Product + harness (intercepted city payload).**
+6. **Map WIP progress bar** — **done** · `jobProgressTrack` + `<progress class="trial-lot-progress">` when `started_us`/`due_us` present. **Product.**
+7. **Real API repair + GET proof** — **done** · `city-trial-api-verify.mjs` exit **0**: construct/cancel/upgrade on Nordhafen, `UPDATE plots` on `ironwinter_test`, repair + survival POST, GET after each step. **Real API.**
+8. **Intercepted command edge cases** — **done** · `city-trial-intercept.mjs` exit **0**: 12 plot POST bodies, locked, insufficient, stale `catching_up`, damaged repair, paused `workforce`, uncertain retry (2×503 then manual retry, same idempotency key), connection abort. **Intercepted.**
+9. **Paused fixture reason** — **done** · intercept uses `paused_reason: 'workforce'` (not `manual`). **Intercepted.**
+10. **Twelve-building artwork network** — **done** · `city-trial-art-twelve.mjs` exit **0** (intercepted fixture, 12 distinct sprites): **1×** 12 sprite HTTP requests, **328 642** B sprites + **354 116** B terrain (**682 758** plate); **2×** 12 requests, **969 534** B sprites + **517 810** B terrain (**1 487 344** B plate). Separate `.webp` files per building (not one bundled figure). Live Nordhafen 2-building cold totals remain **≠** 12-building proof (e.g. 1672×1 city+terrain **~1.1 MiB** in `city-trial.mjs` log). **Intercepted cold load.**
+11. **Store cleanup + UI-03F before** — **done** · superseded PNGs removed by `city-trial-screens.mjs`; `before-ui03f-1672.png` from base `b64d3d1` + art pack; `classic-before-1672-pl.png` same base classic grid. **Screens.**
+12. **Screenshot matrix** — **done** · live: `after-1672-pl`, `live-level0-construction`, `live-upgrade-in-progress`, `live-heating-open`, `classic-after-1672-pl`; intercepted set prefixed `intercepted-*`; breakpoints `after-1280-en`, `after-768-pl`, `after-390-en`. **Store listing in script output.**
+13. **Visual QA level 0** — **done** · plot 3 under construction shows unfinished `trial-sprite-unfinished` housing on map and in panel (live + intercepted captures). No blocking defect noted. **Screens.**
+14. **Diagnostics collapsed** — **done** · all store shots call `details.trial-diagnostics.open = false`. **Screens.**
+15. **Keyboard / breakpoints harness** — **done** · `city-trial.mjs` exit **0** at 1672/1920/1280/768/390 PL+EN; gameplay keyboard path unchanged exit **0**. **Real API + harness.**
 
-## Review checklist (owner 2026-12-23)
+## Tests (pass 3)
 
-1. **Map temperature** — fixed: survival worlds show °C on occupied lots (`MapBadge`, `trial-badge-temp`) and in `aria-label` via `plotAccessibility.ts`. Evidence: `Trial.tsx`, intercept survival fixture Nord fixture.
-2. **Queue → plot** — fixed (trial only): `ConstructionQueue` `onGoToPlot` + `cityTrial.showPlot`. Classic queue unchanged.
-3. **Classic chrome in trial** — fixed: `CityChrome` `variant="trial"` (world time, faction, season notices, metrics, catching-up). Quests/standings stay in trial tabs only.
-4. **State without sight** — fixed: plot `aria-label` includes level, work/paused, damage, temperature; badges remain visual extras.
-5. **Art study vs live buttons** — fixed: `role="radiogroup"` + `aria-checked` styling in `trial.css`.
-6. **Remaining-work label** — fixed: `jobTimerLabel` shared by queue and `PlotDetails`; paused shows paused string, not stale `remaining_work_us`.
-7. **Locked plot “Empty plot” heading** — verified unchanged inherited behaviour; noted here per owner.
-8. **Study POST guard** — fixed: `assert.deepEqual(commands.slice(studyCmdStart).map(c=>c.path),[])` in `city-trial.mjs`.
-9. **Polaris heating + construction enabled** — verified: harness visits all three worlds; Polaris survival POST; Nordhafen construct not skipped (`city-trial.mjs` exit 0). **Real API.**
-10. **Double-click while pending** — verified: `city-trial-gameplay.mjs` route delay + second `evaluate(click)`; exactly one construction POST. **Real API.**
-11. **Command matrix** — partial: construction/upgrade/cancel/heating **real API** (`city-trial-gameplay.mjs` exit 0). Locked/insufficient/research/full queue/paused/level-0/plot id **intercepted** (`city-trial-intercept.mjs` exit 0). Repair, uncertain idempotency retry, stale, connection failure, damaged live screenshots, all-12 plot POST grid: **not done** this session.
-12. **Old-screen parity** — partial: `city-classic-parity.mjs` runs; **foundation** DOM hashes match before (`b64d3d1`) vs after; **survival/active-job/repair** variants differ (expected post-extraction drift in survival chrome). PL+EN screenshots in `output/playwright/ui-03g/parity/`.
-13. **12-plot artwork bytes** — verified: study shows 12 sprites; cold network totals logged (e.g. chromium-1672-pl 413254 B; firefox-390 EN 786050 B at 2×). Bundled study sprites do not add network bytes.
-14. **No-art fallback live** — verified: `no-artwork-fallback.png` in store with live plot panel + procedural ground (diagnostics toggled only to flip fallback, then closed).
-15. **Keyboard + breakpoints** — partial: keyboard construction + cancel **real API** in gameplay harness; `city-trial.mjs` exit 0 for 1672/1280/768/390 PL+EN viewports. Dedicated keyboard-only screenshot pass **not done**.
+| Command | Exit |
+| --- | ---: |
+| `pnpm typecheck` | 0 |
+| `pnpm --dir apps/web build:city-trial` | 0 |
+| `node tools/ui01/city-classic-parity.mjs` | 0 |
+| `node tools/ui01/city-trial.mjs` | 0 |
+| `node tools/ui01/city-trial-gameplay.mjs` | 0 |
+| `node tools/ui01/city-trial-api-verify.mjs` | 0 |
+| `node tools/ui01/city-trial-intercept.mjs` | 0 |
+| `node tools/ui01/city-trial-art-twelve.mjs` | 0 |
+| `node tools/ui01/city-trial-screens.mjs` | 0 |
 
-## Tests (this session)
+### Artwork table (12 occupied, intercepted cold)
 
-| Command | Exit | Notes |
-| --- | ---: | --- |
-| `pnpm typecheck` | 0 | |
-| `pnpm --dir apps/web test` | 0 | 17 |
-| `node --test tools/city-trial.test.mjs` | 0 | 6 |
-| `pnpm --dir apps/web build:city-trial` | 0 | |
-| `node tools/ui01/city-trial.mjs` | 0 | 6 viewports; Nordhafen/Winterhold/Polaris |
-| `node tools/ui01/city-trial-gameplay.mjs` | 0 | real API construct/cancel/upgrade/heat |
-| `node tools/ui01/city-trial-intercept.mjs` | 0 | intercepted edge states |
-| `node tools/ui01/city-classic-parity.mjs` | 1 | foundation match; survival variants differ |
+| DPR | Sprite requests | Sprite bytes | Terrain bytes | City+terrain bytes |
+| --- | ---: | ---: | ---: | ---: |
+| 1× | 12 | 328 642 | 354 116 | 682 758 |
+| 2× | 12 | 969 534 | 517 810 | 1 487 344 |
 
-Artwork (cold, examples): 413254 B @ 1672×1 Nordhafen live; 786050 B @ 390×2 EN.
+## Defects seen
 
-## Review images
-
-`/cursor/stores/bot/ironwinter-ui-03g-2026-12-23/` (not in git). Use captures with diagnostics collapsed; `before-ui03f-1672.png` from parity base build.
+- None blocking sign-off in pass 3 captures. Classic before/after pair uses base mock at `b64d3d1` vs current live (`classic-before-1672-pl`, `classic-after-1672-pl`).
 
 ## Recommendation
 
-**NO-GO** for owner visual sign-off until remaining screenshot states (active job, repair, paused, heating tab, ledger, full queue UI, etc.) are captured and item 11 gaps closed. **GO** to continue internal review on `codex/ui-01` with this commit pair.
+**GO** for UI-03G owner review on `codex/ui-01` at `b3122b6` (visual review in store; no merge to `main` in this pass).
