@@ -1,6 +1,6 @@
 # UI-03F · City infrastructure polish
 
-**Status:** Corrective pass on `codex/ui-01` after the review of `636aac9`. **Awaiting owner visual approval** before any production city migration.
+**Status:** Closed. **Owner visual approval recorded on 2026-12-23** for commit `10f0a85e7ff8b8b121abdf1a7e28bf6998951128` on `codex/ui-01`. [GitHub CI passed](https://github.com/lotoos0/ironwinter/actions/runs/51351360048) for that commit. Production city migration is not authorized.
 
 **Scope boundary:** Isolated city-trial renderer only. Gameplay, server API, production city, anchors, sprite metadata, artwork files and registration geometry are unchanged.
 
@@ -47,18 +47,26 @@ The new approach and selection checks failed on `636aac9` and passed on this tre
 
 ## Known limitations
 
+The owner accepted these on 2026-12-23. No further correction round is planned.
+
 - Approaches meet the painted foundation. They do not aim at a doorway, because the sprites have no registered entrance.
 - The main loop is still recognisably a ring.
 - Pins cover part of the track where they sit on the approach.
 - Road guides still show the older diagnostic spokes.
+- The contact shadow darkens the last stretch of several approaches, most visibly at plots 10 and 11.
+- The approaches to plots 07 and 08 curve around the side of the building.
 
 ## Rollback
 
+Reverts later edits to this report first, then the corrective pass and the first version.
+
 ```sh
-git revert <ui-03f-commit>
+git revert --no-edit $(git log --format=%H 10f0a85e7ff8b8b121abdf1a7e28bf6998951128..HEAD -- docs/ui/ui-03f-report.md) \
+  10f0a85e7ff8b8b121abdf1a7e28bf6998951128 \
+  636aac94f4932e9ecbc237ba8c37ccf59323c9dc
 pnpm --dir apps/web build:city-trial
 ```
 
 ## Recommendation
 
-**GO for owner visual approval** in the isolated trial. Do not merge to `main` or move this into the production city until that review.
+**Accepted by the owner** in the isolated trial. Merging to `main`, production city migration and the next milestone each need a separate owner decision.
