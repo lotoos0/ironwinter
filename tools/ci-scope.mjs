@@ -6,6 +6,7 @@ import { appendFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 const SCOPES = new Set(['docs', 'frontend', 'full']);
+const GIT_MAX_BUFFER = 64 * 1024 * 1024;
 const LOCKFILES = new Set([
   'package-lock.json',
   'pnpm-lock.yaml',
@@ -16,8 +17,8 @@ const LOCKFILES = new Set([
 ]);
 
 export function classifyPath(filePath) {
-  const path = String(filePath || '').replaceAll('\\', '/');
-  if (!path || path.includes('\0')) return 'full';
+  const path = String(filePath || '');
+  if (!path || path.includes('\0') || path.includes('\\')) return 'full';
   if (path === 'docs' || path.startsWith('docs/')) return 'docs';
   if (!path.includes('/') && path.endsWith('.md')) return 'docs';
   if (path.startsWith('apps/web/src/api/') || path === 'apps/web/src/api') return 'full';
@@ -113,7 +114,7 @@ export function checkMarkdownBuffer(buffer, path) {
     return `${path}: not valid UTF-8`;
   }
   for (const line of text.split(/\r?\n/)) {
-    if (line.startsWith('<<<<<<<') || line.startsWith('=======') || line.startsWith('>>>>>>>')) {
+    if (line.startsWith('<<<<<<< ') || line.startsWith('>>>>>>> ')) {
       return `${path}: merge conflict marker`;
     }
   }
@@ -121,7 +122,7 @@ export function checkMarkdownBuffer(buffer, path) {
 }
 
 function git(cwd, args, { allowFail = false } = {}) {
-  const result = spawnSync('git', args, { cwd, encoding: 'utf8' });
+  const result = spawnSync('git', args, { cwd, encoding: 'utf8', maxBuffer: GIT_MAX_BUFFER });
   if (result.error) throw result.error;
   if (result.status !== 0 && !allowFail) {
     throw new Error(`git ${args.join(' ')} failed: ${result.stderr || result.stdout}`);
@@ -149,7 +150,7 @@ export function diffPaths(cwd, baselineSha, headSha) {
   const result = spawnSync(
     'git',
     ['diff', '--no-renames', '--name-only', '-z', baselineSha, headSha],
-    { cwd },
+    { cwd, maxBuffer: GIT_MAX_BUFFER },
   );
   if (result.error) throw result.error;
   if (result.status !== 0) {
@@ -157,7 +158,9 @@ export function diffPaths(cwd, baselineSha, headSha) {
   }
   const raw = result.stdout;
   const text = Buffer.isBuffer(raw) ? raw.toString('utf8') : String(raw);
-  return text.split('\0').map((part) => part.trim()).filter(Boolean);
+  const parts = text.split('\0');
+  if (parts.length && parts[parts.length - 1] === '') parts.pop();
+  return parts;
 }
 
 export function changedMarkdownErrors(cwd, paths) {
@@ -166,7 +169,7 @@ export function changedMarkdownErrors(cwd, paths) {
     if (!path.endsWith('.md')) continue;
     const listed = git(cwd, ['cat-file', '-e', `HEAD:${path}`], { allowFail: true });
     if (listed.status !== 0) continue;
-    const show = spawnSync('git', ['show', `HEAD:${path}`], { cwd });
+    const show = spawnSync('git', ['show', `HEAD:${path}`], { cwd, maxBuffer: GIT_MAX_BUFFER });
     if (show.status !== 0) {
       errors.push(`${path}: unable to read`);
       continue;

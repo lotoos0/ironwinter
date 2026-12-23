@@ -11,6 +11,8 @@ import {
   isAlwaysFullRef,
   resolveScope,
   checkMarkdownBuffer,
+  diffPaths,
+  changedMarkdownErrors,
 } from './ci-scope.mjs';
 
 const REPO = 'lotoos0/ironwinter';
@@ -167,10 +169,13 @@ test('missing baseline, API failure, non-ancestor, main, release and tag are ful
       fetchRuns: async () => { throw new Error('network'); },
     })).scope, 'full');
 
+    git(cwd, ['checkout', '-b', 'side']);
+    const side = commitFile(cwd, 'docs/SIDE.md', 'side\n', 'side');
+    git(cwd, ['checkout', 'work']);
     const orphan = await resolveScope({
       cwd,
       repository: REPO,
-      runs: [successRun('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')],
+      runs: [successRun(side)],
       ref: 'refs/heads/work',
       refType: 'branch',
       eventName: 'push',
@@ -251,4 +256,37 @@ test('markdown must be UTF-8 without conflict markers', () => {
   assert.equal(checkMarkdownBuffer(Buffer.from('ok\n', 'utf8'), 'docs/A.md'), null);
   assert.match(checkMarkdownBuffer(Buffer.from([0xff, 0xfe, 0xfd]), 'docs/A.md'), /UTF-8/);
   assert.match(checkMarkdownBuffer(Buffer.from('<<<<<<< HEAD\n', 'utf8'), 'docs/A.md'), /conflict/);
+});
+
+test('backslash in a path is full and is not normalised to docs', () => {
+  assert.equal(classifyPath('docs\\evil.py'), 'full');
+});
+
+test('diffPaths keeps a leading space so docs is not inferred', async () => {
+  const cwd = initRepo();
+  try {
+    const base = commitFile(cwd, 'README.md', 'base\n', 'base');
+    commitFile(cwd, ' docs/x.py', 'print(1)\n', 'spaced');
+    const paths = diffPaths(cwd, base, git(cwd, ['rev-parse', 'HEAD']));
+    assert.deepEqual(paths, [' docs/x.py']);
+    assert.equal((await scopeFor(cwd, [successRun(base)])).scope, 'full');
+  } finally {
+    rmSync(cwd, { recursive: true, force: true });
+  }
+});
+
+test('markdown heading underline is not treated as a conflict marker', () => {
+  assert.equal(checkMarkdownBuffer(Buffer.from('Title\n=======\n', 'utf8'), 'docs/A.md'), null);
+  assert.match(checkMarkdownBuffer(Buffer.from('>>>>>>> branch\n', 'utf8'), 'docs/A.md'), /conflict/);
+});
+
+test('changedMarkdownErrors reads Markdown larger than the default 1 MiB buffer', () => {
+  const cwd = initRepo();
+  try {
+    const body = `${'a'.repeat(1024 * 1024 + 64)}\n`;
+    commitFile(cwd, 'docs/PROGRESS_ARCHIVE.md', body, 'large docs');
+    assert.deepEqual(changedMarkdownErrors(cwd, ['docs/PROGRESS_ARCHIVE.md']), []);
+  } finally {
+    rmSync(cwd, { recursive: true, force: true });
+  }
 });
