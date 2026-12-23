@@ -11,15 +11,15 @@ const dir='output/playwright/ui-03g/';
 mkdirSync(dir,{recursive:true});
 const diag=q=>q.locator('.trial-diagnostics');
 const openDiag=async q=>{await diag(q).evaluate(el=>{el.open=true});};
+const studyRadio=q=>diag(q).locator('[role=radiogroup] button[role=radio]').first();
+const liveRadio=q=>diag(q).locator('[role=radiogroup] button[role=radio]').nth(1);
 const enterStudy=async q=>{
   await openDiag(q);
-  const art=diag(q).locator('button').first();
-  if(await art.getAttribute('aria-pressed')!=='true')await art.click();
+  if(await studyRadio(q).getAttribute('aria-checked')!=='true')await studyRadio(q).click();
 };
 const enterLive=async q=>{
   await openDiag(q);
-  const live=diag(q).locator('button').nth(1);
-  if(await live.getAttribute('aria-pressed')!=='true')await live.click();
+  if(await liveRadio(q).getAttribute('aria-checked')!=='true')await liveRadio(q).click();
 };
 const server=await createRequire(import.meta.url)('../../apps/web/node_modules/vite').preview({
   configFile:false,root:'output',build:{outDir:'ui-03a-dist'},
@@ -80,9 +80,12 @@ try{
         assert.equal((await wait).status(),202);
       }
       await loc('[value=login]').click();
-      for(const world of first?['Nordhafen','Winterhold']:['Nordhafen']){
+      const worlds=first?['Nordhafen','Winterhold','Polaris']:['Nordhafen'];
+      for(let wi=0;wi<worlds.length;wi++){
+        const world=worlds[wi];
+        if(wi>0)await page.getByRole('button',{name:/worlds|serwery/i}).click();
         const response=page.waitForResponse(async r=>r.url().endsWith('/city') && r.status()===200 &&
-          (await r.json()).world.name===world);
+          (await r.json()).world.name===world,{timeout:30000});
         await loc('.world-card').filter({hasText:world}).locator('button').click();
         if(first){
           await loc('.join-panel input').fill(world+' Station');
@@ -108,42 +111,45 @@ try{
         }
         const lots=loc('.trial-lot');
         assert.equal(await lots.count(),12);
-        if(first){
+        if(first && world!=='Polaris'){
           assert(await loc('.trial-plot-panel').isVisible());
           assert(await loc('.queue').isVisible());
-          const empty=city.plots.find(p=>p.unlocked && !p.building);
-          if(empty){
-            await loc('[data-plot="'+empty.number+'"] .trial-pin').click();
-            const construct=loc('.trial-plot-panel button').filter({hasText:/Start construction|Rozpocznij budow/});
-            if(await construct.isEnabled()){
-              const built=commands.filter(c=>c.path.endsWith('/city/construction')).length;
-              const wait=page.waitForResponse(r=>r.request().method()==='POST' && r.url().includes('/city/construction'));
-              await construct.click();
-              await wait;
-              assert.equal(commands.filter(c=>c.path.endsWith('/city/construction')).length,built+1);
-              assert.equal(commands.at(-1).body?.plot,empty.number);
-              const after=commands.length;
-              await construct.click({force:true});
-              await page.waitForTimeout(300);
-              assert.equal(commands.length,after);
-            }
-          }
-          const heat=loc('.trial-panel-tabs button').first();
-          if(world==='Polaris' && await heat.isEnabled()){
-            await heat.click();
-            const save=loc('.survival-editor button[type=submit], .survival button').filter({hasText:/save|zapisz/i}).first();
-            if(await save.count()){
-              const n=posts.length;
-              await loc('.survival .secondary').click();
-              await loc('.survival-editor').waitFor();
-              await save.click();
-              await page.waitForResponse(r=>r.request().method()==='POST' && r.url().includes('/city/survival'));
-              assert.ok(posts.length>n);
-            }
-          }
         }
+        if(first && world==='Nordhafen'){
+          const empty=city.plots.find(p=>p.unlocked && !p.building);
+          assert.ok(empty,'Nordhafen must have an empty unlocked plot');
+          await loc('[data-plot="'+empty.number+'"]').click();
+          const construct=loc('.trial-plot-panel button').filter({hasText:/Start construction|Rozpocznij budowę/});
+          assert.ok(await construct.isEnabled(),'construction control must be enabled');
+          const built=commands.filter(c=>c.path.endsWith('/city/construction')).length;
+          const wait=page.waitForResponse(r=>r.request().method()==='POST' && r.url().includes('/city/construction'));
+          await construct.click();
+          await wait;
+          assert.equal(commands.filter(c=>c.path.endsWith('/city/construction')).length,built+1);
+          assert.equal(commands.at(-1).body?.plot,empty.number);
+        }
+        if(first && world==='Polaris'){
+          assert.equal(city.survival!=null,true);
+          await loc('.trial-panel-tabs button').first().click();
+          await loc('.survival .secondary').click();
+          await loc('.survival-editor').waitFor();
+          const heatBefore=commands.length;
+          await loc('.survival-editor button').filter({hasText:/save|zapisz/i}).click();
+          await page.waitForResponse(r=>r.request().method()==='POST' && r.url().includes('/city/survival'));
+          assert.equal(commands.length,heatBefore+1);
+        }
+        const studyCmdStart=commands.length;
         await enterStudy(page);
         assert.equal(await loc('.trial-lot img').count(),12);
+        if(first && world==='Nordhafen' && width>=1672){
+          await diag(page).locator('[name=study]').selectOption('full');
+          requests=[];
+          await loc('.trial-lot img').evaluateAll(nodes=>Promise.all(nodes.map(img=>img.decode())));
+          const sum=key=>requests.filter(r=>r.url.includes(key)).reduce((n,r)=>n+r.bytes,0);
+          console.log(id,'full12','art',sum(''),'sprites',sum('--city--'),'dpr',dpr);
+          assert.equal(await loc('.trial-lot img').count(),12,'all twelve study sprites visible');
+          if(sum('')>0)assert(sum('')<=2*1024*1024);
+        }
         await shot(world+'-study');
         const view=diag(page).locator('select').nth(1);
         const plate=diag(page).locator('[name=plate]');
@@ -457,6 +463,7 @@ try{
         await loc('[data-building=steelworks]').first().click();
         await loc('aside [data-building=steelworks]').waitFor();
         await shot(world+'-steelworks');
+        assert.deepEqual(commands.slice(studyCmdStart).map(c=>c.path),[],'study browsing must not POST');
         await enterLive(page);
         const liveRes=await page.request.get('http://127.0.0.1:4188/api/v1/worlds/'+city.world.id+'/city');
         assert.equal(liveRes.status(),200);
@@ -476,8 +483,9 @@ try{
         await loc('.trial-bar button').last().click();
         await loc('.plot-grid').waitFor();
         assert.equal(await loc('.plot-grid button').count(),12);
-        const sent=posts.length-before;
-        assert.ok(sent>=0);
+        for(const anchor of layout.plots){
+          assert.equal(await loc('.plot-grid button').nth(anchor.number).innerText().then(s=>parseInt(s)),anchor.number+1);
+        }
         console.log(id,world,'passed');
         if(first && world==='Nordhafen')await loc('#destinations button').first().click();
       }
