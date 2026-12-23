@@ -59,6 +59,7 @@ for (const dpr of [1, 2]) {
     totalBytes: total, plotsWithImg: await page.locator('.trial-lot img').count()});
   assert.equal(await page.locator('.trial-lot img').count(), 12);
   assert.ok(spriteReq.length >= 10, 'expected per-sprite HTTP requests at ' + dpr + 'x');
+  assert(total <= 2048 * 1024, `${dpr}x twelve-building plate ${total} B exceeds 2 MiB`);
   await browser.close();
 }
 server.httpServer.close();

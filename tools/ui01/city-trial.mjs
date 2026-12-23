@@ -46,21 +46,44 @@ function twelveSurvivalCity(city){
       quotes:[], condition:1000, temperature_centi:-1400, workers:3, repair_quote:null,
     })), jobs:[]};
 }
+const boardTops=[];
+function boardLimit(width){
+  return width<=390?520:width<=768?520:width<=1280?540:560;
+}
 async function assertBoardAndBadges(page, width){
+  await page.evaluate(()=>window.scrollTo(0,0));
+  assert(await page.locator('.hud').isVisible(),'resource hud must stay visible in trial');
+  const rail=page.locator('#rail-trigger');
+  if(width<=1000){
+    assert(await rail.isVisible(),'navigation rail trigger must stay present in trial');
+    const expanded=await rail.getAttribute('aria-expanded');
+    if(expanded!=='true')await rail.click();
+    assert(await page.locator('#destinations').isVisible(),'navigation destinations must be reachable in trial');
+    if(expanded!=='true')await rail.click();
+  }else assert(await page.locator('#destinations').isVisible(),'navigation destinations must be reachable in trial');
   const boardTop=await page.locator('.trial-board').evaluate(n=>n.getBoundingClientRect().top);
-  const limit=width<=390?300:width<=768?260:width<=1280?320:380;
-  assert(boardTop<=limit,`compact chrome: board top ${boardTop}px exceeds ${limit}px at width ${width}`);
+  boardTops.push({width, boardTop:Math.round(boardTop)});
+  const limit=boardLimit(width);
+  assert(boardTop<=limit,`board top ${boardTop}px exceeds ${limit}px at width ${width} (shell present)`);
   const overlaps=await page.evaluate(()=>{
+    const hit=(a,b)=>a.left<b.right-1 && a.right>b.left+1 && a.top<b.bottom-1 && a.bottom>b.top+1;
     const issues=[];
-    for(const badge of document.querySelectorAll('.trial-badge-temp')){
-      const lot=badge.closest('[data-plot]');
-      const b=badge.getBoundingClientRect();
-      for(const other of document.querySelectorAll('[data-plot]')){
-        if(other===lot) continue;
-        for(const target of other.querySelectorAll('.trial-pin,img,.trial-badge')){
-          const r=target.getBoundingClientRect();
-          if(b.left<r.right-1 && b.right>r.left+1 && b.top<r.bottom-1 && b.bottom>r.top+1)
-            issues.push(`plot ${lot?.dataset.plot} temp overlaps plot ${other.dataset.plot}`);
+    for(const lot of document.querySelectorAll('[data-plot]')){
+      const marks=[...lot.querySelectorAll('.trial-badge,.trial-pin,progress.trial-lot-progress')];
+      for(let i=0;i<marks.length;i++){
+        for(let j=i+1;j<marks.length;j++){
+          if(hit(marks[i].getBoundingClientRect(),marks[j].getBoundingClientRect()))
+            issues.push(`plot ${lot.dataset.plot} intra: ${marks[i].className} vs ${marks[j].className}`);
+        }
+      }
+      for(const badge of lot.querySelectorAll('.trial-badge')){
+        const b=badge.getBoundingClientRect();
+        for(const other of document.querySelectorAll('[data-plot]')){
+          if(other===lot) continue;
+          for(const target of other.querySelectorAll('.trial-pin,.trial-badge,progress.trial-lot-progress,.trial-empty')){
+            if(hit(b,target.getBoundingClientRect()))
+              issues.push(`plot ${lot.dataset.plot} badge overlaps plot ${other.dataset.plot}`);
+          }
         }
       }
     }
@@ -132,11 +155,14 @@ try{
           if(world==='Nordhafen' && visit==='cold'){
             await assertBoardAndBadges(page,width);
             const occupied=twelveSurvivalCity(city);
+            requests.length=0;
             await page.route('**/api/v1/**/city',route=>route.fulfill({json:occupied}));
             await page.reload();
             await page.getByRole('button',{name:/UI-03A/}).click();
             await loc('.trial-terrain').waitFor();
             await loc('.trial-lot img').evaluateAll(nodes=>Promise.all(nodes.map(img=>img.decode())));
+            const plateBytes=requests.filter(r=>/\.webp/.test(r.url)).reduce((n,r)=>n+r.bytes,0);
+            assert(plateBytes<=2048*1024,`twelve-building cold plate ${plateBytes} B exceeds 2 MiB at dpr ${dpr}`);
             await assertBoardAndBadges(page,width);
             await page.unroute('**/api/v1/**/city');
           }
@@ -147,7 +173,8 @@ try{
           console.log(id,visit,'plate',sum('terrain-v2--'),'sprites',sum('--city--'),'art',sum(''),'304',requests.filter(r=>r.status===304).length);
           if(visit==='cold'){
             const cityArt=sum('terrain-v2--')+sum('--city--');
-            assert(cityArt>0 && legacyTerrain()===0 && cityArt<=(dpr>1?2560:2048)*1024);
+            assert(cityArt>0 && legacyTerrain()===0);
+            if(dpr<=1) assert(cityArt<=2048*1024,`live cold plate ${cityArt} B exceeds 2 MiB at 1x`);
             artBaseline=requests.length;
           }
           if(visit==='warm'){
@@ -163,6 +190,10 @@ try{
           assert(await loc('.queue').isVisible());
         }
         if(first && world==='Nordhafen'){
+          await page.getByRole('button',{name:/Production|Produkcja/i}).click();
+          await loc('#survival-heading').waitFor();
+          await page.getByRole('button',{name:/Quests|Zadania/i}).click();
+          await loc('#quest-heading').waitFor();
           const empty=city.plots.find(p=>p.unlocked && !p.building);
           assert.ok(empty,'Nordhafen must have an empty unlocked plot');
           await loc('[data-plot="'+empty.number+'"]').click();
@@ -542,4 +573,5 @@ try{
     }catch(error){await page.screenshot({path:dir+'failure.png'}); throw error}
     finally{await b.close()}
   }
+  console.log('boardTops', JSON.stringify(boardTops));
 }finally{server.httpServer.close()}

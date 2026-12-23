@@ -11,6 +11,8 @@ const superseded = [
   'old-screen-after.png', '1672-pl-plot-panel-steelworks.png', 'empty-plot-1280.png', 'locked-plot-1280.png',
   '1280-en-playable.png', '390-pl-playable.png', '768-pl-playable.png', '1672-pl-art-study-before-style.png',
   '1672-pl-board-batch2.png', '1672-pl-playable-live.png', 'build-panel-empty.png', 'no-artwork-fallback.png',
+  '1280-en.png', '1280-en-panel.png', '390-board.png', '390-board-panel.png', '768-board.png', '768-board-panel.png',
+  'classic-after-1672.png',
 ];
 for (const f of superseded) {
   try { rmSync(store + '/' + f); } catch { /* absent */ }
@@ -25,6 +27,7 @@ for (const dir of ['sprites', 'terrain']) {
   cpSync(`apps/web/src/city-trial/${dir}`, `${baseRoot}/apps/web/src/city-trial/${dir}`, {recursive: true, force: true});
 }
 if (spawnSync('pnpm', ['--dir', 'apps/web', 'build:city-trial'], {cwd: baseRoot, stdio: 'inherit'}).status !== 0) process.exit(1);
+if (spawnSync('pnpm', ['--dir', 'apps/web', 'build:city-trial'], {stdio: 'inherit'}).status !== 0) process.exit(1);
 
 const vite = createRequire(import.meta.url)('../../apps/web/node_modules/vite');
 const liveServer = await vite.preview({
@@ -109,6 +112,12 @@ const browser = await chromium.launch({channel: 'msedge', args: ['--no-proxy-ser
   await mockShell(page, 4196, beforeFixture, 'classic-before@ui02.example.com');
   await page.locator('.plot-grid').waitFor({timeout: 60000});
   await shot(page, 'classic-before-1672-pl');
+}
+{
+  const page = await browser.newPage({viewport: {width: 1672, height: 941}});
+  await mockShell(page, 4188, beforeFixture, 'classic-after@ui02.example.com');
+  await page.locator('.plot-grid').waitFor({timeout: 60000});
+  await shot(page, 'classic-after-1672-pl');
   await openTrial(page, '.trial-board, section.trial');
   await shot(page, 'before-ui03f-1672');
 }
@@ -136,7 +145,8 @@ const interceptCases = [
   }],
   ['intercepted-paused-workforce', () => {
     const f = structuredClone(nordSrc); f.clock = {...f.clock, paused: true};
-    f.jobs = [job({plot: 4, building: 'coal_mine', paused_reason: 'workforce', remaining_work_us: 12000000000})];
+    f.plots = f.plots.map(p => p.number === 4 ? {...p, building: 'coal_mine', level: 1, workers: 2} : p);
+    f.jobs = [job({plot: 4, building: 'coal_mine', target_level: 2, paused_reason: 'workforce', remaining_work_us: 12000000000})];
     return f;
   }],
   ['intercepted-full-queue-jump', () => {
@@ -210,6 +220,13 @@ if (await buildBtn.isEnabled()) {
   await page.waitForResponse(r => r.url().includes('/city/construction'), {timeout: 30000});
 }
 await shot(page, 'live-level0-construction');
+const finished = nord.plots.find(p => p.building === 'housing' && (p.level ?? 0) > 0);
+if (finished) {
+  await page.locator(`[data-plot="${finished.number}"] .trial-pin`).click({force: true});
+  await shot(page, 'live-level0-vs-finished-selected');
+  await page.locator(`[data-plot="${empty.number}"] .trial-pin`).click({force: true});
+  await shot(page, 'live-level0-vs-finished-level0-selected');
+}
 const cc = nord.plots.find(p => p.building === 'command_center');
 await page.locator(`[data-plot="${cc.number}"] .trial-pin`).click({force: true});
 const upgrade = page.locator('.trial-plot-panel form button').last();
@@ -220,7 +237,6 @@ if (await upgrade.isEnabled()) {
 await shot(page, 'live-upgrade-in-progress');
 await page.getByRole('button', {name: /back|klasycz/i}).click();
 await page.locator('.plot-grid').waitFor({timeout: 30000});
-await shot(page, 'classic-after-1672-pl');
 await page.getByRole('button', {name: /worlds|serwery/i}).click();
 const polaris = await joinCity(page, 'Polaris', 'Shots Polar');
 await openTrial(page);

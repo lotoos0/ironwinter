@@ -133,7 +133,8 @@ assert.ok(posts[0].path.endsWith('/city/repair'));
 console.log('intercept: damaged repair');
 
 payload = structuredClone(base);
-payload.jobs = [job({plot: 4, building: 'coal_mine', paused_reason: 'workforce', remaining_work_us: 12000000000})];
+payload.plots = payload.plots.map(p => p.number === 4 ? {...p, building: 'coal_mine', level: 1, workers: 2} : p);
+payload.jobs = [job({plot: 4, building: 'coal_mine', target_level: 2, paused_reason: 'workforce', remaining_work_us: 12000000000})];
 await page.reload();
 await page.getByRole('button', {name: /UI-03A/}).click();
 await page.locator('[data-plot="4"] .trial-pin').click({force: true});

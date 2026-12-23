@@ -122,7 +122,11 @@ async function capture(port, fixture, lang, tag, label) {
   if (tag === 'active-job') await page.locator('.plot-grid button').nth(2).click();
   const html = await cityScreenDigest(page);
   const hash = createHash('sha256').update(html || '').digest('hex');
-  await page.screenshot({path: out + '/' + label + '-' + lang + '-' + tag + '.png', fullPage: true});
+  const grid = page.locator('.plot-grid');
+  await grid.waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(200);
+  await grid.screenshot({path: out + '/' + label + '-' + lang + '-' + tag + '.png'});
   await browser.close();
   return {hash, html};
 }
@@ -134,22 +138,58 @@ const variants = [
   {fixture: {...nord, plots: nord.plots.map(p => p.number === 1 ? {
     ...p, condition: 600, repair_quote: {cost: {steel: 10000, components: 500}, duration_us: 30000000},
   } : p), jobs: []}, tag: 'repair'},
-  {fixture: {...nord, jobs: [job({plot: 4, building: 'coal_mine', paused_reason: 'workforce', remaining_work_us: 12000000000})]}, tag: 'paused-job'},
+  {fixture: {...nord, plots: nord.plots.map(p => p.number === 4 ? {...p, building: 'coal_mine', level: 1, workers: 2} : p),
+    jobs: [job({plot: 4, building: 'coal_mine', target_level: 2, paused_reason: 'workforce', remaining_work_us: 12000000000})]}, tag: 'paused-job'},
   {fixture: nord, tag: 'ledger'},
   {fixture: nord, tag: 'locked-plot'},
   {fixture: {...nord, construction_capacity: 1, jobs: [job({plot: 3, building: 'coal_mine'})]}, tag: 'full-queue'},
 ];
 
+async function pixelDiffRatio(page, pathA, pathB) {
+  const a = readFileSync(pathA).toString('base64');
+  const b = readFileSync(pathB).toString('base64');
+  return page.evaluate(async ({a, b}) => {
+    const load = src => new Promise((res, rej) => {
+      const img = new Image();
+      img.onload = () => res(img);
+      img.onerror = () => rej(new Error('image load failed'));
+      img.src = src;
+    });
+    const [i1, i2] = await Promise.all([load(a), load(b)]);
+    const w = i1.width, h = i1.height;
+    if (w !== i2.width || h !== i2.height) return 1;
+    const canvas = (img, target) => { target.width = w; target.height = h; target.getContext('2d').drawImage(img, 0, 0); };
+    const c1 = document.createElement('canvas'); const c2 = document.createElement('canvas');
+    canvas(i1, c1); canvas(i2, c2);
+    const d1 = c1.getContext('2d').getImageData(0, 0, w, h).data;
+    const d2 = c2.getContext('2d').getImageData(0, 0, w, h).data;
+    let diff = 0;
+    for (let i = 0; i < d1.length; i += 4) {
+      if (Math.abs(d1[i] - d2[i]) > 2 || Math.abs(d1[i + 1] - d2[i + 1]) > 2 || Math.abs(d1[i + 2] - d2[i + 2]) > 2) diff++;
+    }
+    return diff / (w * h);
+  }, {a: `data:image/png;base64,${a}`, b: `data:image/png;base64,${b}`});
+}
+
 const sBase = await preview(baseRoot, 4288);
 const sNow = await preview(process.cwd(), 4289);
+const compareBrowser = await chromium.launch({channel: 'msedge', args: ['--no-proxy-server']});
+const comparePage = await compareBrowser.newPage();
 const results = [];
 let exit = 0;
 for (const lang of ['pl', 'en']) {
   for (const {fixture, tag} of variants) {
     const before = await capture(4288, fixture, lang, tag, 'classic-before');
     const after = await capture(4289, fixture, lang, tag, 'classic-after');
-    const match = before.hash === after.hash;
-    const row = {lang, tag, match, before: before.hash, after: after.hash};
+    const shotBefore = out + `/classic-before-${lang}-${tag}.png`;
+    const shotAfter = out + `/classic-after-${lang}-${tag}.png`;
+    const pixelExact = createHash('sha256').update(readFileSync(shotBefore)).digest('hex')
+      === createHash('sha256').update(readFileSync(shotAfter)).digest('hex');
+    const pixelDiff = await pixelDiffRatio(comparePage, shotBefore, shotAfter);
+    const pixelMatch = pixelExact || pixelDiff <= 0.003;
+    const domMatch = before.hash === after.hash;
+    const match = domMatch && pixelMatch;
+    const row = {lang, tag, match, before: before.hash, after: after.hash, pixelMatch, pixelExact, pixelDiff, domMatch};
     if (!match) {
       exit = 1;
       const diff = firstDiff(before.html, after.html);
@@ -158,9 +198,11 @@ for (const lang of ['pl', 'en']) {
       console.error('PARITY MISMATCH', lang, tag, diff);
     }
     results.push(row);
-    writeFileSync(out + '/hash-' + lang + '-' + tag + '.json', JSON.stringify({before: before.hash, after: after.hash, match}, null, 2));
+    writeFileSync(out + '/hash-' + lang + '-' + tag + '.json',
+      JSON.stringify({before: before.hash, after: after.hash, pixelMatch, domMatch: before.hash === after.hash, match}, null, 2));
   }
 }
+await compareBrowser.close();
 sBase.httpServer.close();
 sNow.httpServer.close();
 console.log(JSON.stringify({results: results.map(({lang, tag, match}) => ({lang, tag, match})), exit}, null, 2));

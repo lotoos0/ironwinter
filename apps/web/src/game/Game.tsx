@@ -39,20 +39,35 @@ export function Game({ identity, logout, loggingOut, picker }: { picker:ReactNod
     queryFn: () => api.city(worldId!), enabled: !!worldId, refetchInterval: 3000, retry: false });
   const season = useShellSeason(identity.email,city.data);
   const [expanded,expand]=useState(false);
-  function navigate(next:typeof page,anchor?:string) {
-    setTrial(false);
-    expand(false);
-    setPage(next);
-    if(anchor) requestAnimationFrame(()=>document.getElementById(anchor)?.focus());
-    else if(next===page) window.scrollTo(0,0);
-  }
   useEffect(() => {
     window.scrollTo(0,0);
     const heading = document.querySelector<HTMLElement>('.game-shell h1');
     if (heading) { heading.tabIndex = -1; heading.focus({preventScroll:true}); }
   }, [page, worldId, city.data?.id]);
+  const [trialPanel, setTrialPanel] = useState<'none' | 'survival' | 'quests' | 'standings' | 'ledger'>('none');
   function enter(id: string) { localStorage.setItem(storageKey, id); setReportId(null); setWorldId(id); navigate('city'); }
   const inCityTrial = Boolean(CityTrial && trial && page === 'city' && city.data);
+  function navigate(next: typeof page, anchor?: string) {
+    if (inCityTrial && next === 'city') {
+      expand(false);
+      if (anchor === 'survival-heading') {
+        setTrialPanel('survival');
+        requestAnimationFrame(() => document.getElementById(anchor)?.focus({preventScroll: false}));
+        return;
+      }
+      if (anchor === 'quest-heading') {
+        setTrialPanel('quests');
+        requestAnimationFrame(() => document.getElementById(anchor)?.focus({preventScroll: false}));
+        return;
+      }
+    }
+    setTrial(false);
+    setTrialPanel('none');
+    expand(false);
+    setPage(next);
+    if (anchor) requestAnimationFrame(() => document.getElementById(anchor)?.focus());
+    else if (next === page) window.scrollTo(0, 0);
+  }
   return <div className={'game-shell' + (inCityTrial ? ' game-shell-city-trial' : '')}>
     <header className="mast">
       <Branding/>
@@ -60,15 +75,15 @@ export function Game({ identity, logout, loggingOut, picker }: { picker:ReactNod
         <button className="secondary" disabled={loggingOut || command.pending} onClick={logout}>{t('logout')}</button>
       </div>
     </header>
-    {city.data && page!=='worlds' && !inCityTrial && <Hud city={city.data} season={season} stale={city.isError}/>}
-    {!inCityTrial && <button id="rail-trigger" className="rail-toggle secondary" aria-expanded={expanded} aria-controls="destinations" onClick={()=>expand(!expanded)}>{t('navigation')}</button>}
+    {city.data && page!=='worlds' && <Hud city={city.data} season={season} stale={city.isError}/>}
+    <button id="rail-trigger" className="rail-toggle secondary" aria-expanded={expanded} aria-controls="destinations" onClick={()=>expand(!expanded)}>{t('navigation')}</button>
     <div className="playfield" onKeyDown={event=>{
-      if(!inCityTrial && expanded && event.key==='Escape'){
+      if(expanded && event.key==='Escape'){
         expand(false);
         document.getElementById('rail-trigger')?.focus();
       }
     }}>
-    {!inCityTrial && <nav id="destinations" aria-label={t('navigation')}><div><NavigationButton active={page === 'worlds'} onClick={()=>navigate('worlds')}>{t('worlds')}</NavigationButton>
+    <nav id="destinations" aria-label={t('navigation')}><div><NavigationButton active={page === 'worlds'} onClick={()=>navigate('worlds')}>{t('worlds')}</NavigationButton>
         {worldId && <NavigationButton icon="city" active={page === 'city'} onClick={()=>navigate('city')}>{t('city')}</NavigationButton>}
         {city.data?.research_available && <NavigationButton icon="research" active={page === 'research'} onClick={()=>navigate('research')}>{t('researchUI.title')}</NavigationButton>}
         {city.data?.commanders_available && <NavigationButton icon="commanders" active={page === 'commanders'} onClick={()=>navigate('commanders')}>{t('commanderUI.title')}</NavigationButton>}
@@ -81,7 +96,7 @@ export function Game({ identity, logout, loggingOut, picker }: { picker:ReactNod
         {city.data?.military_available && <NavigationButton icon="reports" active={page === 'reports'} onClick={()=>navigate('reports')}>{t('battleUI.title')}</NavigationButton>}
         {city.data?.survival && <NavigationButton icon="production" active={false} onClick={()=>navigate('city','survival-heading')}>{t('shell.production')}</NavigationButton>}
         {season.data && !season.isError && <NavigationButton icon="quests" active={false} onClick={()=>navigate('city','quest-heading')}>{t('quests.title')}</NavigationButton>}
-        {identity.role === 'admin' && <NavigationButton active={page === 'admin'} onClick={()=>navigate('admin')}>{t('gameMaster')}</NavigationButton>}</div></nav>}
+        {identity.role === 'admin' && <NavigationButton active={page === 'admin'} onClick={()=>navigate('admin')}>{t('gameMaster')}</NavigationButton>}</div></nav>
     <div className="workspace">
     <div className="command-feedback" role="status" aria-live="polite">
       {command.pending ? t('commandPending') : command.uncertain ? <div className="notice"><p>{t('commandUncertain')}</p>
@@ -95,11 +110,11 @@ export function Game({ identity, logout, loggingOut, picker }: { picker:ReactNod
     {page !== 'worlds' && worldId && <ErrorNotice error={city.error} retry={() => void city.refetch()}/>}
     {page === 'city' && city.isPending && <p role="status">{t('waiting')}</p>}
     {page === 'city' && city.data && CityTrial && !trial &&
-      <button className="secondary" onClick={()=>setTrial(true)}>UI-03A · {i18n.language==='pl'?'Podgląd miasta':'City trial'}</button>}
+      <button className="secondary" onClick={()=>{ setTrial(true); setTrialPanel('none'); }}>UI-03A · {i18n.language==='pl'?'Podgląd miasta':'City trial'}</button>}
     {page === 'city' && city.data && (CityTrial && trial ?
       <Suspense fallback={<p role="status">{t('waiting')}</p>}>
-        <CityTrial key={city.data.id} city={city.data} close={()=>setTrial(false)} identity={identity}
-          command={command} season={season} stale={city.isError}/>
+        <CityTrial key={city.data.id} city={city.data} close={()=>{ setTrial(false); setTrialPanel('none'); }} identity={identity}
+          command={command} season={season} stale={city.isError} panel={trialPanel} onPanelChange={setTrialPanel}/>
       </Suspense> :
       <City season={season} key={city.data.id} city={city.data} identity={identity} command={command} stale={city.isError}/>)}
     {page === 'map' && city.data?.exploration_available && <WorldMap key={city.data.id} city={city.data} identity={identity} command={command} stale={city.isError} refreshing={city.isFetching} onReport={id => {setReportId(id);setPage('reports');}}/>}

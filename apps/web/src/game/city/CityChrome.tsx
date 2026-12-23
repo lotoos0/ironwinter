@@ -10,15 +10,14 @@ import type {GameCommand} from '../useCommand';
 export function CityChrome({city, identity, command, season, gameUs, format, variant = 'full'}: {
   city: City; identity: Identity; command: GameCommand;
   season: ReturnType<typeof useShellSeason>; gameUs: number; format: (amount: number) => string;
-  variant?: 'full' | 'trial';
+  variant?: 'full' | 'trial-toolbar' | 'trial-fold';
 }) {
   const {t, i18n} = useTranslation();
-  const trial = variant === 'trial';
   const seasonLine = season.data && !season.isError
     ? t('season.status', {phase: t(`season.${season.data.phase ?? 'scheduleEnded'}`),
       end: gameDate(season.data.end_us, i18n.language)})
     : null;
-  if (trial) {
+  if (variant === 'trial-toolbar') {
     return <>
       <div className="trial-compact-chrome" role="group" aria-label={t('cityTrial.citySummary')}>
         <span className="trial-compact-time"><span>{t('worldTime')}</span> <time>{gameDate(gameUs, i18n.language)}</time></span>
@@ -32,14 +31,16 @@ export function CityChrome({city, identity, command, season, gameUs, format, var
       {(city.world.mode === 'development' || city.alliance_available) &&
         <ErrorNotice error={season.error} retry={() => void season.refetch()}/>}
       {season.data?.successor_id && !season.isError &&
-        <p className="notice">{t('season.successorAvailable')}</p>}
-      {city.catching_up && <p className="notice" role="status">{t('catchingUp')}</p>}
-      <details className="trial-chrome-fold">
-        <summary>{t('cityTrial.factionAndSeason')}</summary>
-        <FactionEffects profile={city.faction_effects}/>
-        {seasonLine && <p className="notice">{seasonLine}</p>}
-      </details>
+        <p className="notice trial-notice-inline">{t('season.successorAvailable')}</p>}
+      {city.catching_up && <p className="notice trial-notice-inline" role="status">{t('catchingUp')}</p>}
     </>;
+  }
+  if (variant === 'trial-fold') {
+    return <details className="trial-chrome-fold">
+      <summary>{t('cityTrial.factionAndSeason')}</summary>
+      <FactionEffects profile={city.faction_effects}/>
+      {seasonLine && <p className="notice">{seasonLine}</p>}
+    </details>;
   }
   return <>
     <div className="section-heading city-heading"><div>

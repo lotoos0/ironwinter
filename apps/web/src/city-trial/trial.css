@@ -1,7 +1,10 @@
 .game-shell-city-trial .mast {padding:6px 0;margin-bottom:4px}
 .game-shell-city-trial .mast .identity {font-size:.8rem}
 .game-shell-city-trial .workspace {padding-top:0}
-.game-shell-city-trial .playfield {display:block}
+.trial-above-board{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 12px;margin:0 0 6px}
+.trial-above-board .trial-compact-chrome{flex:1 1 320px;margin:0;padding:6px 10px;font-size:.8rem}
+.trial-notice-inline{margin:0 0 4px;font-size:.82rem}
+.trial-above-board .trial-panel-tabs{flex:1 1 280px;margin:0}
 .trial-bar {display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
 .trial .trial-bar h1 {font-size:1.1rem;margin:0 auto 0 0}
 .trial-bar button {font-size:.875rem;min-height:44px;background:#111e26;color:var(--iw-text);padding:8px 14px}
@@ -65,15 +68,28 @@
 @media(max-width:860px),(min-width:1001px) and (max-width:1070px) {
   .trial-jump {display:block}
 }
+@media(max-width:1000px) {
+  .game-shell-city-trial .world-line {display:none}
+  .game-shell-city-trial .mast {padding:4px 0;margin-bottom:0}
+  .game-shell-city-trial .hud {padding-top:4px}
+  .game-shell-city-trial .playfield {padding-top:6px}
+  .trial-compact-metrics {display:none}
+  .trial-above-board {gap:4px 8px;margin-bottom:4px}
+  .trial-above-board .trial-compact-chrome {padding:4px 8px;font-size:.75rem}
+  .trial-panel-tabs {display:flex;flex-wrap:nowrap;overflow-x:auto;gap:4px;-webkit-overflow-scrolling:touch}
+  .trial-panel-tabs button {flex:0 0 auto;white-space:nowrap;padding:8px 10px;font-size:.78rem}
+}
 @media(max-width:640px) {
-  .trial .trial-bar h1 {width:100%}
+  .trial .trial-bar h1 {width:100%;font-size:1rem}
+  .trial-bar {margin-bottom:2px}
   .trial-bar button {flex:1;padding:5px}
-  .trial-viewport {max-height:55vh}
+  .trial-jump {margin-bottom:6px;font-size:.85rem}
+  .trial-viewport {max-height:min(52vh,420px)}
 }
 
 .trial-board canvas {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .trial-board[data-integrated=true] .trial-foundation[stroke=none] {fill:none}
-.trial-board[data-integrated=true] .trial-lot[aria-pressed=true] img {
+.trial-board[data-integrated=true] .trial-lot[aria-pressed=true]:not([data-level="0"]) img:not(.trial-sprite-unfinished) {
   filter:drop-shadow(0 0 2px #ffc766) drop-shadow(0 4px 7px #24160b88) brightness(1.06) saturate(1.04);
 }
 .surface-options button {padding:6px 10px;min-height:40px;font-size:inherit;background:#111e26;color:var(--iw-text)}
@@ -96,7 +112,7 @@
 .trial-diagnostics>summary {font-size:.82rem;padding:4px 0}
 .trial-panels {margin:0 0 6px}
 .trial-panel-tabs {display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}
-.trial-panel-tabs button {min-height:36px;padding:6px 10px;background:#111e26;color:var(--iw-text);font-size:.8rem}
+.trial-panel-tabs button {min-height:44px;padding:8px 12px;background:#111e26;color:var(--iw-text);font-size:.82rem}
 .trial-panel-tabs button.active {border-color:var(--iw-gold);color:var(--iw-gold)}
 .trial-grid-play {grid-template-columns:minmax(0,1fr) clamp(240px,20vw,320px);grid-template-areas:"map side" "queue side"}
 .trial-grid-play .trial-viewport {grid-area:map}
@@ -106,24 +122,33 @@
   .trial-grid-play {grid-template-columns:100%;grid-template-areas:"map" "side" "queue"}
 }
 .trial-lot .trial-badge {position:absolute;z-index:920;font-size:.72rem;line-height:1;padding:2px 5px;border-radius:3px;border:1px solid #c8d5de;background:#0f1c25e6;font-variant-numeric:tabular-nums;pointer-events:none}
-.trial-badge-level {top:5%;right:6%}
-.trial-badge-temp {bottom:18%;left:6%;right:auto;top:auto;font-size:.58rem}
-.trial-lot[data-plot="0"] .trial-badge-temp,.trial-lot[data-plot="1"] .trial-badge-temp {top:10%;right:6%;left:auto;bottom:auto}
-.trial-badge-work {bottom:12%;left:6%;top:auto;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.trial-badge-pause,.trial-badge-damage {top:24%;left:6%}
+.trial-badge-level {top:3%;right:4%;z-index:920}
+.trial-badge-temp {bottom:34%;right:4%;left:auto;top:auto;font-size:.56rem;z-index:910}
+.trial-badge-work {bottom:22%;left:4%;top:auto;max-width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;z-index:905}
+.trial-badge-pause,.trial-badge-damage {top:18%;left:4%;z-index:915}
 .trial-lot-progress{position:absolute;z-index:910;left:10%;right:10%;bottom:4%;height:4px;width:auto;margin:0;border:none;background:#273744}
 .trial-lot-progress::-webkit-progress-bar{background:#273744;border-radius:2px}
 .trial-lot-progress::-webkit-progress-value{background:#d4b080;border-radius:2px}
 .trial-lot-progress::-moz-progress-bar{background:#d4b080;border-radius:2px}
 .trial-badge-damage {color:#ffb3a8;border-color:#a24f44}
-.trial-lot[data-under-work=true]::after {
+.trial-lot[data-under-work=true]:not([data-level="0"])::after {
   content:"";position:absolute;inset:18% 8% 28%;z-index:calc(var(--depth) + 2);pointer-events:none;
   background:repeating-linear-gradient(-45deg,#ffffff22 0 6px,#ffffff08 6px 12px);
   border:1px dashed #ffd27a88;border-radius:2px;
 }
 .trial-sprite-unfinished,.trial-lot[data-level="0"] img {
-  filter:drop-shadow(0 4px 6px #18263288) grayscale(.45) brightness(.72) saturate(.65);
-  clip-path:inset(38% 5% 0 5%);
+  filter:grayscale(1) brightness(.4) saturate(.15) opacity(.58) drop-shadow(0 3px 5px #182632aa);
+}
+.trial-board[data-integrated=true] .trial-lot[aria-pressed=true][data-level="0"] img,
+.trial-board[data-integrated=true] .trial-lot[aria-pressed=true] img.trial-sprite-unfinished {
+  filter:grayscale(1) brightness(.48) saturate(.2) opacity(.66) drop-shadow(0 0 2px #ffc766);
+}
+.trial-lot[data-level="0"]::after {
+  content:"";position:absolute;left:16%;right:16%;top:20%;bottom:36%;z-index:calc(var(--depth) + 4);pointer-events:none;
+  border:1px dashed #c5d4dc99;border-radius:2px;
+  background:repeating-linear-gradient(0deg,transparent,transparent 6px,#7f96a666 6px,7px),
+    repeating-linear-gradient(90deg,transparent,transparent 10px,#5f738666 10px,11px);
+  opacity:.85;
 }
 .trial-lot[data-damaged=true] img {filter:drop-shadow(0 4px 6px #18263288) sepia(.35) hue-rotate(-18deg) brightness(.9)}
-.trial-lot[data-paused=true]::after {border-color:#ff9a7a;background:repeating-linear-gradient(-45deg,#ff6a3a33 0 8px,transparent 8px 16px)}
+.trial-lot[data-paused=true]:not([data-level="0"])::after {border-color:#ff9a7a;background:repeating-linear-gradient(-45deg,#ff6a3a33 0 8px,transparent 8px 16px)}
