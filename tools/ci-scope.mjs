@@ -87,22 +87,45 @@ export function selectBaselineSha({ headSha, runs, repository, isAncestor, revLi
   return unique[0];
 }
 
-export function decideGate({ scope, changes, web, backend } = {}) {
+function allSkipped(results) {
+  return results.every((result) => result === 'skipped');
+}
+
+function allSuccess(results) {
+  return results.every((result) => result === 'success');
+}
+
+export function decideGate({
+  scope,
+  changes,
+  web,
+  backendStatic,
+  shards,
+  coverage,
+} = {}) {
   if (changes !== 'success') {
     return { ok: false, reason: 'changes job must succeed' };
   }
   if (!SCOPES.has(scope)) {
     return { ok: false, reason: 'empty or unknown scope' };
   }
+  const shardResults = Array.isArray(shards) ? shards : [];
+  if (shardResults.length !== 6) {
+    return { ok: false, reason: 'gate requires six backend shard results' };
+  }
+  const backendJobs = [backendStatic, ...shardResults, coverage];
   if (scope === 'full') {
-    if (web === 'success' && backend === 'success') return { ok: true, reason: 'full' };
-    return { ok: false, reason: 'full scope requires web and backend success' };
+    if (web === 'success' && allSuccess(backendJobs)) return { ok: true, reason: 'full' };
+    return {
+      ok: false,
+      reason: 'full scope requires web, backend static, every shard and coverage success',
+    };
   }
   if (scope === 'frontend') {
-    if (web === 'success' && backend === 'skipped') return { ok: true, reason: 'frontend' };
+    if (web === 'success' && allSkipped(backendJobs)) return { ok: true, reason: 'frontend' };
     return { ok: false, reason: 'frontend scope requires web success and backend skipped' };
   }
-  if (web === 'skipped' && backend === 'skipped') return { ok: true, reason: 'docs' };
+  if (web === 'skipped' && allSkipped(backendJobs)) return { ok: true, reason: 'docs' };
   return { ok: false, reason: 'docs scope requires web and backend skipped' };
 }
 
@@ -308,7 +331,16 @@ function gateCli() {
     scope: process.env.SCOPE || '',
     changes: process.env.CHANGES_RESULT || '',
     web: process.env.WEB_RESULT || '',
-    backend: process.env.BACKEND_RESULT || '',
+    backendStatic: process.env.BACKEND_STATIC_RESULT || '',
+    shards: [
+      process.env.BACKEND_SHARD_1_RESULT || '',
+      process.env.BACKEND_SHARD_2_RESULT || '',
+      process.env.BACKEND_SHARD_3_RESULT || '',
+      process.env.BACKEND_SHARD_4_RESULT || '',
+      process.env.BACKEND_SHARD_5_RESULT || '',
+      process.env.BACKEND_SHARD_6_RESULT || '',
+    ],
+    coverage: process.env.BACKEND_COVERAGE_RESULT || '',
   });
   process.stdout.write(`${decision.ok ? 'pass' : 'fail'}: ${decision.reason}\n`);
   if (!decision.ok) process.exitCode = 1;
