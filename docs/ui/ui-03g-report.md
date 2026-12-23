@@ -1,6 +1,6 @@
 # UI-03G · Playable city (city-trial) — pass 3
 
-**Branch:** `codex/ui-01` · **Base reviewed:** `6991fda` · **Head:** `b3122b6` (`eaf5684` product, `b3122b6` harness/docs)
+**Branch:** `codex/ui-01` · **Base reviewed:** `6991fda` · **Head:** `b4d5d9b` (`eaf5684` product, `b3122b6` harness, `b4d5d9b` docs)
 
 **Store:** `/cursor/stores/bot/ironwinter-ui-03g-2026-12-23/` (not in git). Prior wrong claims (classic “expected drift”, 2-building bytes as 12-building proof) are withdrawn below.
 
