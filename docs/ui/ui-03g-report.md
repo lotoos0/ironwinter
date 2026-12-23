@@ -6,12 +6,14 @@
 
 ## Commits (this branch)
 
-| Commit | Summary |
-| --- | --- |
-| A | Shared `game/city/*` modules; `City.tsx` refactored to use them without markup changes |
-| B | Map badges, unfinished level-0 art, queue layout, `trial.css` play states |
-| C | `Game.tsx` props; survival/quests/standings/ledger tabs; diagnostics collapsed; PL/EN strings |
-| D | Harness, fixture, docs, review captures |
+| Commit | SHA | Summary |
+| --- | --- | --- |
+| A | `4c10125fbaff8ad476b0217e36e20814f2ba1abf` | Shared `game/city/*` modules; `City.tsx` refactored to use them without markup changes |
+| B | `57fcbc05c4b81d6cfac534d224fcd3b103b32e93` | Map badges, unfinished level-0 art, queue layout, `trial.css` play states |
+| C | `bf68f82197969baf3be979cfc4a9b0f88921f507` | `Game.tsx` props; survival/quests/standings/ledger tabs; diagnostics collapsed; PL/EN strings |
+| D | `38617d603fee58dca857f3f45542dbb102af1bd7` | Harness, fixture, docs, review captures |
+
+Verified remote head: `38617d603fee58dca857f3f45542dbb102af1bd7` on `codex/ui-01` (not merged to `main`).
 
 ## Behaviour
 
