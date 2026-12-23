@@ -1,5 +1,6 @@
 import type {City} from '../../api/client';
 import type {components} from '../../api/schema';
+import {duration} from '../common';
 
 export type CityJob = components['schemas']['JobView'];
 
@@ -20,4 +21,10 @@ export function resolvePlotQuote(city: City, plotNumber: number, choice: string)
 
 export function constructionBlocked(commandBusy: boolean, stale: boolean, catchingUp: boolean) {
   return commandBusy || stale || catchingUp;
+}
+
+/** Matches the classic queue timer: client-projected due time, frozen while paused. */
+export function jobTimerLabel(job: CityJob, gameUs: number): string {
+  if (job.paused_reason) return '';
+  return duration(Math.max(0, job.due_us - gameUs));
 }

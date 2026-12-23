@@ -10,7 +10,7 @@ import { ConstructionQueue } from './city/ConstructionQueue';
 import { ResourceLedger } from './city/ResourceLedger';
 import { useGameClock } from './city/useGameClock';
 import { makeAmountFormatter } from './city/formatAmount';
-import { activeConstructionJobs } from './city/construction';
+import { activeConstructionJobs, constructionBlocked } from './city/construction';
 
 export function City({ city, identity, command, stale, season }: {
   season: ReturnType<typeof useShellSeason>; city: CityState; identity: Identity; command: GameCommand; stale: boolean;
@@ -21,7 +21,7 @@ export function City({ city, identity, command, stale, season }: {
   const gameUs = useGameClock(city.clock);
   const format = makeAmountFormatter(city, i18n.language);
   const active = activeConstructionJobs(city);
-  const blocked = command.busy || stale || city.catching_up;
+  const blocked = constructionBlocked(command.busy, stale, city.catching_up);
   return <>
     <CityChrome city={city} identity={identity} command={command} season={season} gameUs={gameUs} format={format}/>
     <Survival key={city.id} city={city} command={command} blocked={blocked}/>

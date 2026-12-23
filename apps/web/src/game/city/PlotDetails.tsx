@@ -2,7 +2,7 @@ import {useTranslation} from 'react-i18next';
 import type {City} from '../../api/client';
 import {duration} from '../common';
 import type {GameCommand} from '../useCommand';
-import {plotConstructionJob, resolvePlotQuote} from './construction';
+import {jobTimerLabel, plotConstructionJob, resolvePlotQuote} from './construction';
 
 export function PlotDetails({city, plotNumber, choice, onChoice, command, blocked, gameUs, format}: {
   city: City; plotNumber: number; choice: string; onChoice: (building: string) => void;
@@ -21,7 +21,7 @@ export function PlotDetails({city, plotNumber, choice, onChoice, command, blocke
     {city.survival && plot.building && plot.level > 0 && <p>{t('survivalUI.buildingStatus', {
       condition: (plot.condition ?? 1000) / 10, temperature: ((plot.temperature_centi ?? 0) / 100).toFixed(1), workers: plot.workers})}</p>}
     {!plot.unlocked ? <p className="notice">{t('unlockPlots')}</p> : plotJob ? <><p>{t('buildingInProgress')} · {t('level', {number: plotJob.target_level})}</p>
-      <strong className="timer">{duration(plotJob.due_us - gameUs)}</strong></> : quote ? <form onSubmit={event => {
+      <strong className="timer">{plotJob.paused_reason ? t('survivalUI.paused') : jobTimerLabel(plotJob, gameUs)}</strong></> : quote ? <form onSubmit={event => {
         event.preventDefault(); command.run(`/worlds/${city.world.id}/city/construction`, {
           plot: plot.number, building: quote.building, expected_revision: city.clock.revision});
       }}>

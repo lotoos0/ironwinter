@@ -6,6 +6,9 @@ import {PanelFrame} from '../design-system';
 import {ConstructionQueue} from '../game/city/ConstructionQueue';
 import {PlotDetails} from '../game/city/PlotDetails';
 import {ResourceLedger} from '../game/city/ResourceLedger';
+import {CityChrome} from '../game/city/CityChrome';
+import {constructionBlocked, jobTimerLabel} from '../game/city/construction';
+import {buildPlotAccessibleName} from '../game/city/plotAccessibility';
 import {mergePlotBoard, type PlotBoardState} from '../game/city/plotBoardState';
 import {Quests} from '../game/Quests';
 import {Standings} from '../game/Standings';
@@ -78,19 +81,24 @@ function Ground({roads, rings, view, plots}: {roads: boolean; rings: boolean; vi
   </svg>;
 }
 
-function MapBadge({state, gameUs}: {state: ReturnType<typeof mergePlotBoard>; gameUs: number}) {
+function MapBadge({state, gameUs, survival}: {state: PlotBoardState; gameUs: number; survival: boolean}) {
   const {t} = useTranslation();
-  if (state.mapLabel === 'locked' || state.mapLabel === 'empty') return null;
-  const level = <span className="trial-badge trial-badge-level" aria-hidden="true">{state.level}</span>;
-  if (state.mapLabel === 'paused') return <>{level}<span className="trial-badge trial-badge-pause" title={t('survivalUI.paused')}>⏸</span></>;
-  if (state.mapLabel === 'constructing' && state.job) {
-    const label = state.job.remaining_work_us != null
-      ? t('cityTrial.remainingWork', {duration: duration(state.job.remaining_work_us)})
-      : duration(state.job.due_us - gameUs);
-    return <>{level}<span className="trial-badge trial-badge-work">{label}</span></>;
+  const level = state.building && (state.level > 0 || state.job)
+    ? <span className="trial-badge trial-badge-level">{state.level}</span> : null;
+  const temp = survival && state.temperatureCenti != null && state.building && state.level > 0
+    ? <span className="trial-badge trial-badge-temp">{(state.temperatureCenti / 100).toFixed(0)}°</span> : null;
+  if (state.mapLabel === 'locked' || state.mapLabel === 'empty') return temp;
+  if (state.mapLabel === 'paused') {
+    return <>{level}{temp}<span className="trial-badge trial-badge-pause">{t('survivalUI.paused')}</span></>;
   }
-  if (state.mapLabel === 'damaged') return <>{level}<span className="trial-badge trial-badge-damage" title={t('cityTrial.damage')}>!</span></>;
-  return level;
+  if (state.mapLabel === 'constructing' && state.job) {
+    const label = jobTimerLabel(state.job, gameUs) || t('survivalUI.paused');
+    return <>{level}{temp}<span className="trial-badge trial-badge-work">{label}</span></>;
+  }
+  if (state.mapLabel === 'damaged') {
+    return <>{level}{temp}<span className="trial-badge trial-badge-damage">{t('cityTrial.damage')}</span></>;
+  }
+  return <>{level}{temp}</>;
 }
 
 export default function Trial({city, close, command, identity, season, stale}: {
@@ -100,7 +108,7 @@ export default function Trial({city, close, command, identity, season, stale}: {
   const {t, i18n} = useTranslation();
   const gameUs = useGameClock(city.clock);
   const format = makeAmountFormatter(city, i18n.language);
-  const blocked = command.busy || stale || city.catching_up;
+  const blocked = constructionBlocked(command.busy, stale, city.catching_up);
   const [study, setStudy] = useState(false);
   const [arrangement, setArrangement] = useState('full');
   const [view, setView] = useState('interactive');
@@ -160,13 +168,14 @@ export default function Trial({city, close, command, identity, season, stale}: {
       <h1 tabIndex={-1} ref={heading}>{t('cityTrial.title')} · {city.name}</h1>
       <button onClick={close}>{t('cityTrial.backToClassic')}</button>
     </div>
+    {!study && <CityChrome city={city} identity={identity} command={command} season={season} gameUs={gameUs} format={format} variant="trial"/>}
     <TrialPanels panel={panel} setPanel={setPanel} city={city} identity={identity}
       command={command} season={season} blocked={blocked}/>
     <details className="trial-diagnostics">
       <summary>{t('cityTrial.diagnostics')}</summary>
-      <div className="terrain-controls">
-        <button aria-pressed={study} type="button" onClick={() => setStudy(true)}>{t('cityTrial.artStudy')}</button>
-        <button aria-pressed={!study} type="button" onClick={() => setStudy(false)}>{t('cityTrial.livePlots')}</button>
+      <div className="terrain-controls" role="radiogroup" aria-label={t('cityTrial.dataSource')}>
+        <button role="radio" aria-checked={study ? 'true' : 'false'} type="button" onClick={() => setStudy(true)}>{t('cityTrial.artStudy')}</button>
+        <button role="radio" aria-checked={study ? 'false' : 'true'} type="button" onClick={() => setStudy(false)}>{t('cityTrial.livePlots')}</button>
         <select aria-label={t('cityTrial.terrain')} name="plate" value={prefix}
           onChange={event => {setLegacy(event.target.value === 'terrain'); setFallback(false); setFailed(false);}}>
           <option value="terrain-v2">{t('cityTrial.terrain')} v2</option>
@@ -226,13 +235,13 @@ export default function Trial({city, close, command, identity, season, stale}: {
               data-damaged={p.mapLabel === 'damaged' ? 'true' : undefined}
               data-under-work={p.job ? 'true' : undefined}
               aria-pressed={interactive && p.number === selected} data-locked={!p.unlocked}
-              aria-label={t('plotLabel', {number: p.number + 1, building: title(p.building)}) + ' · ' + t('ring', {number: p.ring}) + (!p.unlocked ? ' · ' + t('lockedPlot') : '')}
+              aria-label={buildPlotAccessibleName(t, p, gameUs, city, title(p.building))}
               onClick={() => navigatePlot(p.number)}>
               {showSprite && spriteId ? <Sprite key={spriteId} id={spriteId} unfinished={unfinished}/> :
                 <span className="trial-empty">{status(p)}</span>}
               {interactive && <>
-                <span className="trial-pin">{String(p.number + 1).padStart(2, '0')}</span>
-                <MapBadge state={p} gameUs={gameUs}/>
+                <span className="trial-pin" aria-hidden="true">{String(p.number + 1).padStart(2, '0')}</span>
+                <MapBadge state={p} gameUs={gameUs} survival={Boolean(city.survival)}/>
               </>}
             </button>;
           })}
@@ -255,7 +264,7 @@ export default function Trial({city, close, command, identity, season, stale}: {
               blocked={blocked} gameUs={gameUs} format={format}/>
           </PanelFrame>
         </aside>
-        <ConstructionQueue city={city} command={command} blocked={blocked} gameUs={gameUs}/>
+        <ConstructionQueue city={city} command={command} blocked={blocked} gameUs={gameUs} onGoToPlot={navigatePlot}/>
       </>}
       {interactive && study && <aside aria-live="polite">
         <PanelFrame>

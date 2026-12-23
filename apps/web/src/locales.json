@@ -55,7 +55,11 @@
         "standings": "Standings",
         "cityPanels": "City panels",
         "remainingWork": "{{duration}} left",
-        "damage": "Needs repair"
+        "timeRemaining": "{{duration}} remaining",
+        "damage": "Needs repair",
+        "plotTemperature": "{{value}} °C",
+        "showPlot": "Show plot {{number}}",
+        "dataSource": "Map data source"
       },
       "other": "Other",
       "worldsEyebrow": "The settlements of the Great Freeze",
@@ -1893,7 +1897,11 @@
         "standings": "Ranking",
         "cityPanels": "Panele miasta",
         "remainingWork": "Pozostało {{duration}}",
-        "damage": "Wymaga naprawy"
+        "timeRemaining": "Pozostało {{duration}}",
+        "damage": "Wymaga naprawy",
+        "plotTemperature": "{{value}} °C",
+        "showPlot": "Pokaż działkę {{number}}",
+        "dataSource": "Źródło danych mapy"
       },
       "other": "Inne",
       "worldsEyebrow": "Osady Wielkiego Mrozu",
