@@ -149,6 +149,19 @@ try{
           await shot(world+'-'+label+'-after');
           await checkGround();
         };
+        const ringsCompositions=async ()=>{
+          await view.selectOption('buildings');
+          await loc('[name=combined]').click();
+          for(const id of ['full','batch1','batch2']){
+            await loc('[name=study]').selectOption(id);
+            for(const on of [false,true]){
+              await loc('[name=rings]').setChecked(on);
+              assert.equal(await loc('.trial-rings ellipse').count(),on?3:0);
+              assert.equal(await loc('.trial-lot img').count(),12);
+              await checkGround();
+            }
+          }
+        };
         if(first && world==='Nordhafen')await compare('original');
         await shot(world+'-buildings');
         if(width>=1672){
@@ -224,6 +237,22 @@ try{
             await loc('aside [data-building="'+key+'"]').waitFor();
             assert(!/buildings\.|buildingDescriptions\./.test(await loc('.trial aside').innerText()));
           }
+        }
+        if(first && world==='Nordhafen'){
+          await ringsCompositions();
+          await view.selectOption('interactive');
+          await loc('[name=combined]').click();
+          await loc('[name=rings]').uncheck();
+          await loc('[data-plot="5"] .trial-pin').click();
+          assert(await loc('[data-plot="5"]').evaluate(l=>{
+            const img=l.querySelector('img');
+            return l.getAttribute('aria-pressed')==='true'
+              && img && getComputedStyle(img).filter.includes('brightness');
+          }));
+          await loc('[name=rings]').check();
+          assert.equal(await loc('.trial-rings ellipse').count(),3);
+          assert(await loc('[data-plot="5"]').evaluate(l=>l.getAttribute('aria-pressed')==='true'));
+          await loc('[name=rings]').uncheck();
         }
         const sweep=first && world==='Nordhafen'?names:[];
         for(const name of ['warehouse','power_plant','guard_tower',...sweep]){

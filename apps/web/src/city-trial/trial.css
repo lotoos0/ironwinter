@@ -44,6 +44,11 @@
 .trial-lot:hover .trial-pin,.trial-lot:focus-visible .trial-pin {outline:3px solid white;outline-offset:2px}
 .trial-lot:focus-visible {outline:none}
 .trial-board[data-integrated=false] .trial-lot[aria-pressed=true] img {filter:drop-shadow(0 2px 3px #ffae32) drop-shadow(0 3px 3px #182632)}
+.trial-board[data-integrated=true] .trial-lot[aria-pressed=true]::before {
+  content:"";position:absolute;inset:6% 4% 16%;z-index:calc(var(--depth) + 2);pointer-events:none;
+  border:2px solid #ffb54a99;border-radius:2px;
+  box-shadow:0 0 0 1px #1e120655,inset 0 0 20px #ff9a2a28;
+}
 .trial aside {min-width:0;overflow-wrap:anywhere}
 .trial aside img {width:100%;max-height:250px;object-fit:contain;display:block}
 .trial aside h2 {margin-top:8px;font-size:1.25rem}
@@ -64,8 +69,11 @@
 
 .trial-board canvas {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .trial-board[data-integrated=true] .trial-foundation[stroke=none] {fill:none}
-.trial-board[data-integrated=true] .trial-lot[aria-pressed=true] img {filter:drop-shadow(0 0 2px #ffae32)}
+.trial-board[data-integrated=true] .trial-lot[aria-pressed=true] img {
+  filter:drop-shadow(0 0 2px #ffc766) drop-shadow(0 4px 7px #24160b88) brightness(1.06) saturate(1.04);
+}
 .surface-options button {padding:6px 10px;min-height:40px;font-size:inherit;background:#111e26;color:var(--iw-text)}
 .surface-options button[aria-pressed=true] {border-color:var(--iw-gold);color:var(--iw-gold)}
 
-.trial-board canvas[data-layer=contact] {opacity:.72}
+.trial-board canvas[data-layer=contact] {opacity:.84}
+.trial-board canvas[data-layer=blend] {opacity:.96}

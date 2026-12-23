@@ -21,6 +21,37 @@ function point(node:string|number|Point){
   return [x,y];
 }
 
+function footprint(plot:number,occupants:string[]){
+  const dims=base(occupants[plot]);
+  return dims?[dims.half*2,dims.depth*2]:
+    plot===0?layout.generatorFootprint:layout.footprint;
+}
+
+// Route ends at the foundation edge facing the approach, not the anchor centre.
+function approach(plot:number,occupants:string[],from:Point){
+  const {x,y}=layout.plots.find(p=>p.number===plot)!;
+  const [w,h]=footprint(plot,occupants);
+  const half=w/2,depth=h/2;
+  let dx=from[0]-x,dy=from[1]-y;
+  if(Math.abs(dx)<1 && Math.abs(dy)<1){dx=0;dy=1}
+  const metric=Math.abs(dx)/half+Math.abs(dy)/depth;
+  const t=.9/metric;
+  return [x+dx*t,y+dy*t];
+}
+
+function resolve(route:(string|number|Point)[],occupants:string[]){
+  const pts=route.map(point);
+  const out:Point[]=[];
+  for(let i=0;i<route.length;i++){
+    const node=route[i];
+    if(typeof node==='number'){
+      const prev=pts[i-1]??[layout.origin[0],layout.origin[1]];
+      out.push(i===route.length-1?approach(node,occupants,prev):pts[i]);
+    }else out.push(pts[i]);
+  }
+  return out;
+}
+
 // Sample in ground-plane distances so northbound tracks foreshorten with the scene.
 function sample(route:Point[]){
   const points:Point[]=[];
@@ -47,12 +78,14 @@ function base(id:string){
 
 function network(ctx:Context,occupants:string[]){
   const random=noise(91);
+  const occ=occupants;
   ctx.save();
   ctx.scale(1,ratio);
   ctx.lineCap=ctx.lineJoin='round';
   const roads=paths.routes.map((route,i)=>{
-    const points=sample(route.map(point));
-    const radius=i<2?17:13;
+    const points=sample(resolve(route,occ));
+    const loop=i<2;
+    const radius=loop?14:12;
     return points.slice(1).map(([x,y],j)=>{
       const dx=x-points[j][0],dy=(y-points[j][1])/ratio;
       const len=Math.hypot(dx,dy)||1;
@@ -60,18 +93,22 @@ function network(ctx:Context,occupants:string[]){
     });
   });
   // Wider packed loop, narrower approaches.
-  for(const [size,color] of [[43,'#dae9fa36'],[37,'#3241562d'],[31,'#454e5a47'],[24,'#616a7345'],[16,'#a4abb443']] as const){
+  for(const [size,color] of [[43,'#dae9fa32'],[37,'#32415628'],[31,'#454e5a42'],[24,'#616a7340'],[16,'#a4abb43c']] as const){
     ctx.strokeStyle=color;
     for(const [index,road] of roads.entries()){
+      const loop=index<2;
       ctx.beginPath();
       road.forEach(({x,y,nx,ny,r},i)=>{
-        const offset=(r-size*.39)*.28+(random()-.5)*1.6;
+        const offset=(r-size*.39)*.26+(random()-.5)*(loop?1.2:1.6);
         if(!i)ctx.moveTo(x,y);
         else ctx.lineTo(x+nx*offset,y+ny*offset);
       });
-      ctx.lineWidth=size*(index<2?1:.76);
+      ctx.lineWidth=size*(loop?0.58:0.82);
+      if(loop && size>30)ctx.setLineDash([28,22]);
+      else ctx.setLineDash([]);
       ctx.stroke();
     }
+    ctx.setLineDash([]);
   }
   for(const road of roads){
     for(const {x,y,nx,ny,r} of road){
@@ -106,9 +143,7 @@ function network(ctx:Context,occupants:string[]){
   ctx.globalCompositeOperation='destination-out';
   ctx.fillStyle='black';
   for(const {x,y,number} of layout.plots){
-    const dims=base(occupants[number]);
-    const [w,h]=dims?[dims.half*2,dims.depth*2]:
-      number===0?layout.generatorFootprint:layout.footprint;
+    const [w,h]=footprint(number,occ);
     ctx.beginPath();
     ctx.moveTo(x-w/2-1,y);
     ctx.lineTo(x,y-h/2-1);
@@ -126,26 +161,28 @@ function foundation(ctx:Context,id:string,n:number,shadow:boolean){
   const {x,y}=layout.plots.find(p=>p.number===n)!;
   const random=noise(812+n*319);
   // Soft overlapping deposits follow the base only. Light falls from upper left.
-  for(let i=0;i<78;i++){
-    const t=i/78*Math.PI*2;
+  const passes=shadow?86:92;
+  for(let i=0;i<passes;i++){
+    const t=i/passes*Math.PI*2;
     const dx=Math.cos(t),dy=Math.sin(t);
-    const reach=1/(Math.abs(dx)+Math.abs(dy))**.67;
-    const scale=shadow ? .94 : 1.04+random()*.11;
-    const u=x+dx*half*reach*scale+(shadow?4:0);
-    const v=y+dy*depth*reach*scale+(shadow?4:0);
-    const r=(shadow?12:11)+random()*13;
+    const reach=1/(Math.abs(dx)+Math.abs(dy))**.62;
+    const scale=shadow ? .96 : 1.06+random()*.13;
+    const u=x+dx*half*reach*scale+(shadow?3.5:0);
+    const v=y+dy*depth*reach*scale+(shadow?3.5:0);
+    const r=(shadow?13:12)+random()*15;
     ctx.save();
     ctx.translate(u,v);
     ctx.scale(1,ratio);
     const fade=ctx.createRadialGradient(0,0,0,0,0,r);
-    fade.addColorStop(0,shadow?'#10294534':random()<.6?'#deedff95':'#5b71895a');
+    fade.addColorStop(0,shadow?'#142f4f4d':random()<.55?'#e8f4ffb8':'#647a945f');
+    fade.addColorStop(.65,shadow?'#0f254020':'#b8d0ea35');
     fade.addColorStop(1,shadow?'#0c203800':'#b4cbe000');
     ctx.fillStyle=fade;
     ctx.fillRect(-r,-r,r*2,r*2);
     ctx.restore();
     if(!shadow){
-      ctx.fillStyle='#e2f1ff72';
-      for(let j=0;j<7;j++)ctx.fillRect(u+random()*24-12,v+random()*12-6,random()*4,random()*2);
+      ctx.fillStyle='#e8f4ff88';
+      for(let j=0;j<9;j++)ctx.fillRect(u+random()*26-13,v+random()*14-7,random()*4.5,random()*2.2);
     }
   }
 }

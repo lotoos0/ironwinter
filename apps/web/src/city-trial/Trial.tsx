@@ -181,7 +181,7 @@ export default function Trial({city,close}:{city:City;close:()=>void}){
           {interactive && <svg className="trial-selection" aria-hidden="true" viewBox={'0 0 '+width+' '+height}>
             {layout.plots.filter(p=>p.number===selected).map(p=>
               <path key={p.number} transform={'translate('+p.x+' '+p.y+')'} d={diamond(p.number)}
-                fill="none" stroke="#ffca68" strokeWidth="4" pathLength="100" strokeDasharray="4 21" strokeDashoffset="2"/>)}
+                fill="none" stroke="#ffb347" strokeWidth="4.5" pathLength="100" strokeDasharray="5 19" strokeDashoffset="2"/>)}
           </svg>}
         </div>
       </div>
