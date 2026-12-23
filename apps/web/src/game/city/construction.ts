@@ -28,3 +28,9 @@ export function jobTimerLabel(job: CityJob, gameUs: number): string {
   if (job.paused_reason) return '';
   return duration(Math.max(0, job.due_us - gameUs));
 }
+
+export function jobProgressTrack(job: CityJob, gameUs: number): {max: number; value: number} | null {
+  if (job.paused_reason || job.remaining_work_us != null || job.due_us <= job.started_us) return null;
+  const max = job.due_us - job.started_us;
+  return {max, value: Math.min(max, Math.max(0, gameUs - job.started_us))};
+}

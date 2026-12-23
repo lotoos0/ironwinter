@@ -1,5 +1,9 @@
-.trial-bar {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.trial .trial-bar h1 {font-size:1.35rem;margin:0 auto 0 0}
+.game-shell-city-trial .mast {padding:6px 0;margin-bottom:4px}
+.game-shell-city-trial .mast .identity {font-size:.8rem}
+.game-shell-city-trial .workspace {padding-top:0}
+.game-shell-city-trial .playfield {display:block}
+.trial-bar {display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.trial .trial-bar h1 {font-size:1.1rem;margin:0 auto 0 0}
 .trial-bar button {font-size:.875rem;min-height:44px;background:#111e26;color:var(--iw-text);padding:8px 14px}
 .trial-bar button[aria-pressed=true] {border-color:var(--iw-gold);color:var(--iw-gold)}
 .trial .trial-note {font-size:.82rem;margin:6px 0 12px;color:var(--iw-muted)}
@@ -79,13 +83,20 @@
 .trial-board canvas[data-layer=blend] {opacity:.96}
 
 .trial-city-clock {margin:0 0 10px;font-size:.9rem}
+.trial-compact-chrome{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;margin:0 0 8px;padding:8px 12px;background:#1a2832;border:1px solid #344650;font-size:.85rem}
+.trial-compact-time time{font-variant-numeric:tabular-nums}
+.trial-compact-metrics{color:#9cb8cc;flex:1;min-width:min(100%,280px)}
+.trial-chrome-fold{margin:0 0 8px;border:1px solid #344650;padding:4px 12px 8px;background:#18242c}
+.trial-chrome-fold summary{cursor:pointer;font-weight:600;padding:4px 0}
 .trial-playable .trial-diagnostics {margin:8px 0 12px;border:1px solid #536a7c;padding:8px 12px;background:#1a2832}
 .trial-diagnostics [role=radiogroup] button[aria-checked=false] {opacity:.72;border-color:#536a7c;color:var(--iw-text)}
 .trial-diagnostics [role=radiogroup] button[aria-checked=true] {border-color:var(--iw-gold);color:var(--iw-gold)}
 .trial-playable .trial-diagnostics summary {cursor:pointer;font-weight:600}
-.trial-panels {margin:0 0 12px}
-.trial-panel-tabs {display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
-.trial-panel-tabs button {min-height:44px;padding:8px 14px;background:#111e26;color:var(--iw-text);font-size:.875rem}
+.trial-diagnostics {margin:4px 0}
+.trial-diagnostics>summary {font-size:.82rem;padding:4px 0}
+.trial-panels {margin:0 0 6px}
+.trial-panel-tabs {display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}
+.trial-panel-tabs button {min-height:36px;padding:6px 10px;background:#111e26;color:var(--iw-text);font-size:.8rem}
 .trial-panel-tabs button.active {border-color:var(--iw-gold);color:var(--iw-gold)}
 .trial-grid-play {grid-template-columns:minmax(0,1fr) clamp(240px,20vw,320px);grid-template-areas:"map side" "queue side"}
 .trial-grid-play .trial-viewport {grid-area:map}
@@ -94,11 +105,16 @@
 @media(max-width:1320px) {
   .trial-grid-play {grid-template-columns:100%;grid-template-areas:"map" "side" "queue"}
 }
-.trial-lot .trial-badge {position:absolute;z-index:920;font-size:.72rem;line-height:1;padding:2px 5px;border-radius:3px;border:1px solid #c8d5de;background:#0f1c25e6;font-variant-numeric:tabular-nums}
-.trial-badge-level {top:6%;right:8%}
-.trial-badge-temp {top:6%;left:8%;font-size:.65rem}
-.trial-badge-work {top:6%;left:8%;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.trial-badge-pause,.trial-badge-damage {top:20%;left:8%}
+.trial-lot .trial-badge {position:absolute;z-index:920;font-size:.72rem;line-height:1;padding:2px 5px;border-radius:3px;border:1px solid #c8d5de;background:#0f1c25e6;font-variant-numeric:tabular-nums;pointer-events:none}
+.trial-badge-level {top:5%;right:6%}
+.trial-badge-temp {bottom:18%;left:6%;right:auto;top:auto;font-size:.58rem}
+.trial-lot[data-plot="0"] .trial-badge-temp,.trial-lot[data-plot="1"] .trial-badge-temp {top:10%;right:6%;left:auto;bottom:auto}
+.trial-badge-work {bottom:12%;left:6%;top:auto;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trial-badge-pause,.trial-badge-damage {top:24%;left:6%}
+.trial-lot-progress{position:absolute;z-index:910;left:10%;right:10%;bottom:4%;height:4px;width:auto;margin:0;border:none;background:#273744}
+.trial-lot-progress::-webkit-progress-bar{background:#273744;border-radius:2px}
+.trial-lot-progress::-webkit-progress-value{background:#d4b080;border-radius:2px}
+.trial-lot-progress::-moz-progress-bar{background:#d4b080;border-radius:2px}
 .trial-badge-damage {color:#ffb3a8;border-color:#a24f44}
 .trial-lot[data-under-work=true]::after {
   content:"";position:absolute;inset:18% 8% 28%;z-index:calc(var(--depth) + 2);pointer-events:none;

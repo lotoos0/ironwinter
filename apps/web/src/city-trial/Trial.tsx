@@ -7,7 +7,7 @@ import {ConstructionQueue} from '../game/city/ConstructionQueue';
 import {PlotDetails} from '../game/city/PlotDetails';
 import {ResourceLedger} from '../game/city/ResourceLedger';
 import {CityChrome} from '../game/city/CityChrome';
-import {constructionBlocked, jobTimerLabel} from '../game/city/construction';
+import {constructionBlocked, jobProgressTrack, jobTimerLabel} from '../game/city/construction';
 import {buildPlotAccessibleName} from '../game/city/plotAccessibility';
 import {mergePlotBoard, type PlotBoardState} from '../game/city/plotBoardState';
 import {Quests} from '../game/Quests';
@@ -93,7 +93,9 @@ function MapBadge({state, gameUs, survival}: {state: PlotBoardState; gameUs: num
   }
   if (state.mapLabel === 'constructing' && state.job) {
     const label = jobTimerLabel(state.job, gameUs) || t('survivalUI.paused');
-    return <>{level}{temp}<span className="trial-badge trial-badge-work">{label}</span></>;
+    const track = jobProgressTrack(state.job, gameUs);
+    return <>{level}{temp}<span className="trial-badge trial-badge-work">{label}</span>
+      {track && <progress className="trial-lot-progress" aria-hidden="true" max={track.max} value={track.value}/>}</>;
   }
   if (state.mapLabel === 'damaged') {
     return <>{level}{temp}<span className="trial-badge trial-badge-damage">{t('cityTrial.damage')}</span></>;
@@ -168,10 +170,7 @@ export default function Trial({city, close, command, identity, season, stale}: {
       <h1 tabIndex={-1} ref={heading}>{t('cityTrial.title')} · {city.name}</h1>
       <button onClick={close}>{t('cityTrial.backToClassic')}</button>
     </div>
-    {!study && <CityChrome city={city} identity={identity} command={command} season={season} gameUs={gameUs} format={format} variant="trial"/>}
-    <TrialPanels panel={panel} setPanel={setPanel} city={city} identity={identity}
-      command={command} season={season} blocked={blocked}/>
-    <details className="trial-diagnostics">
+    <details className="trial-diagnostics trial-diagnostics-bottom">
       <summary>{t('cityTrial.diagnostics')}</summary>
       <div className="terrain-controls" role="radiogroup" aria-label={t('cityTrial.dataSource')}>
         <button role="radio" aria-checked={study ? 'true' : 'false'} type="button" onClick={() => setStudy(true)}>{t('cityTrial.artStudy')}</button>
@@ -261,7 +260,7 @@ export default function Trial({city, close, command, identity, season, stale}: {
         <aside className="trial-plot-panel" aria-live="polite" aria-labelledby="plot-heading">
           <PanelFrame>
             <PlotDetails city={city} plotNumber={selected} choice={choice} onChoice={setChoice} command={command}
-              blocked={blocked} gameUs={gameUs} format={format}/>
+              blocked={blocked} gameUs={gameUs} format={format} timerMode="trial"/>
           </PanelFrame>
         </aside>
         <ConstructionQueue city={city} command={command} blocked={blocked} gameUs={gameUs} onGoToPlot={navigatePlot}/>
@@ -277,6 +276,9 @@ export default function Trial({city, close, command, identity, season, stale}: {
         </PanelFrame>
       </aside>}
     </div>
+    {!study && <CityChrome city={city} identity={identity} command={command} season={season} gameUs={gameUs} format={format} variant="trial"/>}
+    <TrialPanels panel={panel} setPanel={setPanel} city={city} identity={identity}
+      command={command} season={season} blocked={blocked}/>
   </section>;
 }
 

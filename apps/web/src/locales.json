@@ -59,7 +59,9 @@
         "damage": "Needs repair",
         "plotTemperature": "{{value}} °C",
         "showPlot": "Show plot {{number}}",
-        "dataSource": "Map data source"
+        "dataSource": "Map data source",
+        "citySummary": "City summary",
+        "factionAndSeason": "Faction effects and season"
       },
       "other": "Other",
       "worldsEyebrow": "The settlements of the Great Freeze",
@@ -1901,7 +1903,9 @@
         "damage": "Wymaga naprawy",
         "plotTemperature": "{{value}} °C",
         "showPlot": "Pokaż działkę {{number}}",
-        "dataSource": "Źródło danych mapy"
+        "dataSource": "Źródło danych mapy",
+        "citySummary": "Podsumowanie miasta",
+        "factionAndSeason": "Efekty frakcji i sezon"
       },
       "other": "Inne",
       "worldsEyebrow": "Osady Wielkiego Mrozu",
