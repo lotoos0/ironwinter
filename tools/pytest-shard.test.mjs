@@ -132,13 +132,33 @@ test('junit xml records passed, failed and skipped nodeids', () => {
 <testcase classname="tests.test_a" name="test_bad[raid]" time="0.4"><failure message="boom">boom</failure></testcase>
 </testsuite></testsuites>`;
   const ran = parseJunitXml(xml);
-  assert.deepEqual([...ran.keys()], [
+  assert.deepEqual(ran.nodeids, [
     'tests/test_a.py::test_ok',
     'tests/test_a.py::test_skip',
     'tests/test_a.py::test_bad[raid]',
   ]);
   assert.equal(ran.get('tests/test_a.py::test_skip').outcome, 'skipped');
   assert.equal(timesFromReports({ 1: ran })['tests/test_a.py::test_ok'], 1.25);
+});
+
+test('verify fails when one shard XML lists the same test twice', () => {
+  const xml = `<?xml version="1.0" encoding="utf-8"?>
+<testsuites><testsuite name="pytest" tests="2">
+<testcase classname="tests.test_alpha" name="test_one" time="1.0" />
+<testcase classname="tests.test_alpha" name="test_one" time="1.1" />
+</testsuite></testsuites>`;
+  const parsed = parseJunitXml(xml);
+  assert.deepEqual(parsed.nodeids, [
+    'tests/test_alpha.py::test_one',
+    'tests/test_alpha.py::test_one',
+  ]);
+  const result = verifyCoverage({
+    collected: ['tests/test_alpha.py::test_one'],
+    shardReports: { 1: parsed },
+    shardCount: 1,
+  });
+  assert.equal(result.ok, false);
+  assert.match(result.errors.join('\n'), /duplicated test tests\/test_alpha.py::test_one/);
 });
 
 test('verify CLI fails when a shard report file is absent', () => {

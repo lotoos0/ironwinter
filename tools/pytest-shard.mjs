@@ -182,6 +182,7 @@ export function nodeidFromJunit(classname, name) {
 
 export function parseJunitXml(text) {
   const ran = new Map();
+  const nodeids = [];
   const source = String(text || '');
   const pattern = /<testcase\b([^>]*)\/>|<testcase\b([^>]*)>([\s\S]*?)<\/testcase>/g;
   let match;
@@ -197,8 +198,12 @@ export function parseJunitXml(text) {
     if (/<skipped\b/.test(body)) outcome = 'skipped';
     else if (/<failure\b/.test(body)) outcome = 'failed';
     else if (/<error\b/.test(body)) outcome = 'error';
-    ran.set(nodeid, { outcome, duration: Number.isFinite(time) ? time : 0 });
+    nodeids.push(nodeid);
+    if (!ran.has(nodeid)) {
+      ran.set(nodeid, { outcome, duration: Number.isFinite(time) ? time : 0 });
+    }
   }
+  ran.nodeids = nodeids;
   return ran;
 }
 
@@ -226,7 +231,11 @@ export function verifyCoverage({
       errors.push(`missing shard result: ${shard}`);
       continue;
     }
-    const nodeids = Array.isArray(report) ? report : [...report.keys()];
+    const nodeids = Array.isArray(report)
+      ? report
+      : Array.isArray(report.nodeids)
+        ? report.nodeids
+        : [...report.keys()];
     if (nodeids.length === 0) {
       errors.push(`shard ${shard} ran no tests`);
     }

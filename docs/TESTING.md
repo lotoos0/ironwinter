@@ -36,8 +36,8 @@ count.
 
 Each shard writes a pytest JUnit XML report. `backend-coverage` collects the
 suite again and checks that the six reports contain every collected test exactly
-once. A missing shard report, a duplicated test, a missing test or an unknown
-test fails the job.
+once. A missing shard report, a duplicated test in one shard or across shards, a
+missing test or an unknown test fails the job.
 
 Refresh times after a full run by downloading the `backend-shard-*` artifacts
 into one directory and running:
@@ -54,8 +54,6 @@ cd ../..
 node tools/pytest-shard.mjs plan --collected collected.txt --out pytest-shard-plan.json
 node tools/pytest-shard.mjs run --plan pytest-shard-plan.json --shard 1
 ```
-
-
 
 ## M6–M9 local feature regression
 
