@@ -69,13 +69,13 @@
   .trial-jump {display:block}
 }
 @media(max-width:1000px) {
-  .game-shell-city-trial .world-line {display:none}
   .game-shell-city-trial .mast {padding:4px 0;margin-bottom:0}
   .game-shell-city-trial .hud {padding-top:4px}
   .game-shell-city-trial .playfield {padding-top:6px}
-  .trial-compact-metrics {display:none}
+  .game-shell-city-trial .world-line {gap:2px 8px;font-size:.72rem;padding:4px 0;line-height:1.25}
   .trial-above-board {gap:4px 8px;margin-bottom:4px}
   .trial-above-board .trial-compact-chrome {padding:4px 8px;font-size:.75rem}
+  .trial-compact-metrics {display:flex;flex-wrap:wrap;gap:2px 8px;font-size:.7rem;line-height:1.35}
   .trial-panel-tabs {display:flex;flex-wrap:nowrap;overflow-x:auto;gap:4px;-webkit-overflow-scrolling:touch}
   .trial-panel-tabs button {flex:0 0 auto;white-space:nowrap;padding:8px 10px;font-size:.78rem}
 }

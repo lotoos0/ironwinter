@@ -4,6 +4,7 @@ import {readFileSync, writeFileSync, mkdirSync, cpSync, rmSync} from 'node:fs';
 import {chromium} from 'playwright';
 import {createRequire} from 'node:module';
 import {spawnSync} from 'node:child_process';
+import {syncArtPack} from './sync-art-pack.mjs';
 
 const baseRoot = process.env.IW_CLASSIC_BASE || '/tmp/iw-ui03g-base';
 const nordSrc = JSON.parse(readFileSync('tools/ui01/fixtures/classic-city-nordhafen.json', 'utf8'));
@@ -12,19 +13,12 @@ mkdirSync(out, {recursive: true});
 const email = 'parity@ui02.example.com';
 const identity = {email, csrf: 'parity', role: 'player'};
 
-function syncArtPack() {
-  for (const dir of ['sprites', 'terrain']) {
-    const src = `apps/web/src/city-trial/${dir}`;
-    cpSync(src, `${baseRoot}/${src}`, {recursive: true, force: true});
-  }
-}
-
 function build(root) {
   const r = spawnSync('pnpm', ['--dir', 'apps/web', 'build:city-trial'], {cwd: root, stdio: 'inherit'});
   if (r.status !== 0) process.exit(r.status ?? 1);
 }
 
-syncArtPack();
+syncArtPack(baseRoot);
 build(baseRoot);
 build(process.cwd());
 

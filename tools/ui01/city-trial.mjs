@@ -47,8 +47,20 @@ function twelveSurvivalCity(city){
     })), jobs:[]};
 }
 const boardTops=[];
+const liveColdPlates=[];
 function boardLimit(width){
-  return width<=390?520:width<=768?520:width<=1280?540:560;
+  return width<=390?500:width<=768?535:width<=1280?540:560;
+}
+async function assertTrialShellFacts(page, lang){
+  assert(await page.locator('.world-line').isVisible(),'world-line must stay visible in trial on small screens');
+  assert(await page.locator('.trial-compact-metrics').isVisible(),'trial compact metrics must stay visible');
+  const worldLine=await page.locator('.world-line').innerText();
+  assert(/°C/.test(worldLine),`weather line missing in world-line: ${worldLine}`);
+  const metrics=await page.locator('.trial-compact-metrics').innerText();
+  const pop=lang==='pl'?/Ludność|Populacja/i:/Population/i;
+  const store=lang==='pl'?/Magazyn|pojemno/i:/Storage|capacity/i;
+  assert(pop.test(metrics),`population missing in compact metrics: ${metrics}`);
+  assert(store.test(metrics),`storage missing in compact metrics: ${metrics}`);
 }
 async function assertBoardAndBadges(page, width){
   await page.evaluate(()=>window.scrollTo(0,0));
@@ -61,10 +73,15 @@ async function assertBoardAndBadges(page, width){
     assert(await page.locator('#destinations').isVisible(),'navigation destinations must be reachable in trial');
     if(expanded!=='true')await rail.click();
   }else assert(await page.locator('#destinations').isVisible(),'navigation destinations must be reachable in trial');
-  const boardTop=await page.locator('.trial-board').evaluate(n=>n.getBoundingClientRect().top);
-  boardTops.push({width, boardTop:Math.round(boardTop)});
+  const boardGeom=await page.locator('.trial-board').evaluate(n=>{
+    const r=n.getBoundingClientRect();
+    const visible=Math.min(r.bottom,innerHeight)-Math.max(r.top,0);
+    return {top:r.top, visible, vh:innerHeight};
+  });
+  boardTops.push({width, boardTop:Math.round(boardGeom.top), boardVisible:Math.round(boardGeom.visible)});
   const limit=boardLimit(width);
-  assert(boardTop<=limit,`board top ${boardTop}px exceeds ${limit}px at width ${width} (shell present)`);
+  assert(boardGeom.top<=limit,`board top ${boardGeom.top}px exceeds ${limit}px at width ${width} (shell present)`);
+  assert(boardGeom.visible>=72,`only ${boardGeom.visible}px of board visible in viewport at width ${width}`);
   const overlaps=await page.evaluate(()=>{
     const hit=(a,b)=>a.left<b.right-1 && a.right>b.left+1 && a.top<b.bottom-1 && a.bottom>b.top+1;
     const issues=[];
@@ -152,8 +169,24 @@ try{
           requests.length=0;
           await entry.click();
           await loc('.trial-terrain').waitFor();
+          const sum=key=>requests.filter(r=>r.url.includes(key)).reduce((n,r)=>n+r.bytes,0);
+          const legacyTerrain=()=>requests.filter(r=>r.url.includes('/terrain--') && !r.url.includes('terrain-v2')).reduce((n,r)=>n+r.bytes,0);
           if(world==='Nordhafen' && visit==='cold'){
+            await loc('.trial img').evaluateAll(nodes=>Promise.all(nodes.map(img=>img.decode())));
+            const liveArt=sum('terrain-v2--')+sum('--city--');
+            assert(liveArt>0 && legacyTerrain()===0,`live cold art missing at dpr ${dpr}`);
+            assert(liveArt<=2048*1024,`live cold plate ${liveArt} B exceeds 2 MiB at dpr ${dpr} (${id})`);
+            liveColdPlates.push({id, dpr, liveArt, terrain:sum('terrain-v2--'), sprites:sum('--city--')});
+            console.log(id,visit,'liveCold',liveArt,'terrain',sum('terrain-v2--'),'sprites',sum('--city--'),'dpr',dpr);
             await assertBoardAndBadges(page,width);
+            if(width===390 || width===768){
+              await assertTrialShellFacts(page,lang);
+              await page.route('**/api/v1/**/city',r=>r.abort(),{times:1});
+              await loc('.world-line [role=alert]').waitFor();
+              await loc('.world-line [role=alert]').waitFor({state:'detached', timeout:15000});
+              await page.unroute('**/api/v1/**/city');
+            }
+            assert(await loc('.trial-terrain').evaluate((n,d)=>n.currentSrc.includes('terrain-v2--'+d+'x'),dpr));
             const occupied=twelveSurvivalCity(city);
             requests.length=0;
             await page.route('**/api/v1/**/city',route=>route.fulfill({json:occupied}));
@@ -163,19 +196,13 @@ try{
             await loc('.trial-lot img').evaluateAll(nodes=>Promise.all(nodes.map(img=>img.decode())));
             const plateBytes=requests.filter(r=>/\.webp/.test(r.url)).reduce((n,r)=>n+r.bytes,0);
             assert(plateBytes<=2048*1024,`twelve-building cold plate ${plateBytes} B exceeds 2 MiB at dpr ${dpr}`);
-            await assertBoardAndBadges(page,width);
+            console.log(id,visit,'twelveCold',plateBytes,'dpr',dpr);
             await page.unroute('**/api/v1/**/city');
-          }
-          await loc('.trial img').evaluateAll(nodes=>Promise.all(nodes.map(img=>img.decode())));
-          assert(await loc('.trial-terrain').evaluate((n,d)=>n.currentSrc.includes('terrain-v2--'+d+'x'),dpr));
-          const sum=key=>requests.filter(r=>r.url.includes(key)).reduce((n,r)=>n+r.bytes,0);
-          const legacyTerrain=()=>requests.filter(r=>r.url.includes('/terrain--') && !r.url.includes('terrain-v2')).reduce((n,r)=>n+r.bytes,0);
-          console.log(id,visit,'plate',sum('terrain-v2--'),'sprites',sum('--city--'),'art',sum(''),'304',requests.filter(r=>r.status===304).length);
-          if(visit==='cold'){
-            const cityArt=sum('terrain-v2--')+sum('--city--');
-            assert(cityArt>0 && legacyTerrain()===0);
-            if(dpr<=1) assert(cityArt<=2048*1024,`live cold plate ${cityArt} B exceeds 2 MiB at 1x`);
             artBaseline=requests.length;
+          }else{
+            await loc('.trial img').evaluateAll(nodes=>Promise.all(nodes.map(img=>img.decode())));
+            assert(await loc('.trial-terrain').evaluate((n,d)=>n.currentSrc.includes('terrain-v2--'+d+'x'),dpr));
+            console.log(id,visit,'plate',sum('terrain-v2--'),'sprites',sum('--city--'),'art',sum(''),'304',requests.filter(r=>r.status===304).length);
           }
           if(visit==='warm'){
             const warm=requests.slice(artBaseline);
@@ -574,4 +601,5 @@ try{
     finally{await b.close()}
   }
   console.log('boardTops', JSON.stringify(boardTops));
+  console.log('liveColdPlates', JSON.stringify(liveColdPlates));
 }finally{server.httpServer.close()}

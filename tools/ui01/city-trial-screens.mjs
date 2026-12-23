@@ -4,6 +4,7 @@ import {createRequire} from 'node:module';
 import {mkdirSync, readFileSync, rmSync, cpSync, readdirSync} from 'node:fs';
 import {randomBytes} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
+import {syncArtPack} from './sync-art-pack.mjs';
 
 const store = process.env.UI03G_SCREEN_STORE || '/cursor/stores/bot/ironwinter-ui-03g-2026-12-23';
 mkdirSync(store, {recursive: true});
@@ -23,9 +24,7 @@ const layout = JSON.parse(readFileSync('apps/web/src/city-trial/anchors.json', '
 const twelveIds = ['generator', 'command_center', 'housing', 'barracks', 'coal_mine', 'iron_mine', 'warehouse',
   'greenhouse', 'guard_tower', 'oil_derrick', 'fortification', 'heating_station'];
 const season = phase => ({phase: 'awakening', end_us: nordSrc.clock.game_us + 86400000000, successor_id: null, archived: false});
-for (const dir of ['sprites', 'terrain']) {
-  cpSync(`apps/web/src/city-trial/${dir}`, `${baseRoot}/apps/web/src/city-trial/${dir}`, {recursive: true, force: true});
-}
+syncArtPack(baseRoot);
 if (spawnSync('pnpm', ['--dir', 'apps/web', 'build:city-trial'], {cwd: baseRoot, stdio: 'inherit'}).status !== 0) process.exit(1);
 if (spawnSync('pnpm', ['--dir', 'apps/web', 'build:city-trial'], {stdio: 'inherit'}).status !== 0) process.exit(1);
 
@@ -111,13 +110,17 @@ const browser = await chromium.launch({channel: 'msedge', args: ['--no-proxy-ser
   const page = await browser.newPage({viewport: {width: 1672, height: 941}});
   await mockShell(page, 4196, beforeFixture, 'classic-before@ui02.example.com');
   await page.locator('.plot-grid').waitFor({timeout: 60000});
+  const beforeHeight = await page.evaluate(() => document.documentElement.scrollHeight);
   await shot(page, 'classic-before-1672-pl');
+  console.log('classic-before fullPage height', beforeHeight);
 }
 {
   const page = await browser.newPage({viewport: {width: 1672, height: 941}});
   await mockShell(page, 4188, beforeFixture, 'classic-after@ui02.example.com');
   await page.locator('.plot-grid').waitFor({timeout: 60000});
+  const afterHeight = await page.evaluate(() => document.documentElement.scrollHeight);
   await shot(page, 'classic-after-1672-pl');
+  console.log('classic-after fullPage height', afterHeight);
   await openTrial(page, '.trial-board, section.trial');
   await shot(page, 'before-ui03f-1672');
 }
