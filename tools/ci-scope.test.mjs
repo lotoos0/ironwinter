@@ -237,19 +237,74 @@ test('fork and pull_request runs are not baselines', async () => {
   }
 });
 
-test('gate rejects failure, cancelled, unexpected skip and empty scope', () => {
-  assert.equal(decideGate({ scope: 'full', changes: 'success', web: 'success', backend: 'success' }).ok, true);
-  assert.equal(decideGate({ scope: 'frontend', changes: 'success', web: 'success', backend: 'skipped' }).ok, true);
-  assert.equal(decideGate({ scope: 'docs', changes: 'success', web: 'skipped', backend: 'skipped' }).ok, true);
+const skippedShards = ['skipped', 'skipped', 'skipped', 'skipped', 'skipped', 'skipped'];
+const successShards = ['success', 'success', 'success', 'success', 'success', 'success'];
 
-  assert.equal(decideGate({ scope: 'full', changes: 'success', web: 'success', backend: 'failure' }).ok, false);
-  assert.equal(decideGate({ scope: 'full', changes: 'success', web: 'cancelled', backend: 'success' }).ok, false);
-  assert.equal(decideGate({ scope: 'full', changes: 'cancelled', web: 'skipped', backend: 'skipped' }).ok, false);
-  assert.equal(decideGate({ scope: 'docs', changes: 'success', web: 'skipped', backend: 'success' }).ok, false);
-  assert.equal(decideGate({ scope: 'frontend', changes: 'success', web: 'skipped', backend: 'skipped' }).ok, false);
-  assert.equal(decideGate({ scope: 'full', changes: 'success', web: 'success', backend: 'skipped' }).ok, false);
-  assert.equal(decideGate({ scope: '', changes: 'success', web: 'skipped', backend: 'skipped' }).ok, false);
-  assert.equal(decideGate({ scope: 'mystery', changes: 'success', web: 'success', backend: 'success' }).ok, false);
+function fullGate(overrides = {}) {
+  return decideGate({
+    scope: 'full',
+    changes: 'success',
+    web: 'success',
+    backendStatic: 'success',
+    shards: successShards,
+    coverage: 'success',
+    ...overrides,
+  });
+}
+
+test('gate rejects failure, cancelled, unexpected skip and empty scope', () => {
+  assert.equal(fullGate().ok, true);
+  assert.equal(decideGate({
+    scope: 'frontend',
+    changes: 'success',
+    web: 'success',
+    backendStatic: 'skipped',
+    shards: skippedShards,
+    coverage: 'skipped',
+  }).ok, true);
+  assert.equal(decideGate({
+    scope: 'docs',
+    changes: 'success',
+    web: 'skipped',
+    backendStatic: 'skipped',
+    shards: skippedShards,
+    coverage: 'skipped',
+  }).ok, true);
+
+  assert.equal(fullGate({ shards: ['success', 'success', 'failure', 'success', 'success', 'success'] }).ok, false);
+  assert.equal(fullGate({ web: 'cancelled' }).ok, false);
+  assert.equal(fullGate({ changes: 'cancelled', web: 'skipped', backendStatic: 'skipped', shards: skippedShards, coverage: 'skipped' }).ok, false);
+  assert.equal(decideGate({
+    scope: 'docs',
+    changes: 'success',
+    web: 'skipped',
+    backendStatic: 'success',
+    shards: skippedShards,
+    coverage: 'skipped',
+  }).ok, false);
+  assert.equal(decideGate({
+    scope: 'frontend',
+    changes: 'success',
+    web: 'skipped',
+    backendStatic: 'skipped',
+    shards: skippedShards,
+    coverage: 'skipped',
+  }).ok, false);
+  assert.equal(fullGate({ coverage: 'skipped' }).ok, false);
+  assert.equal(fullGate({ backendStatic: 'skipped' }).ok, false);
+  assert.equal(fullGate({ shards: ['success', 'success', 'success', 'success', 'success', 'cancelled'] }).ok, false);
+  assert.equal(fullGate({ shards: ['success', 'success', 'success', 'success', 'success', 'skipped'] }).ok, false);
+  assert.equal(fullGate({ shards: ['success', 'success', 'timed_out', 'success', 'success', 'success'] }).ok, false);
+  assert.equal(fullGate({ shards: ['success', 'success', 'success'] }).ok, false);
+  assert.equal(decideGate({
+    scope: '',
+    changes: 'success',
+    web: 'skipped',
+    backendStatic: 'skipped',
+    shards: skippedShards,
+    coverage: 'skipped',
+  }).ok, false);
+  assert.equal(fullGate({ scope: 'mystery' }).ok, false);
 });
 
 test('markdown must be UTF-8 without conflict markers', () => {
