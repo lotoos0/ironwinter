@@ -21,35 +21,10 @@ function point(node:string|number|Point){
   return [x,y];
 }
 
-function footprint(plot:number,occupants:string[]){
-  const dims=base(occupants[plot]);
+export function footprint(plot:number,id?:string){
+  const dims=id?base(id):undefined;
   return dims?[dims.half*2,dims.depth*2]:
     plot===0?layout.generatorFootprint:layout.footprint;
-}
-
-// Route ends at the foundation edge facing the approach, not the anchor centre.
-function approach(plot:number,occupants:string[],from:Point){
-  const {x,y}=layout.plots.find(p=>p.number===plot)!;
-  const [w,h]=footprint(plot,occupants);
-  const half=w/2,depth=h/2;
-  let dx=from[0]-x,dy=from[1]-y;
-  if(Math.abs(dx)<1 && Math.abs(dy)<1){dx=0;dy=1}
-  const metric=Math.abs(dx)/half+Math.abs(dy)/depth;
-  const t=.9/metric;
-  return [x+dx*t,y+dy*t];
-}
-
-function resolve(route:(string|number|Point)[],occupants:string[]){
-  const pts=route.map(point);
-  const out:Point[]=[];
-  for(let i=0;i<route.length;i++){
-    const node=route[i];
-    if(typeof node==='number'){
-      const prev=pts[i-1]??[layout.origin[0],layout.origin[1]];
-      out.push(i===route.length-1?approach(node,occupants,prev):pts[i]);
-    }else out.push(pts[i]);
-  }
-  return out;
 }
 
 // Sample in ground-plane distances so northbound tracks foreshorten with the scene.
@@ -78,39 +53,42 @@ function base(id:string){
 
 function network(ctx:Context,occupants:string[]){
   const random=noise(91);
-  const occ=occupants;
   ctx.save();
   ctx.scale(1,ratio);
   ctx.lineCap=ctx.lineJoin='round';
   const roads=paths.routes.map((route,i)=>{
-    const points=sample(resolve(route,occ));
+    const points=sample(route.map(point));
     const loop=i<2;
-    const radius=loop?14:12;
     return points.slice(1).map(([x,y],j)=>{
       const dx=x-points[j][0],dy=(y-points[j][1])/ratio;
       const len=Math.hypot(dx,dy)||1;
-      return {x,y:y/ratio,nx:-dy/len,ny:dx/len,r:radius+1.6*Math.sin(j/11+i)+random()*2};
+      const nx=-dy/len,ny=dx/len;
+      // Slow course wander and width change break the oval; approaches stay even.
+      const drift=loop?4.5*Math.sin(j/86+i*1.4)+1.6*Math.sin(j/47+i*0.6):0;
+      const r=(loop?13+2.8*Math.sin(j/52+i*1.5)+1.2*Math.sin(j/27+i):12)+1.6*Math.sin(j/11+i)+random()*2;
+      return {x:x+nx*drift,y:y/ratio+ny*drift,nx,ny,r};
     });
   });
-  // Wider packed loop, narrower approaches.
-  for(const [size,color] of [[43,'#dae9fa32'],[37,'#32415628'],[31,'#454e5a42'],[24,'#616a7340'],[16,'#a4abb43c']] as const){
-    ctx.strokeStyle=color;
-    for(const [index,road] of roads.entries()){
-      const loop=index<2;
-      ctx.beginPath();
-      road.forEach(({x,y,nx,ny,r},i)=>{
-        const offset=(r-size*.39)*.26+(random()-.5)*(loop?1.2:1.6);
-        if(!i)ctx.moveTo(x,y);
-        else ctx.lineTo(x+nx*offset,y+ny*offset);
-      });
-      ctx.lineWidth=size*(loop?0.58:0.82);
-      if(loop && size>30)ctx.setLineDash([28,22]);
-      else ctx.setLineDash([]);
-      ctx.stroke();
+  const surface=(set:typeof roads,loop:boolean)=>{
+    for(const [size,color] of [[43,'#dae9fa32'],[37,'#32415628'],[31,'#454e5a42'],[24,'#616a7340'],[16,'#a4abb43c']] as const){
+      ctx.strokeStyle=color;
+      for(const road of set){
+        for(let start=0;start<road.length-1;start+=loop?9:road.length){
+          const part=loop?road.slice(start,start+10):road;
+          ctx.beginPath();
+          part.forEach(({x,y,nx,ny,r},i)=>{
+            const offset=(r-size*.39)*.26+(random()-.5)*1.6;
+            if(!i)ctx.moveTo(x,y);
+            else ctx.lineTo(x+nx*offset,y+ny*offset);
+          });
+          ctx.lineCap=loop?'butt':'round';
+          ctx.lineWidth=size*(loop?.5+.32*Math.sin(start/29+1)**2:.8);
+          ctx.stroke();
+        }
+      }
     }
-    ctx.setLineDash([]);
-  }
-  for(const road of roads){
+    ctx.lineCap='round';
+  for(const road of set){
     for(const {x,y,nx,ny,r} of road){
       for(let i=0;i<18;i++){
         const side=random()<.5?-1:1;
@@ -138,20 +116,84 @@ function network(ctx:Context,occupants:string[]){
       ctx.setLineDash([]);
     }
   }
+  };
+  surface(roads.slice(0,2),true);
+  ctx.globalCompositeOperation='destination-out';
+  for(const road of roads.slice(0,2)){
+    for(let j=12;j<road.length;j+=19+Math.floor(random()*30)){
+      const {x,y,nx,ny}=road[j];
+      const side=(random()-.5)*26,reach=18+random()*24;
+      const u=x+nx*side,v=y+ny*side;
+      const fade=ctx.createRadialGradient(u,v,0,u,v,reach);
+      fade.addColorStop(0,'rgba(0,0,0,'+(.55+random()*.35)+')');
+      fade.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.fillStyle=fade;
+      ctx.fillRect(u-reach,v-reach,reach*2,reach*2);
+    }
+  }
+  ctx.globalCompositeOperation='source-over';
+  surface(roads.slice(2),false);
   ctx.restore();
-  // Reserve every footprint, including future construction and locked plots.
+}
+
+function diamondMask(ctx:Context,x:number,y:number,w:number,h:number){
+  ctx.beginPath();
+  ctx.moveTo(x-w/2-1,y);
+  ctx.lineTo(x,y-h/2-1);
+  ctx.lineTo(x+w/2+1,y);
+  ctx.lineTo(x,y+h/2+1);
+  ctx.closePath();
+  ctx.fill();
+}
+
+// Empty and locked plots reserve the whole diamond. Under a building the road is cut
+// by the artwork itself, so the visible track runs up to the painted foundation.
+async function maskNetwork(canvas:HTMLCanvasElement,occupants:string[]){
+  const ctx=canvas.getContext('2d');
+  const board=canvas.parentElement;
+  if(!ctx||!board)return;
+  const images=[...board.querySelectorAll<HTMLImageElement>('.trial-lot img')];
+  await Promise.all(images.map(img=>img.decode().catch(()=>undefined)));
+  const box=board.getBoundingClientRect();
+  const scale=canvas.width/(box.width||canvas.width);
+  ctx.save();
   ctx.globalCompositeOperation='destination-out';
   ctx.fillStyle='black';
   for(const {x,y,number} of layout.plots){
-    const [w,h]=footprint(number,occ);
-    ctx.beginPath();
-    ctx.moveTo(x-w/2-1,y);
-    ctx.lineTo(x,y-h/2-1);
-    ctx.lineTo(x+w/2+1,y);
-    ctx.lineTo(x,y+h/2+1);
-    ctx.closePath();
-    ctx.fill();
+    const img=images.find(node=>node.closest('.trial-lot')?.getAttribute('data-plot')===String(number));
+    if(img&&occupants[number]){
+      const rect=img.getBoundingClientRect();
+      const dx=(rect.left-box.left)*scale, dy=(rect.top-box.top)*scale;
+      const dw=rect.width*scale, dh=rect.height*scale;
+      for(const [ox,oy] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]] as const)
+        ctx.drawImage(img,dx+ox,dy+oy,dw,dh);
+    }else{
+      const [w,h]=number===0?layout.generatorFootprint:layout.footprint;
+      diamondMask(ctx,x,y,w,h);
+    }
+    // Keep the registered foundation centre clear even where the sprite is transparent.
+    const [w,h]=number===0?layout.generatorFootprint:layout.footprint;
+    diamondMask(ctx,x,y,w*.26,h*.26);
   }
+  ctx.restore();
+}
+
+// Trodden snow where each approach crosses the drift around a foundation.
+function clearApproaches(ctx:Context){
+  ctx.save();
+  ctx.scale(1,ratio);
+  ctx.lineCap=ctx.lineJoin='round';
+  ctx.globalCompositeOperation='destination-out';
+  for(const route of paths.routes.slice(2)){
+    ctx.beginPath();
+    for(const [x,y] of sample(route.map(point)))ctx.lineTo(x,y/ratio);
+    for(const [size,alpha] of [[34,.3],[26,.45],[17,.6]]){
+      ctx.strokeStyle='rgba(0,0,0,'+alpha+')';
+      ctx.lineWidth=size;
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
 }
 
 function foundation(ctx:Context,id:string,n:number,shadow:boolean){
@@ -187,17 +229,23 @@ function foundation(ctx:Context,id:string,n:number,shadow:boolean){
   }
 }
 
-export function GroundLayer({layer,occupants=''}:{layer:Layer;occupants?:string}){
+export function GroundLayer({layer,occupants='',roads=false}:{layer:Layer;occupants?:string;roads?:boolean}){
   const ref=useRef<HTMLCanvasElement>(null);
   useEffect(()=>{
     const canvas=ref.current!;
     const ctx=canvas.getContext('2d');
     if(!ctx)return;
+    let cancel=false;
+    canvas.dataset.ready='0';
     ctx.save();
     ctx.clearRect(0,0,width,height);
     if(layer==='network')network(ctx,occupants.split(','));
     else occupants.split(',').forEach((id,n)=>{if(id)foundation(ctx,id,n,layer==='contact')});
+    if(layer==='blend' && roads)clearApproaches(ctx);
     ctx.restore();
-  },[layer,occupants]);
+    if(layer!=='network'){canvas.dataset.ready='1';return}
+    maskNetwork(canvas,occupants.split(',')).then(()=>{if(!cancel)canvas.dataset.ready='1'});
+    return ()=>{cancel=true};
+  },[layer,occupants,roads]);
   return <canvas aria-hidden="true" ref={ref} data-layer={layer} width={width} height={height}/>;
 }

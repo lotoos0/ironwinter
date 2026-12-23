@@ -6,6 +6,7 @@ import {mkdirSync,readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 
 const layout=JSON.parse(readFileSync('apps/web/src/city-trial/anchors.json'));
+const paths=JSON.parse(readFileSync('apps/web/src/city-trial/paths.json'));
 const dir='output/playwright/ui-03e/';
 mkdirSync(dir,{recursive:true});
 const server=await createRequire(import.meta.url)('../../apps/web/node_modules/vite').preview({
@@ -112,6 +113,7 @@ try{
         assert.equal(await loc('.trial-lot img').count(),12);
         const checkGround=async ()=>{
           await loc('.trial-board canvas').evaluateAll(nodes=>Promise.all(nodes.map(()=>new Promise(resolve=>requestAnimationFrame(()=>resolve(true))))));
+          await p.waitForFunction(()=>[...document.querySelectorAll('.trial-board canvas')].every(c=>c.dataset.ready==='1'));
           const issues=await p.evaluate(layout=>{
             const errors=[];
             for(const canvas of document.querySelectorAll('.trial-board canvas')){
@@ -149,6 +151,121 @@ try{
           await shot(world+'-'+label+'-after');
           await checkGround();
         };
+        const checkApproaches=async ()=>{
+          await p.locator('.trial-lot img').evaluateAll(nodes=>Promise.all(nodes.map(img=>img.decode())));
+          await p.waitForFunction(()=>{
+            const canvas=document.querySelector('canvas[data-layer=network]');
+            return !!canvas && (canvas.dataset.ready===undefined || canvas.dataset.ready==='1');
+          });
+          const gaps=await p.evaluate(async ({layout,paths})=>{
+            const canvas=document.querySelector('canvas[data-layer=network]');
+            const blend=document.querySelector('canvas[data-layer=blend]');
+            const {data}=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height);
+            const snow=blend.getContext('2d').getImageData(0,0,blend.width,blend.height).data;
+            const road=(x,y)=>{
+              x=Math.round(x); y=Math.round(y);
+              if(x<1||y<1||x>=canvas.width-1||y>=canvas.height-1)return 0;
+              // Blend snow is painted over the track; a buried pixel is not a visible road.
+              if(snow[(y*canvas.width+x)*4+3]>=180)return 0;
+              return data[(y*canvas.width+x)*4+3];
+            };
+            const node=n=>{
+              if(typeof n==='string')return paths.junctions[n];
+              if(typeof n!=='number')return n;
+              const plot=layout.plots.find(p=>p.number===n);
+              return [plot.x,plot.y];
+            };
+            const board=document.querySelector('.trial-board').getBoundingClientRect();
+            const scale=canvas.width/board.width;
+            const issues=[];
+            for(const plot of layout.plots){
+              const img=document.querySelector('[data-plot="'+plot.number+'"] img');
+              if(!img){issues.push('plot '+plot.number+' has no building'); continue}
+              const route=paths.routes.slice(2).find(r=>r.at(-1)===plot.number);
+              if(!route){issues.push('plot '+(plot.number+1)+' has no access route'); continue}
+              const line=route.map(node);
+              const rect=img.getBoundingClientRect();
+              const left=(rect.left-board.left)*scale, top=(rect.top-board.top)*scale;
+              const bitmap=await createImageBitmap(img);
+              const sample=document.createElement('canvas');
+              sample.width=bitmap.width; sample.height=bitmap.height;
+              const g=sample.getContext('2d'); g.drawImage(bitmap,0,0);
+              const px=g.getImageData(0,0,sample.width,sample.height).data;
+              const opaque=(x,y)=>{
+                const u=Math.floor((x-left)/ (rect.width*scale) *sample.width);
+                const v=Math.floor((y-top)/ (rect.height*scale) *sample.height);
+                if(u<0||v<0||u>=sample.width||v>=sample.height)return false;
+                // Count painted snow and foundation, not only the opaque core.
+                return px[(v*sample.width+u)*4+3]>40;
+              };
+              const edge=[];
+              for(let y=Math.floor(top);y<top+rect.height*scale;y+=2)
+                for(let x=Math.floor(left);x<left+rect.width*scale;x+=2)
+                  if(opaque(x,y) && (!opaque(x+3,y)||!opaque(x-3,y)||!opaque(x,y+3)||!opaque(x,y-3)))
+                    edge.push([x,y]);
+              // Follow the same Catmull-Rom samples the renderer strokes.
+              const samples=[];
+              const ratio=layout.compression;
+              for(let i=0;i<line.length-1;i++){
+                const [a,b,c,d]=[line[i-1]??line[i],line[i],line[i+1],line[i+2]??line[i+1]];
+                const count=Math.max(1,Math.ceil(Math.hypot(c[0]-b[0],(c[1]-b[1])/ratio)/2));
+                for(let j=0;j<count;j++){
+                  const t=j/count;
+                  samples.push(b.map((v,k)=>v+.5*t*(c[k]-a[k]+t*(2*a[k]-5*v+4*c[k]-d[k]+
+                    t*(3*(v-c[k])+d[k]-a[k])))));
+                }
+              }
+              samples.push(line.at(-1));
+              let best=1e9, strong=0;
+              for(const [x,y] of samples){
+                if(opaque(x,y))continue;
+                let hit=false;
+                for(let dy=-8;dy<=8;dy++)for(let dx=-8;dx<=8;dx++){
+                  const rx=Math.round(x+dx), ry=Math.round(y+dy);
+                  if(road(rx,ry)<70 || opaque(rx,ry))continue;
+                  hit=true;
+                  for(const [ax,ay] of edge){
+                    const d=Math.hypot(rx-ax,(ry-ay)/layout.compression);
+                    if(d<best)best=d;
+                  }
+                }
+                if(hit)strong++;
+              }
+              if(!(best<=6))issues.push('plot '+(plot.number+1)+' road gap '+best.toFixed(1));
+              if(strong<8)issues.push('plot '+(plot.number+1)+' has no visible approach');
+            }
+            return issues;
+          },{layout,paths});
+          assert.deepEqual(gaps,[]);
+        };
+        const checkSelection=async ()=>{
+          await loc('[data-plot="5"] .trial-pin').click();
+          const report=await p.evaluate(()=>{
+            const lot=document.querySelector('[data-plot="5"]');
+            const before=getComputedStyle(lot,'::before');
+            const rim=document.querySelector('.trial-selection-rim');
+            const corners=document.querySelector('.trial-selection-corners');
+            if(!rim||!corners)return {missing:true};
+            const box=rim.getBBox();
+            const dash=corners.getAttribute('stroke-dasharray')||'';
+            const period=dash.split(/[ ,]+/).map(Number).reduce((a,b)=>a+b,0);
+            const length=Number(corners.getAttribute('pathLength'));
+            const nums=(rim.getAttribute('d')||'').match(/-?\d+(?:\.\d+)?/g)?.map(Number)||[];
+            const foundation=nums.length>=6?Math.abs(nums[2]*2)/Math.abs(nums[1]*2):0;
+            return {
+              frame:before.content!=='none' && before.borderTopWidth!=='0px',
+              width:box.width, height:box.height, foundation,
+              period, length, divides:length>0 && Math.abs(length/period-Math.round(length/period))<1e-6
+            };
+          });
+          assert.equal(report.missing,undefined);
+          assert.equal(report.frame,false);
+          assert.equal(report.divides,true);
+          assert.equal(report.period,25);
+          assert.equal(report.length,100);
+          assert(report.width>report.height*1.4, 'selection is not isometric');
+          assert(Math.abs(report.width/report.height-report.foundation)<0.2, 'selection does not follow the foundation');
+        };
         const ringsCompositions=async ()=>{
           await view.selectOption('buildings');
           await loc('[name=combined]').click();
@@ -159,6 +276,7 @@ try{
               assert.equal(await loc('.trial-rings ellipse').count(),on?3:0);
               assert.equal(await loc('.trial-lot img').count(),12);
               await checkGround();
+              await checkApproaches();
             }
           }
         };
@@ -243,6 +361,7 @@ try{
           await view.selectOption('interactive');
           await loc('[name=combined]').click();
           await loc('[name=rings]').uncheck();
+          await checkSelection();
           await loc('[data-plot="5"] .trial-pin').click();
           assert(await loc('[data-plot="5"]').evaluate(l=>{
             const img=l.querySelector('img');

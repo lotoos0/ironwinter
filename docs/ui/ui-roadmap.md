@@ -1,6 +1,6 @@
 # IRONWINTER · UI and graphics roadmap
 
-**Terrain v2 and [UI-03D](ui-03d-report.md) have visual and technical acceptance.** [UI-03E](ui-03e-report.md) received owner visual approval for the isolated trial, including its road network, foundation snow blending, contact shadows and heating-ring overlays. **[UI-03F](ui-03f-report.md) is implemented** in the city-trial renderer (roads, foundation snow, selection polish); **owner visual approval for UI-03F is pending.** Production city migration is not authorized. Gameplay, pricing, catalog defaults, permissions, time, map scale and command semantics remain unchanged.
+**Terrain v2 and [UI-03D](ui-03d-report.md) have visual and technical acceptance.** [UI-03E](ui-03e-report.md) received owner visual approval for the isolated trial, including its road network, foundation snow blending, contact shadows and heating-ring overlays. **[UI-03F](ui-03f-report.md) corrective pass** is in the city-trial renderer (road ends, loop wear, foundation selection); **owner visual approval for UI-03F is pending.** Production city migration is not authorized. Gameplay, pricing, catalog defaults, permissions, time, map scale and command semantics remain unchanged.
 
 [Frontend and screen audit](frontend-audit.md) · [Asset and reference register](asset-inventory.md) · [Asset standard](asset-standard.md)
 

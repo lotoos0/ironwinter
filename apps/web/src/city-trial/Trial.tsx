@@ -2,7 +2,7 @@ import {useEffect, useRef, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import type {City} from '../api/client';
 import {PanelFrame} from '../design-system';
-import {GroundLayer} from './GroundLayers';
+import {footprint,GroundLayer} from './GroundLayers';
 import layout from './anchors.json';
 import expansion from './expansion.json';
 import sprites from './sprites.json';
@@ -28,8 +28,8 @@ function Sprite({id,detail=false}:{id:string;detail?:boolean}){
     sizes={detail?'240px':Math.ceil(spec.render[0]*64/62)+'px'}/>;
 }
 
-function diamond(number:number){
-  const [w,h]=number===0?layout.generatorFootprint:layout.footprint;
+function diamond(number:number,id?:string,scale=1){
+  const [w,h]=footprint(number,id).map(size=>size*scale);
   return 'M0 '+(-h/2)+' L'+w/2+' 0 0 '+h/2+' '+(-w/2)+' 0 Z';
 }
 
@@ -163,7 +163,7 @@ export default function Trial({city,close}:{city:City;close:()=>void}){
           {illustrated && <img key={prefix} className="trial-terrain" alt="" draggable={false} src={base}
             srcSet={native?base+' 1x, '+native+' 2x':undefined} onError={()=>setFailed(true)}/>}
           {buildings && !!(ground&1) && <GroundLayer layer="network" occupants={occupants}/>}
-          {buildings && !!(ground&2) && <GroundLayer layer="blend" occupants={occupants}/>}
+          {buildings && !!(ground&2) && <GroundLayer layer="blend" occupants={occupants} roads={!!(ground&1)}/>}
           {buildings && !!(ground&4) && <GroundLayer layer="contact" occupants={occupants}/>}
           {view!=='clean' && <Ground plots={plots} roads={roads} rings={rings} view={view}/>}
           {buildings && plots.map(p=>{
@@ -179,9 +179,14 @@ export default function Trial({city,close}:{city:City;close:()=>void}){
             </button>;
           })}
           {interactive && <svg className="trial-selection" aria-hidden="true" viewBox={'0 0 '+width+' '+height}>
-            {layout.plots.filter(p=>p.number===selected).map(p=>
-              <path key={p.number} transform={'translate('+p.x+' '+p.y+')'} d={diamond(p.number)}
-                fill="none" stroke="#ffb347" strokeWidth="4.5" pathLength="100" strokeDasharray="5 19" strokeDashoffset="2"/>)}
+            {layout.plots.filter(p=>p.number===selected).map(p=>{
+              const d=diamond(p.number,art??undefined,1.1);
+              return <g key={p.number} transform={'translate('+p.x+' '+p.y+')'}>
+                <path className="trial-selection-pad" d={d}/>
+                <path className="trial-selection-rim" d={d}/>
+                <path className="trial-selection-corners" d={d} pathLength="100" strokeDasharray="7 18" strokeDashoffset="3.5"/>
+              </g>;
+            })}
           </svg>}
         </div>
       </div>
