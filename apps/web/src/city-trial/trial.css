@@ -77,3 +77,33 @@
 
 .trial-board canvas[data-layer=contact] {opacity:.84}
 .trial-board canvas[data-layer=blend] {opacity:.96}
+
+.trial-playable .trial-diagnostics {margin:8px 0 12px;border:1px solid #536a7c;padding:8px 12px;background:#1a2832}
+.trial-playable .trial-diagnostics summary {cursor:pointer;font-weight:600}
+.trial-panels {margin:0 0 12px}
+.trial-panel-tabs {display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.trial-panel-tabs button {min-height:44px;padding:8px 14px;background:#111e26;color:var(--iw-text);font-size:.875rem}
+.trial-panel-tabs button.active {border-color:var(--iw-gold);color:var(--iw-gold)}
+.trial-grid-play {grid-template-columns:minmax(0,1fr) clamp(240px,20vw,320px);grid-template-areas:"map side" "queue side"}
+.trial-grid-play .trial-viewport {grid-area:map}
+.trial-grid-play .trial-plot-panel {grid-area:side}
+.trial-grid-play .queue {grid-area:queue;margin:0}
+@media(max-width:1320px) {
+  .trial-grid-play {grid-template-columns:100%;grid-template-areas:"map" "side" "queue"}
+}
+.trial-lot .trial-badge {position:absolute;z-index:920;font-size:.72rem;line-height:1;padding:2px 5px;border-radius:3px;border:1px solid #c8d5de;background:#0f1c25e6;font-variant-numeric:tabular-nums}
+.trial-badge-level {top:6%;right:8%}
+.trial-badge-work {top:6%;left:8%;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trial-badge-pause,.trial-badge-damage {top:20%;left:8%}
+.trial-badge-damage {color:#ffb3a8;border-color:#a24f44}
+.trial-lot[data-under-work=true]::after {
+  content:"";position:absolute;inset:18% 8% 28%;z-index:calc(var(--depth) + 2);pointer-events:none;
+  background:repeating-linear-gradient(-45deg,#ffffff22 0 6px,#ffffff08 6px 12px);
+  border:1px dashed #ffd27a88;border-radius:2px;
+}
+.trial-sprite-unfinished,.trial-lot[data-level="0"] img {
+  filter:drop-shadow(0 4px 6px #18263288) grayscale(.45) brightness(.72) saturate(.65);
+  clip-path:inset(38% 5% 0 5%);
+}
+.trial-lot[data-damaged=true] img {filter:drop-shadow(0 4px 6px #18263288) sepia(.35) hue-rotate(-18deg) brightness(.9)}
+.trial-lot[data-paused=true]::after {border-color:#ff9a7a;background:repeating-linear-gradient(-45deg,#ff6a3a33 0 8px,transparent 8px 16px)}
