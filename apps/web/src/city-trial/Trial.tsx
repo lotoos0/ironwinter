@@ -2,6 +2,7 @@ import {useEffect, useRef, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import type {City} from '../api/client';
 import {PanelFrame} from '../design-system';
+import {GroundLayer} from './GroundLayers';
 import layout from './anchors.json';
 import expansion from './expansion.json';
 import sprites from './sprites.json';
@@ -68,6 +69,7 @@ export default function Trial({city,close}:{city:City;close:()=>void}){
   const [arrangement,setArrangement]=useState('full');
   const [view,setView]=useState('interactive');
   const [rings,setRings]=useState(false);
+  const [ground,setGround]=useState(7);
   const [roads,setRoads]=useState(false);
   const [fallback,setFallback]=useState(false);
   const [failed,setFailed]=useState(false);
@@ -101,13 +103,14 @@ export default function Trial({city,close}:{city:City;close:()=>void}){
       building:study?sample:real?.building,locked:study?arrangement==='original' && !!anchor.studyLocked:!real?.unlocked};
   });
   const title=(id:string|null|undefined)=>id?t('buildings.'+id):t('emptyPlot');
+  const occupants=plots.map(p=>p.building??'').join(',');
   const current=plots.find(p=>p.number===selected)!;
   const art=current.building && Object.hasOwn(sprites,current.building) ? current.building : null;
   const compatible=city.plots.length===plots.length && plots.every(p=>city.plots.some(x=>x.number===p.number && x.ring===p.ring));
   const status=(p:typeof current)=>p.locked?t('lockedPlot'):title(p.building);
   return <section className="trial">
     <div className="trial-bar">
-      <h1 tabIndex={-1} ref={heading}>UI-03D · {city.name}</h1>
+      <h1 tabIndex={-1} ref={heading}>UI-03E · {city.name}</h1>
       <button aria-pressed={study} onClick={()=>setStudy(true)}>{text('Art study','Studium grafiki')}</button>
       <button aria-pressed={!study} disabled={!compatible} onClick={()=>setStudy(false)}>{text('Live plots','Działki miasta')}</button>
       <button onClick={close}>{text('Back to city','Wróć do miasta')}</button>
@@ -139,6 +142,15 @@ export default function Trial({city,close}:{city:City;close:()=>void}){
       <label><input type="checkbox" name="fallback" checked={!illustrated} disabled={!base || failed}
         onChange={e=>setFallback(e.target.checked)}/>{text('Procedural','Proceduralny')}</label>
     </div>
+    <div className="terrain-controls surface-options">
+      <button type="button" name="baseline" disabled={!buildings} aria-pressed={ground===8} onClick={()=>setGround(8)}>UI-03D · {text('Before','Przed')}</button>
+      <button type="button" name="combined" disabled={!buildings} aria-pressed={ground===7} onClick={()=>setGround(7)}>{text('All layers','Wszystkie warstwy')}</button>
+      {(['network','blend','contact'] as const).map((name,i)=>
+        <label key={name}><input type="checkbox" name={name} disabled={!buildings} checked={buildings && !!(ground & (1<<i))}
+          onChange={()=>setGround(value=>(value&7)^(1<<i))}/>
+          {[text('Snow roads','Drogi śnieżne'),text('Foundation snow','Śnieg przy fundamentach'),text('Contact shadows','Cienie pod budynkami')][i]}
+        </label>)}
+    </div>
     <p className="trial-note">{illustrated?text('Terrain validation','Weryfikacja terenu'):text('Temporary procedural terrain','Tymczasowy teren proceduralny')} · {study?
       text('Sample placements and locks only','Przykładowe rozmieszczenie i blokady'):text('Read-only city data','Dane miasta tylko do odczytu')}</p>
     {interactive && <select className="trial-jump" aria-label={t('cityPlots')} value={selected}
@@ -147,9 +159,12 @@ export default function Trial({city,close}:{city:City;close:()=>void}){
     </select>}
     <div className="trial-grid">
       <div className="trial-viewport" ref={viewport}>
-        <div className="trial-board" data-view={view}>
+        <div className="trial-board" data-view={view} data-integrated={buildings && ground!==8}>
           {illustrated && <img key={prefix} className="trial-terrain" alt="" draggable={false} src={base}
             srcSet={native?base+' 1x, '+native+' 2x':undefined} onError={()=>setFailed(true)}/>}
+          {buildings && !!(ground&1) && <GroundLayer layer="network" occupants={occupants}/>}
+          {buildings && !!(ground&2) && <GroundLayer layer="blend" occupants={occupants}/>}
+          {buildings && !!(ground&4) && <GroundLayer layer="contact" occupants={occupants}/>}
           {view!=='clean' && <Ground plots={plots} roads={roads} rings={rings} view={view}/>}
           {buildings && plots.map(p=>{
             const available=p.building && Object.hasOwn(sprites,p.building);

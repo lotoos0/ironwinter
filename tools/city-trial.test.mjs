@@ -99,3 +99,25 @@ test('city manifest links every registered source and both runtime densities',()
     }
   }
 });
+
+test('winter loop reaches every lot from the generator without orphan junctions',()=>{
+  const {junctions,routes}=json('apps/web/src/city-trial/paths.json');
+  const graph=new Map();
+  function connect(a,b){
+    if(!graph.has(a))graph.set(a,new Set());
+    graph.get(a).add(b);
+  }
+  for(const route of routes){
+    for(const node of route){
+      const xy=typeof node==='string'?junctions[node]:node;
+      if(typeof xy==='number')assert(scene.plots.some(p=>p.number===xy));
+      else assert(xy[0]>0 && xy[0]<width && xy[1]>0 && xy[1]<height);
+    }
+    const ids=route.filter(n=>!Array.isArray(n));
+    ids.slice(1).forEach((n,i)=>{connect(ids[i],n);connect(n,ids[i])});
+  }
+  const reached=new Set([0]);
+  for(const id of reached)for(const next of graph.get(id))reached.add(next);
+  for(const {number} of scene.plots)assert(reached.has(number));
+  for(const name of Object.keys(junctions))assert(reached.has(name) && graph.get(name).size>=2);
+});

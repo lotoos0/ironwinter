@@ -22,11 +22,14 @@
   display:grid;place-items:center;position:absolute;padding:0;border:none;min-height:0;
   background:none;color:#f5fbff;overflow:visible;font-size:clamp(.72rem,.85vw,.9rem);
 }
+.trial-board[data-integrated=false] .trial-lot img {
+  filter:drop-shadow(1px 5px 3px #14233486);
+}
 .trial-lot img {
-  position:absolute;display:block;height:auto;user-select:none;filter:drop-shadow(1px 5px 3px #14233486);
+  position:absolute;display:block;height:auto;user-select:none;
   z-index:var(--depth);
 }
-.trial-lot[data-occupied=true]::before {
+.trial-board[data-integrated=false] .trial-lot[data-occupied=true]::before {
   content:"";position:absolute;inset:14% 0 0;z-index:1;
   background:radial-gradient(ellipse,#0c192bad,transparent 70%);pointer-events:none;
 }
@@ -40,7 +43,7 @@
 .trial-lot[aria-pressed=true] .trial-pin {background:#ffcf74;color:#231704;border-color:#805a21}
 .trial-lot:hover .trial-pin,.trial-lot:focus-visible .trial-pin {outline:3px solid white;outline-offset:2px}
 .trial-lot:focus-visible {outline:none}
-.trial-lot[aria-pressed=true] img {filter:drop-shadow(0 2px 3px #ffae32) drop-shadow(0 3px 3px #182632)}
+.trial-board[data-integrated=false] .trial-lot[aria-pressed=true] img {filter:drop-shadow(0 2px 3px #ffae32) drop-shadow(0 3px 3px #182632)}
 .trial aside {min-width:0;overflow-wrap:anywhere}
 .trial aside img {width:100%;max-height:250px;object-fit:contain;display:block}
 .trial aside h2 {margin-top:8px;font-size:1.25rem}
@@ -58,3 +61,11 @@
   .trial-bar button {flex:1;padding:5px}
   .trial-viewport {max-height:55vh}
 }
+
+.trial-board canvas {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.trial-board[data-integrated=true] .trial-foundation[stroke=none] {fill:none}
+.trial-board[data-integrated=true] .trial-lot[aria-pressed=true] img {filter:drop-shadow(0 0 2px #ffae32)}
+.surface-options button {padding:6px 10px;min-height:40px;font-size:inherit;background:#111e26;color:var(--iw-text)}
+.surface-options button[aria-pressed=true] {border-color:var(--iw-gold);color:var(--iw-gold)}
+
+.trial-board canvas[data-layer=contact] {opacity:.72}

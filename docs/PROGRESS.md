@@ -242,3 +242,9 @@ Repeat export stable. 19 tooling, 17 web, 6 city, 8 shell and 8 showcase cases p
 All 24 designs are owner-approved. [QA report, commands and measurements](ui/ui-03d-report.md). The Pillow CLI and config, compatibility entry point, city trial, geometry, sprite and provenance manifests, browser checks, tests, inventory, delivery checklist, standard and roadmap now cover 24 IDs and 48 private WebPs. Group and individual exports reproduced hashes. Original generator smoke touches its source edge and is flagged. Preserve private inputs and local captures. No change to anchors, server, functional city or gameplay.
 
 Ruff, 5 Python checks, 20 tooling and 17 web tests, typecheck, production, showcase and trial builds passed. Browser checks passed 7 city, 8 shell and 8 showcase cases. Cold trial artwork bodies were 711,590 and 1,582,202 bytes, warm zero. Await UI-03D owner review and rights clearance before release.
+
+## UI-03E · Ground integration
+
+UI-03D received visual and technical acceptance. Updated the isolated trial, ground canvases, path configuration, CSS, topology and browser checks, acceptance note and roadmap. [Report and local evidence](ui/ui-03e-report.md). The trial keeps all sprites, registration, server and production screens unchanged. No new artwork files.
+
+pnpm test passed 21 tooling and 17 web tests. Five private Python cases, typecheck, production, showcase and trial builds and 7 city, 8 showcase and 8 shell browser cases passed. Cold trial artwork bodies remain 711,590 and 1,582,202 bytes. Warm bodies were zero. Keep captures private and wait for owner visual approval before UI-03F.

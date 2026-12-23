@@ -6,7 +6,7 @@ import {mkdirSync,readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 
 const layout=JSON.parse(readFileSync('apps/web/src/city-trial/anchors.json'));
-const dir='output/playwright/ui-03d/';
+const dir='output/playwright/ui-03e/';
 mkdirSync(dir,{recursive:true});
 const server=await createRequire(import.meta.url)('../../apps/web/node_modules/vite').preview({
   configFile:false,root:'output',build:{outDir:'ui-03a-dist'},
@@ -110,6 +110,46 @@ try{
         await loc('[name=rings]').uncheck();
         await view.selectOption('buildings');
         assert.equal(await loc('.trial-lot img').count(),12);
+        const checkGround=async ()=>{
+          await loc('.trial-board canvas').evaluateAll(nodes=>Promise.all(nodes.map(()=>new Promise(resolve=>requestAnimationFrame(()=>resolve(true))))));
+          const issues=await p.evaluate(layout=>{
+            const errors=[];
+            for(const canvas of document.querySelectorAll('.trial-board canvas')){
+              const layer=canvas.dataset.layer;
+              const {data}=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height);
+              if(!data.some((v,i)=>i%4===3 && v))errors.push(layer+' is blank');
+              for(const {number,x,y} of layout.plots){
+                const occupied=document.querySelector('[data-plot="'+number+'"]').dataset.occupied==='true';
+                const [w,h]=number===0?layout.generatorFootprint:layout.footprint;
+                const extent=occupied ? .26 : .95;
+                let pixels=0;
+                for(let j=-h/2;j<=h/2;j++)for(let i=-w/2;i<=w/2;i++){
+                  if(Math.abs(i)*2/w+Math.abs(j)*2/h>extent)continue;
+                  if(data[((y+j)*canvas.width+x+i)*4+3])pixels++;
+                }
+                if(pixels && (layer==='network'||!occupied))errors.push(layer+' intrudes on '+number);
+              }
+            }
+            return errors;
+          },layout);
+          assert.deepEqual(issues,[]);
+        };
+        const compare=async (label)=>{
+          await loc('[name=baseline]').click();
+          assert.equal(await loc('.trial-board canvas').count(),0);
+          await shot(world+'-'+label+'-before');
+          for(const [name,layer] of [['contact','shadows'],['network','roads'],['blend','snow']]){
+            await loc('[name='+name+']').check();
+            assert.equal(await loc('.trial-board canvas').count(),1);
+            await shot(world+'-'+label+'-'+layer);
+            await loc('[name='+name+']').uncheck();
+          }
+          await loc('[name=combined]').click();
+          assert.deepEqual(await loc('.trial-board canvas').evaluateAll(nodes=>nodes.map(c=>c.dataset.layer)),['network','blend','contact']);
+          await shot(world+'-'+label+'-after');
+          await checkGround();
+        };
+        if(first && world==='Nordhafen')await compare('original');
         await shot(world+'-buildings');
         if(width>=1672){
           await plate.selectOption('terrain');
@@ -175,6 +215,7 @@ try{
         const names='heating_station housing barracks vehicle_factory artillery_foundry airfield fortification anti_air_battery bunker research_institute trading_post railway_station'.split(' ');
         for(const batch of ['batch1','batch2']){
           await study.selectOption(batch);
+          if(first && world==='Nordhafen')await compare(batch);
           await shot(world+'-'+batch);
           assert.equal(await loc('.trial-lot img').count(),12);
           for(const img of (await loc('.trial-lot img').all()).slice(2)){
@@ -206,6 +247,7 @@ try{
           }
         }
         await study.selectOption('original');
+        if(first)await checkGround();
         for(const n of [9,10]){
           await loc('[data-plot="'+n+'"] .trial-pin').click();
           await shot(world+'-'+(n===9?'empty':'locked'));

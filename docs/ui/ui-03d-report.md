@@ -1,6 +1,6 @@
 # UI-03D · Building delivery and visual QA
 
-**GO for the isolated renderer, pending owner acceptance.** Distribution remains on hold. The normal city screen, server restrictions, catalogs, independent heat geometry, terrain v2, navigation and gameplay are unchanged.
+**Accepted by the owner visually and technically before UI-03E.** Distribution remains on hold. The normal city screen, server restrictions, catalogs, independent heat geometry, terrain v2, navigation and gameplay are unchanged.
 
 ## Reproduction
 
@@ -53,6 +53,6 @@ Preview-server WebP/SVG response bodies from trial entry through initial decode 
 
 ## Evidence and limits
 
-Local output/ui-03d/contact.png compares all 24 at board scale on steel, pale snow and the approved plate with a ground diamond and center marker. Output under output/playwright/ui-03d/ includes buildings, batch1, batch2, registration-rings, live and per-building sweeps. The mobile board intentionally pans within its viewport. No apparent missing antenna, wire, smoke plume, intrusive fringe or floating foundation at reviewed scale. The Generator remains flagged review-source-edge because the original smoke meets the top border. No reconstruction was attempted. The art has owner design approval, with distribution rights and UI-03D acceptance separate.
+Local output/ui-03d/contact.png compares all 24 at board scale on steel, pale snow and the approved plate with a ground diamond and center marker. Output under output/playwright/ui-03d/ includes buildings, batch1, batch2, registration-rings, live and per-building sweeps. The mobile board intentionally pans within its viewport. No apparent missing antenna, wire, smoke plume, intrusive fringe or floating foundation at reviewed scale. The Generator remains flagged review-source-edge because the original smoke meets the top border. No reconstruction was attempted. The art has owner design approval, with distribution rights still pending.
 
 Five Python checks including private artifact tests, 20 tooling tests, 17 web tests, Ruff, type checking, production, showcase and trial builds passed. Repeated full and individual exports reproduced manifest and geometry hashes. Eight showcase and eight shell checks passed. Seven city scenarios covered Edge and Firefox, PL/EN, desktop, tablet, mobile, two isolated worlds, live inspection and return. Every new building was also clicked at each variable position on desktop. The matrix does not exhaust every adjacency. Existing proxy disconnect and bundle-size warnings remain. No production rollout or further UI work is included.
