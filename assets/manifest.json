@@ -637,7 +637,7 @@
       "path": "apps/web/src/city-trial/sprites/oil_derrick--city--256w.webp",
       "provenance": "design/references/build/Izometryczna platforma wydobycia ropy w śniegu.png",
       "source_sha256": "853de709ead7bfc3251122b5af8d83be3b752391a2f5dd3d02af0e611b80ac97",
-      "sha256": "9abbafebf8c6bef187a579d00bd5c434810f6d9c3fc01c37aa53be2143ee6ae9",
+      "sha256": "1bc11785054bdcebb520effe70790e31c39998c552a2118c6afa749ccad892c9",
       "license": "Distribution rights pending owner confirmation",
       "attribution": null,
       "status": "internal-review"
@@ -647,17 +647,7 @@
       "path": "apps/web/src/city-trial/sprites/oil_derrick--city--512w.webp",
       "provenance": "design/references/build/Izometryczna platforma wydobycia ropy w śniegu.png",
       "source_sha256": "853de709ead7bfc3251122b5af8d83be3b752391a2f5dd3d02af0e611b80ac97",
-      "sha256": "e5673ec5bf6b8e4605a7d22154f2fea286d553d7c845786df8d6595f20769fe4",
-      "license": "Distribution rights pending owner confirmation",
-      "attribution": null,
-      "status": "internal-review"
-    },
-    {
-      "id": "city-oil_derrick-1024",
-      "path": "apps/web/src/city-trial/sprites/oil_derrick--city--1024w.webp",
-      "provenance": "design/references/build/Izometryczna platforma wydobycia ropy w śniegu.png",
-      "source_sha256": "853de709ead7bfc3251122b5af8d83be3b752391a2f5dd3d02af0e611b80ac97",
-      "sha256": "e48d50c015a616db9cd43678113bec9ef27f13d1161fde21df1dee56a4080891",
+      "sha256": "364563d12d87d4dbd2d136c7118b752a35da5749c74cc26a05a4fc6c805c80ae",
       "license": "Distribution rights pending owner confirmation",
       "attribution": null,
       "status": "internal-review"
@@ -665,9 +655,9 @@
     {
       "id": "city-steelworks-256",
       "path": "apps/web/src/city-trial/sprites/steelworks--city--256w.webp",
-      "provenance": "design/references/build/Izometryczne stalownie w zimowej scenerii.png",
+      "provenance": "design/references/build/steelworks.png",
       "source_sha256": "95d48430794f60cfea99945dccbd8c6a2f7ceeaa012d429deabadf3ad6d58c22",
-      "sha256": "da9b1a35295ed0aa07d132209a24f0a8e7b329c7a79025ab43750f7bdb393303",
+      "sha256": "3e5628cba430615af8d79762a780ad1f2708b5494a7d6b1e28ceb022487d46a0",
       "license": "Distribution rights pending owner confirmation",
       "attribution": null,
       "status": "internal-review"
@@ -675,19 +665,9 @@
     {
       "id": "city-steelworks-512",
       "path": "apps/web/src/city-trial/sprites/steelworks--city--512w.webp",
-      "provenance": "design/references/build/Izometryczne stalownie w zimowej scenerii.png",
+      "provenance": "design/references/build/steelworks.png",
       "source_sha256": "95d48430794f60cfea99945dccbd8c6a2f7ceeaa012d429deabadf3ad6d58c22",
-      "sha256": "41f6e49946ac297440fad04cb0c627a5b56a681935caaa8f7a18303b81cfc85e",
-      "license": "Distribution rights pending owner confirmation",
-      "attribution": null,
-      "status": "internal-review"
-    },
-    {
-      "id": "city-steelworks-1024",
-      "path": "apps/web/src/city-trial/sprites/steelworks--city--1024w.webp",
-      "provenance": "design/references/build/Izometryczne stalownie w zimowej scenerii.png",
-      "source_sha256": "95d48430794f60cfea99945dccbd8c6a2f7ceeaa012d429deabadf3ad6d58c22",
-      "sha256": "1ccba1697cdd3cfe1cbf8cc5bbf62a0e823a85c2178282dbb6e562c966f98533",
+      "sha256": "0a93bdb354c419b9c01da6f30935f3f3cb73f723fbb931c1dbe5175b47d61375",
       "license": "Distribution rights pending owner confirmation",
       "attribution": null,
       "status": "internal-review"
@@ -697,7 +677,7 @@
       "path": "apps/web/src/city-trial/sprites/coal_mine--city--256w.webp",
       "provenance": "design/references/build/Pyszna kopalnia węgla pod śniegiem.png",
       "source_sha256": "2fc2b42dfaf0f0791fa88ad9893bd7b562f45214a97f24df1d631335234214cb",
-      "sha256": "825d158c498c78b6a8bc53f261fc8e3ea1788ee06fb7b745472e99f9cf99b700",
+      "sha256": "73c4ab30a9784213b2f601fe17ee18dbf1971b1e1a9a421b3f983d7f05e70e51",
       "license": "Distribution rights pending owner confirmation",
       "attribution": null,
       "status": "internal-review"
@@ -707,17 +687,7 @@
       "path": "apps/web/src/city-trial/sprites/coal_mine--city--512w.webp",
       "provenance": "design/references/build/Pyszna kopalnia węgla pod śniegiem.png",
       "source_sha256": "2fc2b42dfaf0f0791fa88ad9893bd7b562f45214a97f24df1d631335234214cb",
-      "sha256": "172eef7df6150e52fea1313165057fe7b96da6979fbb3078155e98fea81f6d69",
-      "license": "Distribution rights pending owner confirmation",
-      "attribution": null,
-      "status": "internal-review"
-    },
-    {
-      "id": "city-coal_mine-1024",
-      "path": "apps/web/src/city-trial/sprites/coal_mine--city--1024w.webp",
-      "provenance": "design/references/build/Pyszna kopalnia węgla pod śniegiem.png",
-      "source_sha256": "2fc2b42dfaf0f0791fa88ad9893bd7b562f45214a97f24df1d631335234214cb",
-      "sha256": "5a62fa42eb5a3c8d4b49d0029a576215a46a3273ec7e1760b9b7cac3b810828b",
+      "sha256": "1043f751ad56a987940b38668e366589125e371bdc83a9c27ede1acd9c858c1d",
       "license": "Distribution rights pending owner confirmation",
       "attribution": null,
       "status": "internal-review"
@@ -727,7 +697,7 @@
       "path": "apps/web/src/city-trial/sprites/refinery--city--256w.webp",
       "provenance": "design/references/build/Zaśnieżona rafineria przemysłowa w izometrii.png",
       "source_sha256": "1e19435f0ca7e0fbb13efc6a9f3f853abb71d409299f6c7597d24aa9ab27ed2e",
-      "sha256": "bd199514dff548248f648fa5fa88ae5e77f5ea12bf70e5381b6c22f8f78c5317",
+      "sha256": "211ae749072e34448d8b580aaf355a8a66e5dd5bb2a700007a5c599a7d175cd3",
       "license": "Distribution rights pending owner confirmation",
       "attribution": null,
       "status": "internal-review"
@@ -737,17 +707,7 @@
       "path": "apps/web/src/city-trial/sprites/refinery--city--512w.webp",
       "provenance": "design/references/build/Zaśnieżona rafineria przemysłowa w izometrii.png",
       "source_sha256": "1e19435f0ca7e0fbb13efc6a9f3f853abb71d409299f6c7597d24aa9ab27ed2e",
-      "sha256": "acfdc28a4c16ad98f65da9f43e23d3ec4cd4f8e107202b310dad967e9e437e70",
-      "license": "Distribution rights pending owner confirmation",
-      "attribution": null,
-      "status": "internal-review"
-    },
-    {
-      "id": "city-refinery-1024",
-      "path": "apps/web/src/city-trial/sprites/refinery--city--1024w.webp",
-      "provenance": "design/references/build/Zaśnieżona rafineria przemysłowa w izometrii.png",
-      "source_sha256": "1e19435f0ca7e0fbb13efc6a9f3f853abb71d409299f6c7597d24aa9ab27ed2e",
-      "sha256": "6d3681143461e6a9dd93f0bef3a15d21bf8fb6b8cb3e868270d6424b29d260a2",
+      "sha256": "fa0192c53ee2ae85084c311bf5bda0ae3f0e0267b05c0f0409f6562d5bd9d3a9",
       "license": "Distribution rights pending owner confirmation",
       "attribution": null,
       "status": "internal-review"
@@ -757,7 +717,7 @@
       "path": "apps/web/src/city-trial/sprites/greenhouse--city--256w.webp",
       "provenance": "design/references/build/Zimowa dieslowska szklarnia przemysłowa.png",
       "source_sha256": "7c10dd3cc6ba8c538a77f0dcbaf9015ac3476d974a0785fe7134a3d10d3e3719",
-      "sha256": "df0afc7085859348d0e41e5c45f055679c67c860a8217920bbcae67ba215a0d2",
+      "sha256": "112ead708c1b21bc37c25bf75c348822dad31e96e084b845b7c83d56fd65c81e",
       "license": "Distribution rights pending owner confirmation",
       "attribution": null,
       "status": "internal-review"
@@ -767,47 +727,27 @@
       "path": "apps/web/src/city-trial/sprites/greenhouse--city--512w.webp",
       "provenance": "design/references/build/Zimowa dieslowska szklarnia przemysłowa.png",
       "source_sha256": "7c10dd3cc6ba8c538a77f0dcbaf9015ac3476d974a0785fe7134a3d10d3e3719",
-      "sha256": "0d1d85d9a17dfadd46a2ad553f89683f5a2c0fe753019837b7a726d69a9fb472",
+      "sha256": "cf143ccc6484eace6ce6a5c63d078d7d300003a9c73ea62a2c9e54836f6f0a59",
       "license": "Distribution rights pending owner confirmation",
       "attribution": null,
       "status": "internal-review"
     },
     {
-      "id": "city-greenhouse-1024",
-      "path": "apps/web/src/city-trial/sprites/greenhouse--city--1024w.webp",
-      "provenance": "design/references/build/Zimowa dieslowska szklarnia przemysłowa.png",
-      "source_sha256": "7c10dd3cc6ba8c538a77f0dcbaf9015ac3476d974a0785fe7134a3d10d3e3719",
-      "sha256": "f423ebd6531c9d180709affd77cd86338a5c5c6636a889136390d3170b1b1351",
-      "license": "Distribution rights pending owner confirmation",
-      "attribution": null,
-      "status": "internal-review"
-    },
-    {
-      "id": "city-generator-256",
-      "path": "apps/web/src/city-trial/sprites/generator--city--256w.webp",
+      "id": "city-generator-320",
+      "path": "apps/web/src/city-trial/sprites/generator--city--320w.webp",
       "provenance": "design/references/build/Zimowa elektrownia z neonowym reaktorem.png",
       "source_sha256": "3e028aaf3fe8ca3c1924035f90ca700909df2e2bcb051734eca764aaf0ffb9a2",
-      "sha256": "02aff4d017fe73ef0821030d65c9e58d72cdc240186231480a901e482fcc8b2e",
+      "sha256": "1dadf09711067f4660c40e3beba0be71031f814d8c4e6caf8ad86217ce2a8971",
       "license": "Distribution rights pending owner confirmation",
       "attribution": null,
       "status": "internal-review"
     },
     {
-      "id": "city-generator-512",
-      "path": "apps/web/src/city-trial/sprites/generator--city--512w.webp",
+      "id": "city-generator-640",
+      "path": "apps/web/src/city-trial/sprites/generator--city--640w.webp",
       "provenance": "design/references/build/Zimowa elektrownia z neonowym reaktorem.png",
       "source_sha256": "3e028aaf3fe8ca3c1924035f90ca700909df2e2bcb051734eca764aaf0ffb9a2",
-      "sha256": "713433736d3571306c6280008f41623035fbb60d3c575fd130929077cb169a55",
-      "license": "Distribution rights pending owner confirmation",
-      "attribution": null,
-      "status": "internal-review"
-    },
-    {
-      "id": "city-generator-1024",
-      "path": "apps/web/src/city-trial/sprites/generator--city--1024w.webp",
-      "provenance": "design/references/build/Zimowa elektrownia z neonowym reaktorem.png",
-      "source_sha256": "3e028aaf3fe8ca3c1924035f90ca700909df2e2bcb051734eca764aaf0ffb9a2",
-      "sha256": "beaf657f3b5395a500766f4564eb5fdd93fb939f82d5958a7579c428277a3973",
+      "sha256": "b653b34b0ccb226c515eca39adf737d7011030d255069d43fe01209de6109675",
       "license": "Distribution rights pending owner confirmation",
       "attribution": null,
       "status": "internal-review"
@@ -817,7 +757,7 @@
       "path": "apps/web/src/city-trial/sprites/iron_mine--city--256w.webp",
       "provenance": "design/references/build/Zimowa kopalnia żelaza przemysłowego.png",
       "source_sha256": "6fb759981824b035db1d1155fc56023a8bca6583b686e16876c95723fb9bb97f",
-      "sha256": "32eecf11805ca30695d0aa086cd5835632e6e2cd203aa406222cb5eddbd9fa3d",
+      "sha256": "04dcd4d95182915f43a5dbe78e51987a866d3581b9217bfeb2c073ac9b39aebb",
       "license": "Distribution rights pending owner confirmation",
       "attribution": null,
       "status": "internal-review"
@@ -827,17 +767,7 @@
       "path": "apps/web/src/city-trial/sprites/iron_mine--city--512w.webp",
       "provenance": "design/references/build/Zimowa kopalnia żelaza przemysłowego.png",
       "source_sha256": "6fb759981824b035db1d1155fc56023a8bca6583b686e16876c95723fb9bb97f",
-      "sha256": "b717e4e6077979ff39a142c238293c7d6a2d7337b354b00e0ce161792f058c5a",
-      "license": "Distribution rights pending owner confirmation",
-      "attribution": null,
-      "status": "internal-review"
-    },
-    {
-      "id": "city-iron_mine-1024",
-      "path": "apps/web/src/city-trial/sprites/iron_mine--city--1024w.webp",
-      "provenance": "design/references/build/Zimowa kopalnia żelaza przemysłowego.png",
-      "source_sha256": "6fb759981824b035db1d1155fc56023a8bca6583b686e16876c95723fb9bb97f",
-      "sha256": "85d47f378365aa936a3d8a2c9fd55758aa04c467a8b521000a323b0338ee19fd",
+      "sha256": "59650aa631a4b39600029eb383fc44ed1a20d1d7078ed048b62ab1a4dc46e9c1",
       "license": "Distribution rights pending owner confirmation",
       "attribution": null,
       "status": "internal-review"
@@ -847,7 +777,7 @@
       "path": "apps/web/src/city-trial/sprites/workshop--city--256w.webp",
       "provenance": "design/references/build/Zimowy warsztat mechaniczny w stylu dieselpunk.png",
       "source_sha256": "a2dcf9ff06e684d4bdebce36a6518a6c429071254c0467a08b3c9e6414d87695",
-      "sha256": "f36c63d7295955fdb2510612241f5657b76a86b85f33d61debb6df1d191b4120",
+      "sha256": "69f1e9a080bb8c07f57cf0b8200053285ee3d04beb9881d09afcec2410a48897",
       "license": "Distribution rights pending owner confirmation",
       "attribution": null,
       "status": "internal-review"
@@ -857,17 +787,7 @@
       "path": "apps/web/src/city-trial/sprites/workshop--city--512w.webp",
       "provenance": "design/references/build/Zimowy warsztat mechaniczny w stylu dieselpunk.png",
       "source_sha256": "a2dcf9ff06e684d4bdebce36a6518a6c429071254c0467a08b3c9e6414d87695",
-      "sha256": "a030afdfba0b038c5baa5ca0f3d8b201b692441068118a338bea9899512840f5",
-      "license": "Distribution rights pending owner confirmation",
-      "attribution": null,
-      "status": "internal-review"
-    },
-    {
-      "id": "city-workshop-1024",
-      "path": "apps/web/src/city-trial/sprites/workshop--city--1024w.webp",
-      "provenance": "design/references/build/Zimowy warsztat mechaniczny w stylu dieselpunk.png",
-      "source_sha256": "a2dcf9ff06e684d4bdebce36a6518a6c429071254c0467a08b3c9e6414d87695",
-      "sha256": "8236e7ad2419785202f1f68f7ef25e2eeefac8c9379957bd85f7f24c0159e9e9",
+      "sha256": "9c00d71ae543518a37d5ba26618460a5565d5cbfaaafb8f4284188d52dc3c52f",
       "license": "Distribution rights pending owner confirmation",
       "attribution": null,
       "status": "internal-review"
@@ -875,9 +795,9 @@
     {
       "id": "city-command_center-256",
       "path": "apps/web/src/city-trial/sprites/command_center--city--256w.webp",
-      "provenance": "design/references/build/Заснеженная военная штаб-квартира.png",
+      "provenance": "design/references/build/command_center.png",
       "source_sha256": "f3205107e6843c42aba8b27a3bbb5c7aa896d94168fa8cc5b8884211cfdbe6dd",
-      "sha256": "261c5f2da83975213537a85ea8eaa752aaa1a682ea2a49210e17cc82db495032",
+      "sha256": "d61742e968b3c9aa3a1c57de3948fc8ec6dcad2399a92aa15ecfe182240c8f33",
       "license": "Distribution rights pending owner confirmation",
       "attribution": null,
       "status": "internal-review"
@@ -885,19 +805,9 @@
     {
       "id": "city-command_center-512",
       "path": "apps/web/src/city-trial/sprites/command_center--city--512w.webp",
-      "provenance": "design/references/build/Заснеженная военная штаб-квартира.png",
+      "provenance": "design/references/build/command_center.png",
       "source_sha256": "f3205107e6843c42aba8b27a3bbb5c7aa896d94168fa8cc5b8884211cfdbe6dd",
-      "sha256": "8a0ff73057fa7ac02e10cd3f4302b60cfd1a2614a7aa5d3081d64a700d11bfbc",
-      "license": "Distribution rights pending owner confirmation",
-      "attribution": null,
-      "status": "internal-review"
-    },
-    {
-      "id": "city-command_center-1024",
-      "path": "apps/web/src/city-trial/sprites/command_center--city--1024w.webp",
-      "provenance": "design/references/build/Заснеженная военная штаб-квартира.png",
-      "source_sha256": "f3205107e6843c42aba8b27a3bbb5c7aa896d94168fa8cc5b8884211cfdbe6dd",
-      "sha256": "69fe330d4dec22edb73ea87e2c6a37cb547a4244c5fa44e91e498439adb7c8ab",
+      "sha256": "7bad6c066a6e3ef737d4ba1fc99848d561ffbaea42724a71ee191ad5bfcdd919",
       "license": "Distribution rights pending owner confirmation",
       "attribution": null,
       "status": "internal-review"
@@ -907,7 +817,7 @@
       "path": "apps/web/src/city-trial/sprites/warehouse--city--256w.webp",
       "provenance": "design/references/warehouse.png",
       "source_sha256": "f787d8a3304cbd92454734afe85ea4f9632a357227b1c799e3bc0f36ca5a35bc",
-      "sha256": "0aa738223777e7488f373e0c037ddadd521844bbbb8d5340e043048a2afe1daa",
+      "sha256": "025a471c064b873ab0760287591f378e1ad5ae5e1d840a3993dbea409ace7228",
       "license": "Distribution rights pending owner confirmation",
       "attribution": null,
       "status": "internal-review"
@@ -917,17 +827,7 @@
       "path": "apps/web/src/city-trial/sprites/warehouse--city--512w.webp",
       "provenance": "design/references/warehouse.png",
       "source_sha256": "f787d8a3304cbd92454734afe85ea4f9632a357227b1c799e3bc0f36ca5a35bc",
-      "sha256": "5795671e814e3b4d360c01e616ffd10c504490a1f3f89139898d9bc6d79d0f47",
-      "license": "Distribution rights pending owner confirmation",
-      "attribution": null,
-      "status": "internal-review"
-    },
-    {
-      "id": "city-warehouse-1024",
-      "path": "apps/web/src/city-trial/sprites/warehouse--city--1024w.webp",
-      "provenance": "design/references/warehouse.png",
-      "source_sha256": "f787d8a3304cbd92454734afe85ea4f9632a357227b1c799e3bc0f36ca5a35bc",
-      "sha256": "39cec99aefcccb55d1006ddf21a1ca13a403fba2cba9a04e624254132fb91795",
+      "sha256": "cb93a0eeb607df4ee7408a626ce7be7d8b6dd5b49e54a213e9548e5956c5589f",
       "license": "Distribution rights pending owner confirmation",
       "attribution": null,
       "status": "internal-review"
@@ -937,7 +837,7 @@
       "path": "apps/web/src/city-trial/sprites/power_plant--city--256w.webp",
       "provenance": "design/references/power_plant.png",
       "source_sha256": "245767d7b11be221c2bd79ec32441391a9ff97901d409f31579a4a9593f6a9db",
-      "sha256": "638e37a304b56b17699921dd8a30746e1821a92107d78510e3d3020906e0a063",
+      "sha256": "7cad847c710992b3e878366a2210d326958d7663345b48db7dcb19d4acdb23f6",
       "license": "Distribution rights pending owner confirmation",
       "attribution": null,
       "status": "internal-review"
@@ -947,17 +847,7 @@
       "path": "apps/web/src/city-trial/sprites/power_plant--city--512w.webp",
       "provenance": "design/references/power_plant.png",
       "source_sha256": "245767d7b11be221c2bd79ec32441391a9ff97901d409f31579a4a9593f6a9db",
-      "sha256": "660e9afccb298a9f7b4a1d5ee0d066ecc915b1436ba841b6b5d6f1bf7274d926",
-      "license": "Distribution rights pending owner confirmation",
-      "attribution": null,
-      "status": "internal-review"
-    },
-    {
-      "id": "city-power_plant-1024",
-      "path": "apps/web/src/city-trial/sprites/power_plant--city--1024w.webp",
-      "provenance": "design/references/power_plant.png",
-      "source_sha256": "245767d7b11be221c2bd79ec32441391a9ff97901d409f31579a4a9593f6a9db",
-      "sha256": "34f1598ef1a904902f8afb5f5ee2756d1703933a71c2a955df3b0678b0656805",
+      "sha256": "048bcebf012e77bf2a464d0b671b6797aff7a56b5f25e394dff760fcaf3e6a81",
       "license": "Distribution rights pending owner confirmation",
       "attribution": null,
       "status": "internal-review"
@@ -967,7 +857,7 @@
       "path": "apps/web/src/city-trial/sprites/guard_tower--city--256w.webp",
       "provenance": "design/references/guard_tower.png",
       "source_sha256": "488d5a4ad43957f0d5a0565c6621f4785f91d153d4a3961be40402a4c84c4ba5",
-      "sha256": "49d8d985046ac49402379e0cc85c0482efc06791d558de073773b22ade1c5808",
+      "sha256": "cab37e6a014d6ff2204e4afcb9854fed829b9912a902ae341e7d0847f7c71cd8",
       "license": "Distribution rights pending owner confirmation",
       "attribution": null,
       "status": "internal-review"
@@ -977,17 +867,247 @@
       "path": "apps/web/src/city-trial/sprites/guard_tower--city--512w.webp",
       "provenance": "design/references/guard_tower.png",
       "source_sha256": "488d5a4ad43957f0d5a0565c6621f4785f91d153d4a3961be40402a4c84c4ba5",
-      "sha256": "2798992d5fc2edb79b652714fcf61ccafd87587da46d561f66f7dedc8b6ecb7d",
+      "sha256": "b5b25ede002263a9c9943bdab69c6bf0602a58391aaf0d6bc6254614ffe1237b",
       "license": "Distribution rights pending owner confirmation",
       "attribution": null,
       "status": "internal-review"
     },
     {
-      "id": "city-guard_tower-768",
-      "path": "apps/web/src/city-trial/sprites/guard_tower--city--768w.webp",
-      "provenance": "design/references/guard_tower.png",
-      "source_sha256": "488d5a4ad43957f0d5a0565c6621f4785f91d153d4a3961be40402a4c84c4ba5",
-      "sha256": "68e74ee3ff9dfd39fac61c1286cc7f1c956e5986bdfeaf4ed24a5cf1150bbada",
+      "id": "city-heating_station-256",
+      "path": "apps/web/src/city-trial/sprites/heating_station--city--256w.webp",
+      "provenance": "design/references/heating_station.png",
+      "source_sha256": "409f459eb21bca5a07ed8eced385675bfc185e2d643f0ae913402b676aef1e08",
+      "sha256": "c486a46d7de5ed06593e770577ce7f789e6f0ea4fb39e3e2499b7868e057dd02",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "status": "internal-review"
+    },
+    {
+      "id": "city-heating_station-512",
+      "path": "apps/web/src/city-trial/sprites/heating_station--city--512w.webp",
+      "provenance": "design/references/heating_station.png",
+      "source_sha256": "409f459eb21bca5a07ed8eced385675bfc185e2d643f0ae913402b676aef1e08",
+      "sha256": "788a8bef74f3185e7c634fae3b013c2e05c91bcc4e3003d4402a8ddbbfb945ee",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "status": "internal-review"
+    },
+    {
+      "id": "city-housing-256",
+      "path": "apps/web/src/city-trial/sprites/housing--city--256w.webp",
+      "provenance": "design/references/housing.png",
+      "source_sha256": "0161ba2b5b3ba63da52df1d84d87836953988a48c4c516d951e6e31dbf15c4a7",
+      "sha256": "feab6aa6606c339f31b88d976818a778148f07d87426862dbb92d5e9d302e7cb",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "status": "internal-review"
+    },
+    {
+      "id": "city-housing-512",
+      "path": "apps/web/src/city-trial/sprites/housing--city--512w.webp",
+      "provenance": "design/references/housing.png",
+      "source_sha256": "0161ba2b5b3ba63da52df1d84d87836953988a48c4c516d951e6e31dbf15c4a7",
+      "sha256": "28d879b5f7d13b9858397d7183ab3ffd215f95eaaeb1c189e5aa0477cedb160f",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "status": "internal-review"
+    },
+    {
+      "id": "city-barracks-256",
+      "path": "apps/web/src/city-trial/sprites/barracks--city--256w.webp",
+      "provenance": "design/references/barracks.png",
+      "source_sha256": "3705a2baf1f9f3712696fced85258e1edc752a8dc482204969daf9a0450fa647",
+      "sha256": "908e538bf47f8ea9daf3ed60eaa6e29fe45606e1040125224937476446c4c126",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "status": "internal-review"
+    },
+    {
+      "id": "city-barracks-512",
+      "path": "apps/web/src/city-trial/sprites/barracks--city--512w.webp",
+      "provenance": "design/references/barracks.png",
+      "source_sha256": "3705a2baf1f9f3712696fced85258e1edc752a8dc482204969daf9a0450fa647",
+      "sha256": "696c8fcd8665bc3399d7edeffc3a2db2617c91bed06b5a5c110f6ca21c013d04",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "status": "internal-review"
+    },
+    {
+      "id": "city-vehicle_factory-256",
+      "path": "apps/web/src/city-trial/sprites/vehicle_factory--city--256w.webp",
+      "provenance": "design/references/vehicle_factory.png",
+      "source_sha256": "a9ccb0a93aa6a9786848fe4f63c5af56c3ca421959e979c4502d8aec4214c7a2",
+      "sha256": "9a0a798b10e524172d06e8df9a4ee74b9982608b56a6860b25ac398211771833",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "status": "internal-review"
+    },
+    {
+      "id": "city-vehicle_factory-512",
+      "path": "apps/web/src/city-trial/sprites/vehicle_factory--city--512w.webp",
+      "provenance": "design/references/vehicle_factory.png",
+      "source_sha256": "a9ccb0a93aa6a9786848fe4f63c5af56c3ca421959e979c4502d8aec4214c7a2",
+      "sha256": "fb0b6f20584733cc7ad31a1c2a18a91248ba0f9aa6d9b0c1f07838b292808e74",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "status": "internal-review"
+    },
+    {
+      "id": "city-artillery_foundry-256",
+      "path": "apps/web/src/city-trial/sprites/artillery_foundry--city--256w.webp",
+      "provenance": "design/references/artillery_foundry.png",
+      "source_sha256": "e73202d2900383722a196c67f4ddaa00807013d29262d5bb8ebe6d6b11ea9519",
+      "sha256": "ea6f48fec3363f5bf9bc9df73a2f882e67193680e4a78404b39ea2e7dfd2a12e",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "status": "internal-review"
+    },
+    {
+      "id": "city-artillery_foundry-512",
+      "path": "apps/web/src/city-trial/sprites/artillery_foundry--city--512w.webp",
+      "provenance": "design/references/artillery_foundry.png",
+      "source_sha256": "e73202d2900383722a196c67f4ddaa00807013d29262d5bb8ebe6d6b11ea9519",
+      "sha256": "02b3c52c9794873dab8ce4ec46ec23b78632d3dca9bc2969aac2fecbfa971127",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "status": "internal-review"
+    },
+    {
+      "id": "city-airfield-256",
+      "path": "apps/web/src/city-trial/sprites/airfield--city--256w.webp",
+      "provenance": "design/references/airfield.png",
+      "source_sha256": "2d5ad7e94d4e341ccd0ae3996e9cff8589793215ea160f36a565764170d2c09e",
+      "sha256": "fe7905d055c5b1b0e578171a95552b050a1acf8e657cfb1c8acf56f6cd1b4187",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "status": "internal-review"
+    },
+    {
+      "id": "city-airfield-512",
+      "path": "apps/web/src/city-trial/sprites/airfield--city--512w.webp",
+      "provenance": "design/references/airfield.png",
+      "source_sha256": "2d5ad7e94d4e341ccd0ae3996e9cff8589793215ea160f36a565764170d2c09e",
+      "sha256": "1f3289ce526f100d2e4c74860ae365278d2b0ec31994a4d2c61b9ea642e82e50",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "status": "internal-review"
+    },
+    {
+      "id": "city-fortification-256",
+      "path": "apps/web/src/city-trial/sprites/fortification--city--256w.webp",
+      "provenance": "design/references/fortification.png",
+      "source_sha256": "b22567011a63c47b779ca26beb279725b2121de4c0e42177201a221a3fec1570",
+      "sha256": "e1aeaa1609ff151646e90531eab79764f1eda0484d6d8135671b3885313318fa",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "status": "internal-review"
+    },
+    {
+      "id": "city-fortification-512",
+      "path": "apps/web/src/city-trial/sprites/fortification--city--512w.webp",
+      "provenance": "design/references/fortification.png",
+      "source_sha256": "b22567011a63c47b779ca26beb279725b2121de4c0e42177201a221a3fec1570",
+      "sha256": "6478808412ea869327edd77898ff0cd0aca2be58663454d234a3079a3c1437b7",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "status": "internal-review"
+    },
+    {
+      "id": "city-anti_air_battery-256",
+      "path": "apps/web/src/city-trial/sprites/anti_air_battery--city--256w.webp",
+      "provenance": "design/references/anti_air_battery.png",
+      "source_sha256": "de337c30bd5373c3d51d32cfebbe9a011655a225698f18dbd02865164843e0dc",
+      "sha256": "fae6887df66ff97f57410932ac3e7b5e13b43b0dca4f174dd6f012376a5948df",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "status": "internal-review"
+    },
+    {
+      "id": "city-anti_air_battery-512",
+      "path": "apps/web/src/city-trial/sprites/anti_air_battery--city--512w.webp",
+      "provenance": "design/references/anti_air_battery.png",
+      "source_sha256": "de337c30bd5373c3d51d32cfebbe9a011655a225698f18dbd02865164843e0dc",
+      "sha256": "89eedf78bc6839742d97e5016da258c9bf21876051f9b2c6824dfd4e10cd4850",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "status": "internal-review"
+    },
+    {
+      "id": "city-bunker-256",
+      "path": "apps/web/src/city-trial/sprites/bunker--city--256w.webp",
+      "provenance": "design/references/bunker.png",
+      "source_sha256": "7750d0e0feda39253ffdb75d6c9c41e646e3d8537536fba2d5b8b660480294a8",
+      "sha256": "d031dc52c559f9a1d1c091b85010374e7802fb665e03917e5bbe746cd78b4e39",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "status": "internal-review"
+    },
+    {
+      "id": "city-bunker-512",
+      "path": "apps/web/src/city-trial/sprites/bunker--city--512w.webp",
+      "provenance": "design/references/bunker.png",
+      "source_sha256": "7750d0e0feda39253ffdb75d6c9c41e646e3d8537536fba2d5b8b660480294a8",
+      "sha256": "acec1c1876e5675187b070f3c29eebe838dac16a3978957026c6aedf3f0413ab",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "status": "internal-review"
+    },
+    {
+      "id": "city-research_institute-256",
+      "path": "apps/web/src/city-trial/sprites/research_institute--city--256w.webp",
+      "provenance": "design/references/research_institute.png",
+      "source_sha256": "7d2f52ac7b57090c43ee10fd12a935a818ce1e264884901f0d607049a31278c0",
+      "sha256": "a9a2f46ba21b2cf9640b66552134a164c721437f6a4f5f258c899553536aaf49",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "status": "internal-review"
+    },
+    {
+      "id": "city-research_institute-512",
+      "path": "apps/web/src/city-trial/sprites/research_institute--city--512w.webp",
+      "provenance": "design/references/research_institute.png",
+      "source_sha256": "7d2f52ac7b57090c43ee10fd12a935a818ce1e264884901f0d607049a31278c0",
+      "sha256": "9c72e2d032b220ee4a233304184f9978e562a766a39fa6df878149f58361df9d",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "status": "internal-review"
+    },
+    {
+      "id": "city-trading_post-256",
+      "path": "apps/web/src/city-trial/sprites/trading_post--city--256w.webp",
+      "provenance": "design/references/trading_post.png",
+      "source_sha256": "e26dd59f082782a92b41c3e2a585298400d15a271bea9505e9a251cfa4d7597a",
+      "sha256": "24ac76788b64796d896e88c3f7debb908d8876c4d68c74e77384497f6c5baade",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "status": "internal-review"
+    },
+    {
+      "id": "city-trading_post-512",
+      "path": "apps/web/src/city-trial/sprites/trading_post--city--512w.webp",
+      "provenance": "design/references/trading_post.png",
+      "source_sha256": "e26dd59f082782a92b41c3e2a585298400d15a271bea9505e9a251cfa4d7597a",
+      "sha256": "2cceead2f80a0f1ab00ae46c5b8271fd8c0486344a164859c6c74f251d5fa7cc",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "status": "internal-review"
+    },
+    {
+      "id": "city-railway_station-256",
+      "path": "apps/web/src/city-trial/sprites/railway_station--city--256w.webp",
+      "provenance": "design/references/railway_station.png",
+      "source_sha256": "e27074d5477d681c6ed9a792712fe37054c5553ebf0f685d0957e06995ecdea5",
+      "sha256": "d52b2942a7195fcea1790eb8b052496e859f7e708ab33b77614009575da09fa4",
+      "license": "Distribution rights pending owner confirmation",
+      "attribution": null,
+      "status": "internal-review"
+    },
+    {
+      "id": "city-railway_station-512",
+      "path": "apps/web/src/city-trial/sprites/railway_station--city--512w.webp",
+      "provenance": "design/references/railway_station.png",
+      "source_sha256": "e27074d5477d681c6ed9a792712fe37054c5553ebf0f685d0957e06995ecdea5",
+      "sha256": "0d85aea08529bf7b2193ddb1ea04d4c2394c1d5f1710dedca76756a719e4fb84",
       "license": "Distribution rights pending owner confirmation",
       "attribution": null,
       "status": "internal-review"

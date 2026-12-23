@@ -236,3 +236,9 @@ pnpm test passed 18 tooling and 17 frontend cases. Type checking, normal, showca
 Terrain v2 approved. [Validation report and commands](ui/ui-03c-report.md) recommend GO for Warehouse, Power Plant and Guard Tower pending owner review. Updated the isolated trial, expansion mapping, sprite metadata, CSS, registry, exporter, browser and geometry tests, inventory, checklist, standard and roadmap. Anchors and gameplay unchanged.
 
 Repeat export stable. 19 tooling, 17 web, 6 city, 8 shell and 8 showcase cases passed, as did type checking and production, trial and showcase builds. Cold image bodies were 782,736 / 1,839,446 bytes with zero warm bytes. Keep artwork and screenshots local pending rights clearance. Twelve identities still lack sprites. Await owner approval before proceeding.
+
+## UI-03D · Complete sprite registry
+
+All 24 designs are owner-approved. [QA report, commands and measurements](ui/ui-03d-report.md). The Pillow CLI and config, compatibility entry point, city trial, geometry, sprite and provenance manifests, browser checks, tests, inventory, delivery checklist, standard and roadmap now cover 24 IDs and 48 private WebPs. Group and individual exports reproduced hashes. Original generator smoke touches its source edge and is flagged. Preserve private inputs and local captures. No change to anchors, server, functional city or gameplay.
+
+Ruff, 5 Python checks, 20 tooling and 17 web tests, typecheck, production, showcase and trial builds passed. Browser checks passed 7 city, 8 shell and 8 showcase cases. Cold trial artwork bodies were 711,590 and 1,582,202 bytes, warm zero. Await UI-03D owner review and rights clearance before release.

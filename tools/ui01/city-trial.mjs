@@ -6,7 +6,7 @@ import {mkdirSync,readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 
 const layout=JSON.parse(readFileSync('apps/web/src/city-trial/anchors.json'));
-const dir='output/playwright/ui-03c/';
+const dir='output/playwright/ui-03d/';
 mkdirSync(dir,{recursive:true});
 const server=await createRequire(import.meta.url)('../../apps/web/node_modules/vite').preview({
   configFile:false,root:'output',build:{outDir:'ui-03a-dist'},
@@ -33,7 +33,7 @@ server.httpServer.prependListener('request',(req,res)=>{
 const player='survey'+Date.now()+'@ui03.example.com', password=randomBytes(20).toString('hex');
 try{
   for(const [engine,width,height,dpr,lang] of [
-    [chromium,1672,941,1,'pl'],[firefox,1920,1080,2,'en'],[chromium,1280,800,1,'en'],[firefox,390,844,2,'pl'],[chromium,390,844,2,'en']
+    [chromium,1672,941,1,'pl'],[firefox,1920,1080,2,'en'],[chromium,1280,800,1,'en'],[firefox,390,844,2,'pl'],[chromium,390,844,2,'en'],[chromium,768,1024,1,'pl']
   ]){
     const b=await engine.launch(engine===chromium?{channel:'msedge',args:['--no-proxy-server']}:{});
     const p=await b.newPage({viewport:{width,height},deviceScaleFactor:dpr});
@@ -172,7 +172,20 @@ try{
           }
         }
         const study=loc('[name=study]');
-        for(const name of ['warehouse','power_plant','guard_tower']){
+        const names='heating_station housing barracks vehicle_factory artillery_foundry airfield fortification anti_air_battery bunker research_institute trading_post railway_station'.split(' ');
+        for(const batch of ['batch1','batch2']){
+          await study.selectOption(batch);
+          await shot(world+'-'+batch);
+          assert.equal(await loc('.trial-lot img').count(),12);
+          for(const img of (await loc('.trial-lot img').all()).slice(2)){
+            const key=await img.getAttribute('data-building');
+            await img.click();
+            await loc('aside [data-building="'+key+'"]').waitFor();
+            assert(!/buildings\.|buildingDescriptions\./.test(await loc('.trial aside').innerText()));
+          }
+        }
+        const sweep=first && world==='Nordhafen'?names:[];
+        for(const name of ['warehouse','power_plant','guard_tower',...sweep]){
           await study.selectOption(name);
           const copies=loc('.trial-lot img[data-building="'+name+'"]');
           assert.equal(await copies.count(),10);

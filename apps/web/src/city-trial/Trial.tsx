@@ -9,7 +9,9 @@ import './geometry.css';
 import './trial.css';
 
 const additions:Record<number,string>=expansion;
-const images=import.meta.glob<string>('./sprites/*.webp',{eager:true,query:'?url',import:'default'});
+const variable=Object.keys(sprites).filter(id=>id!=='generator' && id!=='command_center');
+const batch=variable.filter(id=>Number(sprites[id as keyof typeof sprites].reference.slice(1))>=21);
+const images=import.meta.glob<string>(['./sprites/*--{256,512}w.webp','!./sprites/generator--city--{256,512}w.webp','./sprites/generator--city--{320,640}w.webp'],{eager:true,query:'?url',import:'default'});
 const terrain=import.meta.glob<string>('./terrain/*.webp',{eager:true,query:'?url',import:'default'});
 const [cx,cy]=layout.origin;
 const [width,height]=layout.viewport;
@@ -17,11 +19,11 @@ const ratio=layout.compression;
 
 function Sprite({id,detail=false}:{id:string;detail?:boolean}){
   const [failed,fail]=useState(false);
-  const src=(w:number)=>images['./sprites/'+id+'--city--'+w+'w.webp'];
+  const src=(file:{name:string})=>images['./sprites/'+file.name];
   const spec=sprites[id as keyof typeof sprites];
-  if(!spec || failed || !src(256)) return null;
+  if(!spec || failed || !src(spec.files[0])) return null;
   return <img alt="" draggable={false} data-building={id} onError={()=>fail(true)}
-    src={src(256)} srcSet={spec.files.map(({width:w})=>src(w)+' '+w+'w').join(',')}
+    src={src(spec.files[0])} srcSet={spec.files.map(file=>src(file)+' '+file.width+'w').join(',')}
     sizes={detail?'240px':Math.ceil(spec.render[0]*64/62)+'px'}/>;
 }
 
@@ -92,7 +94,9 @@ export default function Trial({city,close}:{city:City;close:()=>void}){
     const real=city.plots.find(plot=>plot.number===anchor.number);
     const base=anchor.study??additions[anchor.number];
     const sample=arrangement==='original'?anchor.study:
-      arrangement==='full'||anchor.number<2?base:arrangement;
+      arrangement==='full'||anchor.number<2?base:
+      arrangement==='batch1'?batch[anchor.number-2]:
+      arrangement==='batch2'?batch[(anchor.number+8)%12]:arrangement;
     return {number:anchor.number,ring:anchor.ring,
       building:study?sample:real?.building,locked:study?arrangement==='original' && !!anchor.studyLocked:!real?.unlocked};
   });
@@ -103,7 +107,7 @@ export default function Trial({city,close}:{city:City;close:()=>void}){
   const status=(p:typeof current)=>p.locked?t('lockedPlot'):title(p.building);
   return <section className="trial">
     <div className="trial-bar">
-      <h1 tabIndex={-1} ref={heading}>UI-03C · {city.name}</h1>
+      <h1 tabIndex={-1} ref={heading}>UI-03D · {city.name}</h1>
       <button aria-pressed={study} onClick={()=>setStudy(true)}>{text('Art study','Studium grafiki')}</button>
       <button aria-pressed={!study} disabled={!compatible} onClick={()=>setStudy(false)}>{text('Live plots','Działki miasta')}</button>
       <button onClick={close}>{text('Back to city','Wróć do miasta')}</button>
@@ -122,9 +126,11 @@ export default function Trial({city,close}:{city:City;close:()=>void}){
       </select>
       {study && <select name="study" aria-label={text('Art study','Studium grafiki')} value={arrangement}
         onChange={event=>setArrangement(event.target.value)}>
-        <option value="full">{text('All 12 buildings','Wszystkie budynki (12)')}</option>
+        <option value="full">{text('Original 12','Pierwsze 12')}</option>
         <option value="original">{text('9 buildings and locks','9 budynków i blokady')}</option>
-        {Object.values(expansion).map(id=><option key={id} value={id}>{title(id)} × 10</option>)}
+        <option value="batch1">{text('New buildings I','Nowe budynki I')}</option>
+        <option value="batch2">{text('New buildings II','Nowe budynki II')}</option>
+        {variable.map(id=><option key={id} value={id}>{title(id)} × 10</option>)}
       </select>}
       <label><input type="checkbox" name="rings" checked={rings && view!=='clean'} disabled={view==='clean'}
         onChange={e=>setRings(e.target.checked)}/>{t('heatRings')}</label>
