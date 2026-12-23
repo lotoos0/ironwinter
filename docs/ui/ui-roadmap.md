@@ -1,6 +1,6 @@
 # IRONWINTER · UI and graphics roadmap
 
-**Terrain v2 and [UI-03D](ui-03d-report.md) have visual and technical acceptance.** [UI-03E](ui-03e-report.md) adds a procedural road network, snow blending and foundation shadows to the isolated trial. Await owner visual approval before UI-03F. Gameplay, pricing, catalog defaults, permissions, time, map scale and command semantics remain unchanged.
+**Terrain v2 and [UI-03D](ui-03d-report.md) have visual and technical acceptance.** [UI-03E](ui-03e-report.md) received owner visual approval for the isolated trial, including its road network, foundation snow blending, contact shadows and heating-ring overlays. **UI-03F stays inside the city-trial renderer only**; production city migration is not authorized. Gameplay, pricing, catalog defaults, permissions, time, map scale and command semantics remain unchanged.
 
 [Frontend and screen audit](frontend-audit.md) · [Asset and reference register](asset-inventory.md) · [Asset standard](asset-standard.md)
 
@@ -40,4 +40,4 @@ UI-01 precedes shell work. UI-02 precedes screen migration. Source preparation f
 1. R14 is the generator and R17 is the command center. R19 supplies the separate power plant.
 2. Confirm rights and source availability for the standalone art, brand, typography and portraits. Approve production sourcing for the cleared city plate, terrain and icon families. No new artwork is requested or generated in this phase.
 3. The layered DOM city and incremental Pixi map approaches are approved. Production and Quests remain links to existing functionality. Rail, Chat, Worlds and GM retain dedicated access.
-4. Review UI-03E on all three compositions with and without heating rings. Confirm rights and recheck the 2 MiB limit at production integration. Full city migration requires separate approval.
+4. Owner visual approval for UI-03E is recorded. Confirm distribution rights and recheck the 2 MiB limit at production integration. Full city migration requires separate approval.
