@@ -1,7 +1,41 @@
 name: Verification
 on: [push, pull_request]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: ${{ (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/') || github.ref_type == 'tag') && format('{0}-{1}', github.workflow, github.run_id) || format('{0}-{1}-{2}', github.workflow, github.event_name, github.ref) }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/heads/release/') && github.ref_type != 'tag' }}
 jobs:
-  foundation:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      scope: ${{ steps.classify.outputs.scope }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - id: classify
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node tools/ci-scope.mjs classify
+  web:
+    needs: changes
+    if: needs.changes.outputs.scope == 'frontend' || needs.changes.outputs.scope == 'full'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: pnpm/action-setup@v4
+        with: {version: '10.8.1'}
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck && pnpm test && pnpm build
+  backend:
+    needs: changes
+    if: needs.changes.outputs.scope == 'full'
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -29,7 +63,6 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with: {version: '0.6.17', python-version: '3.12'}
       - run: pnpm install --frozen-lockfile
-      - run: pnpm typecheck && pnpm test && pnpm build
       - run: uv sync --frozen
         working-directory: apps/server
       - run: uv run python -m app.export_openapi ../web/openapi.json
@@ -37,5 +70,19 @@ jobs:
       - run: pnpm --dir apps/web api:generate && git diff --exit-code -- apps/web/openapi.json apps/web/src/api/schema.d.ts
       - run: uv run ruff check app tests migrations && uv run mypy app
         working-directory: apps/server
-      - run: uv run alembic upgrade head && uv run pytest -q && uv run alembic check
+      - run: uv run alembic upgrade head && uv run pytest -q --durations=30 && uv run alembic check
         working-directory: apps/server
+  foundation:
+    needs: [changes, web, backend]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - env:
+          SCOPE: ${{ needs.changes.outputs.scope }}
+          CHANGES_RESULT: ${{ needs.changes.result }}
+          WEB_RESULT: ${{ needs.web.result }}
+          BACKEND_RESULT: ${{ needs.backend.result }}
+        run: node tools/ci-scope.mjs gate
