@@ -8,8 +8,10 @@
 | --- | --- | --- |
 | A–D | `4c10125` … `38617d6` | First pass (shared modules, trial UI, harness v1) |
 | docs fix | `0791e72` | Report SHA correction |
-| E | *(this push)* | Trial chrome, map temp/a11y, timers, plot panel parity, PL/EN |
-| F | *(this push)* | Harness/gameplay/intercept/parity/screens, fixture, docs |
+| E | `40b5b4395936906a329419276531139260f33f70` | Trial chrome, map temp/a11y, timers, plot panel parity, PL/EN |
+| F | `82137b30343546b5396ac45027ad465beda8e5f0` | Harness/gameplay/intercept/parity/screens, fixture, docs |
+
+Verified remote head: `82137b30343546b5396ac45027ad465beda8e5f0` on `codex/ui-01` (not merged to `main`).
 
 ## Review checklist (owner 2026-12-23)
 
