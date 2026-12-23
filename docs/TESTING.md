@@ -1,5 +1,23 @@
 # Verification and release gates
 
+## GitHub Actions CI
+
+`.github/workflows/ci.yml` classifies each push and pull request from the diff
+against the nearest ancestor with a completed successful `push` run of this
+workflow in this repository. Documentation-only changes (`docs/**` and root
+Markdown) run the `changes` job: UTF-8 and merge-conflict checks on changed
+Markdown. Frontend-only changes also run `web` (typecheck, test, build).
+Backend, shared contracts, dependencies, infrastructure, workflow files and any
+unknown path run full CI, including `backend` (`pytest -q --durations=30`).
+`main`, `release/**` and tags always run full CI. If the baseline cannot be
+determined, CI is full. A later documentation commit does not skip validation
+left unproven by a cancelled or failed run.
+
+Working branches and pull requests cancel superseded runs of the same workflow,
+event and ref. `main`, release branches and tags use a unique concurrency group
+per run. The `foundation` job always runs and succeeds only when `changes`
+succeeded and the jobs required by the chosen scope finished as expected.
+
 ## M6–M9 local feature regression
 
 Run inside the isolated Compose test service with the test database migrated.
