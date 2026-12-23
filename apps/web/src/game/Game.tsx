@@ -97,7 +97,8 @@ export function Game({ identity, logout, loggingOut, picker }: { picker:ReactNod
       <button className="secondary" onClick={()=>setTrial(true)}>UI-03A · {i18n.language==='pl'?'Podgląd miasta':'City trial'}</button>}
     {page === 'city' && city.data && (CityTrial && trial ?
       <Suspense fallback={<p role="status">{t('waiting')}</p>}>
-        <CityTrial key={city.data.id} city={city.data} close={()=>setTrial(false)}/>
+        <CityTrial key={city.data.id} city={city.data} close={()=>setTrial(false)} identity={identity}
+          command={command} season={season} stale={city.isError}/>
       </Suspense> :
       <City season={season} key={city.data.id} city={city.data} identity={identity} command={command} stale={city.isError}/>)}
     {page === 'map' && city.data?.exploration_available && <WorldMap key={city.data.id} city={city.data} identity={identity} command={command} stale={city.isError} refreshing={city.isFetching} onReport={id => {setReportId(id);setPage('reports');}}/>}
