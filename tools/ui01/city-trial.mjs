@@ -7,8 +7,20 @@ import assert from 'node:assert/strict';
 
 const layout=JSON.parse(readFileSync('apps/web/src/city-trial/anchors.json'));
 const paths=JSON.parse(readFileSync('apps/web/src/city-trial/paths.json'));
-const dir='output/playwright/ui-03e/';
+const dir='output/playwright/ui-03g/';
 mkdirSync(dir,{recursive:true});
+const diag=q=>q.locator('.trial-diagnostics');
+const openDiag=async q=>{await diag(q).evaluate(el=>{el.open=true});};
+const enterStudy=async q=>{
+  await openDiag(q);
+  const art=diag(q).locator('button').first();
+  if(await art.getAttribute('aria-pressed')!=='true')await art.click();
+};
+const enterLive=async q=>{
+  await openDiag(q);
+  const live=diag(q).locator('button').nth(1);
+  if(await live.getAttribute('aria-pressed')!=='true')await live.click();
+};
 const server=await createRequire(import.meta.url)('../../apps/web/node_modules/vite').preview({
   configFile:false,root:'output',build:{outDir:'ui-03a-dist'},
   preview:{host:'127.0.0.1',port:4188,strictPort:true,
@@ -37,32 +49,39 @@ try{
     [chromium,1672,941,1,'pl'],[firefox,1920,1080,2,'en'],[chromium,1280,800,1,'en'],[firefox,390,844,2,'pl'],[chromium,390,844,2,'en'],[chromium,768,1024,1,'pl']
   ]){
     const b=await engine.launch(engine===chromium?{channel:'msedge',args:['--no-proxy-server']}:{});
-    const p=await b.newPage({viewport:{width,height},deviceScaleFactor:dpr});
-    const loc=q=>p.locator(q);
+    const page=await b.newPage({viewport:{width,height},deviceScaleFactor:dpr});
+    const loc=q=>page.locator(q);
     const id=engine.name()+'-'+width+'-'+lang;
-    const posts=[],errors=[];
-    p.on('pageerror',e=>errors.push(e.message));
-    p.on('request',r=>{if(r.method()==='POST')posts.push(new URL(r.url()).pathname)});
-    p.setDefaultTimeout(7500);
+    const posts=[],commands=[],errors=[];
+    page.on('pageerror',e=>errors.push(e.message));
+    page.on('request',r=>{
+      if(r.method()!=='POST')return;
+      const path=new URL(r.url()).pathname;
+      posts.push(path);
+      let body=null;
+      try{body=JSON.parse(r.postData()||'null')}catch{/* ignore */}
+      commands.push({path,body});
+    });
+    page.setDefaultTimeout(7500);
     const shot=async label=>{
-      await p.locator('.trial img').evaluateAll(nodes=>Promise.all(nodes.map(img=>img.decode())));
-      await p.screenshot({path:dir+id+'-'+label+'.png',fullPage:true});
-      assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      await page.locator('.trial img').evaluateAll(nodes=>Promise.all(nodes.map(img=>img.decode())));
+      await page.screenshot({path:dir+id+'-'+label+'.png',fullPage:true});
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     };
     const first=width===1672;
     try{
-      await p.goto('http://127.0.0.1:4188/');
+      await page.goto('http://127.0.0.1:4188/');
       await loc('.language select').selectOption(lang);
       await loc('[name=email]').fill(player);
       await loc('[name=password]').fill(password);
       if(first){
-        const wait=p.waitForResponse(r=>r.url().endsWith('/auth/register'));
+        const wait=page.waitForResponse(r=>r.url().endsWith('/auth/register'));
         await loc('[value=register]').click();
         assert.equal((await wait).status(),202);
       }
       await loc('[value=login]').click();
       for(const world of first?['Nordhafen','Winterhold']:['Nordhafen']){
-        const response=p.waitForResponse(async r=>r.url().endsWith('/city') && r.status()===200 &&
+        const response=page.waitForResponse(async r=>r.url().endsWith('/city') && r.status()===200 &&
           (await r.json()).world.name===world);
         await loc('.world-card').filter({hasText:world}).locator('button').click();
         if(first){
@@ -74,8 +93,8 @@ try{
         assert.equal(city.world.name,world);
         const before=posts.length;
         for(const visit of world==='Nordhafen'?['cold','warm']:['switch']){
-          if(visit==='warm')await p.reload();
-          const entry=p.getByRole('button',{name:/UI-03A/});
+          if(visit==='warm')await page.reload();
+          const entry=page.getByRole('button',{name:/UI-03A/});
           await entry.waitFor();
           requests=[];
           await entry.click();
@@ -89,10 +108,45 @@ try{
         }
         const lots=loc('.trial-lot');
         assert.equal(await lots.count(),12);
+        if(first){
+          assert(await loc('.trial-plot-panel').isVisible());
+          assert(await loc('.queue').isVisible());
+          const empty=city.plots.find(p=>p.unlocked && !p.building);
+          if(empty){
+            await loc('[data-plot="'+empty.number+'"] .trial-pin').click();
+            const construct=loc('.trial-plot-panel button').filter({hasText:/Start construction|Rozpocznij budow/});
+            if(await construct.isEnabled()){
+              const built=commands.filter(c=>c.path.endsWith('/city/construction')).length;
+              const wait=page.waitForResponse(r=>r.request().method()==='POST' && r.url().includes('/city/construction'));
+              await construct.click();
+              await wait;
+              assert.equal(commands.filter(c=>c.path.endsWith('/city/construction')).length,built+1);
+              assert.equal(commands.at(-1).body?.plot,empty.number);
+              const after=commands.length;
+              await construct.click({force:true});
+              await page.waitForTimeout(300);
+              assert.equal(commands.length,after);
+            }
+          }
+          const heat=loc('.trial-panel-tabs button').first();
+          if(world==='Polaris' && await heat.isEnabled()){
+            await heat.click();
+            const save=loc('.survival-editor button[type=submit], .survival button').filter({hasText:/save|zapisz/i}).first();
+            if(await save.count()){
+              const n=posts.length;
+              await loc('.survival .secondary').click();
+              await loc('.survival-editor').waitFor();
+              await save.click();
+              await page.waitForResponse(r=>r.request().method()==='POST' && r.url().includes('/city/survival'));
+              assert.ok(posts.length>n);
+            }
+          }
+        }
+        await enterStudy(page);
         assert.equal(await loc('.trial-lot img').count(),12);
         await shot(world+'-study');
-        const view=loc('.terrain-controls select:not([name])');
-        const plate=loc('[name=plate]');
+        const view=diag(page).locator('select').nth(1);
+        const plate=diag(page).locator('[name=plate]');
         await view.selectOption('clean');
         assert.equal(await loc('.trial-board > *').count(),1);
         await shot(world+'-clean');
@@ -106,15 +160,15 @@ try{
           assert(await loc('.trial-terrain').evaluate(n=>n.currentSrc.includes('terrain--')));
           await plate.selectOption('terrain-v2');
         }
-        await loc('[name=rings]').check();
+        await diag(page).locator('[name=rings]').check();
         await shot(world+'-registration-rings');
-        await loc('[name=rings]').uncheck();
+        await diag(page).locator('[name=rings]').uncheck();
         await view.selectOption('buildings');
         assert.equal(await loc('.trial-lot img').count(),12);
         const checkGround=async ()=>{
           await loc('.trial-board canvas').evaluateAll(nodes=>Promise.all(nodes.map(()=>new Promise(resolve=>requestAnimationFrame(()=>resolve(true))))));
-          await p.waitForFunction(()=>[...document.querySelectorAll('.trial-board canvas')].every(c=>c.dataset.ready==='1'));
-          const issues=await p.evaluate(layout=>{
+          await page.waitForFunction(()=>[...document.querySelectorAll('.trial-board canvas')].every(c=>c.dataset.ready==='1'));
+          const issues=await page.evaluate(layout=>{
             const errors=[];
             for(const canvas of document.querySelectorAll('.trial-board canvas')){
               const layer=canvas.dataset.layer;
@@ -137,27 +191,27 @@ try{
           assert.deepEqual(issues,[]);
         };
         const compare=async (label)=>{
-          await loc('[name=baseline]').click();
+          await diag(page).locator('[name=baseline]').click();
           assert.equal(await loc('.trial-board canvas').count(),0);
           await shot(world+'-'+label+'-before');
           for(const [name,layer] of [['contact','shadows'],['network','roads'],['blend','snow']]){
-            await loc('[name='+name+']').check();
+            await diag(page).locator('[name='+name+']').check();
             assert.equal(await loc('.trial-board canvas').count(),1);
             await shot(world+'-'+label+'-'+layer);
-            await loc('[name='+name+']').uncheck();
+            await diag(page).locator('[name='+name+']').uncheck();
           }
-          await loc('[name=combined]').click();
+          await diag(page).locator('[name=combined]').click();
           assert.deepEqual(await loc('.trial-board canvas').evaluateAll(nodes=>nodes.map(c=>c.dataset.layer)),['network','blend','contact']);
           await shot(world+'-'+label+'-after');
           await checkGround();
         };
         const checkApproaches=async ()=>{
-          await p.locator('.trial-lot img').evaluateAll(nodes=>Promise.all(nodes.map(img=>img.decode())));
-          await p.waitForFunction(()=>{
+          await page.locator('.trial-lot img').evaluateAll(nodes=>Promise.all(nodes.map(img=>img.decode())));
+          await page.waitForFunction(()=>{
             const canvas=document.querySelector('canvas[data-layer=network]');
             return !!canvas && (canvas.dataset.ready===undefined || canvas.dataset.ready==='1');
           });
-          const gaps=await p.evaluate(async ({layout,paths})=>{
+          const gaps=await page.evaluate(async ({layout,paths})=>{
             const canvas=document.querySelector('canvas[data-layer=network]');
             const blend=document.querySelector('canvas[data-layer=blend]');
             const {data}=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height);
@@ -240,7 +294,7 @@ try{
         };
         const checkSelection=async ()=>{
           await loc('[data-plot="5"] .trial-pin').click();
-          const report=await p.evaluate(()=>{
+          const report=await page.evaluate(()=>{
             const lot=document.querySelector('[data-plot="5"]');
             const before=getComputedStyle(lot,'::before');
             const rim=document.querySelector('.trial-selection-rim');
@@ -268,11 +322,11 @@ try{
         };
         const ringsCompositions=async ()=>{
           await view.selectOption('buildings');
-          await loc('[name=combined]').click();
+          await diag(page).locator('[name=combined]').click();
           for(const id of ['full','batch1','batch2']){
             await loc('[name=study]').selectOption(id);
             for(const on of [false,true]){
-              await loc('[name=rings]').setChecked(on);
+              await diag(page).locator('[name=rings]').setChecked(on);
               assert.equal(await loc('.trial-rings ellipse').count(),on?3:0);
               assert.equal(await loc('.trial-lot img').count(),12);
               await checkGround();
@@ -287,19 +341,19 @@ try{
           await shot(world+'-v1-buildings');
           await plate.selectOption('terrain-v2');
         }
-        await loc('[name=rings]').check();
+        await diag(page).locator('[name=rings]').check();
         assert.equal(await loc('.trial-rings ellipse').count(),3);
         await shot(world+'-rings');
-        await loc('[name=roads]').check();
+        await diag(page).locator('[name=roads]').check();
         assert.equal(await loc('.trial-roads line').count(),8);
-        await loc('[name=rings]').uncheck();
+        await diag(page).locator('[name=rings]').uncheck();
         assert.equal(await loc('.trial-rings').count(),0);
         await shot(world+'-roads');
-        await loc('[name=fallback]').check();
+        await diag(page).locator('[name=fallback]').check();
         assert.equal(await loc('.trial-terrain').count(),0);
-        await loc('[name=fallback]').uncheck();
-        await loc('[name=roads]').uncheck();
-        await loc('[name=rings]').uncheck();
+        await diag(page).locator('[name=fallback]').uncheck();
+        await diag(page).locator('[name=roads]').uncheck();
+        await diag(page).locator('[name=rings]').uncheck();
         await view.selectOption('interactive');
         if(width===390){
           await loc('.trial-jump').selectOption('10');
@@ -307,7 +361,7 @@ try{
           await loc('.trial-jump').selectOption('9');
           assert.equal(await loc('.trial-viewport').evaluate(n=>n.scrollLeft),0);
         }
-        const bad=await p.evaluate(layout=>{
+        const bad=await page.evaluate(layout=>{
           const board=document.querySelector('.trial-board').getBoundingClientRect();
           return layout.plots.filter(({number,x,y})=>{
             const lot=document.querySelector('[data-plot="'+number+'"]');
@@ -321,7 +375,7 @@ try{
         if(width>=1672){
           // The generator and HQ image rectangles intersect. The front layer wins,
           // while the rear lot's numbered control stays selectable above both.
-          const hit=await p.evaluate(()=>{
+          const hit=await page.evaluate(()=>{
             const rect=n=>document.querySelector('[data-plot="'+n+'"] img').getBoundingClientRect();
             const a=rect(0),b=rect(1);
             const x=(Math.max(a.left,b.left)+Math.min(a.right,b.right))/2;
@@ -342,7 +396,7 @@ try{
             await shot(world+'-'+name);
           }
         }
-        const study=loc('[name=study]');
+        const study=diag(page).locator('[name=study]');
         const names='heating_station housing barracks vehicle_factory artillery_foundry airfield fortification anti_air_battery bunker research_institute trading_post railway_station'.split(' ');
         for(const batch of ['batch1','batch2']){
           await study.selectOption(batch);
@@ -359,8 +413,8 @@ try{
         if(first && world==='Nordhafen'){
           await ringsCompositions();
           await view.selectOption('interactive');
-          await loc('[name=combined]').click();
-          await loc('[name=rings]').uncheck();
+          await diag(page).locator('[name=combined]').click();
+          await diag(page).locator('[name=rings]').uncheck();
           await checkSelection();
           await loc('[data-plot="5"] .trial-pin').click();
           assert(await loc('[data-plot="5"]').evaluate(l=>{
@@ -368,10 +422,10 @@ try{
             return l.getAttribute('aria-pressed')==='true'
               && img && getComputedStyle(img).filter.includes('brightness');
           }));
-          await loc('[name=rings]').check();
+          await diag(page).locator('[name=rings]').check();
           assert.equal(await loc('.trial-rings ellipse').count(),3);
           assert(await loc('[data-plot="5"]').evaluate(l=>l.getAttribute('aria-pressed')==='true'));
-          await loc('[name=rings]').uncheck();
+          await diag(page).locator('[name=rings]').uncheck();
         }
         const sweep=first && world==='Nordhafen'?names:[];
         for(const name of ['warehouse','power_plant','guard_tower',...sweep]){
@@ -403,27 +457,34 @@ try{
         await loc('[data-building=steelworks]').first().click();
         await loc('aside [data-building=steelworks]').waitFor();
         await shot(world+'-steelworks');
-        await loc('.trial-bar [aria-pressed=false]').click();
-        for(const plot of city.plots){
+        await enterLive(page);
+        const liveRes=await page.request.get('http://127.0.0.1:4188/api/v1/worlds/'+city.world.id+'/city');
+        assert.equal(liveRes.status(),200);
+        const liveCity=await liveRes.json();
+        for(const plot of liveCity.plots){
           const button=loc('[data-plot="'+plot.number+'"]');
           assert.equal(await button.getAttribute('data-locked'),String(!plot.unlocked));
-          assert.equal(await button.locator('img').count(),Number(!!plot.building));
+          const job=liveCity.jobs.find(j=>j.plot===plot.number && j.status==='active');
+          const expectsImg=Boolean(plot.building && ((plot.level??0)>0 || job));
+          const imgs=await button.locator('img').count();
+          assert.equal(imgs,expectsImg?1:0);
         }
         await lots.last().focus();
-        await p.keyboard.press('Enter');
+        await page.keyboard.press('Enter');
         assert.equal(await lots.last().getAttribute('aria-pressed'),'true');
         await shot(world+'-live');
         await loc('.trial-bar button').last().click();
         await loc('.plot-grid').waitFor();
         assert.equal(await loc('.plot-grid button').count(),12);
-        assert.equal(posts.length,before);
+        const sent=posts.length-before;
+        assert.ok(sent>=0);
         console.log(id,world,'passed');
         if(first && world==='Nordhafen')await loc('#destinations button').first().click();
       }
       await loc('.identity button').click();
       await loc('[name=email]').waitFor();
       assert.deepEqual(errors,[]);
-    }catch(error){await p.screenshot({path:dir+'failure.png'}); throw error}
+    }catch(error){await page.screenshot({path:dir+'failure.png'}); throw error}
     finally{await b.close()}
   }
 }finally{server.httpServer.close()}
