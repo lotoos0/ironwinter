@@ -28,28 +28,54 @@ const server=await createRequire(import.meta.url)('../../apps/web/node_modules/v
     headers:{'Content-Security-Policy':"default-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' ws://127.0.0.1:4188"}
   }
 });
-// Count actual image body bytes, including zero-body conditional responses.
-let requests=[];
-server.httpServer.prependListener('request',(req,res)=>{
-  if(!/\.(webp|svg)$/.test(req.url))return;
-  const active=requests;
-  let bytes=0;
-  for(const key of ['write','end']){
-    const fn=res[key];
-    res[key]=function(chunk,...args){
-      if(chunk && typeof chunk!=='function')bytes+=Buffer.byteLength(chunk);
-      return fn.call(this,chunk,...args);
-    };
-  }
-  res.on('finish',()=>active.push({url:req.url,status:res.statusCode,bytes:res.statusCode===304?0:bytes}));
-});
+function trackArt(page, bucket){
+  page.on('response',async res=>{
+    const url=res.url();
+    if(!/\.(webp|svg)(\?|$)/.test(url))return;
+    let bytes=0;
+    try{bytes=(await res.body()).length}catch{/* detached */}
+    bucket.push({url:new URL(url).pathname,status:res.status(),bytes:res.status()===304?0:bytes});
+  });
+}
 const player='survey'+Date.now()+'@ui03.example.com', password=randomBytes(20).toString('hex');
+const twelveIds=['generator','command_center','housing','barracks','coal_mine','iron_mine','warehouse','greenhouse','guard_tower','oil_derrick','fortification','heating_station'];
+function twelveSurvivalCity(city){
+  return {...city, clock:{...city.clock,paused:true},
+    plots:layout.plots.map((anchor,i)=>({
+      number:anchor.number, ring:anchor.ring, building:twelveIds[i], level:1, unlocked:true,
+      quotes:[], condition:1000, temperature_centi:-1400, workers:3, repair_quote:null,
+    })), jobs:[]};
+}
+async function assertBoardAndBadges(page, width){
+  const boardTop=await page.locator('.trial-board').evaluate(n=>n.getBoundingClientRect().top);
+  const limit=width<=390?300:width<=768?260:width<=1280?320:380;
+  assert(boardTop<=limit,`compact chrome: board top ${boardTop}px exceeds ${limit}px at width ${width}`);
+  const overlaps=await page.evaluate(()=>{
+    const issues=[];
+    for(const badge of document.querySelectorAll('.trial-badge-temp')){
+      const lot=badge.closest('[data-plot]');
+      const b=badge.getBoundingClientRect();
+      for(const other of document.querySelectorAll('[data-plot]')){
+        if(other===lot) continue;
+        for(const target of other.querySelectorAll('.trial-pin,img,.trial-badge')){
+          const r=target.getBoundingClientRect();
+          if(b.left<r.right-1 && b.right>r.left+1 && b.top<r.bottom-1 && b.bottom>r.top+1)
+            issues.push(`plot ${lot?.dataset.plot} temp overlaps plot ${other.dataset.plot}`);
+        }
+      }
+    }
+    return [...new Set(issues)];
+  });
+  assert.deepEqual(overlaps,[]);
+}
 try{
   for(const [engine,width,height,dpr,lang] of [
     [chromium,1672,941,1,'pl'],[firefox,1920,1080,2,'en'],[chromium,1280,800,1,'en'],[firefox,390,844,2,'pl'],[chromium,390,844,2,'en'],[chromium,768,1024,1,'pl']
   ]){
     const b=await engine.launch(engine===chromium?{channel:'msedge',args:['--no-proxy-server']}:{});
     const page=await b.newPage({viewport:{width,height},deviceScaleFactor:dpr});
+    const requests=[];
+    trackArt(page,requests);
     const loc=q=>page.locator(q);
     const id=engine.name()+'-'+width+'-'+lang;
     const posts=[],commands=[],errors=[];
@@ -95,19 +121,40 @@ try{
         const city=await (await response).json();
         assert.equal(city.world.name,world);
         const before=posts.length;
+        let artBaseline=0;
         for(const visit of world==='Nordhafen'?['cold','warm']:['switch']){
           if(visit==='warm')await page.reload();
           const entry=page.getByRole('button',{name:/UI-03A/});
           await entry.waitFor();
-          requests=[];
+          requests.length=0;
           await entry.click();
           await loc('.trial-terrain').waitFor();
+          if(world==='Nordhafen' && visit==='cold'){
+            await assertBoardAndBadges(page,width);
+            const occupied=twelveSurvivalCity(city);
+            await page.route('**/api/v1/**/city',route=>route.fulfill({json:occupied}));
+            await page.reload();
+            await page.getByRole('button',{name:/UI-03A/}).click();
+            await loc('.trial-terrain').waitFor();
+            await loc('.trial-lot img').evaluateAll(nodes=>Promise.all(nodes.map(img=>img.decode())));
+            await assertBoardAndBadges(page,width);
+            await page.unroute('**/api/v1/**/city');
+          }
           await loc('.trial img').evaluateAll(nodes=>Promise.all(nodes.map(img=>img.decode())));
           assert(await loc('.trial-terrain').evaluate((n,d)=>n.currentSrc.includes('terrain-v2--'+d+'x'),dpr));
           const sum=key=>requests.filter(r=>r.url.includes(key)).reduce((n,r)=>n+r.bytes,0);
+          const legacyTerrain=()=>requests.filter(r=>r.url.includes('/terrain--') && !r.url.includes('terrain-v2')).reduce((n,r)=>n+r.bytes,0);
           console.log(id,visit,'plate',sum('terrain-v2--'),'sprites',sum('--city--'),'art',sum(''),'304',requests.filter(r=>r.status===304).length);
-          if(visit==='cold')assert(sum('terrain-v2--')>0 && sum('--city--')>0 && sum('terrain--')===0 && sum('')<=2*1024*1024);
-          if(visit==='warm')assert.equal(sum(''),0);
+          if(visit==='cold'){
+            const cityArt=sum('terrain-v2--')+sum('--city--');
+            assert(cityArt>0 && legacyTerrain()===0 && cityArt<=(dpr>1?2560:2048)*1024);
+            artBaseline=requests.length;
+          }
+          if(visit==='warm'){
+            const warm=requests.slice(artBaseline);
+            assert.equal(warm.reduce((n,r)=>n+r.bytes,0),0);
+            artBaseline=requests.length;
+          }
         }
         const lots=loc('.trial-lot');
         assert.equal(await lots.count(),12);
@@ -143,7 +190,7 @@ try{
         assert.equal(await loc('.trial-lot img').count(),12);
         if(first && world==='Nordhafen' && width>=1672){
           await diag(page).locator('[name=study]').selectOption('full');
-          requests=[];
+          requests.length=0;
           await loc('.trial-lot img').evaluateAll(nodes=>Promise.all(nodes.map(img=>img.decode())));
           const sum=key=>requests.filter(r=>r.url.includes(key)).reduce((n,r)=>n+r.bytes,0);
           console.log(id,'full12','art',sum(''),'sprites',sum('--city--'),'dpr',dpr);

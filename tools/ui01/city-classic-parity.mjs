@@ -1,27 +1,49 @@
-// Compare classic city DOM between base b64d3d1 and current builds (fixed fixture + clock).
+// Compare classic city DOM between base b64d3d1 and current (frozen clock, shared art pack).
 import {createHash} from 'node:crypto';
-import {readFileSync, writeFileSync, mkdirSync, existsSync} from 'node:fs';
+import {readFileSync, writeFileSync, mkdirSync, cpSync, rmSync} from 'node:fs';
 import {chromium} from 'playwright';
 import {createRequire} from 'node:module';
 import {spawnSync} from 'node:child_process';
 
 const baseRoot = process.env.IW_CLASSIC_BASE || '/tmp/iw-ui03g-base';
-const nord = JSON.parse(readFileSync('tools/ui01/fixtures/classic-city-nordhafen.json', 'utf8'));
-const winter = structuredClone(nord);
-winter.survival = undefined;
-winter.world = {...winter.world, name: 'Winterhold', mode: 'foundation'};
-winter.name = 'Parity Winter';
-const season = {phase: 'awakening', end_us: (nord.clock?.game_us ?? 0) + 86400000000, successor_id: null, archived: false};
+const nordSrc = JSON.parse(readFileSync('tools/ui01/fixtures/classic-city-nordhafen.json', 'utf8'));
 const out = 'output/playwright/ui-03g/parity';
 mkdirSync(out, {recursive: true});
 const email = 'parity@ui02.example.com';
 const identity = {email, csrf: 'parity', role: 'player'};
 
-function build(root) {
-  spawnSync('pnpm', ['--dir', 'apps/web', 'build:city-trial'], {cwd: root, stdio: 'inherit'});
+function syncArtPack() {
+  for (const dir of ['sprites', 'terrain']) {
+    const src = `apps/web/src/city-trial/${dir}`;
+    cpSync(src, `${baseRoot}/${src}`, {recursive: true, force: true});
+  }
 }
-if (!existsSync(baseRoot + '/output/ui-03a-dist/index.html')) build(baseRoot);
+
+function build(root) {
+  const r = spawnSync('pnpm', ['--dir', 'apps/web', 'build:city-trial'], {cwd: root, stdio: 'inherit'});
+  if (r.status !== 0) process.exit(r.status ?? 1);
+}
+
+syncArtPack();
+build(baseRoot);
 build(process.cwd());
+
+function freeze(fixture) {
+  const f = structuredClone(fixture);
+  f.clock = {...f.clock, paused: true, speed: 1};
+  return f;
+}
+
+const nord = freeze(nordSrc);
+const winter = freeze({...structuredClone(nordSrc), survival: undefined,
+  world: {...nordSrc.world, name: 'Winterhold', mode: 'foundation'}, name: 'Parity Winter'});
+const season = {phase: 'awakening', end_us: nord.clock.game_us + 86400000000, successor_id: null, archived: false};
+
+function job(overrides) {
+  return {id: '11111111-1111-4111-8111-111111111111', plot: 2, building: 'housing', target_level: 1,
+    kind: 'construction', status: 'active', started_us: nord.clock.game_us, due_us: nord.clock.game_us + 36000000000,
+    paused_reason: null, remaining_work_us: null, cost: {steel: 150000, components: 5000}, ...overrides};
+}
 
 async function preview(root, port) {
   return createRequire(import.meta.url)(root + '/apps/web/node_modules/vite').preview({
@@ -63,6 +85,17 @@ async function cityScreenDigest(page) {
   });
 }
 
+function firstDiff(before, after) {
+  if (before === after) return null;
+  const len = Math.min(before?.length ?? 0, after?.length ?? 0);
+  for (let i = 0; i < len; i++) {
+    if (before[i] !== after[i]) {
+      return {index: i, before: before.slice(i, i + 160), after: after.slice(i, i + 160)};
+    }
+  }
+  return {index: len, before: `length ${before?.length}`, after: `length ${after?.length}`};
+}
+
 async function capture(port, fixture, lang, tag, label) {
   const browser = await chromium.launch({channel: 'msedge', args: ['--no-proxy-server']});
   const page = await browser.newPage({viewport: {width: 1672, height: 941}});
@@ -72,43 +105,63 @@ async function capture(port, fixture, lang, tag, label) {
   await page.evaluate(({id, em}) => localStorage.setItem('ironwinter-world:' + em, id), {id: fixture.world.id, em: email});
   await page.reload();
   await page.locator('.plot-grid').waitFor({timeout: 45000});
+  await page.waitForLoadState('networkidle').catch(() => {});
   if (tag === 'ledger') {
-    await page.locator('section.panel button').filter({hasText: /Resource ledger|Księga surowców/i}).click();
-    await page.locator('section.panel h2').filter({hasText: /Resource ledger|Księga surowców/i}).waitFor();
+    await page.locator('section.panel button.secondary').filter({hasText: /Resource ledger|Rejestr surowców/i}).click();
+    await page.locator('section.panel h2').filter({hasText: /Resource ledger|Rejestr surowców/i}).waitFor();
+    await page.waitForFunction(() => {
+      const panel = [...document.querySelectorAll('section.panel')].find(s => /Resource ledger|Rejestr surowców/i.test(s.innerText));
+      if (!panel) return false;
+      const text = panel.innerText;
+      return !/Łączenie|Connecting|waiting/i.test(text);
+    }, {timeout: 15000});
   }
+  if (tag === 'locked-plot') await page.locator('.plot-grid button').nth(11).click();
+  if (tag === 'paused-job') await page.locator('.plot-grid button').nth(4).click();
+  if (tag === 'repair') await page.locator('.plot-grid button').nth(1).click();
+  if (tag === 'active-job') await page.locator('.plot-grid button').nth(2).click();
   const html = await cityScreenDigest(page);
   const hash = createHash('sha256').update(html || '').digest('hex');
   await page.screenshot({path: out + '/' + label + '-' + lang + '-' + tag + '.png', fullPage: true});
   await browser.close();
-  return hash;
+  return {hash, html};
 }
 
-const sBase = await preview(baseRoot, 4288);
-const sNow = await preview(process.cwd(), 4289);
 const variants = [
   {fixture: nord, tag: 'survival'},
   {fixture: winter, tag: 'foundation'},
-  {fixture: {...structuredClone(nord), jobs: [{
-    id: 'job-fixture', plot: 2, building: 'housing', target_level: 1, kind: 'build',
-    status: 'active', started_us: nord.clock.game_us, due_us: nord.clock.game_us + 60000000,
-    paused_reason: null, remaining_work_us: null,
-  }]}, tag: 'active-job'},
-  {fixture: {...structuredClone(nord), plots: nord.plots.map(p => p.number === 1 ? {
+  {fixture: {...nord, jobs: [job({})]}, tag: 'active-job'},
+  {fixture: {...nord, plots: nord.plots.map(p => p.number === 1 ? {
     ...p, condition: 600, repair_quote: {cost: {steel: 10000, components: 500}, duration_us: 30000000},
-  } : p)}, tag: 'repair'},
+  } : p), jobs: []}, tag: 'repair'},
+  {fixture: {...nord, jobs: [job({plot: 4, building: 'coal_mine', paused_reason: 'workforce', remaining_work_us: 12000000000})]}, tag: 'paused-job'},
+  {fixture: nord, tag: 'ledger'},
+  {fixture: nord, tag: 'locked-plot'},
+  {fixture: {...nord, construction_capacity: 1, jobs: [job({plot: 3, building: 'coal_mine'})]}, tag: 'full-queue'},
 ];
+
+const sBase = await preview(baseRoot, 4288);
+const sNow = await preview(process.cwd(), 4289);
 const results = [];
+let exit = 0;
 for (const lang of ['pl', 'en']) {
   for (const {fixture, tag} of variants) {
     const before = await capture(4288, fixture, lang, tag, 'classic-before');
     const after = await capture(4289, fixture, lang, tag, 'classic-after');
-    const match = before === after;
-    results.push({lang, tag, before, after, match});
-    writeFileSync(out + '/hash-' + lang + '-' + tag + '.json', JSON.stringify({before, after, match}, null, 2));
+    const match = before.hash === after.hash;
+    const row = {lang, tag, match, before: before.hash, after: after.hash};
+    if (!match) {
+      exit = 1;
+      const diff = firstDiff(before.html, after.html);
+      row.firstDiff = diff;
+      writeFileSync(out + `/diff-${lang}-${tag}.json`, JSON.stringify(diff, null, 2));
+      console.error('PARITY MISMATCH', lang, tag, diff);
+    }
+    results.push(row);
+    writeFileSync(out + '/hash-' + lang + '-' + tag + '.json', JSON.stringify({before: before.hash, after: after.hash, match}, null, 2));
   }
 }
 sBase.httpServer.close();
 sNow.httpServer.close();
-const exit = results.every(r => r.match) ? 0 : 1;
 console.log(JSON.stringify({results: results.map(({lang, tag, match}) => ({lang, tag, match})), exit}, null, 2));
 process.exitCode = exit;
