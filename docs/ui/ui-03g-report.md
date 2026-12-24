@@ -37,16 +37,16 @@
 | 1× (e.g. 1672, 1280, 768) | 413 254–439 042 |
 | 2× (1920, 390 PL/EN) | **786 050** |
 
-## UI-03G.1 · Final UX polish (2026-12-24)
+## UI-03G.1 · Final UX polish (2026-12-24, correction)
 
-**Base:** `a2b1958` on `codex/ui-01` · **Scope:** trial-only visuals (`panelSurface="trial"`); classic `PlotDetails` DOM unchanged.
+**Base:** `a2b1958` on `codex/ui-01` · **Scope:** trial-only visuals (`panelSurface="trial"`); classic `PlotDetails` DOM unchanged. Accepted from first pass: locked heading, cost icons, 1672 layout, 1280 side-by-side map/panel, classic report heights (§2).
 
-1. **Plot panel spacing** — `.trial-plot-panel` tightens margins/gaps; 44 px touch targets kept.
-2. **Cost icons** — `PlotCostList` + `ResourceIcon` (32 px asset, ~22 px CSS) in trial build/upgrade/repair rows only.
-3. **Locked heading** — `lockedPlotHeading` PL/EN in trial; `unlockPlots` kept; no empty-plot copy when locked.
-4. **Layout** — 768–1319: map + plot panel columns (board `min-width:0`); ≤1000: status strip full width, panel tabs 2×2 or scrolled row (390); rail collapsed before board geometry in harness.
-5. **Twelve-building overlap** — `city-trial.mjs` overlap at 1672/1280/768/390 PL+EN; compact badge CSS 768–1319 and ≤767.
-6. **Report fix** — classic pair both **3076** px tall (see checklist §2).
+1. **390 px** — Restored `a2b1958` phone board (`min-width:800px`, scrollable viewport, `max-height:min(52vh,420px)`, 44 px bar/tabs); removed `430px` / `767px` board-badge shrink blocks. Panel spacing/icons/heading may differ only inside the plot panel.
+2. **768–1239** — Stack map → plot panel → queue; full-width map (`min-width:0`, no document horizontal scroll, board ≥700 px). Side-by-side from **1240** (`minmax(700px,1fr)`). Harness probes **1000, 1001, 1070, 1239, 1240, 1319, 1320**.
+3. **Badges** — Default 1672-scale label positions (temp ≥`.56rem`); mixed twelve-building fixture at 1280/768 PL+EN (`mixedTwelveCity`); clip vs `.trial-board` at ≤767; pause/damage stay left (no `max-width:42%` right stack).
+4. **Form gaps** — `.trial-plot-panel form { gap:8px }` + zero margins on direct children; harness `assertTrialPlotFormGaps` on build/upgrade/repair (1672 PL) and empty build (1280 PL).
+5. **Screens** — `city-trial-g1-screens.mjs`: keyboard plot select + panel asserts; `g1-mixed-1280-pl` added; `g1-390-en` uses default Nordhafen fixture (live-like EN phone).
+6. **Cleanup** — `PlotCostList` always renders icons (removed `showIcons` prop).
 
 | Command | Exit |
 | --- | ---: |
@@ -57,9 +57,9 @@
 | `node tools/ui01/city-trial-intercept.mjs` | 0 |
 | `node tools/ui01/city-classic-parity.mjs` | 0 |
 
-**Board top / width (cold assert, scroll 0):** 1672 → top **289–333**, width **1037**; 1280 → **315**, **727**; 768 → **507**, **485**; 390 @2× → **480–481**, **364**. **Twelve cold plate:** 834 586 B @1×; 786 574 B (768); 1 637 512 B @2× (390). **Live 2×** unchanged **786 050** B.
+**Board top / width (cold, scroll 0):** 1672 → top **283–333**, width **1057**; 1280 → **315**, **750** (stacked mixed twelve); 768 → **507**, **735**; 390 @2× → **493–495**, board **800** (viewport scroll ~436 px). Probes @1×: 1000→**958**, 1001→**765**, 1070→**831**, 1239→**953**, 1240→**719**, 1319→**781**, 1320→**782** (all `viewOverflow` 0). **Twelve cold plate:** 834 586 B @1×; 786 574 (768); 1 637 512 @2× (390). **Live 2×:** **786 050** B.
 
-**Review PNGs (private pack):** `/opt/cursor/artifacts/g1-*.png` — nine full-page shots (`g1-twelve-*`, upgrade, repair, empty-build, locked, 768-pl, 1280-en, 390-en).
+**Review PNGs (private):** `/opt/cursor/artifacts/g1-*.png` — ten shots including `g1-mixed-1280-pl` (unique SHA256 each).
 
 ## Remaining defects
 
