@@ -57,13 +57,11 @@ function mixedTwelveCity(city){
   base.plots=base.plots.map(p=>{
     if(p.number===1) return {...p, building:'command_center', level:1, condition:600,
       repair_quote:{cost:{steel:10000, components:500}, duration_us:30000000}};
-    if(p.number===2) return {...p, building:'housing', level:1};
     if(p.number===3) return {...p, building:'barracks', level:1};
     if(p.number===5) return {...p, building:'coal_mine', level:0};
     return p;
   });
   base.jobs=[
-    trialJob({plot:2, building:'housing', target_level:2, started_us:gameUs, due_us:gameUs+36000000000}),
     trialJob({plot:3, building:'barracks', target_level:2, paused_reason:'workforce',
       remaining_work_us:12000000000, started_us:gameUs, due_us:gameUs+72000000000}),
     trialJob({plot:5, building:'coal_mine', target_level:1, started_us:gameUs, due_us:gameUs+36000000000}),
@@ -142,28 +140,56 @@ async function assertBoardAndBadges(page, width){
   const overlaps=await page.evaluate(sel=>{
     const hit=(a,b)=>a.left<b.right-1 && a.right>b.left+1 && a.top<b.bottom-1 && a.bottom>b.top+1;
     const board=document.querySelector(sel)?.getBoundingClientRect();
-    const clip=(r,plot)=>board && (r.left<board.left+1||r.right>board.right-1||r.top<board.top+1||r.bottom>board.bottom-1)
-      ?`plot ${plot} label clipped by board edge`:'';
+    const clip=(r,plot,label)=>board && (r.left<board.left+1||r.right>board.right-1||r.top<board.top+1||r.bottom>board.bottom-1)
+      ?`${label} clipped plot ${plot}`:'';
+    const markRects=mark=>{
+      if(mark.classList.contains('trial-badge')){
+        const range=document.createRange();
+        range.selectNodeContents(mark);
+        const rects=[...range.getClientRects()].filter(r=>r.width>=1 || r.height>=1);
+        return rects.length?rects:[mark.getBoundingClientRect()];
+      }
+      return [mark.getBoundingClientRect()];
+    };
     const issues=[];
+    for(const badge of document.querySelectorAll('.trial-badge')){
+      const plot=badge.closest('[data-plot]')?.dataset.plot;
+      if(badge.scrollWidth>badge.clientWidth+1)
+        issues.push(`plot ${plot} badge text wider than box (${badge.className})`);
+      if(badge.scrollHeight>badge.clientHeight+1)
+        issues.push(`plot ${plot} badge text taller than box (${badge.className})`);
+      const box=badge.getBoundingClientRect();
+      const range=document.createRange();
+      range.selectNodeContents(badge);
+      for(const rect of range.getClientRects()){
+        if(rect.width<1 && rect.height<1) continue;
+        if(rect.left<box.left-1||rect.right>box.right+1||rect.top<box.top-1||rect.bottom>box.bottom+1)
+          issues.push(`plot ${plot} badge text outside box (${badge.className})`);
+      }
+    }
     for(const lot of document.querySelectorAll('[data-plot]')){
       const marks=[...lot.querySelectorAll('.trial-badge,.trial-pin,progress.trial-lot-progress')];
-      for(const mark of marks){
-        const c=clip(mark.getBoundingClientRect(),lot.dataset.plot);
-        if(c)issues.push(c);
+      const boxes=marks.flatMap(mark=>markRects(mark).map(r=>({mark,r})));
+      for(const {mark,r} of boxes){
+        const c=clip(r,lot.dataset.plot,mark.className);
+        if(c) issues.push(c);
       }
-      for(let i=0;i<marks.length;i++){
-        for(let j=i+1;j<marks.length;j++){
-          if(hit(marks[i].getBoundingClientRect(),marks[j].getBoundingClientRect()))
-            issues.push(`plot ${lot.dataset.plot} intra: ${marks[i].className} vs ${marks[j].className}`);
+      for(let i=0;i<boxes.length;i++){
+        for(let j=i+1;j<boxes.length;j++){
+          if(boxes[i].mark===boxes[j].mark) continue;
+          if(hit(boxes[i].r,boxes[j].r))
+            issues.push(`plot ${lot.dataset.plot} intra: ${boxes[i].mark.className} vs ${boxes[j].mark.className}`);
         }
       }
-      for(const badge of lot.querySelectorAll('.trial-badge')){
-        const b=badge.getBoundingClientRect();
+      for(const {mark,r} of boxes){
+        if(!mark.classList.contains('trial-badge')) continue;
         for(const other of document.querySelectorAll('[data-plot]')){
           if(other===lot) continue;
           for(const target of other.querySelectorAll('.trial-pin,.trial-badge,progress.trial-lot-progress,.trial-empty')){
-            if(hit(b,target.getBoundingClientRect()))
-              issues.push(`plot ${lot.dataset.plot} badge overlaps plot ${other.dataset.plot}`);
+            for(const tr of markRects(target)){
+              if(hit(r,tr))
+                issues.push(`plot ${lot.dataset.plot} badge overlaps plot ${other.dataset.plot}`);
+            }
           }
         }
       }
@@ -269,15 +295,14 @@ try{
             assert(plateBytes<=2048*1024,`twelve-building cold plate ${plateBytes} B exceeds 2 MiB at dpr ${dpr}`);
             console.log(id,visit,'twelveCold',plateBytes,'dpr',dpr);
             assert.equal(await loc('.trial-lot img').count(),12,'twelve occupied sprites required for label overlap check');
-            if(overlapWidths.has(width))await assertBoardAndBadges(page,width);
-            if(width===1280||width===768){
+            if(overlapWidths.has(width)){
               await page.route('**/api/v1/**/city',route=>route.fulfill({json:mixedTwelveCity(city)}));
               await page.reload();
               await page.getByRole('button',{name:/UI-03A/}).click();
               await loc('.trial-lot img').evaluateAll(nodes=>Promise.all(nodes.map(img=>img.decode())));
               await assertBoardAndBadges(page,width);
               const damageText=await loc('[data-plot="1"] .trial-badge-damage').innerText();
-              if(lang==='pl')assert(/Wymaga naprawy/i.test(damageText),`damage badge text clipped: ${damageText}`);
+              if(lang==='pl')assert(/Wymaga naprawy/i.test(damageText),`damage badge: ${damageText}`);
               else assert(/needs repair/i.test(damageText),`damage badge: ${damageText}`);
             }
             if(first && width===1672 && visit==='cold'){

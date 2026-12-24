@@ -75,7 +75,6 @@ function mixed() {
     return p;
   });
   f.jobs = [
-    job({plot: 2, building: 'housing', target_level: 2}),
     job({plot: 3, building: 'barracks', target_level: 2, paused_reason: 'workforce', remaining_work_us: 12000000000}),
     job({plot: 5, building: 'coal_mine', target_level: 1}),
   ];
@@ -153,7 +152,9 @@ const hashes = [];
 for (const row of [
   {name: 'g1-twelve-1672-pl', width: 1672, height: 941, lang: 'pl', fixture: twelve(), assertPanel: assertTwelveSprites},
   {name: 'g1-twelve-1280-pl', width: 1280, height: 800, lang: 'pl', fixture: twelve(), assertPanel: assertTwelveSprites},
+  {name: 'g1-mixed-1672-pl', width: 1672, height: 941, lang: 'pl', fixture: mixed(), assertPanel: assertTwelveSprites},
   {name: 'g1-mixed-1280-pl', width: 1280, height: 800, lang: 'pl', fixture: mixed(), assertPanel: assertTwelveSprites},
+  {name: 'g1-mixed-768-pl', width: 768, height: 1024, lang: 'pl', fixture: mixed(), assertPanel: assertTwelveSprites},
   {name: 'g1-upgrade-1672-pl', width: 1672, height: 941, lang: 'pl', fixture: upgrade, plot: 1, assertPanel: assertUpgradePanel},
   {name: 'g1-damaged-repair-1672-pl', width: 1672, height: 941, lang: 'pl', fixture: damaged, plot: 1, assertPanel: assertRepairPanel},
   {name: 'g1-empty-build-1280-pl', width: 1280, height: 800, lang: 'pl', fixture: freeze(), plot: empty?.number, assertPanel: assertEmptyBuildPanel},

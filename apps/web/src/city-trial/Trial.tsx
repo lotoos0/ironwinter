@@ -89,16 +89,16 @@ function MapBadge({state, gameUs, survival}: {state: PlotBoardState; gameUs: num
     ? <span className="trial-badge trial-badge-temp">{(state.temperatureCenti / 100).toFixed(0)}°</span> : null;
   if (state.mapLabel === 'locked' || state.mapLabel === 'empty') return temp;
   if (state.mapLabel === 'paused') {
-    return <>{level}{temp}<span className="trial-badge trial-badge-pause">{t('survivalUI.paused')}</span></>;
+    return <>{level}{temp}<span className="trial-badge trial-badge-pause trial-badge-status">{t('survivalUI.paused')}</span></>;
   }
   if (state.mapLabel === 'constructing' && state.job) {
     const label = jobTimerLabel(state.job, gameUs) || t('survivalUI.paused');
     const track = jobProgressTrack(state.job, gameUs);
-    return <>{level}{temp}<span className="trial-badge trial-badge-work">{label}</span>
+    return <>{level}{temp}<span className="trial-badge trial-badge-work trial-badge-status">{label}</span>
       {track && <progress className="trial-lot-progress" aria-hidden="true" max={track.max} value={track.value}/>}</>;
   }
   if (state.mapLabel === 'damaged') {
-    return <>{level}{temp}<span className="trial-badge trial-badge-damage">{t('cityTrial.damage')}</span></>;
+    return <>{level}{temp}<span className="trial-badge trial-badge-damage trial-badge-status">{t('cityTrial.damage')}</span></>;
   }
   return <>{level}{temp}</>;
 }
