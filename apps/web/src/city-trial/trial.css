@@ -60,10 +60,21 @@
 .trial aside img {width:100%;max-height:250px;object-fit:contain;display:block}
 .trial aside h2 {margin-top:8px;font-size:1.25rem}
 .trial aside p {font-size:.9rem;line-height:1.5}
-@media(max-width:1320px) {
+@media(max-width:767px) {
   .trial-grid {grid-template-columns:100%}
+  .trial-grid-play .trial-viewport {overflow:auto}
+  .trial-grid-play .trial-board {min-width:0;width:100%;max-width:100%}
   .trial aside img {width:110px;float:left;margin-right:14px}
   .trial aside .iw-panel {display:flow-root}
+}
+@media(min-width:768px) and (max-width:1319px) {
+  .trial-grid-play {grid-template-columns:minmax(0,1fr) clamp(200px,22vw,260px);gap:10px}
+  .trial-grid-play .trial-viewport {overflow:hidden}
+  .trial-grid-play .trial-board {min-width:0;width:100%;max-width:100%}
+}
+@media(min-width:768px) and (max-width:1319px) {
+  .trial-above-board .trial-panel-tabs {flex:0 0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+  .trial-above-board .trial-panel-tabs button {min-height:44px;padding:6px 4px;font-size:.74rem;line-height:1.15}
 }
 @media(max-width:860px),(min-width:1001px) and (max-width:1070px) {
   .trial-jump {display:block}
@@ -73,18 +84,38 @@
   .game-shell-city-trial .hud {padding-top:4px}
   .game-shell-city-trial .playfield {padding-top:6px}
   .game-shell-city-trial .world-line {gap:2px 8px;font-size:.72rem;padding:4px 0;line-height:1.25}
-  .trial-above-board {gap:4px 8px;margin-bottom:4px}
-  .trial-above-board .trial-compact-chrome {padding:4px 8px;font-size:.75rem}
+  .trial-above-board {flex-direction:column;align-items:stretch;gap:4px;margin-bottom:4px}
+  .trial-above-board .trial-compact-chrome {width:100%;padding:4px 8px;font-size:.75rem;flex:0 0 auto}
   .trial-compact-metrics {display:flex;flex-wrap:wrap;gap:2px 8px;font-size:.7rem;line-height:1.35}
-  .trial-panel-tabs {display:flex;flex-wrap:nowrap;overflow-x:auto;gap:4px;-webkit-overflow-scrolling:touch}
-  .trial-panel-tabs button {flex:0 0 auto;white-space:nowrap;padding:8px 10px;font-size:.78rem}
+  .trial-above-board .trial-panel-tabs {flex:0 0 auto;width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+  .trial-above-board .trial-panel-tabs button {white-space:normal;min-height:44px;padding:8px 6px;font-size:.76rem;line-height:1.2}
+}
+@media(min-width:1001px) and (max-width:1070px) {
+  .trial-above-board .trial-panel-tabs {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
 }
 @media(max-width:640px) {
   .trial .trial-bar h1 {width:100%;font-size:1rem}
   .trial-bar {margin-bottom:2px}
   .trial-bar button {flex:1;padding:5px}
-  .trial-jump {margin-bottom:6px;font-size:.85rem}
+  .trial-jump {margin-bottom:4px;font-size:.82rem;min-height:40px}
   .trial-viewport {max-height:min(52vh,420px)}
+}
+@media(max-width:430px) {
+  .game-shell-city-trial .mast {padding:2px 0}
+  .game-shell-city-trial .hud {padding-top:2px}
+  .game-shell-city-trial .world-line {padding:2px 0;font-size:.68rem;line-height:1.2}
+  .game-shell-city-trial .playfield {padding-top:4px}
+  .game-shell-city-trial .rail-toggle {margin-top:4px;min-height:40px;padding:4px}
+  .trial-bar h1 {font-size:.92rem}
+  .trial-above-board {gap:2px;margin-bottom:2px}
+  .trial-above-board .trial-panel-tabs {display:flex;flex-wrap:nowrap;overflow-x:auto;gap:4px;-webkit-overflow-scrolling:touch}
+  .trial-above-board .trial-panel-tabs button {flex:0 0 auto;white-space:nowrap;min-height:40px;padding:6px 8px;font-size:.72rem}
+  .trial-viewport {max-height:none}
+  .trial-lot .trial-badge {font-size:.5rem;padding:0 2px}
+  .trial-badge-level {top:5%;right:5%;transform:scale(.72);transform-origin:right top}
+  .trial-badge-temp {bottom:34%;left:5%;font-size:.42rem;transform:scale(.72);transform-origin:left bottom}
+  .trial-pin,.trial-empty {font-size:.66rem;padding:2px 5px}
+  .trial-pin {top:76%;transform:translateX(-50%) scale(.92)}
 }
 
 .trial-board canvas {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -118,14 +149,46 @@
 .trial-grid-play .trial-viewport {grid-area:map}
 .trial-grid-play .trial-plot-panel {grid-area:side}
 .trial-grid-play .queue {grid-area:queue;margin:0}
-@media(max-width:1320px) {
+@media(max-width:767px) {
   .trial-grid-play {grid-template-columns:100%;grid-template-areas:"map" "side" "queue"}
 }
+.trial-plot-panel .iw-panel {padding:14px 16px;margin-bottom:0}
+.trial-plot-panel .eyebrow {margin:0 0 4px;font-size:.75rem}
+.trial-plot-panel h2 {margin:0 0 6px;font-size:1.1rem;line-height:1.25}
+.trial-plot-panel h3 {margin:10px 0 6px;font-size:1rem}
+.trial-plot-panel p {margin:4px 0;font-size:.88rem;line-height:1.4}
+.trial-plot-panel .notice {margin:6px 0;padding:8px 10px;font-size:.85rem}
+.trial-plot-panel .timer {display:block;margin:4px 0 8px;font-size:.95rem}
+.trial-plot-panel form {margin:6px 0 0}
+.trial-plot-panel label {display:block;margin:0 0 6px;font-size:.88rem}
+.trial-plot-panel label select {width:100%;min-height:44px;margin-top:4px}
+.trial-plot-panel .cost-list {margin:6px 0 8px;gap:4px}
+.trial-plot-panel .cost-list>div {gap:8px;align-items:center}
+.trial-plot-panel .repair-form {margin-top:10px;padding-top:8px;border-top:1px solid #344650}
+.trial-plot-panel .repair-form p {margin:0 0 6px}
+.trial-plot-panel form button {min-height:44px;margin-top:8px;width:100%}
+.trial-cost-list dt {display:flex;align-items:center;gap:6px;min-width:0}
+.trial-cost-icon {display:inline-flex;flex-shrink:0;width:22px;height:22px;align-items:center;justify-content:center}
+.trial-cost-icon img {width:22px;height:22px;object-fit:contain}
 .trial-lot .trial-badge {position:absolute;z-index:920;font-size:.72rem;line-height:1;padding:2px 5px;border-radius:3px;border:1px solid #c8d5de;background:#0f1c25e6;font-variant-numeric:tabular-nums;pointer-events:none}
 .trial-badge-level {top:3%;right:4%;z-index:920}
 .trial-badge-temp {bottom:34%;right:4%;left:auto;top:auto;font-size:.56rem;z-index:910}
 .trial-badge-work {bottom:22%;left:4%;top:auto;max-width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;z-index:905}
 .trial-badge-pause,.trial-badge-damage {top:18%;left:4%;z-index:915}
+@media(min-width:768px) and (max-width:1319px) {
+  .trial-lot .trial-badge {padding:1px 4px;font-size:.62rem}
+  .trial-badge-level {top:4%;right:4%;left:auto;bottom:auto;max-width:42%}
+  .trial-badge-temp {bottom:30%;left:4%;right:auto;top:auto;font-size:.5rem;line-height:1.15;max-width:42%}
+  .trial-badge-work {bottom:12%;left:4%;top:auto;max-width:44%}
+  .trial-badge-pause,.trial-badge-damage {top:16%;right:4%;left:auto;bottom:auto;max-width:42%}
+}
+@media(max-width:767px) {
+  .trial-lot .trial-badge {padding:1px 3px;font-size:.58rem}
+  .trial-badge-level {top:6%;right:6%;left:auto;bottom:auto;max-width:38%}
+  .trial-badge-temp {bottom:32%;left:6%;right:auto;top:auto;font-size:.48rem;max-width:38%}
+  .trial-badge-work {bottom:14%;left:6%;top:auto;max-width:40%}
+  .trial-badge-pause,.trial-badge-damage {top:18%;right:6%;left:auto;bottom:auto;max-width:38%}
+}
 .trial-lot-progress{position:absolute;z-index:910;left:10%;right:10%;bottom:4%;height:4px;width:auto;margin:0;border:none;background:#273744}
 .trial-lot-progress::-webkit-progress-bar{background:#273744;border-radius:2px}
 .trial-lot-progress::-webkit-progress-value{background:#d4b080;border-radius:2px}

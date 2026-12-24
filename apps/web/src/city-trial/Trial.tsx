@@ -224,7 +224,7 @@ export default function Trial({city, close, command, identity, season, stale, pa
         <aside className="trial-plot-panel" aria-live="polite" aria-labelledby="plot-heading">
           <PanelFrame>
             <PlotDetails city={city} plotNumber={selected} choice={choice} onChoice={setChoice} command={command}
-              blocked={blocked} gameUs={gameUs} format={format} timerMode="trial"/>
+              blocked={blocked} gameUs={gameUs} format={format} panelSurface="trial"/>
           </PanelFrame>
         </aside>
         <ConstructionQueue city={city} command={command} blocked={blocked} gameUs={gameUs} onGoToPlot={navigatePlot}/>

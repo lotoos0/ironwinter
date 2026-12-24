@@ -47,9 +47,10 @@ function twelveSurvivalCity(city){
     })), jobs:[]};
 }
 const boardTops=[];
+const boardWidths=[];
 const liveColdPlates=[];
 function boardLimit(width){
-  return width<=390?500:width<=768?535:width<=1280?540:560;
+  return width<=390?500:width<=768?528:width<=1280?540:560;
 }
 async function assertTrialShellFacts(page, lang){
   assert(await page.locator('.world-line').isVisible(),'world-line must stay visible in trial on small screens');
@@ -71,22 +72,37 @@ async function assertBoardAndBadges(page, width){
     const expanded=await rail.getAttribute('aria-expanded');
     if(expanded!=='true')await rail.click();
     assert(await page.locator('#destinations').isVisible(),'navigation destinations must be reachable in trial');
-    if(expanded!=='true')await rail.click();
+    if(await rail.getAttribute('aria-expanded')==='true')await rail.click();
+    assert(await rail.getAttribute('aria-expanded')!=='true','navigation rail must collapse before board geometry checks');
   }else assert(await page.locator('#destinations').isVisible(),'navigation destinations must be reachable in trial');
-  const boardGeom=await page.locator('.trial-board').evaluate(n=>{
+  const boardGeom=await page.locator('.trial-board').evaluate(()=>{
+    const n=document.querySelector('.trial-board');
     const r=n.getBoundingClientRect();
     const visible=Math.min(r.bottom,innerHeight)-Math.max(r.top,0);
-    return {top:r.top, visible, vh:innerHeight};
+    const view=document.querySelector('.trial-viewport');
+    return {top:r.top, visible, width:r.width, vh:innerHeight,
+      viewScroll:view?view.scrollWidth-view.clientWidth:0};
   });
   boardTops.push({width, boardTop:Math.round(boardGeom.top), boardVisible:Math.round(boardGeom.visible)});
+  boardWidths.push({width, boardWidth:Math.round(boardGeom.width), viewOverflow:Math.round(boardGeom.viewScroll||0)});
+  if(width>=768 && width<=1319){
+    assert((boardGeom.viewScroll||0)<=1,`trial-viewport horizontal scroll ${boardGeom.viewScroll}px at width ${width}`);
+  }
   const limit=boardLimit(width);
   assert(boardGeom.top<=limit,`board top ${boardGeom.top}px exceeds ${limit}px at width ${width} (shell present)`);
   assert(boardGeom.visible>=72,`only ${boardGeom.visible}px of board visible in viewport at width ${width}`);
   const overlaps=await page.evaluate(()=>{
     const hit=(a,b)=>a.left<b.right-1 && a.right>b.left+1 && a.top<b.bottom-1 && a.bottom>b.top+1;
+    const board=document.querySelector('.trial-viewport')?.getBoundingClientRect();
+    const clip=(r,plot)=>board && (r.left<board.left+1||r.right>board.right-1||r.top<board.top+1||r.bottom>board.bottom-1)
+      ?`plot ${plot} label clipped by board edge`:'';
     const issues=[];
     for(const lot of document.querySelectorAll('[data-plot]')){
       const marks=[...lot.querySelectorAll('.trial-badge,.trial-pin,progress.trial-lot-progress')];
+      for(const mark of marks){
+        const c=clip(mark.getBoundingClientRect(),lot.dataset.plot);
+        if(c)issues.push(c);
+      }
       for(let i=0;i<marks.length;i++){
         for(let j=i+1;j<marks.length;j++){
           if(hit(marks[i].getBoundingClientRect(),marks[j].getBoundingClientRect()))
@@ -109,8 +125,13 @@ async function assertBoardAndBadges(page, width){
   assert.deepEqual(overlaps,[]);
 }
 try{
+  const overlapWidths=new Set([1672,1280,768,390]);
   for(const [engine,width,height,dpr,lang] of [
-    [chromium,1672,941,1,'pl'],[firefox,1920,1080,2,'en'],[chromium,1280,800,1,'en'],[firefox,390,844,2,'pl'],[chromium,390,844,2,'en'],[chromium,768,1024,1,'pl']
+    [chromium,1672,941,1,'pl'],[chromium,1672,941,1,'en'],
+    [firefox,1920,1080,2,'en'],
+    [chromium,1280,800,1,'pl'],[chromium,1280,800,1,'en'],
+    [chromium,768,1024,1,'pl'],[chromium,768,1024,1,'en'],
+    [firefox,390,844,2,'pl'],[chromium,390,844,2,'en'],
   ]){
     const b=await engine.launch(engine===chromium?{channel:'msedge',args:['--no-proxy-server']}:{});
     const page=await b.newPage({viewport:{width,height},deviceScaleFactor:dpr});
@@ -134,7 +155,7 @@ try{
       await page.screenshot({path:dir+id+'-'+label+'.png',fullPage:true});
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     };
-    const first=width===1672;
+    const first=width===1672 && lang==='pl';
     try{
       await page.goto('http://127.0.0.1:4188/');
       await loc('.language select').selectOption(lang);
@@ -197,6 +218,8 @@ try{
             const plateBytes=requests.filter(r=>/\.webp/.test(r.url)).reduce((n,r)=>n+r.bytes,0);
             assert(plateBytes<=2048*1024,`twelve-building cold plate ${plateBytes} B exceeds 2 MiB at dpr ${dpr}`);
             console.log(id,visit,'twelveCold',plateBytes,'dpr',dpr);
+            assert.equal(await loc('.trial-lot img').count(),12,'twelve occupied sprites required for label overlap check');
+            if(overlapWidths.has(width))await assertBoardAndBadges(page,width);
             await page.unroute('**/api/v1/**/city');
             artBaseline=requests.length;
           }else{
@@ -601,5 +624,6 @@ try{
     finally{await b.close()}
   }
   console.log('boardTops', JSON.stringify(boardTops));
+  console.log('boardWidths', JSON.stringify(boardWidths));
   console.log('liveColdPlates', JSON.stringify(liveColdPlates));
 }finally{server.httpServer.close()}
