@@ -142,12 +142,23 @@ async function assertBoardAndBadges(page, width){
     const board=document.querySelector(sel)?.getBoundingClientRect();
     const clip=(r,plot,label)=>board && (r.left<board.left+1||r.right>board.right-1||r.top<board.top+1||r.bottom>board.bottom-1)
       ?`${label} clipped plot ${plot}`:'';
-    const markRects=mark=>{
+    const unionRect=rects=>{
+      if(!rects.length) return null;
+      let l=Infinity,t=Infinity,r=-Infinity,b=-Infinity;
+      for(const x of rects){
+        l=Math.min(l,x.left); t=Math.min(t,x.top);
+        r=Math.max(r,x.right); b=Math.max(b,x.bottom);
+      }
+      return {left:l,top:t,right:r,bottom:b,width:r-l,height:b-t};
+    };
+    const markBounds=mark=>{
       if(mark.classList.contains('trial-badge')){
+        const box=mark.getBoundingClientRect();
         const range=document.createRange();
         range.selectNodeContents(mark);
-        const rects=[...range.getClientRects()].filter(r=>r.width>=1 || r.height>=1);
-        return rects.length?rects:[mark.getBoundingClientRect()];
+        const text=[...range.getClientRects()].filter(r=>r.width>=1||r.height>=1);
+        const u=unionRect([box,...text]);
+        return u?[u]:[box];
       }
       return [mark.getBoundingClientRect()];
     };
@@ -169,7 +180,7 @@ async function assertBoardAndBadges(page, width){
     }
     for(const lot of document.querySelectorAll('[data-plot]')){
       const marks=[...lot.querySelectorAll('.trial-badge,.trial-pin,progress.trial-lot-progress')];
-      const boxes=marks.flatMap(mark=>markRects(mark).map(r=>({mark,r})));
+      const boxes=marks.flatMap(mark=>markBounds(mark).map(r=>({mark,r})));
       for(const {mark,r} of boxes){
         const c=clip(r,lot.dataset.plot,mark.className);
         if(c) issues.push(c);
@@ -186,7 +197,7 @@ async function assertBoardAndBadges(page, width){
         for(const other of document.querySelectorAll('[data-plot]')){
           if(other===lot) continue;
           for(const target of other.querySelectorAll('.trial-pin,.trial-badge,progress.trial-lot-progress,.trial-empty')){
-            for(const tr of markRects(target)){
+            for(const tr of markBounds(target)){
               if(hit(r,tr))
                 issues.push(`plot ${lot.dataset.plot} badge overlaps plot ${other.dataset.plot}`);
             }

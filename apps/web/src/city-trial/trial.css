@@ -173,12 +173,8 @@
 .trial-lot-progress{position:absolute;z-index:910;left:10%;right:10%;bottom:4%;height:4px;width:auto;margin:0;border:none;background:#273744}
 .trial-lot:has(.trial-lot-progress) .trial-lot-progress {left:14%;right:14%;top:83%;bottom:auto;height:3px;z-index:905}
 @media(max-width:1319px) {
-  .trial-badge-level {top:1%;right:3%}
-  .trial-badge-status {top:12%;left:50%;right:auto;bottom:auto;transform:translateX(-50%);width:max-content;max-width:none;
-    overflow:visible;text-overflow:clip;white-space:nowrap}
-  .trial-badge-damage.trial-badge-status {left:40%}
-  .trial-badge-pause.trial-badge-status,
-  .trial-badge-work.trial-badge-status {left:50%}
+  .trial-badge-status {top:1%;left:50%;right:auto;bottom:auto;transform:translate(-50%,-100%);width:max-content;
+    max-width:none;overflow:visible;text-overflow:clip;white-space:nowrap}
 }
 .trial-lot-progress::-webkit-progress-bar{background:#273744;border-radius:2px}
 .trial-lot-progress::-webkit-progress-value{background:#d4b080;border-radius:2px}
