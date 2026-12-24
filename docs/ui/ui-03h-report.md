@@ -53,7 +53,7 @@ The **normal** build now runs shared interactive checks (ground/approaches/selec
 | `node tools/ui01/city-trial-intercept.mjs` | intercept | pass |
 | `pnpm test` / `pnpm typecheck` | — | pass |
 
-**Verified remote head:** `cfae4503e6d1ba93a7cb68ca236d2bad7ee1697e` on `origin/codex/ui-01`.
+**Verified remote head:** `659681f3426359bc0d6e5b3f58346f48701e1cb5` (`origin/codex/ui-01`).
 
 ### Cold transfer (normal build, Nordhafen **twelve occupied** plots, real API)
 
