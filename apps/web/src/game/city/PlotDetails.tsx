@@ -21,12 +21,12 @@ export function PlotDetails({city, plotNumber, choice, onChoice, command, blocke
   const costIcons = trialCostIconsEnabled(panelSurface);
   const descriptionKey = plotPanelDescriptionKey(plot, panelSurface);
   const quoteCosts = quote && (costIcons
-    ? <PlotCostList cost={quote.cost} balances={city.balances} format={format} showIcons/>
+    ? <PlotCostList cost={quote.cost} balances={city.balances} format={format}/>
     : <dl className="cost-list">{Object.entries(quote.cost).map(([resource, amount]) => <div key={resource}>
       <dt>{t(`resourcesNames.${resource}`)}</dt>
       <dd className={city.balances[resource] < amount ? 'shortage' : ''}>{format(amount)}</dd></div>)}</dl>);
   const repairCosts = plot.repair_quote && (costIcons
-    ? <PlotCostList cost={plot.repair_quote.cost} balances={city.balances} format={format} showIcons/>
+    ? <PlotCostList cost={plot.repair_quote.cost} balances={city.balances} format={format}/>
     : <dl className="cost-list">{Object.entries(plot.repair_quote.cost).map(([resource, amount]) => <div key={resource}>
       <dt>{t(`resourcesNames.${resource}`)}</dt><dd>{format(amount)}</dd></div>)}</dl>);
   return <>

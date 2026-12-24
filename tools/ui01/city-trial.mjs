@@ -46,6 +46,44 @@ function twelveSurvivalCity(city){
       quotes:[], condition:1000, temperature_centi:-1400, workers:3, repair_quote:null,
     })), jobs:[]};
 }
+function trialJob(overrides){
+  return {id:'22222222-2222-4222-8222-222222222222', plot:0, building:'generator', target_level:1,
+    kind:'construction', status:'active', started_us:0, due_us:36000000000,
+    paused_reason:null, remaining_work_us:null, cost:{steel:100000, components:5000}, ...overrides};
+}
+function mixedTwelveCity(city){
+  const base=twelveSurvivalCity(city);
+  const gameUs=base.clock.game_us;
+  base.plots=base.plots.map(p=>{
+    if(p.number===1) return {...p, building:'command_center', level:1, condition:600,
+      repair_quote:{cost:{steel:10000, components:500}, duration_us:30000000}};
+    if(p.number===2) return {...p, building:'housing', level:1};
+    if(p.number===3) return {...p, building:'barracks', level:1};
+    if(p.number===5) return {...p, building:'coal_mine', level:0};
+    return p;
+  });
+  base.jobs=[
+    trialJob({plot:2, building:'housing', target_level:2, started_us:gameUs, due_us:gameUs+36000000000}),
+    trialJob({plot:3, building:'barracks', target_level:2, paused_reason:'workforce',
+      remaining_work_us:12000000000, started_us:gameUs, due_us:gameUs+72000000000}),
+    trialJob({plot:5, building:'coal_mine', target_level:1, started_us:gameUs, due_us:gameUs+36000000000}),
+  ];
+  return base;
+}
+async function assertTrialPlotFormGaps(page){
+  const maxGap=await page.evaluate(()=>{
+    let max=0;
+    for(const form of document.querySelectorAll('.trial-plot-panel form')){
+      const kids=[...form.children].filter(el=>getComputedStyle(el).display!=='none');
+      for(let i=1;i<kids.length;i++){
+        const gap=kids[i].getBoundingClientRect().top-kids[i-1].getBoundingClientRect().bottom;
+        if(gap>max)max=gap;
+      }
+    }
+    return max;
+  });
+  assert(maxGap<=12.5,`plot panel form gap ${maxGap}px exceeds 12px`);
+}
 const boardTops=[];
 const boardWidths=[];
 const liveColdPlates=[];
@@ -85,15 +123,25 @@ async function assertBoardAndBadges(page, width){
   });
   boardTops.push({width, boardTop:Math.round(boardGeom.top), boardVisible:Math.round(boardGeom.visible)});
   boardWidths.push({width, boardWidth:Math.round(boardGeom.width), viewOverflow:Math.round(boardGeom.viewScroll||0)});
-  if(width>=768 && width<=1319){
+  const boardW=Math.round(boardGeom.width);
+  if(width<=767){
+    assert(boardW>=799,`board width ${boardW}px should stay 800px scrollable at width ${width}`);
+  }else if(width>=768 && width<=1239){
     assert((boardGeom.viewScroll||0)<=1,`trial-viewport horizontal scroll ${boardGeom.viewScroll}px at width ${width}`);
+    assert(boardW>=700,`stacked board width ${boardW}px below 700px at width ${width}`);
+    const docScroll=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
+    assert(docScroll<=1,`document horizontal scroll ${docScroll}px at width ${width}`);
+  }else if(width>=1240){
+    assert((boardGeom.viewScroll||0)<=1,`trial-viewport horizontal scroll ${boardGeom.viewScroll}px at width ${width}`);
+    assert(boardW>=700,`side-by-side board width ${boardW}px below 700px at width ${width}`);
   }
   const limit=boardLimit(width);
   assert(boardGeom.top<=limit,`board top ${boardGeom.top}px exceeds ${limit}px at width ${width} (shell present)`);
   assert(boardGeom.visible>=72,`only ${boardGeom.visible}px of board visible in viewport at width ${width}`);
-  const overlaps=await page.evaluate(()=>{
+  const clipSel=width<=767?'.trial-board':'.trial-viewport';
+  const overlaps=await page.evaluate(sel=>{
     const hit=(a,b)=>a.left<b.right-1 && a.right>b.left+1 && a.top<b.bottom-1 && a.bottom>b.top+1;
-    const board=document.querySelector('.trial-viewport')?.getBoundingClientRect();
+    const board=document.querySelector(sel)?.getBoundingClientRect();
     const clip=(r,plot)=>board && (r.left<board.left+1||r.right>board.right-1||r.top<board.top+1||r.bottom>board.bottom-1)
       ?`plot ${plot} label clipped by board edge`:'';
     const issues=[];
@@ -121,8 +169,10 @@ async function assertBoardAndBadges(page, width){
       }
     }
     return [...new Set(issues)];
-  });
+  },clipSel);
   assert.deepEqual(overlaps,[]);
+  const tempSize=await page.locator('.trial-badge-temp').first().evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
+  if(width>=768 && width<=1319)assert(tempSize>=8.5,`temperature badge ${tempSize}px font below .56rem at width ${width}`);
 }
 try{
   const overlapWidths=new Set([1672,1280,768,390]);
@@ -220,6 +270,42 @@ try{
             console.log(id,visit,'twelveCold',plateBytes,'dpr',dpr);
             assert.equal(await loc('.trial-lot img').count(),12,'twelve occupied sprites required for label overlap check');
             if(overlapWidths.has(width))await assertBoardAndBadges(page,width);
+            if(width===1280||width===768){
+              await page.route('**/api/v1/**/city',route=>route.fulfill({json:mixedTwelveCity(city)}));
+              await page.reload();
+              await page.getByRole('button',{name:/UI-03A/}).click();
+              await loc('.trial-lot img').evaluateAll(nodes=>Promise.all(nodes.map(img=>img.decode())));
+              await assertBoardAndBadges(page,width);
+              const damageText=await loc('[data-plot="1"] .trial-badge-damage').innerText();
+              if(lang==='pl')assert(/Wymaga naprawy/i.test(damageText),`damage badge text clipped: ${damageText}`);
+              else assert(/needs repair/i.test(damageText),`damage badge: ${damageText}`);
+            }
+            if(first && width===1672 && visit==='cold'){
+              for(const probe of [1000,1001,1070,1239,1240,1319,1320]){
+                await page.setViewportSize({width:probe,height:941});
+                await page.evaluate(()=>window.scrollTo(0,0));
+                const rail=page.locator('#rail-trigger');
+                if(probe<=1000){
+                  if(await rail.getAttribute('aria-expanded')!=='true')await rail.click();
+                  if(await rail.getAttribute('aria-expanded')==='true')await rail.click();
+                }
+                const geom=await page.locator('.trial-board').evaluate(()=>{
+                  const n=document.querySelector('.trial-board');
+                  const r=n.getBoundingClientRect();
+                  const view=document.querySelector('.trial-viewport');
+                  return {boardWidth:r.width, viewScroll:view?view.scrollWidth-view.clientWidth:0};
+                });
+                boardWidths.push({width:probe, boardWidth:Math.round(geom.boardWidth), viewOverflow:Math.round(geom.viewScroll||0)});
+                const docScroll=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
+                assert(docScroll<=1,`document horizontal scroll at probe ${probe}`);
+                if(probe<=1239){
+                  assert((geom.viewScroll||0)<=1,`viewport overflow at probe ${probe}`);
+                  assert(geom.boardWidth>=700,`board ${geom.boardWidth}px at probe ${probe}`);
+                }else assert((geom.viewScroll||0)<=1,`viewport overflow at probe ${probe}`);
+              }
+              await page.setViewportSize({width:1672,height:941});
+              await page.evaluate(()=>window.scrollTo(0,0));
+            }
             await page.unroute('**/api/v1/**/city');
             artBaseline=requests.length;
           }else{
@@ -239,14 +325,46 @@ try{
           assert(await loc('.trial-plot-panel').isVisible());
           assert(await loc('.queue').isVisible());
         }
+        if(world==='Nordhafen' && width===1280 && lang==='pl'){
+          const empty1280=city.plots.find(p=>p.unlocked && !p.building);
+          if(empty1280){
+            await loc('[data-plot="'+empty1280.number+'"]').click();
+            await assertTrialPlotFormGaps(page);
+          }
+        }
         if(first && world==='Nordhafen'){
           await page.getByRole('button',{name:/Production|Produkcja/i}).click();
           await loc('#survival-heading').waitFor();
           await page.getByRole('button',{name:/Quests|Zadania/i}).click();
           await loc('#quest-heading').waitFor();
+          const pausedClock={...city,clock:{...city.clock,paused:true}};
+          const repairCity={...pausedClock,plots:pausedClock.plots.map(p=>p.number===1?{...p,condition:600,
+            repair_quote:{cost:{steel:10000,components:500},duration_us:30000000}}:p)};
+          await page.route('**/api/v1/**/city',route=>route.fulfill({json:repairCity}));
+          await page.reload();
+          await page.getByRole('button',{name:/UI-03A/}).click();
+          await loc('[data-plot="1"]').focus();
+          await page.keyboard.press('Enter');
+          await loc('.repair-form').waitFor();
+          await assertTrialPlotFormGaps(page);
+          const upgradeCity={...pausedClock,jobs:[],
+            plots:pausedClock.plots.map(p=>p.number===1?{...p,building:'command_center',level:1,
+              quotes:[{building:'command_center',target_level:2,cost:{steel:50000,components:2000},
+                duration_us:60000000000,research_unlocked:true}]}:p)};
+          await page.route('**/api/v1/**/city',route=>route.fulfill({json:upgradeCity}));
+          await page.reload();
+          await page.getByRole('button',{name:/UI-03A/}).click();
+          await loc('[data-plot="1"]').focus();
+          await page.keyboard.press('Enter');
+          await loc('.trial-plot-panel form button').filter({hasText:/rozbudow|upgrade/i}).waitFor();
+          await assertTrialPlotFormGaps(page);
+          await page.unroute('**/api/v1/**/city');
+          await page.reload();
+          await page.getByRole('button',{name:/UI-03A/}).click();
           const empty=city.plots.find(p=>p.unlocked && !p.building);
           assert.ok(empty,'Nordhafen must have an empty unlocked plot');
           await loc('[data-plot="'+empty.number+'"]').click();
+          await assertTrialPlotFormGaps(page);
           const construct=loc('.trial-plot-panel button').filter({hasText:/Start construction|Rozpocznij budowę/});
           assert.ok(await construct.isEnabled(),'construction control must be enabled');
           const built=commands.filter(c=>c.path.endsWith('/city/construction')).length;
