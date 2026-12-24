@@ -27,6 +27,12 @@
       "next": "Next",
       "page": "Page {{number}}",
       "close": "Close",
+      "cityView": {
+        "heading": "{{name}}",
+        "switchClassic": "Classic city view",
+        "switchModern": "New city view",
+        "fallbackNotice": "The new city view could not be shown. You are seeing the classic city."
+      },
       "cityTrial": {
         "title": "Playable city",
         "backToClassic": "Back to classic city",
@@ -1872,6 +1878,12 @@
       "next": "Następna",
       "page": "Strona {{number}}",
       "close": "Zamknij",
+      "cityView": {
+        "heading": "{{name}}",
+        "switchClassic": "Widok klasyczny",
+        "switchModern": "Nowy widok miasta",
+        "fallbackNotice": "Nie udało się pokazać nowego widoku miasta. Widzisz widok klasyczny."
+      },
       "cityTrial": {
         "title": "Grywalne miasto",
         "backToClassic": "Wróć do klasycznego miasta",

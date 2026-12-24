@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { api, type Identity } from '../api/client';
 import { useCommand } from './useCommand';
 import { Worlds } from './Worlds';
-import { City } from './City';
+import { CityView } from './CityView';
 import { Admin } from './Admin';
 import { Chat } from './Chat';
 import { Research } from './Research';
@@ -17,7 +17,8 @@ import { Hud, useShellSeason } from './Shell';
 import { ErrorNotice } from './common';
 
 const Market = lazy(() => import('./Market').then(module => ({ default: module.Market })));
-const CityTrial = import.meta.env.MODE === 'city-trial' ? lazy(() => import('../city-trial/Trial')) : null;
+const CityTrial = lazy(() => import('../city-trial/Trial'));
+const cityTrialBuild = import.meta.env.MODE === 'city-trial';
 const Rail = lazy(() => import('./Rail').then(module => ({ default: module.Rail })));
 const Diplomacy = lazy(() => import('./Diplomacy').then(module => ({ default: module.Diplomacy })));
 
@@ -29,7 +30,6 @@ class MarketBoundary extends Component<{ children: ReactNode; fallback: ReactNod
 
 export function Game({ identity, logout, loggingOut, picker }: { picker:ReactNode; identity: Identity; logout: () => void; loggingOut: boolean }) {
   const { t, i18n } = useTranslation();
-  const [trial, setTrial] = useState(false);
   const storageKey = `ironwinter-world:${identity.email}`;
   const [worldId, setWorldId] = useState<string | null>(() => localStorage.getItem(storageKey));
   const [page, setPage] = useState<'worlds' | 'city' | 'admin' | 'military' | 'reports' | 'map' | 'research' | 'commanders' | 'market' | 'rail' | 'diplomacy' | 'chat'>(worldId ? 'city' : 'worlds');
@@ -39,16 +39,18 @@ export function Game({ identity, logout, loggingOut, picker }: { picker:ReactNod
     queryFn: () => api.city(worldId!), enabled: !!worldId, refetchInterval: 3000, retry: false });
   const season = useShellSeason(identity.email,city.data);
   const [expanded,expand]=useState(false);
+  const [modernCityShell, setModernCityShell] = useState(false);
   useEffect(() => {
     window.scrollTo(0,0);
+    if (page === 'city' && modernCityShell) return;
     const heading = document.querySelector<HTMLElement>('.game-shell h1');
     if (heading) { heading.tabIndex = -1; heading.focus({preventScroll:true}); }
-  }, [page, worldId, city.data?.id]);
+  }, [page, worldId, city.data?.id, modernCityShell]);
   const [trialPanel, setTrialPanel] = useState<'none' | 'survival' | 'quests' | 'standings' | 'ledger'>('none');
   function enter(id: string) { localStorage.setItem(storageKey, id); setReportId(null); setWorldId(id); navigate('city'); }
-  const inCityTrial = Boolean(CityTrial && trial && page === 'city' && city.data);
+  const inModernCity = page === 'city' && Boolean(city.data) && modernCityShell;
   function navigate(next: typeof page, anchor?: string) {
-    if (inCityTrial && next === 'city') {
+    if (inModernCity && next === 'city') {
       expand(false);
       if (anchor === 'survival-heading') {
         setTrialPanel('survival');
@@ -61,14 +63,13 @@ export function Game({ identity, logout, loggingOut, picker }: { picker:ReactNod
         return;
       }
     }
-    setTrial(false);
-    setTrialPanel('none');
+    if (next !== 'city') setTrialPanel('none');
     expand(false);
     setPage(next);
     if (anchor) requestAnimationFrame(() => document.getElementById(anchor)?.focus());
     else if (next === page) window.scrollTo(0, 0);
   }
-  return <div className={'game-shell' + (inCityTrial ? ' game-shell-city-trial' : '')}>
+  return <div className={'game-shell' + (inModernCity ? ' game-shell-city-trial' : '')}>
     <header className="mast">
       <Branding/>
       <div className="identity"><span>{identity.email}</span>{picker}
@@ -109,14 +110,13 @@ export function Game({ identity, logout, loggingOut, picker }: { picker:ReactNod
     {page === 'worlds' && <Worlds identity={identity} command={command} enter={enter}/>}
     {page !== 'worlds' && worldId && <ErrorNotice error={city.error} retry={() => void city.refetch()}/>}
     {page === 'city' && city.isPending && <p role="status">{t('waiting')}</p>}
-    {page === 'city' && city.data && CityTrial && !trial &&
-      <button className="secondary" onClick={()=>{ setTrial(true); setTrialPanel('none'); }}>UI-03A · {i18n.language==='pl'?'Podgląd miasta':'City trial'}</button>}
-    {page === 'city' && city.data && (CityTrial && trial ?
+    {page === 'city' && city.data && (cityTrialBuild ?
       <Suspense fallback={<p role="status">{t('waiting')}</p>}>
-        <CityTrial key={city.data.id} city={city.data} close={()=>{ setTrial(false); setTrialPanel('none'); }} identity={identity}
+        <CityTrial key={city.data.id} city={city.data} close={() => setTrialPanel('none')} identity={identity}
           command={command} season={season} stale={city.isError} panel={trialPanel} onPanelChange={setTrialPanel}/>
       </Suspense> :
-      <City season={season} key={city.data.id} city={city.data} identity={identity} command={command} stale={city.isError}/>)}
+      <CityView key={city.data.id} city={city.data} identity={identity} command={command} stale={city.isError}
+        season={season} panel={trialPanel} onPanelChange={setTrialPanel} onModernShell={setModernCityShell}/>)}
     {page === 'map' && city.data?.exploration_available && <WorldMap key={city.data.id} city={city.data} identity={identity} command={command} stale={city.isError} refreshing={city.isFetching} onReport={id => {setReportId(id);setPage('reports');}}/>}
     {page === 'research' && city.data?.research_available && <Research key={city.data.id} city={city.data} identity={identity} command={command} stale={city.isError}/>}
     {page === 'commanders' && city.data?.commanders_available && <Commanders key={city.data.id} city={city.data} identity={identity} command={command} stale={city.isError} refreshing={city.isFetching}/>}

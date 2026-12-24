@@ -103,8 +103,9 @@ function MapBadge({state, gameUs, survival}: {state: PlotBoardState; gameUs: num
   return <>{level}{temp}</>;
 }
 
-export default function Trial({city, close, command, identity, season, stale, panel, onPanelChange}: {
-  city: City; close: () => void; command: GameCommand; identity: Identity;
+export default function Trial({city, close, onSwitchClassic, playerView = false, command, identity, season, stale, panel, onPanelChange}: {
+  city: City; close?: () => void; onSwitchClassic?: () => void; playerView?: boolean;
+  command: GameCommand; identity: Identity;
   season: ReturnType<typeof useShellSeason>; stale: boolean;
   panel: TrialExtraPanel; onPanelChange: (panel: TrialExtraPanel) => void;
 }) {
@@ -168,8 +169,11 @@ export default function Trial({city, close, command, identity, season, stale, pa
   const setPanel = (next: TrialExtraPanel) => onPanelChange(next);
   return <section className="trial trial-playable">
     <div className="trial-bar">
-      <h1 tabIndex={-1} ref={heading}>{t('cityTrial.title')} · {city.name}</h1>
-      <button onClick={close}>{t('cityTrial.backToClassic')}</button>
+      <h1 tabIndex={-1} ref={heading}>{playerView ? t('cityView.heading', {name: city.name})
+        : `${t('cityTrial.title')} · ${city.name}`}</h1>
+      {(playerView ? onSwitchClassic : close) && <button type="button" onClick={playerView ? onSwitchClassic : close}>
+        {playerView ? t('cityView.switchClassic') : t('cityTrial.backToClassic')}
+      </button>}
     </div>
     {!study && <div className="trial-above-board">
       <CityChrome city={city} identity={identity} command={command} season={season} gameUs={gameUs} format={format} variant="trial-toolbar"/>
