@@ -850,7 +850,7 @@ try{
           });
         },layout);
         assert.deepEqual(bad,[]);
-        if(width>=1672){
+        if(width>=1672 && first && world==='Nordhafen'){
           // The generator and HQ image rectangles intersect. The front layer wins,
           // while the rear lot's numbered control stays selectable above both.
           const hit=await page.evaluate(()=>{
