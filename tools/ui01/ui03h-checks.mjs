@@ -174,7 +174,7 @@ export async function runUi03hChecks({base, season}) {
   await openPlayableCity(page, loc, 'checks@ui02.example.com');
 
   let blockChunk = true;
-  await page.route('**/assets/Trial-*.js', route => {
+  await page.route('**/*Trial-*.js', route => {
     if (blockChunk) return route.abort('failed');
     return route.continue();
   });
@@ -186,8 +186,7 @@ export async function runUi03hChecks({base, season}) {
   blockChunk = false;
   await page.unroute('**/assets/Trial-*.js');
   await page.getByRole('button', {name: /New city view|Nowy widok/i}).click();
-  await page.reload();
-  await openPlayableCity(page, loc, 'checks@ui02.example.com');
+  await loc('.trial-playable').waitFor({timeout: 60000});
   log('intercept', 'chunk-load retry restores modern city');
 
   payloadRef.current = playableTwelve(base);

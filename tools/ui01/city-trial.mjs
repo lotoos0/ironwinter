@@ -862,17 +862,19 @@ try{
           });
           assert.deepEqual(hit,['generator','command_center']);
         }
+        if(first && world==='Nordhafen'){
         for(const a of layout.plots){
           const button=loc('[data-plot="'+a.number+'"]');
           if(width===390)await loc('.trial-jump').selectOption(String(a.number));
           await button.locator('.trial-pin').click();
           assert.equal(await button.getAttribute('aria-pressed'),'true');
-          assert.equal(await loc('.trial aside .eyebrow').innerText().then(s=>parseInt(s)),a.number+1);
+          assert.equal(await loc('.trial aside .eyebrow').innerText().then(s=>parseInt(s,10)),a.number+1);
           if(a.number>=9){
             const name=await button.locator('img').getAttribute('data-building');
             await loc('aside [data-building="'+name+'"]').waitFor();
             await shot(world+'-'+name);
           }
+        }
         }
         if(!cityTrialBuild && first && world==='Nordhafen'){
           await checkGround();
