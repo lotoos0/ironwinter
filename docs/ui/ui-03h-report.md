@@ -62,9 +62,8 @@ The isolated city renderer is the **default** city view in the normal web build.
 | `6303964` | City view retry, switch placement, session prefs |
 | `7e15136` | Harness + `ui03h-checks` |
 | `e156a8b`–`995fb44` | Harness green real API; docs |
-| *(this pass)* | `ui03h-checks`: chunk retry without reload; deterministic no-art POSTs; `try/finally` art restore |
 
-**Head:** latest commit on `origin/codex/ui-01` (includes rows above).
+**Head:** latest commit on `origin/codex/ui-01` (adds this pass’s harness/doc commit on top).
 
 ## Recommendation
 
