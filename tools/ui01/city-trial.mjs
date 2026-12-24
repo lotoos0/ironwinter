@@ -869,7 +869,7 @@ try{
           await button.locator('.trial-pin').click();
           assert.equal(await button.getAttribute('aria-pressed'),'true');
           assert.ok(await loc('.trial-plot-panel #plot-heading, .trial-plot-panel h2').count());
-          if(a.number>=9){
+          if(cityTrialBuild && a.number>=9){
             const name=await button.locator('img').getAttribute('data-building');
             await loc('aside [data-building="'+name+'"]').waitFor();
             await shot(world+'-'+name);
