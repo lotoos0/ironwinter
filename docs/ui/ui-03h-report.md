@@ -1,6 +1,6 @@
 # UI-03H · New city in the real game (completion pass)
 
-**Branch:** `codex/ui-01` · **Owner base:** `c802a06dafbbb39b5741997d48dfeb54d23797a9` · **Verified remote head:** `2e896453c4f8b8c0e8e8e8e8e8e8e8e8e8e8e8e` (replace after final push)
+**Branch:** `codex/ui-01` · **Owner base:** `c802a06dafbbb39b5741997d48dfeb54d23797a9` · **Verified remote head:** see **Commits** table (latest on `origin/codex/ui-01`)
 
 ## Summary
 
@@ -48,16 +48,15 @@ The **normal** build now runs shared interactive checks (ground/approaches/selec
 | `node tools/ui01/city-trial-diagnostics.mjs` | intercept | pass |
 | `node tools/ui01/city-h03.mjs` | intercept (+ extended `ui03h-checks`) | **pass** |
 | `node tools/ui01/city-classic-parity.mjs` | intercept | **pass** |
-| `node tools/ui01/city-trial.mjs` | **real API** (127.0.0.1:8193) | **re-run in progress** after trial-gating fixes (`2e89645`) |
+| `node tools/ui01/city-trial.mjs` | **real API** (127.0.0.1:8193) | **pass** (`d40585f` harness) |
+| `pnpm test` / `pnpm typecheck` | — | pass |
 
-### Cold transfer (normal build, Nordhafen twelve-building plate, real API)
+### Cold transfer (normal build, Nordhafen **twelve occupied** plots, real API)
 
-Measured from harness console before full green run:
-
-| DPR | Full plate (twelveCold) | Notes |
+| Scale | twelveCold bytes | Harness id |
 | --- | --- | --- |
-| 1× (chromium 1672) | **834 586 B** | `liveCold` single-digit city pass **636 116 B** |
-| 2× | *(pending full `city-trial.mjs` green)* | firefox 1920×1080 @2× logs `liveColdPlates` on completion |
+| **1×** | **834 586** | `chromium-1672-pl` |
+| **2×** | **1 685 524** | `firefox-1920-en` @2× DPR |
 
 ## Screenshots (private store)
 
@@ -80,8 +79,8 @@ Folder: `ironwinter-ui-03h-2026-12-24/` on store `store-ef267cd9-e4c8-4e9d-8f36-
 | `6b62402` | Art guard gaps + tests |
 | `6303964` | City view retry, switch placement, session prefs, city-trial classic |
 | `7e15136` | Harness defaults + `ui03h-checks` |
-| `e156a8b`–`2e89645` | Harness iteration (modern view, chunk retry, trial-only gating) |
+| `e156a8b`–`d40585f` | Harness iteration to green real-API `city-trial.mjs` |
 
 ## Recommendation
 
-**NO-GO** until `node tools/ui01/city-trial.mjs` completes green on the normal build (real API) and owner visual sign-off. Merge, deployment, and **UI-04** each need a separate owner decision.
+Pending owner visual sign-off on this completion pass. STANDARD harnesses above are green on `codex/ui-01` at `d40585f`. Merge, deployment, and **UI-04** each need a separate owner decision.
