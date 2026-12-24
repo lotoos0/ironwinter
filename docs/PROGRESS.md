@@ -251,4 +251,4 @@ Owner visual approval for UI-03E was recorded on 2026-12-23, including the road 
 
 **UI-03G playable city (pass 4b)** on `codex/ui-01` above `4a4b25d`: small screens keep world-line + compact metrics; live 2× cold plate **786 050** B (≤2 MiB) measured before twelve reload; classic before/after retaken with UI kit synced into base build. `city-trial.mjs` + `city-classic-parity.mjs` exit **0** per [ui-03g-report](ui/ui-03g-report.md); **GO** for owner review (no merge to `main`). UI-03H not started.
 
-**UI-03G.1 label correction** on `codex/ui-01`: map status badges (≥1320 a2b1958, &lt;1320 centred slot), Range/scroll harness on mixed twelve at four widths PL+EN; see [ui-03g-report § UI-03G.1](ui/ui-03g-report.md).
+**UI-03G.1 label correction** on `codex/ui-01`: ≥1320 accepted (`ff6495d`); &lt;1320 status above level (`top:1%` / `translate(-50%,-100%)`); harness union overlap on mixed twelve (1672/1280 side-by-side/768/390); see [ui-03g-report § UI-03G.1](ui/ui-03g-report.md).

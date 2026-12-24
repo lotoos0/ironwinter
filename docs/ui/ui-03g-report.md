@@ -39,13 +39,13 @@
 
 ## UI-03G.1 · Final UX polish (2026-12-24, label correction)
 
-**Base:** `a2b1958` on `codex/ui-01` · Panel/icons/forms/layout/390 scroll accepted from `ab3ee37`; this pass is **map status labels + harness only**.
+**Base:** `a2b1958` on `codex/ui-01` · Panel/icons/forms/layout/390 scroll accepted from `ab3ee37`; **≥1320 px** badge layout accepted from `ff6495d`; this pass is **&lt;1320 status placement + harness union overlap**.
 
-1. **≥1320 px** — Restored `a2b1958` badge/pin/progress positions; play grid `minmax(0,1fr) clamp(240px,20vw,320px)`; plot pin `top:88%`. Minor plot-1 damage wrap (`top:24%`, `max-width:48%`) when text meets level badge.
-2. **&lt;1320 px** — `trial-badge-status` single slot centred above building (`width:max-content`, no ellipsis); level/temp/pin unchanged; progress thinned at `top:83%` when present. PL damage shifted `left:40%` to clear level.
-3. **Mixed fixture** — Two queue jobs max (paused barracks + L0 coal mine) + one damaged CC; overlap at **1672/1280/768/390** PL+EN.
-4. **Harness** — Per-badge `scrollWidth`/`scrollHeight` vs box; `Range` text-in-box; overlap uses text rects (skips multi-rect same element). **Verified:** checks fail on `3b6d33a` CSS (`badge text wider/outside box` on damage/pause).
-5. **Screens** — Retaken `g1-*` plus `g1-mixed-1672-pl`, `g1-mixed-768-pl` (queue **2/2**).
+1. **≥1320 px** — Unchanged (`a2b1958` / `ff6495d`): badge/pin/progress, play grid `minmax(0,1fr) clamp(240px,20vw,320px)`, plot pin `top:88%`, damage wrap `top:24%` `max-width:48%` when needed.
+2. **&lt;1320 px** — Level/temp stay `top:3%;right:4%` / `bottom:34%`. `trial-badge-status` centred on the lot at `top:1%` with `transform:translate(-50%,-100%)` so the painted box clears the level union by ≥1 px; no smaller fonts, ellipsis, or `left:40%` damage offset.
+3. **Mixed fixture** — Two queue jobs (paused barracks plot 3 + L0 coal plot 5) + damaged command centre plot 1; overlap at **1672/1280/768/390** PL+EN. **1280** is map + panel **side-by-side** (not stacked).
+4. **Harness** — Per-badge box/text checks; intra- and cross-plot overlap use the **union** of each badge’s `getBoundingClientRect()` and all `Range` text rects (no text-only shortcut). **`ff6495d` CSS fails** at **1280** and **768** on plot **1** (`trial-badge-level` vs `trial-badge-damage`, also `trial-badge-temp` vs damage) and plot **3** (`trial-badge-level` vs `trial-badge-pause`, also temp vs pause).
+5. **Screens** — `/opt/cursor/artifacts/g1-mixed-{1672,1280,768,390}-pl.png` plus plot **0–5** crops under `crops/`; **390** map scrolled so plots **2** and **4** are visible.
 
 | Command | Exit |
 | --- | ---: |
