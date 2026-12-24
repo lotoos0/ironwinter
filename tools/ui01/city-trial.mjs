@@ -13,7 +13,16 @@ if(!cityTrialBuild && !existsSync('apps/web/dist/index.html')){
   const r=spawnSync('pnpm',['--dir','apps/web','build'],{stdio:'inherit'});
   if(r.status!==0)process.exit(r.status??1);
 }
-async function openPlayableCity(page, loc){
+async function ensureModernCityView(page, email){
+  if(!email)return;
+  await page.evaluate(em=>{try{localStorage.setItem('ironwinter-city-view:'+em,'modern')}catch{/* blocked */}},email);
+  if(await page.locator('.plot-grid').count()){
+    const modern=page.getByRole('button',{name:/New city view|Nowy widok/i});
+    if(await modern.count())await modern.click();
+  }
+}
+async function openPlayableCity(page, loc, email){
+  if(!cityTrialBuild)await ensureModernCityView(page,email);
   if(cityTrialBuild){
     if(!await loc('.trial-playable').count()){
       const entry=page.getByRole('button',{name:/UI-03A/});
@@ -297,7 +306,7 @@ try{
         for(const visit of world==='Nordhafen'?['cold','warm']:['switch']){
           if(visit==='warm')await page.reload();
           requests.length=0;
-          await openPlayableCity(page,loc);
+          await openPlayableCity(page,loc,player);
           await loc('.trial-terrain').waitFor();
           const sum=key=>requests.filter(r=>r.url.includes(key)).reduce((n,r)=>n+r.bytes,0);
           const webpBytes=()=>requests.filter(r=>/\.webp(\?|$)/i.test(r.url)).reduce((n,r)=>n+r.bytes,0);
@@ -332,7 +341,7 @@ try{
             requests.length=0;
             await page.route('**/api/v1/**/city',route=>route.fulfill({json:occupied}));
             await page.reload();
-            await openPlayableCity(page,loc);
+            await openPlayableCity(page,loc,player);
             await loc('.trial-terrain').waitFor();
             await loc('.trial-lot img').evaluateAll(nodes=>Promise.all(nodes.map(img=>img.decode())));
             const plateBytes=requests.filter(r=>/\.webp/.test(r.url)).reduce((n,r)=>n+r.bytes,0);
@@ -342,7 +351,7 @@ try{
             if(overlapWidths.has(width)){
               await page.route('**/api/v1/**/city',route=>route.fulfill({json:mixedTwelveCity(city)}));
               await page.reload();
-              await openPlayableCity(page,loc);
+              await openPlayableCity(page,loc,player);
               await loc('.trial-lot img').evaluateAll(nodes=>Promise.all(nodes.map(img=>img.decode())));
               await assertBoardAndBadges(page,width);
               const damageText=await loc('[data-plot="1"] .trial-badge-damage').innerText();
@@ -414,7 +423,7 @@ try{
             repair_quote:{cost:{steel:10000,components:500},duration_us:30000000}}:p)};
           await page.route('**/api/v1/**/city',route=>route.fulfill({json:repairCity}));
           await page.reload();
-          await openPlayableCity(page,loc);
+          await openPlayableCity(page,loc,player);
           await loc('[data-plot="1"]').focus();
           await page.keyboard.press('Enter');
           await loc('.repair-form').waitFor();
@@ -425,14 +434,14 @@ try{
                 duration_us:60000000000,research_unlocked:true}]}:p)};
           await page.route('**/api/v1/**/city',route=>route.fulfill({json:upgradeCity}));
           await page.reload();
-          await openPlayableCity(page,loc);
+          await openPlayableCity(page,loc,player);
           await loc('[data-plot="1"]').focus();
           await page.keyboard.press('Enter');
           await loc('.trial-plot-panel form button').filter({hasText:/rozbudow|upgrade/i}).waitFor();
           await assertTrialPlotFormGaps(page);
           await page.unroute('**/api/v1/**/city');
           await page.reload();
-          await openPlayableCity(page,loc);
+          await openPlayableCity(page,loc,player);
           const empty=city.plots.find(p=>p.unlocked && !p.building);
           assert.ok(empty,'Nordhafen must have an empty unlocked plot');
           await loc('[data-plot="'+empty.number+'"]').click();
@@ -680,6 +689,150 @@ try{
         await diag(page).locator('[name=roads]').uncheck();
         await diag(page).locator('[name=rings]').uncheck();
         await view.selectOption('interactive');
+        }
+        if(!cityTrialBuild && first && world==='Nordhafen'){
+          await page.route('**/api/v1/**/city',route=>route.fulfill({json:twelveSurvivalCity(city)}));
+          await page.reload();
+          await openPlayableCity(page,loc,player);
+          await loc('.trial-lot img').first().waitFor();
+        }
+        const checkGround=async ()=>{
+          await loc('.trial-board canvas').evaluateAll(nodes=>Promise.all(nodes.map(()=>new Promise(resolve=>requestAnimationFrame(()=>resolve(true))))));
+          await page.waitForFunction(()=>[...document.querySelectorAll('.trial-board canvas')].every(c=>c.dataset.ready==='1'));
+          const issues=await page.evaluate(layout=>{
+            const errors=[];
+            for(const canvas of document.querySelectorAll('.trial-board canvas')){
+              const layer=canvas.dataset.layer;
+              const {data}=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height);
+              if(!data.some((v,i)=>i%4===3 && v))errors.push(layer+' is blank');
+              for(const {number,x,y} of layout.plots){
+                const occupied=document.querySelector('[data-plot="'+number+'"]').dataset.occupied==='true';
+                const [w,h]=number===0?layout.generatorFootprint:layout.footprint;
+                const extent=occupied ? .26 : .95;
+                let pixels=0;
+                for(let j=-h/2;j<=h/2;j++)for(let i=-w/2;i<=w/2;i++){
+                  if(Math.abs(i)*2/w+Math.abs(j)*2/h>extent)continue;
+                  if(data[((y+j)*canvas.width+x+i)*4+3])pixels++;
+                }
+                if(pixels && (layer==='network'||!occupied))errors.push(layer+' intrudes on '+number);
+              }
+            }
+            return errors;
+          },layout);
+          assert.deepEqual(issues,[]);
+        };
+        const checkApproaches=async ()=>{
+          await page.locator('.trial-lot img').evaluateAll(nodes=>Promise.all(nodes.map(img=>img.decode())));
+          await page.waitForFunction(()=>{
+            const canvas=document.querySelector('canvas[data-layer=network]');
+            return !!canvas && (canvas.dataset.ready===undefined || canvas.dataset.ready==='1');
+          });
+          const gaps=await page.evaluate(async ({layout,paths})=>{
+            const canvas=document.querySelector('canvas[data-layer=network]');
+            const blend=document.querySelector('canvas[data-layer=blend]');
+            const {data}=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height);
+            const snow=blend.getContext('2d').getImageData(0,0,blend.width,blend.height).data;
+            const road=(x,y)=>{
+              x=Math.round(x); y=Math.round(y);
+              if(x<1||y<1||x>=canvas.width-1||y>=canvas.height-1)return 0;
+              if(snow[(y*canvas.width+x)*4+3]>=180)return 0;
+              return data[(y*canvas.width+x)*4+3];
+            };
+            const node=n=>{
+              if(typeof n==='string')return paths.junctions[n];
+              if(typeof n!=='number')return n;
+              const plot=layout.plots.find(p=>p.number===n);
+              return [plot.x,plot.y];
+            };
+            const board=document.querySelector('.trial-board').getBoundingClientRect();
+            const scale=canvas.width/board.width;
+            const issues=[];
+            for(const plot of layout.plots){
+              const img=document.querySelector('[data-plot="'+plot.number+'"] img');
+              if(!img){issues.push('plot '+plot.number+' has no building'); continue}
+              const route=paths.routes.slice(2).find(r=>r.at(-1)===plot.number);
+              if(!route){issues.push('plot '+(plot.number+1)+' has no access route'); continue}
+              const line=route.map(node);
+              const rect=img.getBoundingClientRect();
+              const left=(rect.left-board.left)*scale, top=(rect.top-board.top)*scale;
+              const bitmap=await createImageBitmap(img);
+              const sample=document.createElement('canvas');
+              sample.width=bitmap.width; sample.height=bitmap.height;
+              const g=sample.getContext('2d'); g.drawImage(bitmap,0,0);
+              const px=g.getImageData(0,0,sample.width,sample.height).data;
+              const opaque=(x,y)=>{
+                const u=Math.floor((x-left)/ (rect.width*scale) *sample.width);
+                const v=Math.floor((y-top)/ (rect.height*scale) *sample.height);
+                if(u<0||v<0||u>=sample.width||v>=sample.height)return false;
+                return px[(v*sample.width+u)*4+3]>40;
+              };
+              const edge=[];
+              for(let y=Math.floor(top);y<top+rect.height*scale;y+=2)
+                for(let x=Math.floor(left);x<left+rect.width*scale;x+=2)
+                  if(opaque(x,y) && (!opaque(x+3,y)||!opaque(x-3,y)||!opaque(x,y+3)||!opaque(x,y-3)))
+                    edge.push([x,y]);
+              const samples=[];
+              const ratio=layout.compression;
+              for(let i=0;i<line.length-1;i++){
+                const [a,b,c,d]=[line[i-1]??line[i],line[i],line[i+1],line[i+2]??line[i+1]];
+                const count=Math.max(1,Math.ceil(Math.hypot(c[0]-b[0],(c[1]-b[1])/ratio)/2));
+                for(let j=0;j<count;j++){
+                  const t=j/count;
+                  samples.push(b.map((v,k)=>v+.5*t*(c[k]-a[k]+t*(2*a[k]-5*v+4*c[k]-d[k]+
+                    t*(3*(v-c[k])+d[k]-a[k])))));
+                }
+              }
+              samples.push(line.at(-1));
+              let best=1e9, strong=0;
+              for(const [x,y] of samples){
+                if(opaque(x,y))continue;
+                let hit=false;
+                for(let dy=-8;dy<=8;dy++)for(let dx=-8;dx<=8;dx++){
+                  const rx=Math.round(x+dx), ry=Math.round(y+dy);
+                  if(road(rx,ry)<70 || opaque(rx,ry))continue;
+                  hit=true;
+                  for(const [ax,ay] of edge){
+                    const d=Math.hypot(rx-ax,(ry-ay)/layout.compression);
+                    if(d<best)best=d;
+                  }
+                }
+                if(hit)strong++;
+              }
+              if(!(best<=6))issues.push('plot '+(plot.number+1)+' road gap '+best.toFixed(1));
+              if(strong<8)issues.push('plot '+(plot.number+1)+' has no visible approach');
+            }
+            return issues;
+          },{layout,paths});
+          assert.deepEqual(gaps,[]);
+        };
+        const checkSelection=async ()=>{
+          await loc('[data-plot="5"] .trial-pin').click();
+          const report=await page.evaluate(()=>{
+            const lot=document.querySelector('[data-plot="5"]');
+            const before=getComputedStyle(lot,'::before');
+            const rim=document.querySelector('.trial-selection-rim');
+            const corners=document.querySelector('.trial-selection-corners');
+            if(!rim||!corners)return {missing:true};
+            const box=rim.getBBox();
+            const dash=corners.getAttribute('stroke-dasharray')||'';
+            const period=dash.split(/[ ,]+/).map(Number).reduce((a,b)=>a+b,0);
+            const length=Number(corners.getAttribute('pathLength'));
+            const nums=(rim.getAttribute('d')||'').match(/-?\d+(?:\.\d+)?/g)?.map(Number)||[];
+            const foundation=nums.length>=6?Math.abs(nums[2]*2)/Math.abs(nums[1]*2):0;
+            return {
+              frame:before.content!=='none' && before.borderTopWidth!=='0px',
+              width:box.width, height:box.height, foundation,
+              period, length, divides:length>0 && Math.abs(length/period-Math.round(length/period))<1e-6
+            };
+          });
+          assert.equal(report.missing,undefined);
+          assert.equal(report.frame,false);
+          assert.equal(report.divides,true);
+          assert.equal(report.period,25);
+          assert.equal(report.length,100);
+          assert(report.width>report.height*1.4, 'selection is not isometric');
+          assert(Math.abs(report.width/report.height-report.foundation)<0.2, 'selection does not follow the foundation');
+        };
         if(width===390){
           await loc('.trial-jump').selectOption('10');
           assert(await loc('.trial-viewport').evaluate(n=>n.scrollLeft>300));
@@ -721,6 +874,12 @@ try{
             await shot(world+'-'+name);
           }
         }
+        if(!cityTrialBuild && first && world==='Nordhafen'){
+          await checkGround();
+          await checkApproaches();
+          await checkSelection();
+        }
+        if(cityTrialBuild){
         const study=diag(page).locator('[name=study]');
         const names='heating_station housing barracks vehicle_factory artillery_foundry airfield fortification anti_air_battery bunker research_institute trading_post railway_station'.split(' ');
         for(const batch of ['batch1','batch2']){
@@ -784,6 +943,7 @@ try{
         await shot(world+'-steelworks');
         assert.deepEqual(commands.slice(studyCmdStart).map(c=>c.path),[],'study browsing must not POST');
         await enterLive(page);
+        }
         const liveRes=await page.request.get('http://127.0.0.1:4188/api/v1/worlds/'+city.world.id+'/city');
         assert.equal(liveRes.status(),200);
         const liveCity=await liveRes.json();
@@ -799,7 +959,6 @@ try{
         await page.keyboard.press('Enter');
         assert.equal(await lots.last().getAttribute('aria-pressed'),'true');
         await shot(world+'-live');
-        }
         await switchToClassicCity(page,loc);
         assert.equal(await loc('.plot-grid button').count(),12);
         for(const anchor of layout.plots){

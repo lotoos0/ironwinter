@@ -16,7 +16,7 @@ The isolated city renderer is the **default** city view in the normal web build.
 | 2 | Internal deploy with local art pack | Owner PL/EN 1672/1280/768/390 |
 | 3 | Merge to `main` | Separate owner decision |
 | 4 | Release candidate without art on disk | Guard passes; art-free playable |
-| 5 | Public release with art | Separate distribution authorization |
+| 5 | Public game deployment | Separate owner authorization (artwork already approved for in-game use) |
 
 ## Rollback
 
@@ -40,4 +40,4 @@ Review screenshots (private store only): `ironwinter-ui-03h-2026-12-24/`.
 
 ## Recommendation
 
-**GO** for owner visual review on `codex/ui-01`. Merge to `main`, deployment and **UI-04** each need a separate owner decision.
+Pending green STANDARD checks and owner visual sign-off on this completion pass.

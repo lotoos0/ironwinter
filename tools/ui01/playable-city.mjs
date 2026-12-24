@@ -24,7 +24,19 @@ export async function startWebPreview(port, {proxy, headers} = {}) {
   });
 }
 
-export async function openPlayableCity(page, loc) {
+export async function ensureModernCityView(page, email) {
+  if (!email) return;
+  await page.evaluate(em => {
+    try { localStorage.setItem(`ironwinter-city-view:${em}`, 'modern'); } catch { /* blocked */ }
+  }, email);
+  if (await page.locator('.plot-grid').count()) {
+    const modern = page.getByRole('button', {name: /New city view|Nowy widok/i});
+    if (await modern.count()) await modern.click();
+  }
+}
+
+export async function openPlayableCity(page, loc, email) {
+  if (!cityTrialBuild) await ensureModernCityView(page, email);
   if (cityTrialBuild) {
     if (!await loc('.trial-playable').count()) {
       const entry = page.getByRole('button', {name: /UI-03A/});

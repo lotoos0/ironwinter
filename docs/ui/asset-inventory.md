@@ -10,7 +10,7 @@ Baseline `83176c7` plus the owner's local `design/references/` drop. [Screen inv
 
 ## UI-01 package
 
-[Review report](ui-01-report.md) · [Kit metadata](../../apps/web/src/art/kit/ui_assets.json). The owner archive adds 14 originals, 14 cleaned masters and 14 runtime WebPs covering two brand marks, seven sliced controls and frames, three frost layers, one slot and one texture. The 10 supplied navigation SVGs and 24 R8 derivatives complete the gallery. Source, preview and reference files stay outside the bundle. **2026-12-24:** owner-approved commercial in-game use is recorded in the manifest (AI-generated / OpenAI ChatGPT). No separate recorded doubt covers a shipped file; reference PNGs under `design/references/` are not bundled. **Public browser redistribution** still needs separate authorization.
+[Review report](ui-01-report.md) · [Kit metadata](../../apps/web/src/art/kit/ui_assets.json). The owner archive adds 14 originals, 14 cleaned masters and 14 runtime WebPs covering two brand marks, seven sliced controls and frames, three frost layers, one slot and one texture. The 10 supplied navigation SVGs and 24 R8 derivatives complete the gallery. Source, preview and reference files stay outside the bundle. **2026-12-24:** owner-approved commercial in-game use is recorded in the manifest (AI-generated / OpenAI ChatGPT). No separate recorded doubt covers a shipped file; reference PNGs under `design/references/` are not bundled. **Public deployment** of the game still needs separate owner authorization (not a second artwork approval).
 
 ## Coverage and method
 
