@@ -101,7 +101,10 @@ async function capture(port, fixture, lang, tag, label) {
   await mockRoutes(page, fixture);
   await page.goto('http://127.0.0.1:' + port + '/');
   await page.locator('.language select').selectOption(lang);
-  await page.evaluate(({id, em}) => localStorage.setItem('ironwinter-world:' + em, id), {id: fixture.world.id, em: email});
+  await page.evaluate(({id, em}) => {
+    localStorage.setItem('ironwinter-world:' + em, id);
+    localStorage.setItem('ironwinter-city-view:' + em, 'classic');
+  }, {id: fixture.world.id, em: email});
   await page.reload();
   if (await page.locator('.trial-playable').count()) {
     await page.getByRole('button', {name: /Classic city view|Widok klasyczny/i}).click();
