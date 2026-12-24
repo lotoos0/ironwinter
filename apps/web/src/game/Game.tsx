@@ -5,6 +5,7 @@ import { api, type Identity } from '../api/client';
 import { useCommand } from './useCommand';
 import { Worlds } from './Worlds';
 import { CityView } from './CityView';
+import { City } from './City';
 import { Admin } from './Admin';
 import { Chat } from './Chat';
 import { Research } from './Research';
@@ -47,6 +48,7 @@ export function Game({ identity, logout, loggingOut, picker }: { picker:ReactNod
     if (heading) { heading.tabIndex = -1; heading.focus({preventScroll:true}); }
   }, [page, worldId, city.data?.id, modernCityShell]);
   const [trialPanel, setTrialPanel] = useState<'none' | 'survival' | 'quests' | 'standings' | 'ledger'>('none');
+  const [trialClassic, setTrialClassic] = useState(false);
   function enter(id: string) { localStorage.setItem(storageKey, id); setReportId(null); setWorldId(id); navigate('city'); }
   const inModernCity = page === 'city' && Boolean(city.data) && modernCityShell;
   function navigate(next: typeof page, anchor?: string) {
@@ -110,11 +112,13 @@ export function Game({ identity, logout, loggingOut, picker }: { picker:ReactNod
     {page === 'worlds' && <Worlds identity={identity} command={command} enter={enter}/>}
     {page !== 'worlds' && worldId && <ErrorNotice error={city.error} retry={() => void city.refetch()}/>}
     {page === 'city' && city.isPending && <p role="status">{t('waiting')}</p>}
-    {page === 'city' && city.data && (cityTrialBuild ?
+    {page === 'city' && city.data && (cityTrialBuild ? (trialClassic ?
+      <City key={city.data.id} city={city.data} identity={identity} command={command} stale={city.isError} season={season}/> :
       <Suspense fallback={<p role="status">{t('waiting')}</p>}>
-        <CityTrial key={city.data.id} city={city.data} close={() => setTrialPanel('none')} identity={identity}
-          command={command} season={season} stale={city.isError} panel={trialPanel} onPanelChange={setTrialPanel}/>
-      </Suspense> :
+        <CityTrial key={city.data.id} city={city.data} close={() => setTrialClassic(true)} identity={identity}
+          command={command} season={season} stale={city.isError} panel={trialPanel} onPanelChange={setTrialPanel}
+          onSwitchClassic={() => setTrialClassic(true)}/>
+      </Suspense>) :
       <CityView key={city.data.id} city={city.data} identity={identity} command={command} stale={city.isError}
         season={season} panel={trialPanel} onPanelChange={setTrialPanel} onModernShell={setModernCityShell}/>)}
     {page === 'map' && city.data?.exploration_available && <WorldMap key={city.data.id} city={city.data} identity={identity} command={command} stale={city.isError} refreshing={city.isFetching} onReport={id => {setReportId(id);setPage('reports');}}/>}

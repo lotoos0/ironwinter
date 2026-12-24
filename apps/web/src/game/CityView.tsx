@@ -1,4 +1,4 @@
-import {Component, lazy, Suspense, useEffect, useState, type ReactNode} from 'react';
+import {Component, lazy, Suspense, useEffect, useMemo, useState, type ReactNode} from 'react';
 import {useTranslation} from 'react-i18next';
 import type {City as CityState, Identity} from '../api/client';
 import type {useShellSeason} from './Shell';
@@ -7,10 +7,14 @@ import type {TrialExtraPanel} from '../city-trial/Trial';
 import {City} from './City';
 import {readCityViewPreference, writeCityViewPreference} from './cityViewPreference';
 
-const ModernCity = lazy(() => import('../city-trial/Trial'));
-
 class ModernCityBoundary extends Component<
-  {children: ReactNode; notice: ReactNode; onError: () => void; renderClassic: () => ReactNode},
+  {
+    children: ReactNode;
+    notice: ReactNode;
+    onError: () => void;
+    renderClassic: (retryModern: () => void) => ReactNode;
+    command: GameCommand;
+  },
   {failed: boolean}
 > {
   state = {failed: false};
@@ -18,10 +22,11 @@ class ModernCityBoundary extends Component<
   componentDidCatch() { this.props.onError(); }
   render() {
     if (this.state.failed) {
-      return <>
-        {this.props.notice}
-        {this.props.renderClassic()}
-      </>;
+      const retry = () => {
+        if (this.props.command.pending || this.props.command.uncertain) return;
+        window.location.reload();
+      };
+      return this.props.renderClassic(retry);
     }
     return this.props.children;
   }
@@ -36,8 +41,13 @@ export function CityView({city, identity, command, stale, season, panel, onPanel
   const {t} = useTranslation();
   const [preferModern, setPreferModern] = useState(() => readCityViewPreference(identity.email) === 'modern');
   const [autoFallback, setAutoFallback] = useState(false);
-  const [boundaryKey, setBoundaryKey] = useState(0);
+  const [modernLoadKey, setModernLoadKey] = useState(0);
   const useClassic = !preferModern || autoFallback;
+
+  const ModernCity = useMemo(
+    () => lazy(() => import('../city-trial/Trial')),
+    [modernLoadKey],
+  );
 
   useEffect(() => { onModernShell(!useClassic); }, [useClassic, onModernShell]);
 
@@ -48,30 +58,43 @@ export function CityView({city, identity, command, stale, season, panel, onPanel
     writeCityViewPreference(identity.email, 'classic');
   };
   const switchModern = () => {
+    if (command.pending || command.uncertain) return;
     setPreferModern(true);
     setAutoFallback(false);
     writeCityViewPreference(identity.email, 'modern');
-    setBoundaryKey(key => key + 1);
+    setModernLoadKey(key => key + 1);
+  };
+  const retryModernLoad = () => {
+    if (command.pending || command.uncertain) return;
+    setAutoFallback(false);
+    setPreferModern(true);
+    setModernLoadKey(key => key + 1);
   };
 
-  const classicBlock = (showModernButton: boolean) => <>
-    <City {...cityProps}/>
-    {showModernButton && <button type="button" className="secondary city-view-toggle" onClick={switchModern}>
+  const classicBlock = (showModernButton: boolean, onRetry?: () => void) => <>
+    {autoFallback && <>
+      <p className="notice" role="status">{t('cityView.fallbackNotice')}</p>
+      {showModernButton && <button type="button" className="secondary city-view-toggle" onClick={onRetry ?? switchModern}
+        disabled={command.pending || command.uncertain}>
+        {t('cityView.switchModern')}
+      </button>}
+    </>}
+    {!autoFallback && showModernButton && <button type="button" className="secondary city-view-toggle" onClick={onRetry ?? switchModern}
+      disabled={command.pending || command.uncertain}>
       {t('cityView.switchModern')}
     </button>}
+    <City {...cityProps}/>
   </>;
 
   if (useClassic) {
-    return <>
-      {autoFallback && <p className="notice" role="status">{t('cityView.fallbackNotice')}</p>}
-      {classicBlock(true)}
-    </>;
+    return classicBlock(true, autoFallback ? retryModernLoad : switchModern);
   }
 
-  return <ModernCityBoundary key={boundaryKey}
+  return <ModernCityBoundary key={modernLoadKey}
     notice={<p className="notice" role="status">{t('cityView.fallbackNotice')}</p>}
+    command={command}
     onError={() => setAutoFallback(true)}
-    renderClassic={() => classicBlock(true)}>
+    renderClassic={retry => classicBlock(true, retry)}>
     <Suspense fallback={<p role="status">{t('waiting')}</p>}>
       <ModernCity {...cityProps} playerView panel={panel} onPanelChange={onPanelChange} onSwitchClassic={switchClassic}/>
     </Suspense>
