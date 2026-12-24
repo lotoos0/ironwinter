@@ -17,6 +17,13 @@ const layout = JSON.parse(readFileSync('apps/web/src/city-trial/anchors.json', '
 
 const log = (kind, msg) => console.log(`${kind}: ${msg}`);
 
+async function waitCommandIdle(page) {
+  await page.waitForFunction(() => {
+    const t = document.querySelector('.command-feedback')?.textContent || '';
+    return !/pending|oczek|uncertain|niepewn/i.test(t);
+  }, {timeout: 20000});
+}
+
 function job(fixture, overrides) {
   return {id: '11111111-1111-4111-8111-111111111111', plot: 2, building: 'housing', target_level: 1,
     kind: 'construction', status: 'active', started_us: fixture.clock.game_us, due_us: fixture.clock.game_us + 36000000000,
@@ -67,10 +74,12 @@ function restoreArt() {
 }
 
 function stashPartialSprites() {
+  const spritesDir = 'apps/web/src/city-trial/sprites';
+  assert.ok(existsSync(spritesDir), `${spritesDir} missing after no-art stash; call restoreArt()`);
   rmSync(PARTIAL_STASH, {recursive: true, force: true});
   mkdirSync(PARTIAL_STASH, {recursive: true});
   const keep = /^(generator|command_center)--city--/;
-  for (const name of readdirSync('apps/web/src/city-trial/sprites')) {
+  for (const name of readdirSync(spritesDir)) {
     if (!name.endsWith('.webp') || keep.test(name)) continue;
     renameSync(join('apps/web/src/city-trial/sprites', name), join(PARTIAL_STASH, name));
   }
@@ -140,22 +149,72 @@ async function bootCity(page, email, worldId, lang, port = 4190) {
   await page.reload();
 }
 
-async function runTwelvePlotCommands(page, loc) {
-  for (const n of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]) {
-    await page.locator(`[data-plot="${n}"] .trial-pin`).click({force: true});
-    const btn = page.locator('.trial-plot-panel form button').last();
-    await btn.waitFor({state: 'visible'});
-    if (await btn.isEnabled()) {
-      await btn.click({force: true});
-    }
-  }
-  const damaged = page.locator('.trial-plot-panel .repair-form button');
-  if (await damaged.count()) {
-    await page.locator('[data-plot="1"] .trial-pin').click({force: true});
-    if (await damaged.isEnabled()) await damaged.click();
-  }
-  const cancel = page.locator('.queue .queue-row button').filter({hasText: /cancel|anuluj/i});
-  if (await cancel.count()) await cancel.first().click();
+const CANCEL_JOB_ID = '22222222-2222-4222-8222-222222222222';
+
+async function runNoArtPlotCommands(page, payloadRef, fixture) {
+  const repairPlot = 1;
+  const emptyPlot = 2;
+  const upgradePlot = 0;
+  const jobPlot = 3;
+  payloadRef.posts = [];
+  payloadRef.current = structuredClone(fixture);
+  payloadRef.current.clock = {...payloadRef.current.clock, paused: true};
+  payloadRef.current.plots = payloadRef.current.plots.map(p => p.number === repairPlot ? {
+    ...p, condition: 600, repair_quote: {cost: {steel: 10000, components: 500}, duration_us: 30000000},
+  } : p);
+  payloadRef.current.jobs = [job(payloadRef.current, {
+    id: CANCEL_JOB_ID, plot: jobPlot, building: 'housing', target_level: 1,
+  })];
+  await page.reload();
+  await openPlayableCity(page, s => page.locator(s), 'noart@ui02.example.com');
+
+  await page.locator(`[data-plot="${repairPlot}"] .trial-pin`).click();
+  const repairBtn = page.locator('.trial-plot-panel .repair-form button').filter({hasText: /repair|napraw/i});
+  await repairBtn.waitFor({state: 'visible'});
+  assert.ok(await repairBtn.isEnabled(), 'repair must be enabled');
+  const repairWait = page.waitForRequest(r => r.method() === 'POST' && r.url().includes('/city/repair'));
+  await repairBtn.click();
+  await repairWait;
+  await waitCommandIdle(page);
+
+  const cancelBtn = page.locator('.queue .queue-row button').filter({hasText: /cancel|anuluj/i});
+  await cancelBtn.first().waitFor({state: 'visible'});
+  assert.ok(await cancelBtn.first().isEnabled(), 'cancel must be enabled');
+  const cancelWait = page.waitForRequest(r => r.method() === 'POST' && /\/jobs\/[^/]+\/cancel$/.test(new URL(r.url()).pathname));
+  await cancelBtn.first().click();
+  await cancelWait;
+  await waitCommandIdle(page);
+
+  await page.locator(`[data-plot="${emptyPlot}"] .trial-pin`).click();
+  const buildBtn = page.locator('.trial-plot-panel form button').filter({hasText: /Start construction|Rozpocznij budowę/i});
+  await buildBtn.waitFor({state: 'visible'});
+  assert.ok(await buildBtn.isEnabled(), 'construction must be enabled');
+  const buildWait = page.waitForRequest(r => r.method() === 'POST' && r.url().includes('/city/construction'));
+  await buildBtn.click();
+  await buildWait;
+
+  await page.locator(`[data-plot="${upgradePlot}"] .trial-pin`).click();
+  const upgradeBtn = page.locator('.trial-plot-panel form button').filter({hasText: /Start upgrade|Rozpocznij rozbudowę|rozbudow/i});
+  await upgradeBtn.waitFor({state: 'visible'});
+  assert.ok(await upgradeBtn.isEnabled(), 'upgrade must be enabled');
+  const upgradeWait = page.waitForRequest(r => r.method() === 'POST' && r.url().includes('/city/construction'));
+  await upgradeBtn.click();
+  await upgradeWait;
+
+  const repairs = payloadRef.posts.filter(p => p.path.endsWith('/city/repair'));
+  const cancels = payloadRef.posts.filter(p => /\/jobs\/[^/]+\/cancel$/.test(p.path));
+  const constructions = payloadRef.posts.filter(p => p.path.endsWith('/city/construction'));
+  assert.equal(repairs.length, 1, JSON.stringify(payloadRef.posts));
+  assert.equal(repairs[0].body.plot, repairPlot);
+  assert.equal(cancels.length, 1);
+  assert.ok(cancels[0].path.includes(CANCEL_JOB_ID));
+  assert.equal(constructions.length, 2);
+  const newBuild = constructions.find(c => c.body.plot === emptyPlot);
+  const upgradePost = constructions.find(c => c.body.plot === upgradePlot);
+  assert.equal(newBuild?.body.plot, emptyPlot);
+  assert.equal(newBuild?.body.building, 'housing');
+  assert.equal(upgradePost?.body.plot, upgradePlot);
+  assert.equal(upgradePost?.body.building, 'generator');
 }
 
 export async function runUi03hChecks({base, season}) {
@@ -166,7 +225,7 @@ export async function runUi03hChecks({base, season}) {
     constructionFail: 0,
     abortNextPost: false,
   };
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({channel: 'msedge', args: ['--no-proxy-server']});
   const page = await browser.newPage({viewport: {width: 1672, height: 941}});
   const loc = sel => page.locator(sel);
   await mockApi(page, 'checks@ui02.example.com', payloadRef, season);
@@ -185,10 +244,15 @@ export async function runUi03hChecks({base, season}) {
   log('intercept', 'chunk-load failure shows classic with fallback notice');
   blockChunk = false;
   await page.unroute('**/*Trial-*.js');
+  let mainFrameNavigation = false;
+  const onMainNav = frame => { if (frame === page.mainFrame()) mainFrameNavigation = true; };
+  page.on('framenavigated', onMainNav);
   await page.getByRole('button', {name: /New city view|Nowy widok/i}).click();
-  await page.reload();
-  await openPlayableCity(page, loc, 'checks@ui02.example.com');
-  log('intercept', 'chunk-load retry restores modern city');
+  await loc('.trial-playable').waitFor({timeout: 60000});
+  page.off('framenavigated', onMainNav);
+  assert.equal(mainFrameNavigation, false, 'chunk retry must not reload the document');
+  assert.equal(await page.getByRole('status').filter({hasText: /could not be shown|nie udało się pokazać/i}).count(), 0);
+  log('intercept', 'chunk-load retry opens modern city without navigation');
 
   payloadRef.current = playableTwelve(base);
   await page.reload();
@@ -350,16 +414,13 @@ export async function runUi03hChecks({base, season}) {
   await page.close();
   await browser.close();
 
+  try {
   stashArt();
   webBuild();
   const noArtServer = await startWebPreview(4192, {proxy: false});
   const naBrowser = await chromium.launch();
   const naPage = await naBrowser.newPage({viewport: {width: 1672, height: 941}});
   const naLoc = sel => naPage.locator(sel);
-  payloadRef.current = playableTwelve(base);
-  payloadRef.current.plots = payloadRef.current.plots.map(p => p.number === 1 ? {
-    ...p, condition: 600, repair_quote: {cost: {steel: 10000, components: 500}, duration_us: 30000000},
-  } : p);
   payloadRef.posts = [];
   payloadRef.constructionFail = 0;
   await mockApi(naPage, 'noart@ui02.example.com', payloadRef, season);
@@ -368,9 +429,8 @@ export async function runUi03hChecks({base, season}) {
   await naPage.reload();
   await openPlayableCity(naPage, naLoc, 'noart@ui02.example.com');
   assert.equal(await naLoc('.trial-lot img').count(), 0);
-  await runTwelvePlotCommands(naPage, naLoc);
-  assert.ok(payloadRef.posts.some(p => p.path.includes('/construction') || p.path.includes('/repair')));
-  log('intercept', 'no-art build twelve plot build/upgrade/repair/cancel');
+  await runNoArtPlotCommands(naPage, payloadRef, base);
+  log('intercept', 'no-art: repair, cancel, new construction, upgrade (one POST each)');
   await naBrowser.close();
   await noArtServer.httpServer.close();
 
@@ -395,6 +455,10 @@ export async function runUi03hChecks({base, season}) {
   await partialServer.httpServer.close();
   restorePartialSprites();
   webBuild();
+  } finally {
+    restoreArt();
+    restorePartialSprites();
+  }
   await server.httpServer.close();
 }
 
