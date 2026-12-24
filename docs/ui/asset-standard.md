@@ -1,6 +1,6 @@
 # UI-00 · Approved visual asset standard
 
-**Status** — Approved for UI-01. Preserve the kit names under apps/web/src/art/kit/runtime so that the supplied manifest remains usable. Generate slices.css from the manifest. Internal review exports stay local until rights are cleared. [Inventory](asset-inventory.md) records the source files. [Rendering notes](frontend-audit.md#rendering-recommendations) describe their consumers.
+**Status** — Approved for UI-01. **UI-03H (2026-12-24):** the owner approved commercial use of AI-generated artwork in IRONWINTER; `assets/manifest.json` records origin, approval date and OpenAI EU Terms basis. Regenerators still emit `internal-review` until a new hash is owner-approved. The Vite **art guard** blocks unapproved, changed or unregistered images from the normal build (including inlined CSS data URIs). Preserve kit paths under `apps/web/src/art/kit/runtime`. [Inventory](asset-inventory.md) records sources. Public web redistribution remains a separate gate.
 
 ## Ownership and delivery
 

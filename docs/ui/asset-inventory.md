@@ -2,7 +2,7 @@
 
 The [terrain validation](ui-03b2-report.md) covers two private owner PNGs under design/references, both 1546 × 1017 sRGB. city_terrain_base.png remains the v1 comparison. city_terrain_base_v2.png is the default trial plate with continuous snow. The registry tracks two derivatives per source under apps/web/src/city-trial/terrain. V2 Q90 exports are 1200 × 789 (354,116 bytes) and 1546 × 1017 (517,810 bytes). The procedural fallback has no image dependency. These exports are excluded from Git and ordinary production builds.
 
-The [expanded city trial](ui-03d-report.md) registers 48 private derivatives from R9–R32 to the registry. See the [sprite metadata](../../apps/web/src/city-trial/sprites.json) and [commission checklist](city-building-checklist.md). The normal game build excludes these city files.
+The [expanded city trial](ui-03d-report.md) registers 48 private derivatives from R9–R32 to the registry. See the [sprite metadata](../../apps/web/src/city-trial/sprites.json) and [commission checklist](city-building-checklist.md). **UI-03H:** when the local pack is present, approved city files may ship in the normal build; without them the city stays playable with text labels. The art guard enforces manifest hashes.
 
 The [performance checkpoint](ui-011-report.md) supersedes the initial runtime counts. The 14 original kit files now supply 21 review derivatives. Seven sliced files are shared and seven other images have two density choices. Together with 10 navigation masks and 24 resource images the registry covers 55 local review files.
 
@@ -10,7 +10,7 @@ Baseline `83176c7` plus the owner's local `design/references/` drop. [Screen inv
 
 ## UI-01 package
 
-[Review report](ui-01-report.md) · [Kit metadata](../../apps/web/src/art/kit/ui_assets.json). The owner archive adds 14 originals, 14 cleaned masters and 14 runtime WebPs covering two brand marks, seven sliced controls and frames, three frost layers, one slot and one texture. The 10 supplied navigation SVGs and 24 R8 derivatives complete the gallery. Source, preview and reference files stay outside the bundle. Public distribution is pending for all three groups.
+[Review report](ui-01-report.md) · [Kit metadata](../../apps/web/src/art/kit/ui_assets.json). The owner archive adds 14 originals, 14 cleaned masters and 14 runtime WebPs covering two brand marks, seven sliced controls and frames, three frost layers, one slot and one texture. The 10 supplied navigation SVGs and 24 R8 derivatives complete the gallery. Source, preview and reference files stay outside the bundle. **2026-12-24:** owner-approved commercial in-game use is recorded in the manifest (AI-generated / OpenAI ChatGPT). No separate recorded doubt covers a shipped file; reference PNGs under `design/references/` are not bundled. **Public browser redistribution** still needs separate authorization.
 
 ## Coverage and method
 

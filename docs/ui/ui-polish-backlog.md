@@ -19,4 +19,4 @@ The owner accepted the listed limitations on the dates given. None blocks **UI-0
 
 ## Not polish
 
-Artwork distribution rights are unresolved and block any public release. See [Asset and reference register](asset-inventory.md).
+In-game artwork use is owner-approved (2026-12-24, manifest + [delivery standard](asset-standard.md)). **Public release** (serving assets to every visitor) still needs separate authorization. See [Asset and reference register](asset-inventory.md).
