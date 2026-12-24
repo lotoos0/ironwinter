@@ -946,6 +946,11 @@ try{
         assert.deepEqual(commands.slice(studyCmdStart).map(c=>c.path),[],'study browsing must not POST');
         await enterLive(page);
         }
+        if(!cityTrialBuild){
+          await page.unroute('**/api/v1/**/city').catch(()=>{});
+          await page.reload();
+          await openPlayableCity(page,loc,player);
+        }
         const liveRes=await page.request.get('http://127.0.0.1:4188/api/v1/worlds/'+city.world.id+'/city');
         assert.equal(liveRes.status(),200);
         const liveCity=await liveRes.json();
