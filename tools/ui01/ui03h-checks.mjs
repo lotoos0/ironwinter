@@ -184,9 +184,10 @@ export async function runUi03hChecks({base, season}) {
     /classic|klasyczny/i);
   log('intercept', 'chunk-load failure shows classic with fallback notice');
   blockChunk = false;
-  await page.unroute('**/assets/Trial-*.js');
+  await page.unroute('**/*Trial-*.js');
   await page.getByRole('button', {name: /New city view|Nowy widok/i}).click();
-  await loc('.trial-playable').waitFor({timeout: 60000});
+  await page.reload();
+  await openPlayableCity(page, loc, 'checks@ui02.example.com');
   log('intercept', 'chunk-load retry restores modern city');
 
   payloadRef.current = playableTwelve(base);

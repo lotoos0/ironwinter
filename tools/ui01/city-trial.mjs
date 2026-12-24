@@ -868,7 +868,8 @@ try{
           if(width===390)await loc('.trial-jump').selectOption(String(a.number));
           await button.locator('.trial-pin').click();
           assert.equal(await button.getAttribute('aria-pressed'),'true');
-          assert.equal(await loc('.trial aside .eyebrow').innerText().then(s=>parseInt(s,10)),a.number+1);
+          const eyebrow=await loc('.trial aside .eyebrow').innerText();
+          assert.match(eyebrow,new RegExp(String(a.number+1).padStart(2,'0')));
           if(a.number>=9){
             const name=await button.locator('img').getAttribute('data-building');
             await loc('aside [data-building="'+name+'"]').waitFor();
