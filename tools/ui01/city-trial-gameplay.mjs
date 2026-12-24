@@ -1,15 +1,10 @@
 // Real API gameplay checks for UI-03G (isolated iwui02 stack only).
 import {chromium} from 'playwright';
-import {createRequire} from 'node:module';
 import {randomBytes} from 'node:crypto';
 import assert from 'node:assert/strict';
+import {openPlayableCity, startWebPreview} from './playable-city.mjs';
 
-const server=await createRequire(import.meta.url)('../../apps/web/node_modules/vite').preview({
-  configFile:false,root:'output',build:{outDir:'ui-03a-dist'},
-  preview:{host:'127.0.0.1',port:4188,strictPort:true,
-    proxy:{'/api':{target:'http://127.0.0.1:8193',ws:true}},
-  },
-});
+const server=await startWebPreview(4188,{proxy:true});
 const player='play'+Date.now()+'@ui03.example.com', password=randomBytes(20).toString('hex');
 const posts=[];
 function track(page){
@@ -37,11 +32,7 @@ async function joinWorld(page,world){
   await page.locator('.join-panel [type=submit]').click();
   return await (await response).json();
 }
-async function openTrial(page){
-  await page.getByRole('button',{name:/UI-03A/}).click();
-  await page.locator('.trial-playable').waitFor();
-  await page.evaluate(()=>{const d=document.querySelector('.trial-diagnostics');if(d)d.open=false;});
-}
+async function openTrial(page){await openPlayableCity(page,s=>page.locator(s));}
 async function waitCommandIdle(page){
   await page.waitForFunction(()=>{
     const n=document.querySelector('.command-feedback');

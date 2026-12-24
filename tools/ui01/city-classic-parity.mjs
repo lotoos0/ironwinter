@@ -13,13 +13,14 @@ mkdirSync(out, {recursive: true});
 const email = 'parity@ui02.example.com';
 const identity = {email, csrf: 'parity', role: 'player'};
 
-function build(root) {
-  const r = spawnSync('pnpm', ['--dir', 'apps/web', 'build:city-trial'], {cwd: root, stdio: 'inherit'});
+function build(root, {cityTrial = false} = {}) {
+  const script = cityTrial ? 'build:city-trial' : 'build';
+  const r = spawnSync('pnpm', ['--dir', 'apps/web', script], {cwd: root, stdio: 'inherit'});
   if (r.status !== 0) process.exit(r.status ?? 1);
 }
 
 syncArtPack(baseRoot);
-build(baseRoot);
+build(baseRoot, {cityTrial: true});
 build(process.cwd());
 
 function freeze(fixture) {
@@ -39,9 +40,11 @@ function job(overrides) {
     paused_reason: null, remaining_work_us: null, cost: {steel: 150000, components: 5000}, ...overrides};
 }
 
-async function preview(root, port) {
+async function preview(root, port, {cityTrial = false} = {}) {
   return createRequire(import.meta.url)(root + '/apps/web/node_modules/vite').preview({
-    configFile: false, root: root + '/output', build: {outDir: 'ui-03a-dist'},
+    configFile: false,
+    root: cityTrial ? root + '/output' : root + '/apps/web',
+    build: {outDir: cityTrial ? 'ui-03a-dist' : 'dist'},
     preview: {host: '127.0.0.1', port, strictPort: true},
   });
 }
@@ -73,7 +76,9 @@ async function cityScreenDigest(page) {
     const ws = grid.closest('.workspace');
     if (!ws) return null;
     const clone = ws.cloneNode(true);
-    clone.querySelectorAll('button').forEach(b => { if (/UI-03A/.test(b.textContent || '')) b.remove(); });
+    clone.querySelectorAll('button').forEach(b => {
+      if (/UI-03A|Classic city view|Widok klasyczny|New city view|Nowy widok/i.test(b.textContent || '')) b.remove();
+    });
     clone.querySelector('.command-feedback')?.replaceChildren();
     return clone.innerHTML.replace(/\s+/g, ' ').trim();
   });
@@ -98,6 +103,9 @@ async function capture(port, fixture, lang, tag, label) {
   await page.locator('.language select').selectOption(lang);
   await page.evaluate(({id, em}) => localStorage.setItem('ironwinter-world:' + em, id), {id: fixture.world.id, em: email});
   await page.reload();
+  if (await page.locator('.trial-playable').count()) {
+    await page.getByRole('button', {name: /Classic city view|Widok klasyczny/i}).click();
+  }
   await page.locator('.plot-grid').waitFor({timeout: 45000});
   await page.waitForLoadState('networkidle').catch(() => {});
   if (tag === 'ledger') {
@@ -165,7 +173,7 @@ async function pixelDiffRatio(page, pathA, pathB) {
   }, {a: `data:image/png;base64,${a}`, b: `data:image/png;base64,${b}`});
 }
 
-const sBase = await preview(baseRoot, 4288);
+const sBase = await preview(baseRoot, 4288, {cityTrial: true});
 const sNow = await preview(process.cwd(), 4289);
 const compareBrowser = await chromium.launch({channel: 'msedge', args: ['--no-proxy-server']});
 const comparePage = await compareBrowser.newPage();

@@ -2,8 +2,32 @@
 import {chromium,firefox} from 'playwright';
 import {createRequire} from 'node:module';
 import {randomBytes} from 'node:crypto';
-import {mkdirSync,readFileSync} from 'node:fs';
+import {existsSync,mkdirSync,readFileSync} from 'node:fs';
+import {spawnSync} from 'node:child_process';
 import assert from 'node:assert/strict';
+
+const cityTrialBuild=process.env.IRONWINTER_CITY_TRIAL_BUILD==='1';
+const previewRoot=cityTrialBuild?'output':'apps/web';
+const previewOut=cityTrialBuild?'ui-03a-dist':'dist';
+if(!cityTrialBuild && !existsSync('apps/web/dist/index.html')){
+  const r=spawnSync('pnpm',['--dir','apps/web','build'],{stdio:'inherit'});
+  if(r.status!==0)process.exit(r.status??1);
+}
+async function openPlayableCity(page, loc){
+  if(cityTrialBuild){
+    if(!await loc('.trial-playable').count()){
+      const entry=page.getByRole('button',{name:/UI-03A/});
+      if(await entry.count())await entry.click();
+    }
+    await loc('.trial-playable').first().waitFor({timeout:60000});
+  }else await loc('.trial-playable').first().waitFor({timeout:60000});
+  await page.evaluate(()=>{const d=document.querySelector('.trial-diagnostics');if(d)d.open=false;});
+}
+async function switchToClassicCity(page, loc){
+  if(cityTrialBuild)await loc('.trial-bar button').last().click();
+  else await page.getByRole('button',{name:/Classic city view|Widok klasyczny/i}).click();
+  await loc('.plot-grid').waitFor();
+}
 
 const layout=JSON.parse(readFileSync('apps/web/src/city-trial/anchors.json'));
 const paths=JSON.parse(readFileSync('apps/web/src/city-trial/paths.json'));
@@ -22,7 +46,7 @@ const enterLive=async q=>{
   if(await liveRadio(q).getAttribute('aria-checked')!=='true')await liveRadio(q).click();
 };
 const server=await createRequire(import.meta.url)('../../apps/web/node_modules/vite').preview({
-  configFile:false,root:'output',build:{outDir:'ui-03a-dist'},
+  configFile:false,root:previewRoot,build:{outDir:previewOut},
   preview:{host:'127.0.0.1',port:4188,strictPort:true,
     proxy:{'/api':{target:'http://127.0.0.1:8193',ws:true}},
     headers:{'Content-Security-Policy':"default-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' ws://127.0.0.1:4188"}
@@ -272,20 +296,26 @@ try{
         let artBaseline=0;
         for(const visit of world==='Nordhafen'?['cold','warm']:['switch']){
           if(visit==='warm')await page.reload();
-          const entry=page.getByRole('button',{name:/UI-03A/});
-          await entry.waitFor();
           requests.length=0;
-          await entry.click();
+          await openPlayableCity(page,loc);
           await loc('.trial-terrain').waitFor();
           const sum=key=>requests.filter(r=>r.url.includes(key)).reduce((n,r)=>n+r.bytes,0);
-          const legacyTerrain=()=>requests.filter(r=>r.url.includes('/terrain--') && !r.url.includes('terrain-v2')).reduce((n,r)=>n+r.bytes,0);
+          const webpBytes=()=>requests.filter(r=>/\.webp(\?|$)/i.test(r.url)).reduce((n,r)=>n+r.bytes,0);
+          const legacyTerrain=()=>cityTrialBuild
+            ? requests.filter(r=>r.url.includes('/terrain--') && !r.url.includes('terrain-v2')).reduce((n,r)=>n+r.bytes,0)
+            : requests.filter(r=>/terrain--/i.test(r.url) && !/terrain-v2/i.test(r.url)).reduce((n,r)=>n+r.bytes,0);
           if(world==='Nordhafen' && visit==='cold'){
             await loc('.trial img').evaluateAll(nodes=>Promise.all(nodes.map(img=>img.decode())));
-            const liveArt=sum('terrain-v2--')+sum('--city--');
+            const perfWebp=await page.evaluate(()=>performance.getEntriesByType('resource')
+              .filter(e=>/\.webp/i.test(e.name))
+              .reduce((n,e)=>n+(e.transferSize||e.encodedBodySize||0),0));
+            const liveArt=cityTrialBuild ? sum('terrain-v2--')+sum('--city--') : Math.max(webpBytes(),perfWebp);
             assert(liveArt>0 && legacyTerrain()===0,`live cold art missing at dpr ${dpr}`);
             assert(liveArt<=2048*1024,`live cold plate ${liveArt} B exceeds 2 MiB at dpr ${dpr} (${id})`);
-            liveColdPlates.push({id, dpr, liveArt, terrain:sum('terrain-v2--'), sprites:sum('--city--')});
-            console.log(id,visit,'liveCold',liveArt,'terrain',sum('terrain-v2--'),'sprites',sum('--city--'),'dpr',dpr);
+            const terrainPart=cityTrialBuild ? sum('terrain-v2--') : sum('terrain-v2');
+            const spritePart=cityTrialBuild ? sum('--city--') : Math.max(0,liveArt-terrainPart);
+            liveColdPlates.push({id, dpr, liveArt, terrain:terrainPart, sprites:spritePart});
+            console.log(id,visit,'liveCold',liveArt,'terrain',terrainPart,'sprites',spritePart,'dpr',dpr);
             await assertBoardAndBadges(page,width);
             if(width===390 || width===768){
               await assertTrialShellFacts(page,lang);
@@ -294,12 +324,15 @@ try{
               await loc('.world-line [role=alert]').waitFor({state:'detached', timeout:15000});
               await page.unroute('**/api/v1/**/city');
             }
-            assert(await loc('.trial-terrain').evaluate((n,d)=>n.currentSrc.includes('terrain-v2--'+d+'x'),dpr));
+            assert(await loc('.trial-terrain').evaluate((n,d,ct)=>{
+              if(ct) return n.currentSrc.includes('terrain-v2--'+d+'x');
+              return n.complete && n.naturalWidth>0 && /terrain-v2/i.test(n.currentSrc);
+            },dpr,cityTrialBuild));
             const occupied=twelveSurvivalCity(city);
             requests.length=0;
             await page.route('**/api/v1/**/city',route=>route.fulfill({json:occupied}));
             await page.reload();
-            await page.getByRole('button',{name:/UI-03A/}).click();
+            await openPlayableCity(page,loc);
             await loc('.trial-terrain').waitFor();
             await loc('.trial-lot img').evaluateAll(nodes=>Promise.all(nodes.map(img=>img.decode())));
             const plateBytes=requests.filter(r=>/\.webp/.test(r.url)).reduce((n,r)=>n+r.bytes,0);
@@ -309,7 +342,7 @@ try{
             if(overlapWidths.has(width)){
               await page.route('**/api/v1/**/city',route=>route.fulfill({json:mixedTwelveCity(city)}));
               await page.reload();
-              await page.getByRole('button',{name:/UI-03A/}).click();
+              await openPlayableCity(page,loc);
               await loc('.trial-lot img').evaluateAll(nodes=>Promise.all(nodes.map(img=>img.decode())));
               await assertBoardAndBadges(page,width);
               const damageText=await loc('[data-plot="1"] .trial-badge-damage').innerText();
@@ -346,7 +379,10 @@ try{
             artBaseline=requests.length;
           }else{
             await loc('.trial img').evaluateAll(nodes=>Promise.all(nodes.map(img=>img.decode())));
-            assert(await loc('.trial-terrain').evaluate((n,d)=>n.currentSrc.includes('terrain-v2--'+d+'x'),dpr));
+            assert(await loc('.trial-terrain').evaluate((n,d,ct)=>{
+              if(ct) return n.currentSrc.includes('terrain-v2--'+d+'x');
+              return n.complete && n.naturalWidth>0 && /terrain-v2/i.test(n.currentSrc);
+            },dpr,cityTrialBuild));
             console.log(id,visit,'plate',sum('terrain-v2--'),'sprites',sum('--city--'),'art',sum(''),'304',requests.filter(r=>r.status===304).length);
           }
           if(visit==='warm'){
@@ -378,7 +414,7 @@ try{
             repair_quote:{cost:{steel:10000,components:500},duration_us:30000000}}:p)};
           await page.route('**/api/v1/**/city',route=>route.fulfill({json:repairCity}));
           await page.reload();
-          await page.getByRole('button',{name:/UI-03A/}).click();
+          await openPlayableCity(page,loc);
           await loc('[data-plot="1"]').focus();
           await page.keyboard.press('Enter');
           await loc('.repair-form').waitFor();
@@ -389,14 +425,14 @@ try{
                 duration_us:60000000000,research_unlocked:true}]}:p)};
           await page.route('**/api/v1/**/city',route=>route.fulfill({json:upgradeCity}));
           await page.reload();
-          await page.getByRole('button',{name:/UI-03A/}).click();
+          await openPlayableCity(page,loc);
           await loc('[data-plot="1"]').focus();
           await page.keyboard.press('Enter');
           await loc('.trial-plot-panel form button').filter({hasText:/rozbudow|upgrade/i}).waitFor();
           await assertTrialPlotFormGaps(page);
           await page.unroute('**/api/v1/**/city');
           await page.reload();
-          await page.getByRole('button',{name:/UI-03A/}).click();
+          await openPlayableCity(page,loc);
           const empty=city.plots.find(p=>p.unlocked && !p.building);
           assert.ok(empty,'Nordhafen must have an empty unlocked plot');
           await loc('[data-plot="'+empty.number+'"]').click();
@@ -420,6 +456,7 @@ try{
           await page.waitForResponse(r=>r.request().method()==='POST' && r.url().includes('/city/survival'));
           assert.equal(commands.length,heatBefore+1);
         }
+        if(cityTrialBuild){
         const studyCmdStart=commands.length;
         await enterStudy(page);
         assert.equal(await loc('.trial-lot img').count(),12);
@@ -762,8 +799,8 @@ try{
         await page.keyboard.press('Enter');
         assert.equal(await lots.last().getAttribute('aria-pressed'),'true');
         await shot(world+'-live');
-        await loc('.trial-bar button').last().click();
-        await loc('.plot-grid').waitFor();
+        }
+        await switchToClassicCity(page,loc);
         assert.equal(await loc('.plot-grid button').count(),12);
         for(const anchor of layout.plots){
           assert.equal(await loc('.plot-grid button').nth(anchor.number).innerText().then(s=>parseInt(s)),anchor.number+1);

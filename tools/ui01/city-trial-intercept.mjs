@@ -1,8 +1,8 @@
 // Intercepted city payloads for UI-03G edge states (each case labelled intercepted).
 import {chromium} from 'playwright';
 import {readFileSync} from 'node:fs';
-import {createRequire} from 'node:module';
 import assert from 'node:assert/strict';
+import {openPlayableCity, startWebPreview} from './playable-city.mjs';
 
 const base = JSON.parse(readFileSync('tools/ui01/fixtures/classic-city-nordhafen.json', 'utf8'));
 base.clock = {...base.clock, paused: true};
@@ -21,12 +21,10 @@ function job(overrides) {
     paused_reason: null, remaining_work_us: null, cost: {steel: 100000, components: 5000}, ...overrides};
 }
 
-const server = await createRequire(import.meta.url)('../../apps/web/node_modules/vite').preview({
-  configFile: false, root: 'output', build: {outDir: 'ui-03a-dist'},
-  preview: {host: '127.0.0.1', port: 4191, strictPort: true},
-});
+const server = await startWebPreview(4191, {proxy: false});
 const browser = await chromium.launch({channel: 'msedge', args: ['--no-proxy-server']});
 const page = await browser.newPage({viewport: {width: 1672, height: 941}});
+const loc = sel => page.locator(sel);
 await page.route('**/api/v1/**', async route => {
   const path = new URL(route.request().url()).pathname;
   if (path.endsWith('/auth/session') || path.endsWith('/auth/login')) return route.fulfill({json: identity});
@@ -59,9 +57,7 @@ await page.route('**/api/v1/**', async route => {
 async function liveTrial() {
   await page.evaluate(({id, em}) => localStorage.setItem('ironwinter-world:' + em, id), {id: base.world.id, em: email});
   await page.reload();
-  await page.getByRole('button', {name: /UI-03A/}).click();
-  await page.locator('.trial-playable').waitFor();
-  await page.evaluate(() => { const d = document.querySelector('.trial-diagnostics'); if (d) d.open = false; });
+  await openPlayableCity(page, loc);
 }
 await page.goto('http://127.0.0.1:4191/');
 await liveTrial();
@@ -75,7 +71,7 @@ payload.plots = payload.plots.map(p => ({
   quotes: p.number >= 2 ? [quote] : (p.quotes || [quote]),
 }));
 await page.reload();
-await page.getByRole('button', {name: /UI-03A/}).click();
+await openPlayableCity(page, loc);
 for (const n of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]) {
   await page.locator(`[data-plot="${n}"] .trial-pin`).click({force: true});
   posts = [];
@@ -92,7 +88,7 @@ console.log('intercept: twelve plot POST targets');
 payload = structuredClone(base);
 payload.plots = payload.plots.map(p => p.number === 11 ? {...p, unlocked: false, quotes: []} : p);
 await page.reload();
-await page.getByRole('button', {name: /UI-03A/}).click();
+await openPlayableCity(page, loc);
 await page.locator('[data-plot="11"] .trial-pin').click({force: true});
 assert.equal(await page.locator('.trial-plot-panel button').filter({hasText: /construction|budow|upgrade|rozbud/i}).count(), 0);
 console.log('intercept: locked plot');
@@ -100,7 +96,7 @@ console.log('intercept: locked plot');
 payload = structuredClone(base);
 payload.balances = {...payload.balances, steel: 0};
 await page.reload();
-await page.getByRole('button', {name: /UI-03A/}).click();
+await openPlayableCity(page, loc);
 await page.locator('[data-plot="2"] .trial-pin').click({force: true});
 posts = [];
 const bad = page.locator('.trial-plot-panel form button').last();
@@ -112,7 +108,7 @@ console.log('intercept: insufficient resources');
 payload = structuredClone(base);
 payload.catching_up = true;
 await page.reload();
-await page.getByRole('button', {name: /UI-03A/}).click();
+await openPlayableCity(page, loc);
 await page.locator('[data-plot="2"] .trial-pin').click({force: true});
 assert.ok(await page.locator('.trial-plot-panel form button').last().isDisabled());
 console.log('intercept: stale catching_up blocks actions');
@@ -123,7 +119,7 @@ payload.plots = payload.plots.map(p => p.number === 1 ? {
 } : p);
 payload.jobs = [];
 await page.reload();
-await page.getByRole('button', {name: /UI-03A/}).click();
+await openPlayableCity(page, loc);
 await page.locator('[data-plot="1"] .trial-pin').click({force: true});
 assert.ok(await page.locator('.trial-plot-panel .repair-form button').isEnabled());
 posts = [];
@@ -136,7 +132,7 @@ payload = structuredClone(base);
 payload.plots = payload.plots.map(p => p.number === 4 ? {...p, building: 'coal_mine', level: 1, workers: 2} : p);
 payload.jobs = [job({plot: 4, building: 'coal_mine', target_level: 2, paused_reason: 'workforce', remaining_work_us: 12000000000})];
 await page.reload();
-await page.getByRole('button', {name: /UI-03A/}).click();
+await openPlayableCity(page, loc);
 await page.locator('[data-plot="4"] .trial-pin').click({force: true});
 assert.match(await page.locator('.trial-plot-panel .timer').innerText(), /Paused|Wstrzymano/i);
 console.log('intercept: paused workforce');
@@ -146,7 +142,7 @@ pendingKey = null;
 payload = structuredClone(base);
 await page.evaluate(() => sessionStorage.clear());
 await page.reload();
-await page.getByRole('button', {name: /UI-03A/}).click();
+await openPlayableCity(page, loc);
 await page.locator('[data-plot="2"] .trial-pin').click({force: true});
 posts = [];
 const btn = page.locator('.trial-plot-panel form button').last();

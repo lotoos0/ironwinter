@@ -251,4 +251,6 @@ Owner visual approval for UI-03E was recorded on 2026-12-23, including the road 
 
 **UI-03G playable city** — **closed**, owner accepted visually and functionally **2026-12-24** on `codex/ui-01` (product **`ae15e39`**). Pass 4b + G.1 scope in [ui-03g-report](ui/ui-03g-report.md); accepted polish in [ui-polish-backlog](ui/ui-polish-backlog.md). No merge to `main` in this pass.
 
-**UI-03G.1 label correction** — **closed** with UI-03G **2026-12-24**. **UI-03H** not started; scoping only until owner approves.
+**UI-03G.1 label correction** — **closed** with UI-03G **2026-12-24**.
+
+**UI-03H new city in real game** on `codex/ui-01`: default modern view, classic fallback, art guard + manifest approval, diagnostics only in `city-trial` build. Implementation GO **2026-12-24**; owner visual acceptance pending per [ui-03h-report](ui/ui-03h-report.md).

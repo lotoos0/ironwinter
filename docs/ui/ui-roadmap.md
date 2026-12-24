@@ -27,6 +27,8 @@ Use the reference images as art direction. No screenshot-backed controls, fixed 
 
 The [Final UI polish backlog](ui-polish-backlog.md) tracks owner-accepted trial limitations; UI-09 may absorb them there or in a separately approved polish pass.
 
+**[UI-03H](ui-03h-report.md)** (implementation GO **2026-12-24**) integrates the new city as the default normal-build view with classic fallback; owner visual acceptance pending.
+
 UI-01 precedes shell work. UI-02 precedes screen migration. Source preparation for city and map can proceed independently after approval. Reuse city and map selection patterns before adding military and logistics overlays. Keep the current interactive screen available during migration until its replacement passes the same journeys. Avoid a simultaneous rewrite of state management, routing and rendering.
 
 ## Verification matrix for every phase
