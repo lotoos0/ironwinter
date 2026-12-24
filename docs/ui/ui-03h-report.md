@@ -48,8 +48,12 @@ The **normal** build now runs shared interactive checks (ground/approaches/selec
 | `node tools/ui01/city-trial-diagnostics.mjs` | intercept | pass |
 | `node tools/ui01/city-h03.mjs` | intercept (+ extended `ui03h-checks`) | **pass** |
 | `node tools/ui01/city-classic-parity.mjs` | intercept | **pass** |
-| `node tools/ui01/city-trial.mjs` | **real API** (127.0.0.1:8193) | **pass** (`d40585f` harness) |
+| `node tools/ui01/city-trial.mjs` | **real API** (127.0.0.1:8193) | **pass** |
+| `node tools/ui01/city-trial-gameplay.mjs` | **real API** | **pass** |
+| `node tools/ui01/city-trial-intercept.mjs` | intercept | pass |
 | `pnpm test` / `pnpm typecheck` | — | pass |
+
+**Verified remote head:** `cfae4503e6d1ba93a7cb68ca236d2bad7ee1697e` on `origin/codex/ui-01`.
 
 ### Cold transfer (normal build, Nordhafen **twelve occupied** plots, real API)
 

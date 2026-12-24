@@ -32,7 +32,7 @@ async function joinWorld(page,world){
   await page.locator('.join-panel [type=submit]').click();
   return await (await response).json();
 }
-async function openTrial(page){await openPlayableCity(page,s=>page.locator(s));}
+async function openTrial(page){await openPlayableCity(page,s=>page.locator(s),player);}
 async function waitCommandIdle(page){
   await page.waitForFunction(()=>{
     const n=document.querySelector('.command-feedback');
