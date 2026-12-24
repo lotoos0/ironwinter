@@ -37,16 +37,15 @@
 | 1× (e.g. 1672, 1280, 768) | 413 254–439 042 |
 | 2× (1920, 390 PL/EN) | **786 050** |
 
-## UI-03G.1 · Final UX polish (2026-12-24, correction)
+## UI-03G.1 · Final UX polish (2026-12-24, label correction)
 
-**Base:** `a2b1958` on `codex/ui-01` · **Scope:** trial-only visuals (`panelSurface="trial"`); classic `PlotDetails` DOM unchanged. Accepted from first pass: locked heading, cost icons, 1672 layout, 1280 side-by-side map/panel, classic report heights (§2).
+**Base:** `a2b1958` on `codex/ui-01` · Panel/icons/forms/layout/390 scroll accepted from `ab3ee37`; this pass is **map status labels + harness only**.
 
-1. **390 px** — Restored `a2b1958` phone board (`min-width:800px`, scrollable viewport, `max-height:min(52vh,420px)`, 44 px bar/tabs); removed `430px` / `767px` board-badge shrink blocks. Panel spacing/icons/heading may differ only inside the plot panel.
-2. **768–1239** — Stack map → plot panel → queue; full-width map (`min-width:0`, no document horizontal scroll, board ≥700 px). Side-by-side from **1240** (`minmax(700px,1fr)`). Harness probes **1000, 1001, 1070, 1239, 1240, 1319, 1320**.
-3. **Badges** — Default 1672-scale label positions (temp ≥`.56rem`); mixed twelve-building fixture at 1280/768 PL+EN (`mixedTwelveCity`); clip vs `.trial-board` at ≤767; pause/damage stay left (no `max-width:42%` right stack).
-4. **Form gaps** — `.trial-plot-panel form { gap:8px }` + zero margins on direct children; harness `assertTrialPlotFormGaps` on build/upgrade/repair (1672 PL) and empty build (1280 PL).
-5. **Screens** — `city-trial-g1-screens.mjs`: keyboard plot select + panel asserts; `g1-mixed-1280-pl` added; `g1-390-en` uses default Nordhafen fixture (live-like EN phone).
-6. **Cleanup** — `PlotCostList` always renders icons (removed `showIcons` prop).
+1. **≥1320 px** — Restored `a2b1958` badge/pin/progress positions; play grid `minmax(0,1fr) clamp(240px,20vw,320px)`; plot pin `top:88%`. Minor plot-1 damage wrap (`top:24%`, `max-width:48%`) when text meets level badge.
+2. **&lt;1320 px** — `trial-badge-status` single slot centred above building (`width:max-content`, no ellipsis); level/temp/pin unchanged; progress thinned at `top:83%` when present. PL damage shifted `left:40%` to clear level.
+3. **Mixed fixture** — Two queue jobs max (paused barracks + L0 coal mine) + one damaged CC; overlap at **1672/1280/768/390** PL+EN.
+4. **Harness** — Per-badge `scrollWidth`/`scrollHeight` vs box; `Range` text-in-box; overlap uses text rects (skips multi-rect same element). **Verified:** checks fail on `3b6d33a` CSS (`badge text wider/outside box` on damage/pause).
+5. **Screens** — Retaken `g1-*` plus `g1-mixed-1672-pl`, `g1-mixed-768-pl` (queue **2/2**).
 
 | Command | Exit |
 | --- | ---: |
@@ -57,9 +56,7 @@
 | `node tools/ui01/city-trial-intercept.mjs` | 0 |
 | `node tools/ui01/city-classic-parity.mjs` | 0 |
 
-**Board top / width (cold, scroll 0):** 1672 → top **283–333**, width **1057**; 1280 → **315**, **750** (stacked mixed twelve); 768 → **507**, **735**; 390 @2× → **493–495**, board **800** (viewport scroll ~436 px). Probes @1×: 1000→**958**, 1001→**765**, 1070→**831**, 1239→**953**, 1240→**719**, 1319→**781**, 1320→**782** (all `viewOverflow` 0). **Twelve cold plate:** 834 586 B @1×; 786 574 (768); 1 637 512 @2× (390). **Live 2×:** **786 050** B.
-
-**Review PNGs (private):** `/opt/cursor/artifacts/g1-*.png` — ten shots including `g1-mixed-1280-pl` (unique SHA256 each).
+**Board width (mixed cold):** 1672 **1037**; 1280 **750**; 768 **735**; 390 board **800**. **Review PNGs:** `/opt/cursor/artifacts/g1-*.png` (twelve files, unique SHA256).
 
 ## Remaining defects
 
