@@ -146,6 +146,28 @@ try {
     await clickQuests(modern);
     await assertModernPanel(modern, 'quest-heading');
   }
+
+  await gotoPage(modern, 'research');
+  await clickProduction(modern);
+  await assertModernPanel(modern, 'survival-heading');
+  const questsTab = modern.locator('.trial-panel-tabs').getByRole('tab', {name: /^Season quests$/i});
+  await questsTab.click();
+  assert.equal(await modern.evaluate(() => document.activeElement?.getAttribute('role')), 'tab');
+  assert.notEqual(await modern.evaluate(() => document.activeElement?.id), 'quest-heading');
+
+  await clickProduction(modern);
+  await waitFocused(modern, 'survival-heading');
+
+  await gotoPage(modern, 'research');
+  await clickProduction(modern);
+  await waitFocused(modern, 'survival-heading');
+  await modern.getByRole('button', {name: /^Classic city view$/i}).click();
+  await modern.locator('.plot-grid').waitFor();
+  await gotoPage(modern, 'military');
+  await clickCity(modern);
+  await modern.locator('.plot-grid').waitFor();
+  assert.notEqual(await modern.evaluate(() => document.activeElement?.id ?? ''), 'survival-heading');
+
   await modern.close();
 
   const classic = await browser.newPage({viewport: {width: 1672, height: 941}});

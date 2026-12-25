@@ -50,24 +50,32 @@ export function Game({ identity, logout, loggingOut, picker }: { picker:ReactNod
   }, [page, worldId, city.data?.id, modernCityShell]);
   const [trialPanel, setTrialPanel] = useState<'none' | 'survival' | 'quests' | 'standings' | 'ledger'>('none');
   const [trialClassic, setTrialClassic] = useState(false);
-  const [cityFocusId, setCityFocusId] = useState<string | null>(null);
+  const [shellFocus, setShellFocus] = useState({headingId: '', token: 0});
+  const requestShellFocus = (headingId: string) => {
+    setShellFocus(s => ({headingId, token: s.token + 1}));
+  };
+  const clearShellFocus = () => setShellFocus({headingId: '', token: 0});
   function enter(id: string) { localStorage.setItem(storageKey, id); setReportId(null); setWorldId(id); navigate('city'); }
   const inModernCity = page === 'city' && Boolean(city.data) && modernCityShell;
   useEffect(() => {
-    if (page !== 'city' || !cityFocusId || modernCityShell) return;
+    if (page !== 'city' || !shellFocus.headingId || modernCityShell) return;
     let attempts = 0;
-    const id = cityFocusId;
+    const id = shellFocus.headingId;
     const tick = () => {
       const el = document.getElementById(id);
       if (el) {
         el.focus({preventScroll: false});
-        setCityFocusId(null);
+        clearShellFocus();
         return;
       }
       if (++attempts < 120) requestAnimationFrame(tick);
     };
     tick();
-  }, [page, cityFocusId, modernCityShell, city.data?.id]);
+  }, [page, shellFocus.token, shellFocus.headingId, modernCityShell, city.data?.id]);
+  function handleModernShell(modern: boolean) {
+    setModernCityShell(modern);
+    if (!modern) clearShellFocus();
+  }
   function navigate(next: typeof page, anchor?: string) {
     expand(false);
     if (next === 'city' && (anchor === 'survival-heading' || anchor === 'quest-heading')) {
@@ -75,12 +83,12 @@ export function Game({ identity, logout, loggingOut, picker }: { picker:ReactNod
       const useModern = page === 'city' ? modernCityShell : readCityViewPreference(identity.email) === 'modern';
       if (useModern) setTrialPanel(panelId);
       else setTrialPanel('none');
-      setCityFocusId(anchor);
+      requestShellFocus(anchor);
       setPage('city');
       return;
     }
     if (next !== 'city') setTrialPanel('none');
-    setCityFocusId(null);
+    clearShellFocus();
     setPage(next);
     if (anchor) requestAnimationFrame(() => document.getElementById(anchor)?.focus());
     else if (next === page) window.scrollTo(0, 0);
@@ -134,7 +142,8 @@ export function Game({ identity, logout, loggingOut, picker }: { picker:ReactNod
           onSwitchClassic={() => setTrialClassic(true)}/>
       </Suspense>) :
       <CityView key={city.data.id} city={city.data} identity={identity} command={command} stale={city.isError}
-        season={season} panel={trialPanel} onPanelChange={setTrialPanel} onModernShell={setModernCityShell}/>)}
+        season={season} panel={trialPanel} onPanelChange={setTrialPanel} onModernShell={handleModernShell}
+        shellFocusToken={shellFocus.token} shellFocusHeadingId={shellFocus.headingId} onShellFocusConsumed={clearShellFocus}/>)}
     {page === 'map' && city.data?.exploration_available && <WorldMap key={city.data.id} city={city.data} identity={identity} command={command} stale={city.isError} refreshing={city.isFetching} onReport={id => {setReportId(id);setPage('reports');}}/>}
     {page === 'research' && city.data?.research_available && <Research key={city.data.id} city={city.data} identity={identity} command={command} stale={city.isError}/>}
     {page === 'commanders' && city.data?.commanders_available && <Commanders key={city.data.id} city={city.data} identity={identity} command={command} stale={city.isError} refreshing={city.isFetching}/>}

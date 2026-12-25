@@ -32,11 +32,13 @@ class ModernCityBoundary extends Component<
   }
 }
 
-export function CityView({city, identity, command, stale, season, panel, onPanelChange, onModernShell}: {
+export function CityView({city, identity, command, stale, season, panel, onPanelChange, onModernShell,
+  shellFocusToken, shellFocusHeadingId, onShellFocusConsumed}: {
   city: CityState; identity: Identity; command: GameCommand; stale: boolean;
   season: ReturnType<typeof useShellSeason>; panel: TrialExtraPanel;
   onPanelChange: (panel: TrialExtraPanel) => void;
   onModernShell: (modern: boolean) => void;
+  shellFocusToken: number; shellFocusHeadingId: string; onShellFocusConsumed: () => void;
 }) {
   const {t} = useTranslation();
   const [preferModern, setPreferModern] = useState(() => readCityViewPreference(identity.email) === 'modern');
@@ -57,6 +59,7 @@ export function CityView({city, identity, command, stale, season, panel, onPanel
     setAutoFallback(false);
     writeCityViewPreference(identity.email, 'classic');
     onPanelChange('none');
+    onShellFocusConsumed();
   };
   const switchModern = () => {
     if (command.pending || command.uncertain) return;
@@ -97,7 +100,8 @@ export function CityView({city, identity, command, stale, season, panel, onPanel
     onError={() => setAutoFallback(true)}
     renderClassic={retry => classicBlock(true, retry)}>
     <Suspense fallback={<p role="status">{t('waiting')}</p>}>
-      <ModernCity {...cityProps} playerView panel={panel} onPanelChange={onPanelChange} onSwitchClassic={switchClassic}/>
+      <ModernCity {...cityProps} playerView panel={panel} onPanelChange={onPanelChange} onSwitchClassic={switchClassic}
+        shellFocusToken={shellFocusToken} shellFocusHeadingId={shellFocusHeadingId} onShellFocusConsumed={onShellFocusConsumed}/>
     </Suspense>
   </ModernCityBoundary>;
 }

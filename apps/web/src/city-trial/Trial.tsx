@@ -106,11 +106,13 @@ function MapBadge({state, gameUs, survival}: {state: PlotBoardState; gameUs: num
   return <>{level}{temp}</>;
 }
 
-export default function Trial({city, close, onSwitchClassic, playerView = false, command, identity, season, stale, panel, onPanelChange}: {
+export default function Trial({city, close, onSwitchClassic, playerView = false, command, identity, season, stale, panel, onPanelChange,
+  shellFocusToken = 0, shellFocusHeadingId = '', onShellFocusConsumed}: {
   city: City; close?: () => void; onSwitchClassic?: () => void; playerView?: boolean;
   command: GameCommand; identity: Identity;
   season: ReturnType<typeof useShellSeason>; stale: boolean;
   panel: TrialExtraPanel; onPanelChange: (panel: TrialExtraPanel) => void;
+  shellFocusToken?: number; shellFocusHeadingId?: string; onShellFocusConsumed?: () => void;
 }) {
   const {t, i18n} = useTranslation();
   const gameUs = useGameClock(city.clock);
@@ -171,20 +173,23 @@ export default function Trial({city, close, onSwitchClassic, playerView = false,
   };
   const setPanel = (next: TrialExtraPanel) => onPanelChange(next);
   useEffect(() => {
-    if (playerView !== true || panel === 'none') return;
-    const id = panel === 'survival' ? 'survival-heading' : panel === 'quests' ? 'quest-heading' : null;
-    if (!id) return;
+    if (!playerView || shellFocusToken === 0 || !shellFocusHeadingId || !onShellFocusConsumed) return;
+    const id = shellFocusHeadingId;
     let attempts = 0;
+    let cancelled = false;
     const tick = () => {
+      if (cancelled) return;
       const el = document.getElementById(id);
       if (el) {
         el.focus({preventScroll: false});
+        onShellFocusConsumed();
         return;
       }
       if (++attempts < 120) requestAnimationFrame(tick);
     };
     tick();
-  }, [panel, city.id, playerView]);
+    return () => { cancelled = true; };
+  }, [shellFocusToken, shellFocusHeadingId, playerView, onShellFocusConsumed]);
   return <section className="trial trial-playable">
     <div className="trial-bar">
       <h1 tabIndex={-1} ref={heading}>{playerView ? t('cityView.heading', {name: city.name})
