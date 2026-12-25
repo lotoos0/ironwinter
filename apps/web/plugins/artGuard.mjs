@@ -6,9 +6,11 @@ import {fileURLToPath} from 'node:url';
 const repoRoot = resolve(fileURLToPath(new URL('.', import.meta.url)), '../../..');
 const IMAGE_EXT = /\.(webp|png|svg|gif|jpe?g|avif)$/i;
 
-/** PixiJS placeholder embedded in vendor chunks — not game artwork. */
+/** Third-party capability probes embedded in vendor chunks — not game artwork. */
 const BENIGN_EMBEDDED_HASHES = new Set([
-  '5e3d382db4dd83d59aa5742793ad6b7903409e865c83bcbc54835049f043bc15',
+  '5e3d382db4dd83d59aa5742793ad6b7903409e865c83bcbc54835049f043bc15', // PixiJS 1×1 white PNG
+  '04dfc8e1a6e59e36a3a3a5c15443a97a92a6d2a7da9d276b050d58be3c7952a7', // PixiJS AVIF feature detect (detectAvif.mjs)
+  '52dc24c0429ea6ccc5b579a6da8bb79bf41e471fe5108a62009f3c2e195551c0', // PixiJS WebP feature detect (detectWebp.mjs)
 ]);
 
 function digest(data) {
@@ -41,13 +43,26 @@ function assertBundledHash(hash, label, assets) {
   }
 }
 
+/** Bundle chunks expose Rollup output in `code`; legacy assets may use `source`. */
+function bundleItemText(item) {
+  if (typeof item.code === 'string') return item.code;
+  if (typeof item.source === 'string') return item.source;
+  if (item.source != null) return Buffer.from(item.source).toString('utf8');
+  return '';
+}
+
+// Scans static bundle text for data: image payloads. Runtime-constructed URIs and encodings
+// outside base64 / url-encoded SVG prefixes are not checked here.
 export function scanBundledSourceForImages(source, label, assets) {
   if (typeof source !== 'string') return;
   for (const match of source.matchAll(/data:image\/([^;]+);base64,([^"'`\s)]+)/g)) {
     assertBundledHash(digest(Buffer.from(match[2], 'base64')), `${label} data:${match[1]}`, assets);
   }
   for (const match of source.matchAll(/data:image\/svg\+xml(?:;charset=utf-?8)?,([^"'`\s)]+)/g)) {
-    assertBundledHash(digest(Buffer.from(decodeURIComponent(match[1]))), `${label} inline svg`, assets);
+    const payload = match[1];
+    if (payload.includes('${') || payload.includes('encodeURIComponent')) continue;
+    if (!payload.startsWith('%3C') && !payload.startsWith('<')) continue;
+    assertBundledHash(digest(Buffer.from(decodeURIComponent(payload))), `${label} inline svg`, assets);
   }
 }
 
@@ -106,10 +121,9 @@ export function artGuardPlugin() {
             }
           }
         }
-        if ((item.type === 'chunk' || (item.type === 'asset' && item.fileName.endsWith('.js')))
-          && item.source != null) {
-          const src = typeof item.source === 'string' ? item.source : Buffer.from(item.source).toString('utf8');
-          scanBundledSourceForImages(src, item.fileName, assets);
+        if (item.type === 'chunk' || (item.type === 'asset' && item.fileName.endsWith('.js'))) {
+          const src = bundleItemText(item);
+          if (src) scanBundledSourceForImages(src, item.fileName, assets);
         }
       }
     },

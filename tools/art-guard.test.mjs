@@ -1,7 +1,18 @@
+import {createHash} from 'node:crypto';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {existsSync, readFileSync, writeFileSync, unlinkSync} from 'node:fs';
+import {artGuardPlugin} from '../apps/web/plugins/artGuard.mjs';
+
+function runGenerateBundle(bundle) {
+  const plugin = artGuardPlugin();
+  plugin.buildStart();
+  plugin.generateBundle({}, bundle);
+}
+
+const unregisteredPngB64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z5BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+const unregisteredSvg = '%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3C%2Fsvg%3E';
 
 function buildWeb(extraEnv = {}) {
   execFileSync('pnpm', ['--dir', 'apps/web', 'build'], {stdio: 'pipe', encoding: 'utf8', env: {...process.env, ...extraEnv}});
@@ -67,6 +78,54 @@ test('art guard rejects an emitted city sprite hash mismatch', {skip: !existsSyn
   } finally {
     writeFileSync(path, saved);
   }
+});
+
+test('generateBundle rejects an unregistered base64 image in chunk code', () => {
+  const code = `export const x="data:image/png;base64,${unregisteredPngB64}";`;
+  assert.throws(() => runGenerateBundle({probe: {type: 'chunk', fileName: 'probe.js', code}}), /unregistered/);
+});
+
+test('generateBundle rejects an unregistered inline svg in chunk code', () => {
+  const code = `export const x="data:image/svg+xml,${unregisteredSvg}";`;
+  assert.throws(() => runGenerateBundle({probe: {type: 'chunk', fileName: 'probe.js', code}}), /unregistered/);
+});
+
+test('generateBundle accepts an approved image hash in chunk code', () => {
+  const manifestPath = 'assets/manifest.json';
+  const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+  const probeBytes = Buffer.from('ironwinter-art-guard-chunk-approved');
+  const sha256 = createHash('sha256').update(probeBytes).digest('hex');
+  const saved = structuredClone(manifest);
+  saved.assets.push({id: 'test-chunk-approved', path: 'synthetic/chunk-approved.bin', sha256, status: 'approved', approved_on: '2026-12-25'});
+  writeFileSync(manifestPath, JSON.stringify(saved, null, 2) + '\n');
+  const b64 = probeBytes.toString('base64');
+  const code = `export const x="data:image/png;base64,${b64}";`;
+  try {
+    runGenerateBundle({probe: {type: 'chunk', fileName: 'probe.js', code}});
+  } finally {
+    writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
+  }
+});
+
+test('generateBundle rejects an internal-review image hash in chunk code', () => {
+  const manifestPath = 'assets/manifest.json';
+  const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+  const probeBytes = Buffer.from('ironwinter-art-guard-chunk-probe');
+  const sha256 = createHash('sha256').update(probeBytes).digest('hex');
+  const saved = structuredClone(manifest);
+  saved.assets.push({id: 'test-chunk-probe', path: 'synthetic/chunk-probe.bin', sha256, status: 'internal-review'});
+  writeFileSync(manifestPath, JSON.stringify(saved, null, 2) + '\n');
+  const b64 = probeBytes.toString('base64');
+  const code = `export const x="data:image/png;base64,${b64}";`;
+  try {
+    assert.throws(() => runGenerateBundle({probe: {type: 'chunk', fileName: 'probe.js', code}}), /internal-review/);
+  } finally {
+    writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
+  }
+});
+
+test('generateBundle accepts a chunk without images', () => {
+  runGenerateBundle({probe: {type: 'chunk', fileName: 'probe.js', code: 'console.log("ok");'}});
 });
 
 test('art guard rejects an inlined svg with internal-review status', {skip: !existsSync('apps/web/src/art/icons/navigation/city.svg')}, () => {
