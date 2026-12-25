@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
+import { Component, lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { api, type Identity } from '../api/client';
@@ -51,10 +51,12 @@ export function Game({ identity, logout, loggingOut, picker }: { picker:ReactNod
   const [trialPanel, setTrialPanel] = useState<'none' | 'survival' | 'quests' | 'standings' | 'ledger'>('none');
   const [trialClassic, setTrialClassic] = useState(false);
   const [shellFocus, setShellFocus] = useState({headingId: '', token: 0});
-  const requestShellFocus = (headingId: string) => {
+  const requestShellFocus = useCallback((headingId: string) => {
     setShellFocus(s => ({headingId, token: s.token + 1}));
-  };
-  const clearShellFocus = () => setShellFocus({headingId: '', token: 0});
+  }, []);
+  const clearShellFocus = useCallback(() => {
+    setShellFocus(s => (s.headingId ? {headingId: '', token: 0} : s));
+  }, []);
   function enter(id: string) { localStorage.setItem(storageKey, id); setReportId(null); setWorldId(id); navigate('city'); }
   const inModernCity = page === 'city' && Boolean(city.data) && modernCityShell;
   useEffect(() => {
@@ -72,10 +74,9 @@ export function Game({ identity, logout, loggingOut, picker }: { picker:ReactNod
     };
     tick();
   }, [page, shellFocus.token, shellFocus.headingId, modernCityShell, city.data?.id]);
-  function handleModernShell(modern: boolean) {
+  const handleModernShell = useCallback((modern: boolean) => {
     setModernCityShell(modern);
-    if (!modern) clearShellFocus();
-  }
+  }, []);
   function navigate(next: typeof page, anchor?: string) {
     expand(false);
     if (next === 'city' && (anchor === 'survival-heading' || anchor === 'quest-heading')) {

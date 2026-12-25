@@ -1,4 +1,4 @@
-import {Component, lazy, Suspense, useEffect, useMemo, useState, type ReactNode} from 'react';
+import {Component, lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode} from 'react';
 import {useTranslation} from 'react-i18next';
 import type {City as CityState, Identity} from '../api/client';
 import type {useShellSeason} from './Shell';
@@ -51,7 +51,13 @@ export function CityView({city, identity, command, stale, season, panel, onPanel
     [modernLoadKey],
   );
 
-  useEffect(() => { onModernShell(!useClassic); }, [useClassic, onModernShell]);
+  const reportedModern = useRef<boolean | null>(null);
+  useEffect(() => {
+    const modern = !useClassic;
+    if (reportedModern.current === modern) return;
+    reportedModern.current = modern;
+    onModernShell(modern);
+  }, [useClassic, onModernShell]);
 
   const cityProps = {city, identity, command, stale, season};
   const switchClassic = () => {

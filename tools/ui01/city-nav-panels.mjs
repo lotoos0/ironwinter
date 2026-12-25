@@ -121,6 +121,39 @@ async function waitFocused(page, id) {
   }, id, {timeout: 15000});
 }
 
+function attachReactDepthGuard(page) {
+  const errors = [];
+  page.on('console', msg => {
+    const text = msg.text();
+    if (/Maximum update depth exceeded/i.test(text)) errors.push(text);
+  });
+  page.on('pageerror', err => {
+    if (/Maximum update depth exceeded/i.test(err.message)) errors.push(err.message);
+  });
+  return errors;
+}
+
+async function assertSettlesWithoutUpdateStorm(page, label, errors) {
+  await page.waitForTimeout(2000);
+  assert.equal(errors.length, 0, `${label}: react update depth error — ${errors[0] ?? ''}`);
+}
+
+async function focusElsewhereAndScrollTop(page) {
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await ensureShellNav(page);
+  await page.locator('#destinations').getByRole('button', {name: /^City$/i}).focus();
+  await page.waitForFunction(() => document.activeElement?.textContent?.match(/^City$/i));
+}
+
+async function assertInCityShellFocus(page, view, headingId, click) {
+  for (let round = 0; round < 3; round += 1) {
+    await focusElsewhereAndScrollTop(page);
+    await click(page);
+    if (view === 'modern') await assertModernPanel(page, headingId);
+    else await assertClassicFocus(page, headingId);
+  }
+}
+
 async function assertModernPanel(page, id) {
   await page.locator('.trial-playable').waitFor();
   await page.locator(`.trial-panels-body #${id}`).waitFor({state: 'visible'});
@@ -137,7 +170,9 @@ const server = await startWebPreview(4191, {proxy: false});
 const browser = await chromium.launch();
 try {
   const modern = await browser.newPage({viewport: {width: 1672, height: 941}});
+  const modernDepthErrors = attachReactDepthGuard(modern);
   await shellPage(modern, 'modern');
+  await assertSettlesWithoutUpdateStorm(modern, 'idle modern city', modernDepthErrors);
   for (const from of ['research', 'military']) {
     await gotoPage(modern, from);
     await clickProduction(modern);
@@ -171,7 +206,11 @@ try {
   await modern.close();
 
   const classic = await browser.newPage({viewport: {width: 1672, height: 941}});
+  const classicDepthErrors = attachReactDepthGuard(classic);
   await shellPage(classic, 'classic');
+  await assertSettlesWithoutUpdateStorm(classic, 'idle classic city', classicDepthErrors);
+  await assertInCityShellFocus(classic, 'classic', 'survival-heading', clickProduction);
+  await assertInCityShellFocus(classic, 'classic', 'quest-heading', clickQuests);
   for (const from of ['research', 'military']) {
     await gotoPage(classic, from);
     await clickProduction(classic);
@@ -202,7 +241,7 @@ try {
   await modernPlain.close();
 
   await classic.close();
-  console.log('city-nav-panels: modern and classic one-click panel focus');
+  console.log('city-nav-panels: modern and classic shell panel focus, in-city classic repeats, no update storm');
 } finally {
   await browser.close();
   await server.close();
