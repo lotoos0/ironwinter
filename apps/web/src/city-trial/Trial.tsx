@@ -170,6 +170,21 @@ export default function Trial({city, close, onSwitchClassic, playerView = false,
     setChoice('');
   };
   const setPanel = (next: TrialExtraPanel) => onPanelChange(next);
+  useEffect(() => {
+    if (playerView !== true || panel === 'none') return;
+    const id = panel === 'survival' ? 'survival-heading' : panel === 'quests' ? 'quest-heading' : null;
+    if (!id) return;
+    let attempts = 0;
+    const tick = () => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.focus({preventScroll: false});
+        return;
+      }
+      if (++attempts < 120) requestAnimationFrame(tick);
+    };
+    tick();
+  }, [panel, city.id, playerView]);
   return <section className="trial trial-playable">
     <div className="trial-bar">
       <h1 tabIndex={-1} ref={heading}>{playerView ? t('cityView.heading', {name: city.name})

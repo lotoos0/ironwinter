@@ -5,6 +5,7 @@ import { api, type Identity } from '../api/client';
 import { useCommand } from './useCommand';
 import { Worlds } from './Worlds';
 import { CityView } from './CityView';
+import { readCityViewPreference } from './cityViewPreference';
 import { City } from './City';
 import { Admin } from './Admin';
 import { Chat } from './Chat';
@@ -49,24 +50,37 @@ export function Game({ identity, logout, loggingOut, picker }: { picker:ReactNod
   }, [page, worldId, city.data?.id, modernCityShell]);
   const [trialPanel, setTrialPanel] = useState<'none' | 'survival' | 'quests' | 'standings' | 'ledger'>('none');
   const [trialClassic, setTrialClassic] = useState(false);
+  const [cityFocusId, setCityFocusId] = useState<string | null>(null);
   function enter(id: string) { localStorage.setItem(storageKey, id); setReportId(null); setWorldId(id); navigate('city'); }
   const inModernCity = page === 'city' && Boolean(city.data) && modernCityShell;
+  useEffect(() => {
+    if (page !== 'city' || !cityFocusId || modernCityShell) return;
+    let attempts = 0;
+    const id = cityFocusId;
+    const tick = () => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.focus({preventScroll: false});
+        setCityFocusId(null);
+        return;
+      }
+      if (++attempts < 120) requestAnimationFrame(tick);
+    };
+    tick();
+  }, [page, cityFocusId, modernCityShell, city.data?.id]);
   function navigate(next: typeof page, anchor?: string) {
-    if (inModernCity && next === 'city') {
-      expand(false);
-      if (anchor === 'survival-heading') {
-        setTrialPanel('survival');
-        requestAnimationFrame(() => document.getElementById(anchor)?.focus({preventScroll: false}));
-        return;
-      }
-      if (anchor === 'quest-heading') {
-        setTrialPanel('quests');
-        requestAnimationFrame(() => document.getElementById(anchor)?.focus({preventScroll: false}));
-        return;
-      }
+    expand(false);
+    if (next === 'city' && (anchor === 'survival-heading' || anchor === 'quest-heading')) {
+      const panelId = anchor === 'survival-heading' ? 'survival' : 'quests';
+      const useModern = page === 'city' ? modernCityShell : readCityViewPreference(identity.email) === 'modern';
+      if (useModern) setTrialPanel(panelId);
+      else setTrialPanel('none');
+      setCityFocusId(anchor);
+      setPage('city');
+      return;
     }
     if (next !== 'city') setTrialPanel('none');
-    expand(false);
+    setCityFocusId(null);
     setPage(next);
     if (anchor) requestAnimationFrame(() => document.getElementById(anchor)?.focus());
     else if (next === page) window.scrollTo(0, 0);

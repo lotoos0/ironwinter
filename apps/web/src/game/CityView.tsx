@@ -56,6 +56,7 @@ export function CityView({city, identity, command, stale, season, panel, onPanel
     setPreferModern(false);
     setAutoFallback(false);
     writeCityViewPreference(identity.email, 'classic');
+    onPanelChange('none');
   };
   const switchModern = () => {
     if (command.pending || command.uncertain) return;
