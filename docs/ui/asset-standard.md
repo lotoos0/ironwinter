@@ -1,6 +1,6 @@
 # UI-00 · Approved visual asset standard
 
-**Status** — Approved for UI-01. **UI-03H (2026-12-24):** the owner approved commercial use of AI-generated artwork in IRONWINTER; `assets/manifest.json` records origin, approval date and OpenAI EU Terms basis. Regenerators still emit `internal-review` until a new hash is owner-approved. The Vite **art guard** blocks unapproved, changed or unregistered images from the normal build (including inlined CSS data URIs). Preserve kit paths under `apps/web/src/art/kit/runtime`. [Inventory](asset-inventory.md) records sources. Public deployment of the game remains a separate owner gate (in-game artwork is already approved).
+**Status** — Approved for UI-01. **UI-03H (2026-12-24):** the owner approved commercial use of AI-generated artwork in IRONWINTER; `assets/manifest.json` records origin, approval date and OpenAI EU Terms basis. Regenerators still emit `internal-review` until a new hash is owner-approved. The Vite **art guard** blocks unapproved, changed or unregistered images from the normal build (including static `data:` images in bundled JS/CSS at build time; runtime-constructed URIs are out of scope). Preserve kit paths under `apps/web/src/art/kit/runtime`. [Inventory](asset-inventory.md) records sources. Public deployment of the game remains a separate owner gate (in-game artwork is already approved).
 
 ## Ownership and delivery
 
