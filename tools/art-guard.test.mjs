@@ -3,7 +3,9 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {existsSync, readFileSync, writeFileSync, unlinkSync} from 'node:fs';
-import {artGuardPlugin} from '../apps/web/plugins/artGuard.mjs';
+import {artGuardPlugin, scanBundledSourceForImages} from '../apps/web/plugins/artGuard.mjs';
+
+const noAssets = [];
 
 function runGenerateBundle(bundle) {
   const plugin = artGuardPlugin();
@@ -126,6 +128,43 @@ test('generateBundle rejects an internal-review image hash in chunk code', () =>
 
 test('generateBundle accepts a chunk without images', () => {
   runGenerateBundle({probe: {type: 'chunk', fileName: 'probe.js', code: 'console.log("ok");'}});
+});
+
+test('scan rejects lowercase percent-encoded svg in chunk text', () => {
+  const svg = '%3csvg%20xmlns%3D%22http://www.w3.org/2000/svg%22%3E%3C/svg%3E';
+  const code = `data:image/svg+xml,${svg}`;
+  assert.throws(() => scanBundledSourceForImages(code, 'chunk', noAssets), /unregistered/);
+});
+
+test('scan rejects lowercase percent-encoded svg in css url()', () => {
+  const svg = '%3csvg%20xmlns%3D%22http://www.w3.org/2000/svg%22%3E%3C/svg%3E';
+  const css = `.icon{background:url(data:image/svg+xml,${svg})}`;
+  assert.throws(() => runGenerateBundle({
+    sheet: {type: 'asset', fileName: 'probe.css', source: css},
+  }), /unregistered/);
+});
+
+test('scan rejects svg utf8 and charset parameter forms', () => {
+  assert.throws(() => scanBundledSourceForImages(
+    'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg"></svg>', 'chunk', noAssets), /unregistered/);
+  assert.throws(() => scanBundledSourceForImages(
+    'data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http://www.w3.org/2000/svg%22%3E%3C/svg%3E',
+    'chunk', noAssets), /unregistered/);
+});
+
+test('scan rejects svg with charset and base64 parameters', () => {
+  const b64 = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"></svg>').toString('base64');
+  assert.throws(() => scanBundledSourceForImages(
+    `data:image/svg+xml;charset=utf-8;base64,${b64}`, 'chunk', noAssets), /unregistered/);
+});
+
+test('scan skips runtime svg template placeholder after comma', () => {
+  scanBundledSourceForImages(
+    'data:image/svg+xml;charset=utf-8,${encodeURIComponent(await response.text())}', 'chunk', noAssets);
+});
+
+test('scan throws on malformed svg percent encoding', () => {
+  assert.throws(() => scanBundledSourceForImages('data:image/svg+xml,%ZZ', 'chunk', noAssets), /malformed percent-encoding/);
 });
 
 test('art guard rejects an inlined svg with internal-review status', {skip: !existsSync('apps/web/src/art/icons/navigation/city.svg')}, () => {

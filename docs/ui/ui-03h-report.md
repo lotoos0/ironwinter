@@ -10,7 +10,7 @@ Merging to `main`, deployment and **UI-04** each still need a separate owner dec
 
 The isolated city renderer is the **default** city view in the normal web build. Players switch to the **classic** DOM city per account (`localStorage` plus in-memory session fallback). Chunk/render failures show classic with a notice; saved preference stays **modern** until the player chooses classic. Terrain diagnostics ship only in the `city-trial` build output.
 
-**Artwork:** Owner declaration **2026-12-24** — commercial in-game use recorded in `assets/manifest.json`. The Vite **art guard** strips `?url` query suffixes on imports, covers jpg/jpeg/avif/svg in `load` and `generateBundle`, and scans JS/CSS chunk source for static `data:` image payloads at build time (not runtime-assembled URIs).
+**Artwork:** Owner declaration **2026-12-24** — commercial in-game use recorded in `assets/manifest.json`. The Vite **art guard** strips `?url` query suffixes on imports, covers jpg/jpeg/avif/svg in `load` and `generateBundle`, and scans bundled JS/CSS for static `data:` PNG/WebP/AVIF (base64) and SVG (url-encoded, literal, charset, or `;base64` forms). Immediate `${…}` SVG templates in vendor code are skipped; runtime-built URIs are out of scope.
 
 ## Migration stages
 

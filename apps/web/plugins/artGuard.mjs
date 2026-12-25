@@ -13,6 +13,10 @@ const BENIGN_EMBEDDED_HASHES = new Set([
   '52dc24c0429ea6ccc5b579a6da8bb79bf41e471fe5108a62009f3c2e195551c0', // PixiJS WebP feature detect (detectWebp.mjs)
 ]);
 
+const SVG_DATA_URI =
+  /data:image\/svg\+xml((?:;[^,]+)*),([^"'`\s)]+)/gi;
+const RUNTIME_SVG_PAYLOAD = /^\$\{/;
+
 function digest(data) {
   return createHash('sha256').update(data).digest('hex');
 }
@@ -43,6 +47,23 @@ function assertBundledHash(hash, label, assets) {
   }
 }
 
+function svgPayloadBytes(payload, label) {
+  if (payload.startsWith('<')) return Buffer.from(payload, 'utf8');
+  try {
+    return Buffer.from(decodeURIComponent(payload));
+  } catch {
+    throw new Error(`Art guard: malformed percent-encoding in SVG data URI (${label})`);
+  }
+}
+
+function assertStaticSvgDataUri(params, payload, label, assets) {
+  if (RUNTIME_SVG_PAYLOAD.test(payload)) return;
+  const bytes = /(?:^|;)base64(?:;|$)/i.test(params)
+    ? Buffer.from(payload, 'base64')
+    : svgPayloadBytes(payload, label);
+  assertBundledHash(digest(bytes), `${label} inline svg`, assets);
+}
+
 /** Bundle chunks expose Rollup output in `code`; legacy assets may use `source`. */
 function bundleItemText(item) {
   if (typeof item.code === 'string') return item.code;
@@ -51,18 +72,16 @@ function bundleItemText(item) {
   return '';
 }
 
-// Scans static bundle text for data: image payloads. Runtime-constructed URIs and encodings
-// outside base64 / url-encoded SVG prefixes are not checked here.
+// Static data: image payloads in bundled JS/CSS at build time.
+// Skips only immediate template placeholders (`${…}` after the comma), as in PixiJS loadSVG helpers.
+// Not covered: runtime-built URIs, non-data: URLs, or SVG payloads split across string concatenation.
 export function scanBundledSourceForImages(source, label, assets) {
   if (typeof source !== 'string') return;
   for (const match of source.matchAll(/data:image\/([^;]+);base64,([^"'`\s)]+)/g)) {
     assertBundledHash(digest(Buffer.from(match[2], 'base64')), `${label} data:${match[1]}`, assets);
   }
-  for (const match of source.matchAll(/data:image\/svg\+xml(?:;charset=utf-?8)?,([^"'`\s)]+)/g)) {
-    const payload = match[1];
-    if (payload.includes('${') || payload.includes('encodeURIComponent')) continue;
-    if (!payload.startsWith('%3C') && !payload.startsWith('<')) continue;
-    assertBundledHash(digest(Buffer.from(decodeURIComponent(payload))), `${label} inline svg`, assets);
+  for (const match of source.matchAll(SVG_DATA_URI)) {
+    assertStaticSvgDataUri(match[1], match[2], label, assets);
   }
 }
 
@@ -108,17 +127,8 @@ export function artGuardPlugin() {
           assertBundledHash(digest(buf), item.fileName, assets);
         }
         if (item.type === 'asset' && item.fileName.endsWith('.css') && typeof item.source === 'string') {
-          for (const match of item.source.matchAll(/url\(data:image\/[^)]+\)/g)) {
-            const payload = match[0];
-            const base64 = payload.match(/;base64,([^)]+)\)/);
-            if (base64) {
-              assertBundledHash(digest(Buffer.from(base64[1], 'base64')), `inline in ${item.fileName}`, assets);
-            } else {
-              const svg = payload.match(/data:image\/svg\+xml(?:;charset=utf-?8)?,([^)]+)\)/);
-              if (svg) {
-                assertBundledHash(digest(Buffer.from(decodeURIComponent(svg[1]))), `inline svg in ${item.fileName}`, assets);
-              }
-            }
+          for (const match of item.source.matchAll(/url\((data:image\/[^)]+)\)/g)) {
+            scanBundledSourceForImages(match[1], `inline in ${item.fileName}`, assets);
           }
         }
         if (item.type === 'chunk' || (item.type === 'asset' && item.fileName.endsWith('.js'))) {
