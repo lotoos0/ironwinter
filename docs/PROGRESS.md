@@ -254,3 +254,5 @@ Owner visual approval for UI-03E was recorded on 2026-12-23, including the road 
 **UI-03G.1 label correction** — **closed** with UI-03G **2026-12-24**.
 
 **UI-03H new city in real game** — **closed**, owner accepted **2026-12-25** (GO / ACCEPTED) on `codex/ui-01` (reviewed head **`3daee44`**): default modern view, classic fallback, art guard + manifest approval, diagnostics only in `city-trial` build. Test scope and results are in [ui-03h-report](ui/ui-03h-report.md); accepted MVP limitations are in [ui-polish-backlog](ui/ui-polish-backlog.md). No merge to `main` and no deployment; UI-04 not started.
+
+**MERGE-01B.1 Docker build fix** on `codex/ui-01`, **2026-12-25**: `apps/web/Dockerfile` now copies `assets/manifest.json` before `pnpm build`, because the art guard reads it. `docker compose build web` fails before the change, and after it passes without the artwork pack (0 images) and with it (107 images); a modified image still stops the build. Follow-up infrastructure items are recorded, not started, in [INFRASTRUCTURE_BACKLOG](INFRASTRUCTURE_BACKLOG.md). No merge to `main`, no pull request and no deployment.
