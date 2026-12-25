@@ -13,6 +13,8 @@ const BENIGN_EMBEDDED_HASHES = new Set([
   '52dc24c0429ea6ccc5b579a6da8bb79bf41e471fe5108a62009f3c2e195551c0', // PixiJS WebP feature detect (detectWebp.mjs)
 ]);
 
+const RASTER_DATA_URI =
+  /data:image\/(?!svg\+xml)([a-z0-9.+-]+)((?:;[^,]+)*);base64,([^"'`\s)]+)/gi;
 const SVG_DATA_URI =
   /data:image\/svg\+xml((?:;[^,]+)*),([^"'`\s)]+)/gi;
 const RUNTIME_SVG_PAYLOAD = /^\$\{/;
@@ -72,13 +74,14 @@ function bundleItemText(item) {
   return '';
 }
 
-// Static data: image payloads in bundled JS/CSS at build time.
+// Static data: image payloads anywhere in bundled JS/CSS text (including quoted css url("data:…")).
 // Skips only immediate template placeholders (`${…}` after the comma), as in PixiJS loadSVG helpers.
-// Not covered: runtime-built URIs, non-data: URLs, or SVG payloads split across string concatenation.
+// Not covered: runtime-built URIs, non-data: URLs, or payloads split across string concatenation.
 export function scanBundledSourceForImages(source, label, assets) {
   if (typeof source !== 'string') return;
-  for (const match of source.matchAll(/data:image\/([^;]+);base64,([^"'`\s)]+)/g)) {
-    assertBundledHash(digest(Buffer.from(match[2], 'base64')), `${label} data:${match[1]}`, assets);
+  for (const match of source.matchAll(RASTER_DATA_URI)) {
+    const subtype = match[1].toLowerCase();
+    assertBundledHash(digest(Buffer.from(match[3], 'base64')), `${label} data:${subtype}`, assets);
   }
   for (const match of source.matchAll(SVG_DATA_URI)) {
     assertStaticSvgDataUri(match[1], match[2], label, assets);
@@ -126,10 +129,9 @@ export function artGuardPlugin() {
           const buf = typeof item.source === 'string' ? Buffer.from(item.source) : Buffer.from(item.source);
           assertBundledHash(digest(buf), item.fileName, assets);
         }
-        if (item.type === 'asset' && item.fileName.endsWith('.css') && typeof item.source === 'string') {
-          for (const match of item.source.matchAll(/url\((data:image\/[^)]+)\)/g)) {
-            scanBundledSourceForImages(match[1], `inline in ${item.fileName}`, assets);
-          }
+        if (item.type === 'asset' && item.fileName.endsWith('.css')) {
+          const css = bundleItemText(item);
+          if (css) scanBundledSourceForImages(css, item.fileName, assets);
         }
         if (item.type === 'chunk' || (item.type === 'asset' && item.fileName.endsWith('.js'))) {
           const src = bundleItemText(item);

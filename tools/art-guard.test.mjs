@@ -167,6 +167,36 @@ test('scan throws on malformed svg percent encoding', () => {
   assert.throws(() => scanBundledSourceForImages('data:image/svg+xml,%ZZ', 'chunk', noAssets), /malformed percent-encoding/);
 });
 
+test('generateBundle rejects quoted raster and svg data uris in css', () => {
+  const svg = '%3csvg%20xmlns%3D%22http://www.w3.org/2000/svg%22%3E%3C/svg%3E';
+  const css = `.a{background:url("data:image/png;base64,QUJD")}.b{background:url('data:image/webp;base64,QUJD')}.c{background:url("${`data:image/svg+xml,${svg}`}")}`;
+  assert.throws(() => runGenerateBundle({
+    sheet: {type: 'asset', fileName: 'probe.css', source: css},
+  }), /unregistered/);
+});
+
+test('generateBundle accepts approved raster data uri in quoted css', () => {
+  const manifestPath = 'assets/manifest.json';
+  const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+  const probeBytes = Buffer.from('ironwinter-art-guard-css-approved');
+  const sha256 = createHash('sha256').update(probeBytes).digest('hex');
+  const saved = structuredClone(manifest);
+  saved.assets.push({id: 'test-css-approved', path: 'synthetic/css-approved.bin', sha256, status: 'approved', approved_on: '2026-12-25'});
+  writeFileSync(manifestPath, JSON.stringify(saved, null, 2) + '\n');
+  const b64 = probeBytes.toString('base64');
+  const css = `.ok{background:url("data:image/png;base64,${b64}")}`;
+  try {
+    runGenerateBundle({sheet: {type: 'asset', fileName: 'probe.css', source: css}});
+  } finally {
+    writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
+  }
+});
+
+test('scan rejects extra-parameter and uppercase raster data uris in chunk text', () => {
+  assert.throws(() => scanBundledSourceForImages('data:image/png;name=x;base64,QUJD', 'chunk', noAssets), /unregistered/);
+  assert.throws(() => scanBundledSourceForImages('DATA:IMAGE/PNG;BASE64,QUJD', 'chunk', noAssets), /unregistered/);
+});
+
 test('art guard rejects an inlined svg with internal-review status', {skip: !existsSync('apps/web/src/art/icons/navigation/city.svg')}, () => {
   const manifestPath = 'assets/manifest.json';
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
