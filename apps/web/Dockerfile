@@ -5,6 +5,7 @@ COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
 COPY apps/web/package.json apps/web/package.json
 RUN pnpm install --frozen-lockfile
 COPY apps/web apps/web
+COPY assets/manifest.json assets/manifest.json
 RUN pnpm build
 FROM caddy:2.10-alpine
 COPY --from=build /build/apps/web/dist /srv
