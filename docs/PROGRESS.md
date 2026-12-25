@@ -194,3 +194,67 @@ The repeat logged 2022/2013/2047/2027/2116/2021/2134/2120 successful reads per A
 - M10 mixed baseline in `tests/test_capacity_probe.py` using [the network procedure](TESTING.md) with five x1 worlds, 100 members and four active clients each. The 91.4s workload failed with 4/20 builds completed. All 20 completed after traffic stopped. Worker logs showed 149/150 visits skipped in the last 31s before completion. City, ledger and map p95 were 1208.5, 402.4 and 677.2ms. Worst sampled lag was 30.858s, with lock waiters in 163/165 samples. Peak CPU and MiB over 45 samples were API 103.43%/137.2, worker 16.55%/73.98, DB 37.97%/130.4, Redis 3.02%/7.4 and proxy 3.70%/19.32.
 - `app/worker.py` now visits available worlds before rotating through up to two skipped worlds per page with a 500ms lock timeout per retry. Ruff and mypy (222 files) passed. The first outbox crash test ran with a competing worker and failed. After stopping that worker, `pytest -q tests/test_worker_health.py tests/test_outbox_recovery.py` passed 5, including a real held-lock timeout. The expanded two-poll rotation test passed separately. The existing Starlette test-client deprecation warning remains.
 - M10 mixed repeat with bounded retries, same five-world procedure. All 20 paid builds completed during 95.5s of traffic, four per world. City, ledger and map p95 were 1221.3, 422.4 and 712.0ms. Peak sampled lags per world were 6.306, 5.195, 2.846, 10.084 and 5.142s. PostgreSQL had up to 11 waiters and lock waits in 170/171 samples. Peak CPU and MiB over 46 samples were API 101.31%/137.3, worker 21.03%/74.1, DB 31.97%/129.7, Redis 3.55%/4.81 and proxy 3.29%/19.09. Functional probe passed in 329.22s. City and map latency and four worlds' lag exceeded provisional gates. Next profile CPU and serialization on the saturated one-CPU API and retest repeatability.
+
+## UI-01 · Standalone design system for owner review
+
+See [implementation report](ui/ui-01-report.md) for reproduction, measurements, local screenshot paths and outstanding issues. Added apps/web/showcase.html, src/design-system, src/showcase, generated art metadata, separate Vite build mode, tools/ui01 and provenance records. Updated UI inventory, standard and roadmap. R14 generator and R17 command_center approved. Separate power_plant art pending.
+
+pnpm test passed 15 tooling and 17 frontend cases. pnpm typecheck, pnpm build, pnpm --dir apps/web build:showcase and node tools/ui01/verify.mjs passed. Eight Edge/Firefox PL/EN browser cases. Production game output unchanged in size. Kit exceeds the 200 KiB target by 1,616.3 KiB. Art and screenshots remain local pending distribution rights. Stop for owner review before UI-02.
+
+## UI-01.1 · Asset performance checkpoint
+
+UI-01 visually approved. [Performance report](ui/ui-011-report.md) records browser comparisons, source sizes, cold and warm body bytes and proposed budgets. Updated tools/ui01 export, measurement, reporting and verification scripts, design-system image selection and local art manifests. All original inputs preserved. Initial artwork fell to 280,200 B at 1× and 358,960 B at 2×. Repeat artwork bodies were zero with HTTP validation. All 55 exports total 470,800 B. The 200 KiB target remains exceeded.
+
+pnpm test passed 15 tooling and 17 web cases. pnpm typecheck, pnpm build, pnpm --dir apps/web build:showcase, node tools/ui01/report.mjs and node tools/ui01/verify.mjs passed. Eight UI-01 browser scenarios passed. Local images and captures remain excluded. Await owner approval before changing budgets or starting UI-02.
+
+## UI-02 · Game Shell and Entry for review
+
+Owner approved UI-01.1 Q90, immediate frost and 300/380 KiB initial artwork budgets. See [UI-02 report](ui/ui-02-report.md) for changed files, isolated setup, captures, coverage, rollback and limitations. The authenticated game uses the shared HUD, capability-aware rail, language and account controls. Entry, worlds and faction selection use the approved styling. Existing game screens and server contracts remain in place.
+
+pnpm test passed 15 tooling and 17 web cases. pnpm typecheck, pnpm build, pnpm --dir apps/web build:showcase and an art-free build passed. node tools/ui01/verify.mjs passed eight cases. node tools/ui01/shell.mjs passed eight PL/EN journeys with real registration, joining, live balances, v31 and older worlds, GM checks, retry after a failed city read and no replay during navigation. Maximum tested cold shell artwork was 147,954 bytes, entry 209,752 bytes. The isolated stack was stopped. Vite warnings, preview socket resets and distribution clearance are documented. No deployment or UI-03. Await owner review.
+
+## UI-03A · City rendering trial for owner review
+
+UI-02 approved. The [trial report](ui/ui-03a-report.md) links the 12-anchor manifest, nine sprite families, clean terrain specification and 15 outstanding commissions. Added the private export and browser tools, geometry tests and an isolated city-trial build in apps/web. The study distinguishes temporary terrain and sample placement from the live read-only view. Normal build excludes trial code and artwork. No server, API or gameplay changes.
+
+node tools/ui01/city-art.mjs exported 27 WebPs locally. pnpm test passed 18 tooling and 17 web tests. pnpm typecheck, pnpm build and pnpm --dir apps/web build:city-trial passed. node tools/ui01/city-trial.mjs passed five authenticated cases on two catalogs. node tools/ui01/shell.mjs passed all eight production shell cases. Fixed two overlapping central hit boxes and repeated checks. Stopped isolated stack. Keep artwork and screenshots local. Review scale, pivots and clean terrain before the full UI-03 migration.
+
+## UI-03B.1 · Terrain validation for owner review
+
+UI-03A approved. See [terrain report](ui/ui-03b1-report.md) for private source verification, isolated trial controls, per-plot alignment, browser evidence and limitations. Added tools/ui01/terrain.mjs and updated city-trial.mjs, trial view and CSS, registry and roadmap. Original PNG unchanged. All twelve painted centers sit approximately 24–40 logical pixels too high. Recommend correcting artwork only. No anchor, gameplay or functional city changes.
+
+node tools/ui01/terrain.mjs exported private Q90 variants. pnpm test passed 18 tooling and 17 web cases. pnpm typecheck, pnpm build and pnpm --dir apps/web build:city-trial passed. node tools/ui01/city-trial.mjs passed five authenticated cases. City art measured 749,342 and 1,724,634 cold bytes with zero warm response body bytes. Ordinary build excludes trial assets. Stop for owner review.
+
+## UI-03B.2 · Terrain v2 ready for owner review
+
+[Report](ui/ui-03b2-report.md) recommends GO for the terrain only. Updated private terrain preparation, registry, trial layers and browser checks, terrain and sprite specifications, inventory and roadmap. V1 and procedural ground remain available. No changes to the anchors, gameplay, server, functional city or shell. Both PNG hashes and the regenerated asset registry were verified.
+
+pnpm test passed 18 tooling and 17 frontend cases. Type checking, normal, showcase and trial builds passed. Browser checks passed 5 city, 8 shell and 8 showcase cases. Initial city artwork measured 691,256 and 1,629,912 bytes with zero warm artwork body bytes. The 2 MiB limit remains. Isolated stack stopped. Keep private captures local and await approval before migration.
+
+## UI-03C · Twelve-building study
+
+Terrain v2 approved. [Validation report and commands](ui/ui-03c-report.md) recommend GO for Warehouse, Power Plant and Guard Tower pending owner review. Updated the isolated trial, expansion mapping, sprite metadata, CSS, registry, exporter, browser and geometry tests, inventory, checklist, standard and roadmap. Anchors and gameplay unchanged.
+
+Repeat export stable. 19 tooling, 17 web, 6 city, 8 shell and 8 showcase cases passed, as did type checking and production, trial and showcase builds. Cold image bodies were 782,736 / 1,839,446 bytes with zero warm bytes. Keep artwork and screenshots local pending rights clearance. Twelve identities still lack sprites. Await owner approval before proceeding.
+
+## UI-03D · Complete sprite registry
+
+All 24 designs are owner-approved. [QA report, commands and measurements](ui/ui-03d-report.md). The Pillow CLI and config, compatibility entry point, city trial, geometry, sprite and provenance manifests, browser checks, tests, inventory, delivery checklist, standard and roadmap now cover 24 IDs and 48 private WebPs. Group and individual exports reproduced hashes. Original generator smoke touches its source edge and is flagged. Preserve private inputs and local captures. No change to anchors, server, functional city or gameplay.
+
+Ruff, 5 Python checks, 20 tooling and 17 web tests, typecheck, production, showcase and trial builds passed. Browser checks passed 7 city, 8 shell and 8 showcase cases. Cold trial artwork bodies were 711,590 and 1,582,202 bytes, warm zero. Await UI-03D owner review and rights clearance before release.
+
+## UI-03E · Ground integration
+
+UI-03D received visual and technical acceptance. Updated the isolated trial, ground canvases, path configuration, CSS, topology and browser checks, acceptance note and roadmap. [Report and local evidence](ui/ui-03e-report.md). The trial keeps all sprites, registration, server and production screens unchanged. No new artwork files.
+
+Owner visual approval for UI-03E was recorded on 2026-12-23, including the road network, foundation snow blending, contact shadows and heating-ring overlays. `/design/` is now gitignored so private reference masters can be imported locally without entering version control. **UI-03F is closed** in the isolated city-trial renderer: access roads meet the painted foundations, the loop course and wear are less even, and selection follows the isometric foundation. **[Owner visual approval](ui/ui-03f-report.md) was recorded on 2026-12-23** for `10f0a85`, with its known limitations accepted. Production city migration is not authorized. STANDARD verification: 6 city-trial unit tests, typecheck, production and trial builds, 7 city-trial browser cases, all exit 0; cold trial artwork bodies unchanged at 711,590 and 1,582,202 bytes.
+
+**UI-03G playable city** — **closed**, owner accepted visually and functionally **2026-12-24** on `codex/ui-01` (product **`ae15e39`**). Pass 4b + G.1 scope in [ui-03g-report](ui/ui-03g-report.md); accepted polish in [ui-polish-backlog](ui/ui-polish-backlog.md). No merge to `main` in this pass.
+
+**UI-03G.1 label correction** — **closed** with UI-03G **2026-12-24**.
+
+**UI-03H new city in real game** — **closed**, owner accepted **2026-12-25** (GO / ACCEPTED) on `codex/ui-01` (reviewed head **`3daee44`**): default modern view, classic fallback, art guard + manifest approval, diagnostics only in `city-trial` build. Test scope and results are in [ui-03h-report](ui/ui-03h-report.md); accepted MVP limitations are in [ui-polish-backlog](ui/ui-polish-backlog.md). No merge to `main` and no deployment; UI-04 not started.
+
+**MERGE-01B.1 Docker build fix** on `codex/ui-01`, **2026-12-25**: `apps/web/Dockerfile` now copies `assets/manifest.json` before `pnpm build`, because the art guard reads it. `docker compose build web` fails before the change, and after it passes without the artwork pack (0 images) and with it (107 images); a modified image still stops the build. Follow-up infrastructure items are recorded, not started, in [INFRASTRUCTURE_BACKLOG](INFRASTRUCTURE_BACKLOG.md). No merge to `main`, no pull request and no deployment.
+
+**MERGE-02B review fixes** on `codex/ui-01`, **2026-12-25**: shell Production and Season quests open the correct city panel on the first click from other pages (shell focus token for modern/classic); art guard scans bundled JS/CSS for static `data:` images (Rollup chunk `code`, full CSS including quoted `url("data:…")`; 2026-12-25 follow-ups tighten SVG and raster matching). Verified with `pnpm typecheck`, `pnpm test`, `apps/web` build with and without local artwork, and `node tools/ui01/city-nav-panels.mjs` (intercepted). PR [#5](https://github.com/lotoos0/ironwinter/pull/5) only; no merge and no deployment.

@@ -1,0 +1,10 @@
+{
+  "coal": 5000,
+  "oil": 500,
+  "ore": 1000,
+  "steel": 3000,
+  "fuel": 1000,
+  "food": 2000,
+  "components": 200,
+  "credits": 500
+}

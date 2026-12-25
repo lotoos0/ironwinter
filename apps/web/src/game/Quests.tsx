@@ -17,7 +17,7 @@ export function Quests({ world, email, command, active }: {
   const history = useQuery({ queryKey: ['game', email, 'quest-history', world, offset],
     queryFn: () => api.questHistory(world, offset), enabled: showHistory });
   return <section className="panel" aria-label={t('quests.title')}>
-    <h2>{t('quests.title')}</h2>
+    <h2 id="quest-heading" tabIndex={-1}>{t('quests.title')}</h2>
     {active && <ErrorNotice error={quests.error} retry={() => void quests.refetch()}/>}
     {active && quests.isPending && <p role="status">{t('waiting')}</p>}
     {active && !quests.isError && quests.data?.map(item => <article className="rail-card" key={item.quest}>

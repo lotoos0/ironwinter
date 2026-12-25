@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "build:city-trial": "tsc --noEmit && vite build --mode city-trial",
+    "showcase": "vite --host 127.0.0.1 --open /showcase.html",
+    "build:showcase": "tsc --noEmit && vite build --mode showcase",
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",

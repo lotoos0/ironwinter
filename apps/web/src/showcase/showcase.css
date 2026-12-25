@@ -1,0 +1,47 @@
+body {
+  margin:0;color:var(--iw-text);font-family:var(--iw-font);
+  background:linear-gradient(#08131b80,#02080dc9) fixed,var(--iw-texture) repeat 0 0/256px,var(--iw-base);
+}
+main {max-width:1320px;margin:auto;padding:2vh 3vw 5vh}
+header,header div,.slots,.icons {display:flex;align-items:center}
+header {justify-content:space-between;gap:20px;margin-bottom:24px;border-bottom:1px solid var(--iw-line);padding-bottom:14px}
+h1,h2 {font:600 .85rem/1.5 var(--iw-display);letter-spacing:.16em;text-transform:uppercase;color:var(--iw-gold)}
+h1 {flex:1}
+h1 span {margin:0 10px;color:var(--iw-muted)}
+h2 {margin:2px 0 16px}
+header button {background:#0b141a;border:1px solid var(--iw-line);color:var(--iw-text);width:48px;height:44px;cursor:pointer}
+header button[aria-pressed=true] {border-color:var(--iw-gold);color:var(--iw-gold)}
+header button:focus-visible {outline:3px solid white;z-index:1}
+.gallery,.samples,.lower,.stock,nav,.actions {display:grid;gap:16px;min-width:0}
+.gallery {grid-template-columns:244px minmax(0,1fr)}
+.samples {grid-template-rows:1fr auto}
+nav {gap:8px}
+.lower {grid-template-columns:1.2fr 1.1fr .8fr}
+.stock {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
+.slots,.icons {gap:10px;justify-content:space-evenly;flex-wrap:wrap;align-items:baseline}
+.slots {align-items:flex-end}
+figure {margin:0;text-align:center;color:var(--iw-muted);font-size:.875rem}
+figcaption {margin-top:5px}
+.actions {margin-top:30px}
+.iw-emblem {margin:auto}
+p {margin:12px auto 0;text-align:center;font-weight:600}
+progress {accent-color:var(--iw-gold);height:6px;width:100%}
+@media(max-width:1120px) {
+  .lower {grid-template-columns:1fr 1fr}
+  .lower>:last-child {grid-column:1/-1}
+  .stock {grid-template-columns:1fr}
+}
+@media(max-width:870px) {
+  .gallery {grid-template-columns:100%}
+  nav {grid-template-columns:repeat(2,minmax(0,1fr))}
+  header {flex-wrap:wrap;gap:8px;margin-bottom:12px}
+  h1 {order:3;flex:0 0 100%;text-align:center}
+  .iw-logo {width:54vw;max-width:268px;height:70px}
+}
+@media(max-width:640px) {
+  .lower {grid-template-columns:100%}
+  .iw-nav {gap:5px;font-size:.875rem;flex-direction:column}
+  .iw-tabs button {font-size:.875rem}
+  .iw-resource {gap:6px}
+  .actions {margin:0}
+}
