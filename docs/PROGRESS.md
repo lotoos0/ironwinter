@@ -253,4 +253,4 @@ Owner visual approval for UI-03E was recorded on 2026-12-23, including the road 
 
 **UI-03G.1 label correction** — **closed** with UI-03G **2026-12-24**.
 
-**UI-03H new city in real game** on `codex/ui-01`: default modern view, classic fallback, art guard + manifest approval, diagnostics only in `city-trial` build. Implementation GO **2026-12-24**; owner visual acceptance pending per [ui-03h-report](ui/ui-03h-report.md).
+**UI-03H new city in real game** — **closed**, owner accepted **2026-12-25** (GO / ACCEPTED) on `codex/ui-01` (reviewed head **`3daee44`**): default modern view, classic fallback, art guard + manifest approval, diagnostics only in `city-trial` build. Test scope and results are in [ui-03h-report](ui/ui-03h-report.md); accepted MVP limitations are in [ui-polish-backlog](ui/ui-polish-backlog.md). No merge to `main` and no deployment; UI-04 not started.
