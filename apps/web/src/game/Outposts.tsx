@@ -1,3 +1,4 @@
+import { matchesQuote } from './world-map/mapTarget';
 import { TravelEffects } from './TravelEffects';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -40,7 +41,7 @@ export function OutpostFounding({ city, identity, command, stale, x, y, terrain,
     retry: false, staleTime: 15000, refetchOnWindowFocus: false });
   const format = (amount: number) => new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 3 }).format(amount / city.quantity_scale);
   const blocked = command.busy || stale || city.catching_up || military.data?.catching_up ||
-    !quote.data || quote.isError || quote.isFetching || name.trim().length < 3 || name.trim().length > 64;
+    !matchesQuote(quote.data, army?.id, {x,y}) || quote.isPlaceholderData || quote.isError || quote.isFetching || name.trim().length < 3 || name.trim().length > 64;
   return <section className="scout-dispatch"><h3>{t('outpostUI.found')}</h3>
     <p>{t('outpostUI.foundingExplanation')}</p><ErrorNotice error={military.error} retry={() => void military.refetch()}/>
     {centerLevel < 2 ? <p className="notice">{t('outpostUI.centerRequired')}</p> : !army ? <p>{t('missionUI.noArmy')}</p> : <>
@@ -50,7 +51,7 @@ export function OutpostFounding({ city, identity, command, stale, x, y, terrain,
       <label>{t('outpostUI.carrier')}<select value={army.id} disabled={command.busy} onChange={e => setArmy(e.target.value)}>{available.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}</select></label>
       <ErrorNotice error={quote.error} retry={() => void quote.refetch()}/>
       {quote.isFetching && <p role="status">{t('waiting')}</p>}
-      {quote.data && <><p>{t('outpostUI.slots', { used: quote.data.used_slots, maximum: quote.data.maximum_slots })}</p>
+      {quote.data && matchesQuote(quote.data, army?.id, {x,y}) && <><p>{t('outpostUI.slots', { used: quote.data.used_slots, maximum: quote.data.maximum_slots })}</p>
         <p>{t('outpostUI.crewReservation', { count: quote.data.personnel, bulk: format(quote.data.personnel_bulk_milli) })}</p>
         <p>{t('missionUI.roundTrip', { duration: duration(quote.data.duration_us) })}</p><TravelEffects effects={quote.data.modifiers}/>
         <h4>{t('outpostUI.kit')}</h4><dl className="costs">{Object.entries(quote.data.kit_milli).map(([r,a]) => <div key={r}><dt>{t(`resourcesNames.${r}`)}</dt><dd>{format(a)}</dd></div>)}</dl>

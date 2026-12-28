@@ -1,3 +1,4 @@
+import { matchesQuote } from './world-map/mapTarget';
 import { TravelEffects } from './TravelEffects';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -20,10 +21,10 @@ export function ScoutDispatch({ city, identity, command, x, y, atHome, stale, ca
   const army = available.find(item => item.id === armyId) || available[0];
   const quote = useQuery({ queryKey: ['mission-quote', identity.email, city.world.id, army?.id, army?.units,
     Math.floor(city.clock.game_us / 3_600_000_000), x, y, fighting, campId],
-    queryFn: () => fighting ? api.expeditionQuote(city.world.id, army!.id, campId!) : api.missionQuote(city.world.id, army!.id, x, y), enabled: !!army && !atHome && !command.busy,
+    queryFn: () => fighting ? api.expeditionQuote(city.world.id, army!.id, campId!) : api.missionQuote(city.world.id, army!.id, x, y), enabled: !!army && !atHome && !stale && !city.catching_up && !command.busy,
     retry: false, staleTime: 15000, refetchOnWindowFocus: false });
   const format = (milli: number) => new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 3 }).format(milli / city.quantity_scale);
-  const blocked = command.busy || stale || military.isError || !!military.data?.catching_up || city.catching_up || !quote.data || quote.isError || quote.isFetching;
+  const blocked = command.busy || stale || military.isError || !!military.data?.catching_up || city.catching_up || !matchesQuote(quote.data, army?.id, {x,y}) || quote.isPlaceholderData || quote.isError || quote.isFetching;
   return <section className="scout-dispatch"><h3>{t(fighting ? 'expeditionUI.attack' : 'missionUI.scout')}</h3>
     <ErrorNotice error={military.error} retry={() => void military.refetch()}/>
     {military.isPending && <p role="status">{t('waiting')}</p>}
@@ -33,7 +34,7 @@ export function ScoutDispatch({ city, identity, command, x, y, atHome, stale, ca
       <label>{t('missionUI.army')}<select value={army.id} disabled={command.busy} onChange={event => setArmy(event.target.value)}>{available.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
       <ErrorNotice error={quote.error} retry={() => void quote.refetch()}/>
       {quote.isPending && <p role="status">{t('waiting')}</p>}
-      {quote.data && <><p>{t('missionUI.roundTrip', { duration: duration(quote.data.duration_us) })}</p><TravelEffects effects={quote.data.modifiers}/>
+      {quote.data && matchesQuote(quote.data, army?.id, {x,y}) && <><p>{t('missionUI.roundTrip', { duration: duration(quote.data.duration_us) })}</p><TravelEffects effects={quote.data.modifiers}/>
         <p>{t('missionUI.vision', { radius: quote.data.vision, speed: quote.data.speed })}</p>
         <dl className="costs">{Object.entries(quote.data.cost).map(([resource, cost]) => <div key={resource}><dt>{t(`resourcesNames.${resource}`)}</dt><dd>{format(cost)}</dd></div>)}</dl>
         <p className="muted">{t('missionUI.supplyExplanation')}</p>

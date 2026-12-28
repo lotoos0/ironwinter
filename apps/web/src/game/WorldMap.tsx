@@ -1,3 +1,5 @@
+import { mapKey, sameMap, selectedTile } from './world-map/mapTarget';
+import { centered, clampViewport, extent, resizeView, tileKey } from './world-map/mapGeometry';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -15,36 +17,40 @@ export function WorldMap({ city, identity, command, stale, refreshing = false, o
   const { t, i18n } = useTranslation();
   const [viewport, setViewport] = useState<{x: number | null; y: number | null; size: number}>({x:null,y:null,size:16});
   const [selected, setSelected] = useState('');
-  const query = useQuery({queryKey:['game',identity.email,'map',city.world.id,viewport],
-    queryFn:()=>api.map(city.world.id,viewport.size,viewport.x,viewport.y),refetchInterval:15000,placeholderData:previous=>previous});
+  const queryKey = mapKey(identity.email,city.world.id,viewport);
+  const query = useQuery({queryKey,
+    queryFn:()=>api.map(city.world.id,viewport.size,viewport.x,viewport.y),refetchInterval:15000,
+    placeholderData:(previous, source)=>sameMap(source?.queryKey,queryKey) ? previous : undefined});
   const data = query.data;
-  const tile = data?.tiles.find(item=>`${item.x},${item.y}` === selected)
-    || data?.tiles.find(item=>item.x===data.origin.x && item.y===data.origin.y) || data?.tiles[0];
-  const key = tile ? `${tile.x},${tile.y}` : '';
+  // Only an explicit Home resets the target. An off-screen target has no actionable tile.
+  const key = selected || (data ? tileKey(data.origin) : '');
+  const tile = data && selectedTile(data.tiles, key, query.isPlaceholderData);
+  const view = data && extent(data.tiles);
+  const locked = query.isFetching || query.isPlaceholderData;
+  const actionStale = stale || query.isError || locked || !!data?.catching_up;
   function pan(dx: number, dy: number) {
-    if (!data || query.isFetching) return;
-    const left = Math.min(...data.tiles.map(t=>t.x)), top = Math.min(...data.tiles.map(t=>t.y));
-    setViewport(v=>({...v,x:Math.min(data.size-v.size,Math.max(0,left+dx)),y:Math.min(data.size-v.size,Math.max(0,top+dy))}));
+    if (data && view && !locked) setViewport(clampViewport(data.size,view.size,view.x+dx,view.y+dy));
   }
   function zoom(size: number) {
-    if (!data || query.isFetching) return;
-    const left = Math.min(...data.tiles.map(t=>t.x)), top = Math.min(...data.tiles.map(t=>t.y));
-    setViewport({size,x:Math.max(0,Math.min(data.size-size,left+(viewport.size-size)/2)),
-      y:Math.max(0,Math.min(data.size-size,top+(viewport.size-size)/2))});
+    if (data && view && !locked) setViewport(resizeView(data.size,view,size));
+  }
+  function inspect(x: number, y: number) {
+    if (!data) return;
+    setSelected(tileKey({x,y}));
+    setViewport(centered(data.size,viewport.size,{x,y}));
   }
   return <section><p className="eyebrow">{city.world.name} · {city.name}</p><h1>{t('mapUI.title')}</h1>
     <p>{t('mapUI.intelligenceExplanation')}</p><ErrorNotice error={query.error} retry={()=>void query.refetch()}/>
-    <Raids city={city} identity={identity} onReport={onReport} onInspect={(x,y)=>{
-      setSelected(`${x},${y}`);setViewport(v=>({...v,x:Math.max(0,Math.min(256-v.size,x-v.size/2)),y:Math.max(0,Math.min(256-v.size,y-v.size/2))}));
-    }}/>
+    <Raids city={city} identity={identity} onReport={onReport} onInspect={inspect}/>
     {data?.catching_up && <p className="notice" role="status">{t('catchingUp')}</p>}
     {query.isPending && <p role="status">{t('waiting')}</p>}
-    {data && <><div className="map-controls"><button className="secondary" disabled={query.isFetching} onClick={()=>{setSelected('');setViewport(v=>({...v,x:null,y:null}));}}>{t('mapUI.home')}</button>
-      <button className="secondary" disabled={query.isFetching || viewport.size<=8} onClick={()=>zoom(viewport.size/2)}>{t('mapUI.zoomIn')}</button>
-      <button className="secondary" disabled={query.isFetching || viewport.size>=32} onClick={()=>zoom(viewport.size*2)}>{t('mapUI.zoomOut')}</button>
-      {([['west',-1,0],['north',0,-1],['south',0,1],['east',1,0]] as const).map(([direction,dx,dy])=><button key={direction} className="secondary" disabled={query.isFetching} onClick={()=>pan(dx*viewport.size/2,dy*viewport.size/2)}>{t(`mapUI.${direction}`)}</button>)}</div>
-      <div className="map-layout"><div><MapCanvas data={data} selected={key} onSelect={setSelected} onPan={pan} label={t('mapUI.canvasLabel')} fallback={t('mapUI.rendererFallback')}/>
-        <p className="muted">{t('mapUI.legend')}</p><label>{t('mapUI.selectTile')}<select value={key} onChange={event=>setSelected(event.target.value)}>
+    {data && <><div className="map-controls"><button className="secondary" disabled={locked} onClick={()=>{setSelected('');setViewport(v=>({...v,x:null,y:null}));}}>{t('mapUI.home')}</button>
+      <button className="secondary" disabled={locked || viewport.size<=8} onClick={()=>zoom(viewport.size/2)}>{t('mapUI.zoomIn')}</button>
+      <button className="secondary" disabled={locked || viewport.size>=32} onClick={()=>zoom(viewport.size*2)}>{t('mapUI.zoomOut')}</button>
+      {([['west',-1,0],['north',0,-1],['south',0,1],['east',1,0]] as const).map(([direction,dx,dy])=><button key={direction} className="secondary" disabled={locked} onClick={()=>pan(dx*viewport.size/2,dy*viewport.size/2)}>{t(`mapUI.${direction}`)}</button>)}</div>
+      <div className="map-layout"><div><MapCanvas data={data} selected={query.isPlaceholderData ? '' : key} onSelect={query.isPlaceholderData ? undefined : setSelected} onPan={pan} label={t('mapUI.canvasLabel')} fallback={t('mapUI.rendererFallback')}/>
+        <p className="muted">{t('mapUI.legend')}</p><label>{t('mapUI.selectTile')}<select disabled={query.isPlaceholderData} value={tile ? key : ''} onChange={event=>setSelected(event.target.value)}>
+          {!tile && <option value="" disabled>{key}</option>}
           {data.tiles.map(item=><option key={`${item.x},${item.y}`} value={`${item.x},${item.y}`}>{item.x}, {item.y} · {t(`mapUI.${item.visibility}`)}{item.intel ? ` · ${t(`terrainNames.${item.intel.terrain}`)}` : ''}{item.intel?.camp ? ` · ${t(`npcKinds.${item.intel.camp.kind}`)}` : ''}</option>)}</select></label></div>
         {tile && <aside className="panel map-intelligence" aria-live="polite"><h2>{t('mapUI.coordinate',{x:tile.x,y:tile.y})}</h2><p>{t(`mapUI.${tile.visibility}`)}</p>
           {tile.intel ? <><h3>{t(`terrainNames.${tile.intel.terrain}`)}</h3>
@@ -61,16 +67,14 @@ export function WorldMap({ city, identity, command, stale, refreshing = false, o
             </section>}
             {tile.observed_us !== null && <p className="muted">{t('mapUI.observed',{time:gameDate(tile.observed_us,i18n.language)})}</p>}
           </> : <p>{t('mapUI.unknownExplanation')}</p>}
-          <ScoutDispatch city={city} identity={identity} command={command} x={tile.x} y={tile.y}
+          <ScoutDispatch key={JSON.stringify([key,tile.intel?.camp?.id,tile.intel?.camp?.phase])} city={city} identity={identity} command={command} x={tile.x} y={tile.y}
             campId={tile.intel?.camp?.id} campPhase={tile.intel?.camp?.phase}
-            atHome={tile.x === data.origin.x && tile.y === data.origin.y} stale={stale || query.isError || data.catching_up}/>
+            atHome={tile.x === data.origin.x && tile.y === data.origin.y} stale={actionStale}/>
           {city.outposts_available && tile.intel && !tile.intel.city && !tile.intel.camp && !tile.intel.outpost && <OutpostFounding
             key={`${city.world.id}:${tile.x}:${tile.y}`} city={city} identity={identity} command={command} x={tile.x} y={tile.y}
-            terrain={tile.intel.terrain} resource={tile.intel.resource} stale={stale || query.isError || data.catching_up}/>}
+            terrain={tile.intel.terrain} resource={tile.intel.resource} stale={actionStale}/>}
         </aside>}</div></>}
-    {city.outposts_available && <Outposts city={city} identity={identity} command={command} stale={stale} onInspect={(x,y) => {
-      setSelected(`${x},${y}`);setViewport(v=>({...v,x:Math.max(0,Math.min(256-v.size,x-v.size/2)),y:Math.max(0,Math.min(256-v.size,y-v.size/2))}));
-    }}/>}
+    {city.outposts_available && <Outposts city={city} identity={identity} command={command} stale={stale} onInspect={inspect}/>}
     {city.field_supply_rules?.friendly && <FriendlySupply city={city} identity={identity} command={command} stale={stale} refreshing={refreshing}/>}
     <Missions city={city} identity={identity} onReport={onReport} command={command} stale={stale} refreshing={refreshing}/>
     <BossRewards city={city} identity={identity} command={command}/>

@@ -1,3 +1,4 @@
+import { dragOffset, extent, screenTile, tileKey } from './world-map/mapGeometry';
 import { useEffect, useRef, useState } from 'react';
 import type { Application } from 'pixi.js';
 import type { WorldMap } from '../api/client';
@@ -6,14 +7,12 @@ const colors: Record<string, number> = { frozen_plains: 0x516977, iron_mountains
   black_forest: 0x253e3b, frozen_lakes: 0x427b91, thermal_valleys: 0x7b5b40 };
 
 export function MapCanvas({ data, selected, onSelect, onPan, label, fallback }: { data: WorldMap; selected: string;
-  onSelect: (key: string) => void; onPan: (dx: number, dy: number) => void; label: string; fallback: string }) {
+  onSelect?: (key: string) => void; onPan: (dx: number, dy: number) => void; label: string; fallback: string }) {
   const host = useRef<HTMLDivElement>(null);
   const app = useRef<Application | null>(null);
-  const choose = useRef(onSelect);
-  choose.current = onSelect;
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
-  const drag = useRef<{ x: number; y: number } | null>(null);
+  const drag = useRef<{ x: number; y: number; pointer: number; data: WorldMap } | null>(null);
   const dragged = useRef(false);
   useEffect(() => {
     let disposed = false;
@@ -47,8 +46,8 @@ export function MapCanvas({ data, selected, onSelect, onPan, label, fallback }: 
       const renderer = app.current;
       if (cancelled || !renderer) return;
       renderer.stage.removeChildren().forEach(child => child.destroy());
-      const left = Math.min(...data.tiles.map(t => t.x)), top = Math.min(...data.tiles.map(t => t.y));
-      const width = Math.max(...data.tiles.map(t => t.x)) - left + 1, cell = 768 / width;
+      const {x: left, y: top, size} = extent(data.tiles);
+      const cell = 768 / size;
       for (const tile of data.tiles) {
         const x = (tile.x - left) * cell, y = (tile.y - top) * cell;
         const shape = new Graphics().rect(x, y, cell, cell).fill(tile.intel ? colors[tile.intel.terrain] : 0x111b23)
@@ -69,9 +68,6 @@ export function MapCanvas({ data, selected, onSelect, onPan, label, fallback }: 
           if (tile.visibility === 'explored') shape.rect(x,y,cell,cell).fill({color:0x10171e,alpha:.5});
         }
         if (`${tile.x},${tile.y}` === selected) shape.rect(x+2,y+2,cell-4,cell-4).stroke({color:0xffd19a,width:3});
-        shape.eventMode = 'static';
-        shape.cursor = 'pointer';
-        shape.on('pointertap', () => { if (!dragged.current) choose.current(`${tile.x},${tile.y}`); });
         renderer.stage.addChild(shape);
       }
       renderer.render();
@@ -79,15 +75,33 @@ export function MapCanvas({ data, selected, onSelect, onPan, label, fallback }: 
     return () => { cancelled = true; };
   }, [data, selected, ready]);
   return <div className="map-canvas" ref={host} aria-label={label} role="img"
-    onPointerDown={event => { drag.current = { x: event.clientX, y: event.clientY }; dragged.current = false; }}
-    onPointerMove={event => { if (drag.current && Math.hypot(event.clientX - drag.current.x, event.clientY - drag.current.y) > 12) dragged.current = true; }}
+    style={{cursor: ready && onSelect ? 'pointer' : undefined}}
+    onPointerDown={event => {
+      if (!ready || !onSelect || !event.isPrimary || event.button !== 0) return;
+      drag.current = { x: event.clientX, y: event.clientY, pointer: event.pointerId, data };
+      dragged.current = false;
+    }}
+    onPointerMove={event => {
+      const start = drag.current;
+      if (start?.pointer === event.pointerId && Math.hypot(event.clientX-start.x,event.clientY-start.y) > 12)
+        dragged.current = true;
+    }}
     onPointerCancel={() => { drag.current = null; }}
     onPointerLeave={() => { drag.current = null; }}
     onPointerUp={event => {
-      if (drag.current && dragged.current) {
-        const size = Math.sqrt(data.tiles.length), cell = event.currentTarget.clientWidth / size;
-        onPan(Math.round((drag.current.x - event.clientX) / cell), Math.round((drag.current.y - event.clientY) / cell));
-      }
+      const start = drag.current;
+      if (!start || start.pointer !== event.pointerId) return;
       drag.current = null;
+      const bounds = app.current?.canvas.getBoundingClientRect();
+      if (!bounds?.width || !bounds.height || !onSelect || start.data !== data) return;
+      const view = extent(data.tiles);
+      const end = { x: event.clientX, y: event.clientY };
+      if (dragged.current || Math.hypot(end.x-start.x,end.y-start.y) > 12) {
+        const offset = dragOffset(view.size,bounds,start,end);
+        onPan(offset.x,offset.y);
+      } else {
+        const tile = screenTile(view,bounds,end);
+        if (tile) onSelect(tileKey(tile));
+      }
     }}>{failed && <p className="notice">{fallback}</p>}</div>;
 }
