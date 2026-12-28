@@ -48,7 +48,7 @@ export function WorldMap({ city, identity, command, stale, refreshing = false, o
       <button className="secondary" disabled={locked || viewport.size<=8} onClick={()=>zoom(viewport.size/2)}>{t('mapUI.zoomIn')}</button>
       <button className="secondary" disabled={locked || viewport.size>=32} onClick={()=>zoom(viewport.size*2)}>{t('mapUI.zoomOut')}</button>
       {([['west',-1,0],['north',0,-1],['south',0,1],['east',1,0]] as const).map(([direction,dx,dy])=><button key={direction} className="secondary" disabled={locked} onClick={()=>pan(dx*viewport.size/2,dy*viewport.size/2)}>{t(`mapUI.${direction}`)}</button>)}</div>
-      <div className="map-layout"><div><MapCanvas data={data} selected={query.isPlaceholderData ? '' : key} onSelect={query.isPlaceholderData ? undefined : setSelected} onPan={pan} label={t('mapUI.canvasLabel')} fallback={t('mapUI.rendererFallback')}/>
+      <div className="map-layout"><div><MapCanvas key={JSON.stringify([identity.email, city.world.id])} data={data} selected={query.isPlaceholderData ? '' : key} onSelect={query.isPlaceholderData ? undefined : setSelected} onPan={pan} label={t('mapUI.canvasLabel')} fallback={t('mapUI.rendererFallback')}/>
         <p className="muted">{t('mapUI.legend')}</p><label>{t('mapUI.selectTile')}<select disabled={query.isPlaceholderData} value={tile ? key : ''} onChange={event=>setSelected(event.target.value)}>
           {!tile && <option value="" disabled>{key}</option>}
           {data.tiles.map(item=><option key={`${item.x},${item.y}`} value={`${item.x},${item.y}`}>{item.x}, {item.y} · {t(`mapUI.${item.visibility}`)}{item.intel ? ` · ${t(`terrainNames.${item.intel.terrain}`)}` : ''}{item.intel?.camp ? ` · ${t(`npcKinds.${item.intel.camp.kind}`)}` : ''}</option>)}</select></label></div>
