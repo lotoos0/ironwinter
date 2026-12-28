@@ -14,7 +14,7 @@ export function Survival({ city, command, blocked }: { city: City; command: Game
   if (!survival) return null;
   const format = (amount: number) => new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 3 }).format(amount / city.quantity_scale);
   return <section className="panel survival" aria-labelledby="survival-heading">
-    <div className="section-heading"><h2 id="survival-heading">{t('survivalUI.title')}</h2>
+    <div className="section-heading"><h2 id="survival-heading" tabIndex={-1}>{t('survivalUI.title')}</h2>
       <span className={survival.emergency ? 'shortage' : 'muted'}>{t(survival.emergency ? 'survivalUI.emergency' : 'survivalUI.normal')}</span></div>
     <div className="survival-metrics">
       <div><span>{t('survivalUI.weather')}</span><strong>{survival.temperature} °C</strong><small>{t(`weatherNames.${survival.weather}`)}</small></div>

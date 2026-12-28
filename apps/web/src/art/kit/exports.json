@@ -1,0 +1,254 @@
+{
+  "ui_panel_frame": {
+    "runtime": "runtime/frames/ui_panel_frame.webp",
+    "runtime_size_px": [
+      768,
+      761
+    ],
+    "density": 0,
+    "encoding": "q90",
+    "bytes": 52790,
+    "slices": [
+      66,
+      66,
+      66,
+      66
+    ]
+  },
+  "ui_nav_button_default": {
+    "runtime": "runtime/buttons/ui_nav_button_default.webp",
+    "runtime_size_px": [
+      768,
+      166
+    ],
+    "density": 0,
+    "encoding": "q90",
+    "bytes": 21816,
+    "slices": [
+      36,
+      66,
+      36,
+      66
+    ]
+  },
+  "ui_nav_button_active": {
+    "runtime": "runtime/buttons/ui_nav_button_active.webp",
+    "runtime_size_px": [
+      768,
+      166
+    ],
+    "density": 0,
+    "encoding": "q90",
+    "bytes": 26196,
+    "slices": [
+      36,
+      66,
+      36,
+      66
+    ]
+  },
+  "ui_button_primary": {
+    "runtime": "runtime/buttons/ui_button_primary.webp",
+    "runtime_size_px": [
+      768,
+      167
+    ],
+    "density": 0,
+    "encoding": "q90",
+    "bytes": 35934,
+    "slices": [
+      36,
+      66,
+      36,
+      66
+    ]
+  },
+  "ui_tab_default": {
+    "runtime": "runtime/tabs/ui_tab_default.webp",
+    "runtime_size_px": [
+      768,
+      189
+    ],
+    "density": 0,
+    "encoding": "q90",
+    "bytes": 24504,
+    "slices": [
+      36,
+      66,
+      25,
+      66
+    ]
+  },
+  "ui_tab_active": {
+    "runtime": "runtime/tabs/ui_tab_active.webp",
+    "runtime_size_px": [
+      768,
+      189
+    ],
+    "density": 0,
+    "encoding": "q90",
+    "bytes": 26760,
+    "slices": [
+      36,
+      66,
+      25,
+      66
+    ]
+  },
+  "ui_item_slot": {
+    "runtime": "runtime/slots/ui_item_slot.webp",
+    "runtime_size_px": [
+      96,
+      96
+    ],
+    "density": 1,
+    "encoding": "q90",
+    "bytes": 2712
+  },
+  "ui_item_slot--2x": {
+    "runtime": "runtime/slots/ui_item_slot--2x.webp",
+    "runtime_size_px": [
+      192,
+      192
+    ],
+    "density": 2,
+    "encoding": "q90",
+    "bytes": 7984
+  },
+  "ui_resource_container": {
+    "runtime": "runtime/resources/ui_resource_container.webp",
+    "runtime_size_px": [
+      512,
+      119
+    ],
+    "density": 0,
+    "encoding": "q90",
+    "bytes": 10460,
+    "slices": [
+      26,
+      44,
+      26,
+      44
+    ]
+  },
+  "ui_background_texture": {
+    "runtime": "runtime/textures/ui_background_texture.webp",
+    "runtime_size_px": [
+      256,
+      256
+    ],
+    "density": 1,
+    "encoding": "q90",
+    "bytes": 1004
+  },
+  "ui_background_texture--2x": {
+    "runtime": "runtime/textures/ui_background_texture--2x.webp",
+    "runtime_size_px": [
+      512,
+      512
+    ],
+    "density": 2,
+    "encoding": "q90",
+    "bytes": 4072
+  },
+  "ui_frost_horizontal": {
+    "runtime": "runtime/frost/ui_frost_horizontal.webp",
+    "runtime_size_px": [
+      148,
+      18
+    ],
+    "density": 1,
+    "encoding": "q90",
+    "bytes": 1694
+  },
+  "ui_frost_horizontal--2x": {
+    "runtime": "runtime/frost/ui_frost_horizontal--2x.webp",
+    "runtime_size_px": [
+      296,
+      36
+    ],
+    "density": 2,
+    "encoding": "q90",
+    "bytes": 4902
+  },
+  "ui_frost_corner": {
+    "runtime": "runtime/frost/ui_frost_corner.webp",
+    "runtime_size_px": [
+      68,
+      47
+    ],
+    "density": 1,
+    "encoding": "q90",
+    "bytes": 1486
+  },
+  "ui_frost_corner--2x": {
+    "runtime": "runtime/frost/ui_frost_corner--2x.webp",
+    "runtime_size_px": [
+      136,
+      94
+    ],
+    "density": 2,
+    "encoding": "q90",
+    "bytes": 4182
+  },
+  "ui_frost_vertical": {
+    "runtime": "runtime/frost/ui_frost_vertical.webp",
+    "runtime_size_px": [
+      16,
+      351
+    ],
+    "density": 1,
+    "encoding": "q90",
+    "bytes": 5236
+  },
+  "ui_frost_vertical--2x": {
+    "runtime": "runtime/frost/ui_frost_vertical--2x.webp",
+    "runtime_size_px": [
+      32,
+      702
+    ],
+    "density": 2,
+    "encoding": "q90",
+    "bytes": 15546
+  },
+  "ui_logo_ironwinter": {
+    "runtime": "runtime/branding/ui_logo_ironwinter.webp",
+    "runtime_size_px": [
+      536,
+      94
+    ],
+    "density": 1,
+    "encoding": "q90",
+    "bytes": 30336
+  },
+  "ui_logo_ironwinter--2x": {
+    "runtime": "runtime/branding/ui_logo_ironwinter--2x.webp",
+    "runtime_size_px": [
+      804,
+      141
+    ],
+    "density": 2,
+    "encoding": "q90",
+    "bytes": 58668
+  },
+  "ui_emblem_ironwinter": {
+    "runtime": "runtime/branding/ui_emblem_ironwinter.webp",
+    "runtime_size_px": [
+      192,
+      189
+    ],
+    "density": 1,
+    "encoding": "q90",
+    "bytes": 20084
+  },
+  "ui_emblem_ironwinter--2x": {
+    "runtime": "runtime/branding/ui_emblem_ironwinter--2x.webp",
+    "runtime_size_px": [
+      256,
+      252
+    ],
+    "density": 2,
+    "encoding": "q90",
+    "bytes": 33658
+  }
+}

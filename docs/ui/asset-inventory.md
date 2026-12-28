@@ -1,6 +1,16 @@
-# UI-00 · Visual asset inventory
+# UI-03D · Visual asset inventory
+
+The [terrain validation](ui-03b2-report.md) covers two private owner PNGs under design/references, both 1546 × 1017 sRGB. city_terrain_base.png remains the v1 comparison. city_terrain_base_v2.png is the default trial plate with continuous snow. The registry tracks two derivatives per source under apps/web/src/city-trial/terrain. V2 Q90 exports are 1200 × 789 (354,116 bytes) and 1546 × 1017 (517,810 bytes). The procedural fallback has no image dependency. These exports are excluded from Git and ordinary production builds.
+
+The [expanded city trial](ui-03d-report.md) registers 48 private derivatives from R9–R32 to the registry. See the [sprite metadata](../../apps/web/src/city-trial/sprites.json) and [commission checklist](city-building-checklist.md). **UI-03H:** when the local pack is present, approved city files may ship in the normal build; without them the city stays playable with text labels. The art guard enforces manifest hashes.
+
+The [performance checkpoint](ui-011-report.md) supersedes the initial runtime counts. The 14 original kit files now supply 21 review derivatives. Seven sliced files are shared and seven other images have two density choices. Together with 10 navigation masks and 24 resource images the registry covers 55 local review files.
 
 Baseline `83176c7` plus the owner's local `design/references/` drop. [Screen inventory](frontend-audit.md) · [Delivery standard](asset-standard.md) · [Plan](ui-roadmap.md)
+
+## UI-01 package
+
+[Review report](ui-01-report.md) · [Kit metadata](../../apps/web/src/art/kit/ui_assets.json). The owner archive adds 14 originals, 14 cleaned masters and 14 runtime WebPs covering two brand marks, seven sliced controls and frames, three frost layers, one slot and one texture. The 10 supplied navigation SVGs and 24 R8 derivatives complete the gallery. Source, preview and reference files stay outside the bundle. **2026-12-24:** owner-approved commercial in-game use is recorded in the manifest (AI-generated / OpenAI ChatGPT). No separate recorded doubt covers a shipped file; reference PNGs under `design/references/` are not bundled. **Public deployment** of the game still needs separate owner authorization (not a second artwork approval).
 
 ## Coverage and method
 
@@ -8,15 +18,15 @@ Read [v31](../../game-data/catalog-v31.json) and compared the union of IDs in al
 
 | Family | Implemented | Supplied candidates | Open work |
 | --- | ---: | --- | --- |
-| City buildings | 24 | 7 direct, 2 provisional | 15 without a dedicated candidate, 2 identities to resolve |
-| Stored resources | 8 | 8 on one sheet | Separate and validate all 8 |
+| City buildings | 24 | 24 assigned | 0 without dedicated art |
+| Stored resources | 8 | 8 on one sheet | 24 WebP exports verified in the showcase |
 | Military units | 29 | 0 individual | 29 distinct unit marks or illustrations |
 | Technologies | 40 | 0 individual | 40 node identities across 6 branches |
 | Factions | 4 | 0 identified | 4 distinct crests |
 | Navigation | 12 game states plus auth | 10 draft glyphs | Map 8 to pages, 2 to nested tasks. Four page glyphs missing |
 | Screen compositions | 7 PNG references | 6 primary views and 1 detail | Rebuild interactively, extend the visual language to other states |
 
-A candidate is a visual match only. The existing [manifest](../../assets/manifest.json) records three CSS or procedural works and none of these files. All 29 supplied files were local and untracked at audit time. Paths below are relative to `design/references/`. No original is moved or published by this audit.
+A candidate is a visual match only. The existing [manifest](../../assets/manifest.json) retains three prior works alongside the review files. All 29 supplied files were local and untracked at audit time. Paths below are relative to `design/references/`. No original is moved or published by this audit.
 
 ## PNG register
 
@@ -31,16 +41,31 @@ A candidate is a visual match only. The existing [manifest](../../assets/manifes
 | R7 | `Panel dowódców IRONWINTER w zimowej bazie.png` | 1671×941 | Officer roster, portrait, skills and equipment |
 | R8 | `Realistyczne ikony surowców przemysłowych i skarbów.png` | 1774×887 | Transparent resource sheet, two rows of four |
 | R9 | `build/Izometryczna platforma wydobycia ropy w śniegu.png` | 1254×1254 | Pumpjack and tanks |
-| R10 | `build/Izometryczne stalownie w zimowej scenerii.png` | 1254×1254 | Furnaces and chimneys |
+| R10 | `build/steelworks.png` | 1254×1254 | Furnaces and chimneys |
 | R11 | `build/Pyszna kopalnia węgla pod śniegiem.png` | 1254×1254 | Dark coal piles and headframe |
 | R12 | `build/Zaśnieżona rafineria przemysłowa w izometrii.png` | 1254×1254 | Processing towers and oil tanks |
 | R13 | `build/Zimowa dieslowska szklarnia przemysłowa.png` | 1254×1254 | Lit glass growing hall |
 | R14 | `build/Zimowa elektrownia z neonowym reaktorem.png` | 1536×1024 | Power complex with strong central furnace silhouette |
 | R15 | `build/Zimowa kopalnia żelaza przemysłowego.png` | 1254×1254 | Iron ore heaps and excavator |
 | R16 | `build/Zimowy warsztat mechaniczny w stylu dieselpunk.png` | 1254×1254 | Machine workshop |
-| R17 | `build/Заснеженная военная штаб-квартира.png` | 1536×1024 | Military headquarters with radio tower |
+| R17 | `build/command_center.png` | 1536×1024 | Military headquarters with radio tower |
+| R18 | warehouse.png | 1254×1254 | Warehouse |
+| R19 | power_plant.png | 1254×1254 | Power Plant |
+| R20 | guard_tower.png | 1254×1254 | Guard Tower |
+| R21 | heating_station.png | 1254×1254 | heating station |
+| R22 | housing.png | 1254×1254 | housing |
+| R23 | barracks.png | 1254×1254 | barracks |
+| R24 | vehicle_factory.png | 1254×1254 | vehicle factory |
+| R25 | artillery_foundry.png | 1254×1254 | artillery foundry |
+| R26 | airfield.png | 1254×1254 | airfield |
+| R27 | fortification.png | 1254×1254 | fortification |
+| R28 | anti_air_battery.png | 1254×1254 | anti air battery |
+| R29 | bunker.png | 1254×1254 | bunker |
+| R30 | research_institute.png | 1254×1254 | research institute |
+| R31 | trading_post.png | 1254×1254 | trading post |
+| R32 | railway_station.png | 1254×1254 | railway station |
 
-R1–R7 contain flattened Polish text, sample balances, names, icons and chrome. Use the compositions as visual direction only. R8–R17 have alpha and transparent corners. Smoke reaches the upper boundary of R14. Check edge pixels, shadows and base alignment at delivery scale. R14 and R17 have wider canvases than the other buildings.
+R1–R7 contain flattened Polish text, sample balances, names, icons and chrome. Use the compositions as visual direction only. R8–R32 have alpha and transparent corners. Smoke reaches the upper boundary of R14. Check edge pixels, shadows and base alignment at delivery scale. R14 and R17 have wider canvases than the other buildings.
 
 ## Buildings
 
@@ -48,38 +73,38 @@ Source `buildings`. R4 supplies a detail composition, not a second standalone st
 
 | ID | English | Polish | Art assignment |
 | --- | --- | --- | --- |
-| `generator` | Central Generator | Generator Centralny | Missing · R2 focal silhouette only |
-| `command_center` | Command Center | Centrum Dowodzenia | R17 · provisional |
+| `generator` | Central Generator | Generator Centralny | R14 · owner approved |
+| `command_center` | Command Center | Centrum Dowodzenia | R17 · owner approved |
 | `coal_mine` | Coal Mine | Kopalnia Węgla | R11 · direct |
 | `iron_mine` | Iron Mine | Kopalnia Żelaza | R15 · direct |
 | `greenhouse` | Greenhouse | Szklarnia | R13 · direct |
-| `warehouse` | Warehouse | Magazyn | Missing |
+| `warehouse` | Warehouse | Magazyn | R18 · owner approved |
 | `oil_derrick` | Oil Derrick | Szyb naftowy | R9 · direct |
 | `steelworks` | Steelworks | Huta | R10 · direct |
 | `refinery` | Refinery | Rafineria | R12 · direct |
 | `workshop` | Workshop | Warsztat | R16 · direct |
-| `power_plant` | Power Plant | Elektrownia | R14 · provisional |
-| `heating_station` | Heating Station | Stacja grzewcza | Missing |
-| `housing` | Housing | Domy | Missing |
-| `barracks` | Barracks | Koszary | Missing |
-| `vehicle_factory` | Vehicle Factory | Fabryka pojazdów | Missing |
-| `artillery_foundry` | Artillery Foundry | Odlewnia artylerii | Missing |
-| `airfield` | Airfield | Lotnisko | Missing |
-| `fortification` | Fortification | Umocnienia | Missing |
-| `guard_tower` | Guard Tower | Wieża strażnicza | Missing |
-| `anti_air_battery` | Anti-Air Battery | Bateria przeciwlotnicza | Missing |
-| `bunker` | Bunker | Bunkier | Missing |
-| `research_institute` | Research Institute | Instytut badawczy | Missing |
-| `trading_post` | Trading Post | Punkt Handlowy | Missing |
-| `railway_station` | Railway Station | Stacja kolejowa | Missing |
+| `power_plant` | Power Plant | Elektrownia | R19 · owner approved |
+| `heating_station` | Heating Station | Stacja grzewcza | R21 · supplied |
+| `housing` | Housing | Domy | R22 · supplied |
+| `barracks` | Barracks | Koszary | R23 · supplied |
+| `vehicle_factory` | Vehicle Factory | Fabryka pojazdów | R24 · supplied |
+| `artillery_foundry` | Artillery Foundry | Odlewnia artylerii | R25 · supplied |
+| `airfield` | Airfield | Lotnisko | R26 · supplied |
+| `fortification` | Fortification | Umocnienia | R27 · supplied |
+| `guard_tower` | Guard Tower | Wieża strażnicza | R20 · owner approved |
+| `anti_air_battery` | Anti-Air Battery | Bateria przeciwlotnicza | R28 · supplied |
+| `bunker` | Bunker | Bunkier | R29 · supplied |
+| `research_institute` | Research Institute | Instytut badawczy | R30 · supplied |
+| `trading_post` | Trading Post | Punkt Handlowy | R31 · supplied |
+| `railway_station` | Railway Station | Stacja kolejowa | R32 · supplied |
 
-Reserve the city's center for the fixed `generator`. R14's filename indicates a power plant, but its glowing tower resembles the R2 center. Confirm the role before export and commission a distinguishable counterpart. Confirm whether R17 represents city administration rather than a military facility. Keep separate art for heat, power and command. No complete empty, locked, building, damage, repair or upgrade overlay set was supplied. Prefer shared state overlays and live level text.
+Reserve the city's center for the fixed `generator`. The owner assigned R14 to the generator and R17 to the command center. Keep separate art for heat, power and command. No complete empty, locked, building, damage, repair or upgrade overlay set was supplied. Prefer shared state overlays and live level text.
 
 ## Stored resources
 
 Source `starting_resources`, quantity scale 1,000. R8 rows A and B run left to right. The sheet dimensions do not divide evenly into a 4×2 grid. Measure each alpha island and include the wheat and loose coins.
 
-| ID | English | Polish | R8 proposed cut |
+| ID | English | Polish | R8 cut |
 | --- | --- | --- | --- |
 | `coal` | Coal | Węgiel | A1 · black rock |
 | `oil` | Crude oil | Ropa naftowa | A4 · black drum |

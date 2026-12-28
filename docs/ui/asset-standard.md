@@ -1,6 +1,6 @@
-# UI-00 · Proposed visual asset standard
+# UI-00 · Approved visual asset standard
 
-**Status** — Proposed for approval. No directories below need to be created during the audit. [Inventory](asset-inventory.md) records the source files. [Rendering notes](frontend-audit.md#rendering-recommendations) describe their consumers.
+**Status** — Approved for UI-01. **UI-03H (2026-12-24):** the owner approved commercial use of AI-generated artwork in IRONWINTER; `assets/manifest.json` records origin, approval date and OpenAI EU Terms basis. Regenerators still emit `internal-review` until a new hash is owner-approved. The Vite **art guard** blocks unapproved, changed or unregistered images from the normal build. It scans entire bundled JS/CSS text for static `data:` payloads (quoted or unquoted `url(…)` in CSS included), including case-insensitive raster base64 with optional parameters before `;base64`, and SVG with comma-separated or `;base64` forms. It skips only immediate `${…}` SVG templates in vendor code; runtime-built URIs and string-concatenated payloads are out of scope. Preserve kit paths under `apps/web/src/art/kit/runtime`. [Inventory](asset-inventory.md) records sources. Public deployment of the game remains a separate owner gate (in-game artwork is already approved).
 
 ## Ownership and delivery
 
@@ -64,5 +64,5 @@ Follow the selected snowy industrial look. Cool steel and deep blue frame warm l
 
 1. Validate source and output checksums, unique paths on case-sensitive and insensitive filesystems, known families, dimensions, alpha, atlas bounds and rights records. Compare keys against each supported catalog and both locale dictionaries. Require an explicit accepted fallback for intentional omissions.
 2. Load shell and current page only. Split city, world and detail art by screen. Do not prefetch the map or all portraits at login. Reserve image dimensions and keep the last valid view during loading. Retry failures without repeating game commands.
-3. Starting budgets for review are 200 KiB compressed for shared visual chrome, 2 MiB for first city artwork and 1.5 MiB for the first map viewport, excluding existing JS. A decoded 2048² RGBA surface costs about 16 MiB before mipmaps. Track decoded and GPU memory separately. Validate on a representative phone before freezing budgets.
+3. Approved cold initial UI artwork budgets are 300 KiB at 1× and 380 KiB at 2×, including icons. Use the approved UI-01.1 Q90 exports and immediate frost where visible. See the [game shell measurements](ui-02-report.md). The provisional first city artwork and first map viewport targets remain 2 MiB and 1.5 MiB, excluding existing JS. A decoded 2048² RGBA surface costs about 16 MiB before mipmaps. Track decoded and GPU memory separately.
 4. Test cold and warm caches, missing textures, CSP, low bandwidth, account and world switching, keyboard access, zoom, reduced motion and high contrast. No remote dependency, disabled security policy, art-only status or invisible critical action. Record observed size, performance and accessibility findings per phase.

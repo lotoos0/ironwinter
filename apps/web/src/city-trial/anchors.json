@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "viewport": [1200, 790],
+  "origin": [600, 415],
+  "compression": 0.52,
+  "azimuthDegrees": 45,
+  "ringRadii": [278, 452, 556],
+  "footprint": [186, 96],
+  "generatorFootprint": [270, 140],
+  "plots": [
+    {"number":0, "ring":1, "x":600, "y":415, "study":"generator"},
+    {"number":1, "ring":1, "x":515, "y":284, "study":"command_center"},
+    {"number":2, "ring":1, "x":365, "y":441, "study":"steelworks"},
+    {"number":3, "ring":1, "x":835, "y":441, "study":"refinery"},
+    {"number":4, "ring":2, "x":296, "y":282, "study":"coal_mine"},
+    {"number":5, "ring":2, "x":904, "y":282, "study":"oil_derrick"},
+    {"number":6, "ring":2, "x":327, "y":581, "study":"workshop"},
+    {"number":7, "ring":2, "x":873, "y":581, "study":"greenhouse"},
+    {"number":8, "ring":3, "x":600, "y":688, "study":"iron_mine"},
+    {"number":9, "ring":3, "x":104, "y":430, "study":null},
+    {"number":10,"ring":3, "x":1096,"y":430, "study":null, "studyLocked":true},
+    {"number":11,"ring":3, "x":740, "y":148, "study":null, "studyLocked":true}
+  ]
+}

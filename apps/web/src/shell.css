@@ -1,0 +1,89 @@
+body {
+  min-height:100vh;
+  background:linear-gradient(115deg,#15253299,#09131bd9) fixed,var(--iw-texture) repeat 0 0/256px,var(--iw-base);
+  color:var(--iw-text);
+  font-family:var(--iw-font);
+}
+.entry,.playing {max-width:1800px;padding:0 2vw 3rem}
+.entry {max-width:1200px}
+.entry header,.mast {padding:8px 0;gap:12px;border-color:#53616a}
+.entry .iw-logo {height:76px}
+.language,.identity {display:flex;align-items:center;gap:12px;font-size:.88rem}
+.language select,.identity button {margin:0;padding:7px 12px;min-height:44px}
+.gate {display:grid;grid-template-columns:1fr minmax(360px,440px);gap:7vw;align-items:center;padding:clamp(40px,11vh,140px) 2vw}
+.intro {text-align:center}
+.intro .iw-emblem {margin:auto;width:180px;height:180px}
+.intro h1 {font:700 clamp(2.2rem,4vw,4.4rem)/1.07 var(--iw-display);margin:24px auto;text-wrap:balance}
+.intro p {font-size:1.15rem;max-width:34ch;margin:auto;text-wrap:balance}
+.access {padding:12px}
+.access .status {color:var(--iw-positive);letter-spacing:.09em}
+.access h2 {font:600 1.8rem var(--iw-display)}
+.access [role=status] {margin-bottom:0}
+.game-shell {padding:0}
+.mast .iw-logo {width:190px;height:46px}
+.identity {min-width:0;justify-content:flex-end;flex-wrap:wrap}
+.identity span {overflow-wrap:anywhere;min-width:0;color:var(--iw-muted)}
+.hud {display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;padding-top:8px}
+.hud .iw-resource {display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 5px;text-align:right;font-size:.76rem;font-weight:400;color:var(--iw-muted);line-height:1.2}
+.hud img {grid-row:1/4;max-width:100%}
+.hud strong {font-size:.98rem;color:var(--iw-text);margin:0}
+.hud small {font-size:.72rem;color:var(--iw-positive)}
+.hud .negative {color:#ffa095}
+.world-line {display:flex;align-items:center;flex-wrap:wrap;gap:4px 22px;font-size:.85rem;color:var(--iw-muted);padding:8px 0;border-bottom:1px solid var(--iw-line);overflow-wrap:anywhere}
+.world-line strong {color:var(--iw-text)}
+.playfield {display:grid;grid-template-columns:210px minmax(0,1fr);gap:24px;padding-top:14px}
+#destinations>div {display:grid;gap:4px;position:sticky;top:8px;max-height:calc(100dvh - 16px);overflow:auto;padding:5px}
+#destinations button {min-width:0;min-height:46px;text-align:left;font-size:.9rem;gap:8px}
+#destinations button:not(:has(span)) {justify-content:center;text-align:center}
+.rail-toggle,.command-feedback:empty {display:none}
+.workspace {min-width:0}
+.workspace h1 {font:650 clamp(1.7rem,3vw,2.7rem)/1.1 var(--iw-display);overflow-wrap:anywhere}
+.workspace h1:focus {outline:none}
+.server-lobby .world-list {grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:12px}
+.server-lobby .world-card {flex-direction:column;align-items:stretch;gap:12px;padding:20px;background:linear-gradient(130deg,#24323de6,#0b141ced);border-top:2px solid #596871}
+.world-card h2 {margin:10px 0 0;font:600 1.2rem var(--iw-display)}
+.lobby-title {display:flex;align-items:center;gap:clamp(12px,2vw,32px);margin-bottom:20px}
+.lobby-title .iw-emblem {width:clamp(68px,10vw,128px);height:auto}
+.lobby-title p {margin:0}
+.world-card button {background:transparent;color:var(--iw-text);padding:0}
+.hud:focus-visible {outline:2px solid white}
+.hud .iw-resource:not(:has(img)) {grid-template-columns:1fr}
+.hud .iw-resource:not(:has(img))>* {grid-column:1}
+.iw-primary {background-color:var(--iw-gold);background-clip:padding-box}
+.world-card button:hover,.world-card button:focus-visible {border-color:var(--iw-gold);color:var(--iw-gold)}
+.server-lobby .join-panel {background:#111d25e6;border-top:2px solid var(--iw-gold);max-width:780px}
+.join-panel input,.join-panel select {min-width:0}
+@media(max-width:1190px){
+  .hud {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .playfield {grid-template-columns:180px minmax(0,1fr);gap:14px}
+  #destinations button {font-size:.825rem}
+}
+@media(max-width:1000px){
+  .rail-toggle {display:block;width:100%;margin-top:8px;min-height:44px;padding:6px}
+  .rail-toggle::after {content:" ▾"}
+  .rail-toggle[aria-expanded=true]::after {content:" ▴"}
+  .rail-toggle[aria-expanded=false]+.playfield nav#destinations {display:none}
+  .playfield {display:block}
+  #destinations>div {grid-template-columns:repeat(2,minmax(0,1fr));position:static;max-height:none}
+  .mast {flex-wrap:wrap}
+}
+@media(max-width:760px){
+  .gate {display:block;padding:18px 0}
+  .intro .iw-emblem {width:72px;height:72px}
+  .intro h1 {font-size:1.9rem;margin:10px auto}
+  .intro p {font-size:.94rem;margin-bottom:18px}
+  .entry,.playing {padding:0 12px 24px}
+  .entry .iw-logo,.mast .iw-logo {width:min(44vw,190px);height:44px}
+  .identity {width:100%;justify-content:space-between;font-size:.8rem;gap:6px}
+  .identity span {flex:1}
+  .language {font-size:0;gap:0}
+  .language select {font-size:.9rem}
+  .mast {gap:4px}
+  .identity span {flex-basis:70px}
+  .hud {display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:4px}
+  .hud .iw-resource {flex:0 0 148px;scroll-snap-align:start}
+  .world-line {gap:4px 12px;font-size:.78rem}
+  #destinations button {flex-direction:column;text-align:center;gap:2px}
+  .access {padding:0}
+}
+@media(prefers-reduced-motion:reduce){.hud {scroll-snap-type:none}}

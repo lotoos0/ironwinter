@@ -1,0 +1,1676 @@
+{
+  "oil_derrick": {
+    "reference": "R9",
+    "source": "design/references/build/Izometryczna platforma wydobycia ropy w śniegu.png",
+    "sourceSize": [
+      1254,
+      1254
+    ],
+    "sourceBytes": 2123213,
+    "sha256": "853de709ead7bfc3251122b5af8d83be3b752391a2f5dd3d02af0e611b80ac97",
+    "format": "PNG",
+    "mode": "RGBA",
+    "rawBounds": [
+      0,
+      9,
+      1246,
+      1254
+    ],
+    "trim": [
+      8,
+      29,
+      1233,
+      1164
+    ],
+    "pivot": [
+      0.51,
+      0.765
+    ],
+    "footprint": [
+      186,
+      96
+    ],
+    "selection": [
+      186,
+      96
+    ],
+    "render": [
+      186,
+      175.5912408759124
+    ],
+    "dust": 39573,
+    "fringe": 783,
+    "status": "processed",
+    "normalized": {
+      "size": [
+        1536,
+        1536
+      ],
+      "bytes": 2114380,
+      "sha256": "5443a1967a6b1dd8e48a892baa113bc72bfb034a0da1def26c08693937ad5876"
+    },
+    "files": [
+      {
+        "name": "oil_derrick--city--256w.webp",
+        "width": 256,
+        "height": 242,
+        "pad": 4,
+        "bytes": 31922,
+        "sha256": "1bc11785054bdcebb520effe70790e31c39998c552a2118c6afa749ccad892c9"
+      },
+      {
+        "name": "oil_derrick--city--512w.webp",
+        "width": 512,
+        "height": 484,
+        "pad": 8,
+        "bytes": 103324,
+        "sha256": "364563d12d87d4dbd2d136c7118b752a35da5749c74cc26a05a4fc6c805c80ae"
+      }
+    ]
+  },
+  "steelworks": {
+    "reference": "R10",
+    "source": "design/references/build/steelworks.png",
+    "sourceSize": [
+      1254,
+      1254
+    ],
+    "sourceBytes": 2387090,
+    "sha256": "95d48430794f60cfea99945dccbd8c6a2f7ceeaa012d429deabadf3ad6d58c22",
+    "format": "PNG",
+    "mode": "RGBA",
+    "rawBounds": [
+      0,
+      17,
+      1240,
+      1254
+    ],
+    "trim": [
+      20,
+      30,
+      1216,
+      1179
+    ],
+    "pivot": [
+      0.5,
+      0.765
+    ],
+    "footprint": [
+      186,
+      96
+    ],
+    "selection": [
+      186,
+      96
+    ],
+    "render": [
+      186,
+      180.34046052631578
+    ],
+    "dust": 14158,
+    "fringe": 676,
+    "status": "processed",
+    "normalized": {
+      "size": [
+        1536,
+        1536
+      ],
+      "bytes": 2452188,
+      "sha256": "1779e5d48afa74e3ff564959b6215eff14b6a7fbfff4b25f09767095f550040c"
+    },
+    "files": [
+      {
+        "name": "steelworks--city--256w.webp",
+        "width": 256,
+        "height": 248,
+        "pad": 4,
+        "bytes": 33140,
+        "sha256": "3e5628cba430615af8d79762a780ad1f2708b5494a7d6b1e28ceb022487d46a0"
+      },
+      {
+        "name": "steelworks--city--512w.webp",
+        "width": 512,
+        "height": 497,
+        "pad": 8,
+        "bytes": 108518,
+        "sha256": "0a93bdb354c419b9c01da6f30935f3f3cb73f723fbb931c1dbe5175b47d61375"
+      }
+    ]
+  },
+  "coal_mine": {
+    "reference": "R11",
+    "source": "design/references/build/Pyszna kopalnia węgla pod śniegiem.png",
+    "sourceSize": [
+      1254,
+      1254
+    ],
+    "sourceBytes": 2116720,
+    "sha256": "2fc2b42dfaf0f0791fa88ad9893bd7b562f45214a97f24df1d631335234214cb",
+    "format": "PNG",
+    "mode": "RGBA",
+    "rawBounds": [
+      0,
+      40,
+      1240,
+      1254
+    ],
+    "trim": [
+      16,
+      45,
+      1221,
+      1170
+    ],
+    "pivot": [
+      0.5,
+      0.765
+    ],
+    "footprint": [
+      186,
+      96
+    ],
+    "selection": [
+      186,
+      96
+    ],
+    "render": [
+      186,
+      178.23095823095824
+    ],
+    "dust": 16908,
+    "fringe": 904,
+    "status": "processed",
+    "normalized": {
+      "size": [
+        1536,
+        1536
+      ],
+      "bytes": 2156133,
+      "sha256": "34ad82fc1eb43a653ac1be2eff56a829305cc9bf8dc937b1ead7768a6c5e0c1d"
+    },
+    "files": [
+      {
+        "name": "coal_mine--city--256w.webp",
+        "width": 256,
+        "height": 246,
+        "pad": 4,
+        "bytes": 30794,
+        "sha256": "73c4ab30a9784213b2f601fe17ee18dbf1971b1e1a9a421b3f983d7f05e70e51"
+      },
+      {
+        "name": "coal_mine--city--512w.webp",
+        "width": 512,
+        "height": 491,
+        "pad": 8,
+        "bytes": 98504,
+        "sha256": "1043f751ad56a987940b38668e366589125e371bdc83a9c27ede1acd9c858c1d"
+      }
+    ]
+  },
+  "refinery": {
+    "reference": "R12",
+    "source": "design/references/build/Zaśnieżona rafineria przemysłowa w izometrii.png",
+    "sourceSize": [
+      1254,
+      1254
+    ],
+    "sourceBytes": 2381113,
+    "sha256": "1e19435f0ca7e0fbb13efc6a9f3f853abb71d409299f6c7597d24aa9ab27ed2e",
+    "format": "PNG",
+    "mode": "RGBA",
+    "rawBounds": [
+      0,
+      10,
+      1236,
+      1254
+    ],
+    "trim": [
+      22,
+      15,
+      1212,
+      1226
+    ],
+    "pivot": [
+      0.5,
+      0.765
+    ],
+    "footprint": [
+      186,
+      96
+    ],
+    "selection": [
+      186,
+      96
+    ],
+    "render": [
+      186,
+      188.14851485148515
+    ],
+    "dust": 18130,
+    "fringe": 810,
+    "status": "processed",
+    "normalized": {
+      "size": [
+        1536,
+        1536
+      ],
+      "bytes": 2390112,
+      "sha256": "e65f165695f16b023944d39b203125c16f5d991bd5dec069942f1eada97ba4f0"
+    },
+    "files": [
+      {
+        "name": "refinery--city--256w.webp",
+        "width": 256,
+        "height": 259,
+        "pad": 4,
+        "bytes": 34222,
+        "sha256": "211ae749072e34448d8b580aaf355a8a66e5dd5bb2a700007a5c599a7d175cd3"
+      },
+      {
+        "name": "refinery--city--512w.webp",
+        "width": 512,
+        "height": 518,
+        "pad": 8,
+        "bytes": 110004,
+        "sha256": "fa0192c53ee2ae85084c311bf5bda0ae3f0e0267b05c0f0409f6562d5bd9d3a9"
+      }
+    ]
+  },
+  "greenhouse": {
+    "reference": "R13",
+    "source": "design/references/build/Zimowa dieslowska szklarnia przemysłowa.png",
+    "sourceSize": [
+      1254,
+      1254
+    ],
+    "sourceBytes": 1942244,
+    "sha256": "7c10dd3cc6ba8c538a77f0dcbaf9015ac3476d974a0785fe7134a3d10d3e3719",
+    "format": "PNG",
+    "mode": "RGBA",
+    "rawBounds": [
+      16,
+      19,
+      1237,
+      1254
+    ],
+    "trim": [
+      19,
+      239,
+      1216,
+      837
+    ],
+    "pivot": [
+      0.5,
+      0.69
+    ],
+    "footprint": [
+      186,
+      96
+    ],
+    "selection": [
+      186,
+      96
+    ],
+    "render": [
+      186,
+      128.02796052631578
+    ],
+    "dust": 5385,
+    "fringe": 635,
+    "status": "processed",
+    "normalized": {
+      "size": [
+        1536,
+        1536
+      ],
+      "bytes": 1932606,
+      "sha256": "19f1e064fa85d3aede1d44b53961c6f23eac0e2d753e1084b610e3194c4efbd8"
+    },
+    "files": [
+      {
+        "name": "greenhouse--city--256w.webp",
+        "width": 256,
+        "height": 179,
+        "pad": 4,
+        "bytes": 23554,
+        "sha256": "112ead708c1b21bc37c25bf75c348822dad31e96e084b845b7c83d56fd65c81e"
+      },
+      {
+        "name": "greenhouse--city--512w.webp",
+        "width": 512,
+        "height": 357,
+        "pad": 8,
+        "bytes": 74566,
+        "sha256": "cf143ccc6484eace6ce6a5c63d078d7d300003a9c73ea62a2c9e54836f6f0a59"
+      }
+    ]
+  },
+  "generator": {
+    "reference": "R14",
+    "source": "design/references/build/Zimowa elektrownia z neonowym reaktorem.png",
+    "sourceSize": [
+      1536,
+      1024
+    ],
+    "sourceBytes": 2802320,
+    "sha256": "3e028aaf3fe8ca3c1924035f90ca700909df2e2bcb051734eca764aaf0ffb9a2",
+    "format": "PNG",
+    "mode": "RGBA",
+    "rawBounds": [
+      0,
+      0,
+      1536,
+      1024
+    ],
+    "trim": [
+      15,
+      0,
+      1503,
+      1024
+    ],
+    "pivot": [
+      0.5,
+      0.7
+    ],
+    "footprint": [
+      270,
+      140
+    ],
+    "selection": [
+      270,
+      140
+    ],
+    "render": [
+      270,
+      183.95209580838323
+    ],
+    "dust": 219657,
+    "fringe": 0,
+    "status": "review-source-edge",
+    "normalized": {
+      "size": [
+        1536,
+        1536
+      ],
+      "bytes": 1620967,
+      "sha256": "9a4bb357d70f9bc65284a2c35ff18b473f26102f84288407ae9ffae0f9f0bc93"
+    },
+    "files": [
+      {
+        "name": "generator--city--320w.webp",
+        "width": 320,
+        "height": 221,
+        "pad": 5,
+        "bytes": 33048,
+        "sha256": "1dadf09711067f4660c40e3beba0be71031f814d8c4e6caf8ad86217ce2a8971"
+      },
+      {
+        "name": "generator--city--640w.webp",
+        "width": 640,
+        "height": 442,
+        "pad": 10,
+        "bytes": 105018,
+        "sha256": "b653b34b0ccb226c515eca39adf737d7011030d255069d43fe01209de6109675"
+      }
+    ]
+  },
+  "iron_mine": {
+    "reference": "R15",
+    "source": "design/references/build/Zimowa kopalnia żelaza przemysłowego.png",
+    "sourceSize": [
+      1254,
+      1254
+    ],
+    "sourceBytes": 2023092,
+    "sha256": "6fb759981824b035db1d1155fc56023a8bca6583b686e16876c95723fb9bb97f",
+    "format": "PNG",
+    "mode": "RGBA",
+    "rawBounds": [
+      0,
+      81,
+      1253,
+      1254
+    ],
+    "trim": [
+      16,
+      262,
+      1223,
+      829
+    ],
+    "pivot": [
+      0.5,
+      0.69
+    ],
+    "footprint": [
+      186,
+      96
+    ],
+    "selection": [
+      186,
+      96
+    ],
+    "render": [
+      186,
+      126.07849550286181
+    ],
+    "dust": 16913,
+    "fringe": 825,
+    "status": "processed",
+    "normalized": {
+      "size": [
+        1536,
+        1536
+      ],
+      "bytes": 2029655,
+      "sha256": "01794a7e51a30c1f4bdb02433582dd403f493062ab2acd00f03cf24462ade61a"
+    },
+    "files": [
+      {
+        "name": "iron_mine--city--256w.webp",
+        "width": 256,
+        "height": 176,
+        "pad": 4,
+        "bytes": 28562,
+        "sha256": "04dcd4d95182915f43a5dbe78e51987a866d3581b9217bfeb2c073ac9b39aebb"
+      },
+      {
+        "name": "iron_mine--city--512w.webp",
+        "width": 512,
+        "height": 352,
+        "pad": 8,
+        "bytes": 93898,
+        "sha256": "59650aa631a4b39600029eb383fc44ed1a20d1d7078ed048b62ab1a4dc46e9c1"
+      }
+    ]
+  },
+  "workshop": {
+    "reference": "R16",
+    "source": "design/references/build/Zimowy warsztat mechaniczny w stylu dieselpunk.png",
+    "sourceSize": [
+      1254,
+      1254
+    ],
+    "sourceBytes": 2040496,
+    "sha256": "a2dcf9ff06e684d4bdebce36a6518a6c429071254c0467a08b3c9e6414d87695",
+    "format": "PNG",
+    "mode": "RGBA",
+    "rawBounds": [
+      0,
+      87,
+      1254,
+      1254
+    ],
+    "trim": [
+      3,
+      257,
+      1248,
+      884
+    ],
+    "pivot": [
+      0.5,
+      0.69
+    ],
+    "footprint": [
+      186,
+      96
+    ],
+    "selection": [
+      186,
+      96
+    ],
+    "render": [
+      186,
+      131.75
+    ],
+    "dust": 9051,
+    "fringe": 553,
+    "status": "processed",
+    "normalized": {
+      "size": [
+        1536,
+        1536
+      ],
+      "bytes": 1984638,
+      "sha256": "e13a63179c6776b9cc2d6c5ac77cdb9d41a1052de7a2b609d6acde10a02c21bc"
+    },
+    "files": [
+      {
+        "name": "workshop--city--256w.webp",
+        "width": 256,
+        "height": 184,
+        "pad": 4,
+        "bytes": 25258,
+        "sha256": "69f1e9a080bb8c07f57cf0b8200053285ee3d04beb9881d09afcec2410a48897"
+      },
+      {
+        "name": "workshop--city--512w.webp",
+        "width": 512,
+        "height": 367,
+        "pad": 8,
+        "bytes": 80468,
+        "sha256": "9c00d71ae543518a37d5ba26618460a5565d5cbfaaafb8f4284188d52dc3c52f"
+      }
+    ]
+  },
+  "command_center": {
+    "reference": "R17",
+    "source": "design/references/build/command_center.png",
+    "sourceSize": [
+      1536,
+      1024
+    ],
+    "sourceBytes": 2484547,
+    "sha256": "f3205107e6843c42aba8b27a3bbb5c7aa896d94168fa8cc5b8884211cfdbe6dd",
+    "format": "PNG",
+    "mode": "RGBA",
+    "rawBounds": [
+      0,
+      17,
+      1496,
+      1024
+    ],
+    "trim": [
+      110,
+      25,
+      1315,
+      976
+    ],
+    "pivot": [
+      0.5,
+      0.72
+    ],
+    "footprint": [
+      186,
+      96
+    ],
+    "selection": [
+      186,
+      96
+    ],
+    "render": [
+      186,
+      138.05019011406844
+    ],
+    "dust": 31987,
+    "fringe": 0,
+    "status": "processed",
+    "normalized": {
+      "size": [
+        1536,
+        1536
+      ],
+      "bytes": 1729882,
+      "sha256": "33236dbdf16dbb6b78587e3b5eb5a2e8e2f320b4c5617b01cdcd9875423fc194"
+    },
+    "files": [
+      {
+        "name": "command_center--city--256w.webp",
+        "width": 256,
+        "height": 192,
+        "pad": 4,
+        "bytes": 26090,
+        "sha256": "d61742e968b3c9aa3a1c57de3948fc8ec6dcad2399a92aa15ecfe182240c8f33"
+      },
+      {
+        "name": "command_center--city--512w.webp",
+        "width": 512,
+        "height": 384,
+        "pad": 8,
+        "bytes": 81570,
+        "sha256": "7bad6c066a6e3ef737d4ba1fc99848d561ffbaea42724a71ee191ad5bfcdd919"
+      }
+    ]
+  },
+  "warehouse": {
+    "reference": "R18",
+    "source": "design/references/warehouse.png",
+    "sourceSize": [
+      1254,
+      1254
+    ],
+    "sourceBytes": 1708050,
+    "sha256": "f787d8a3304cbd92454734afe85ea4f9632a357227b1c799e3bc0f36ca5a35bc",
+    "format": "PNG",
+    "mode": "RGBA",
+    "rawBounds": [
+      0,
+      71,
+      1222,
+      1254
+    ],
+    "trim": [
+      81,
+      252,
+      1098,
+      800
+    ],
+    "pivot": [
+      0.5,
+      0.790625
+    ],
+    "footprint": [
+      186,
+      96
+    ],
+    "selection": [
+      186,
+      96
+    ],
+    "render": [
+      178,
+      129.6903460837887
+    ],
+    "dust": 9267,
+    "fringe": 409,
+    "status": "processed",
+    "normalized": {
+      "size": [
+        1536,
+        1536
+      ],
+      "bytes": 2024730,
+      "sha256": "8e27fc89ae2a60ed4efe2ef427fa96fe1286d69993088783d4a9d12fc349e6b4"
+    },
+    "files": [
+      {
+        "name": "warehouse--city--256w.webp",
+        "width": 256,
+        "height": 189,
+        "pad": 4,
+        "bytes": 24638,
+        "sha256": "025a471c064b873ab0760287591f378e1ad5ae5e1d840a3993dbea409ace7228"
+      },
+      {
+        "name": "warehouse--city--512w.webp",
+        "width": 512,
+        "height": 377,
+        "pad": 8,
+        "bytes": 80058,
+        "sha256": "cb93a0eeb607df4ee7408a626ce7be7d8b6dd5b49e54a213e9548e5956c5589f"
+      }
+    ],
+    "foundation": [
+      81,
+      717,
+      1098,
+      335
+    ]
+  },
+  "power_plant": {
+    "reference": "R19",
+    "source": "design/references/power_plant.png",
+    "sourceSize": [
+      1254,
+      1254
+    ],
+    "sourceBytes": 1711806,
+    "sha256": "245767d7b11be221c2bd79ec32441391a9ff97901d409f31579a4a9593f6a9db",
+    "format": "PNG",
+    "mode": "RGBA",
+    "rawBounds": [
+      0,
+      23,
+      1232,
+      1238
+    ],
+    "trim": [
+      113,
+      104,
+      1011,
+      1052
+    ],
+    "pivot": [
+      0.5,
+      0.7994296577946768
+    ],
+    "footprint": [
+      186,
+      96
+    ],
+    "selection": [
+      186,
+      96
+    ],
+    "render": [
+      166,
+      172.73194856577646
+    ],
+    "dust": 13955,
+    "fringe": 438,
+    "status": "processed",
+    "normalized": {
+      "size": [
+        1536,
+        1536
+      ],
+      "bytes": 2007943,
+      "sha256": "4fd42bc7484d7e01bb19c214000ea66853fd72c7b2b6c66603a37bc13135dc6e"
+    },
+    "files": [
+      {
+        "name": "power_plant--city--256w.webp",
+        "width": 256,
+        "height": 266,
+        "pad": 4,
+        "bytes": 28556,
+        "sha256": "7cad847c710992b3e878366a2210d326958d7663345b48db7dcb19d4acdb23f6"
+      },
+      {
+        "name": "power_plant--city--512w.webp",
+        "width": 512,
+        "height": 532,
+        "pad": 8,
+        "bytes": 90774,
+        "sha256": "048bcebf012e77bf2a464d0b671b6797aff7a56b5f25e394dff760fcaf3e6a81"
+      }
+    ],
+    "foundation": [
+      113,
+      734,
+      1011,
+      422
+    ]
+  },
+  "guard_tower": {
+    "reference": "R20",
+    "source": "design/references/guard_tower.png",
+    "sourceSize": [
+      1254,
+      1254
+    ],
+    "sourceBytes": 1258374,
+    "sha256": "488d5a4ad43957f0d5a0565c6621f4785f91d153d4a3961be40402a4c84c4ba5",
+    "format": "PNG",
+    "mode": "RGBA",
+    "rawBounds": [
+      0,
+      33,
+      1244,
+      1254
+    ],
+    "trim": [
+      239,
+      81,
+      766,
+      1106
+    ],
+    "pivot": [
+      0.5,
+      0.8657323688969258
+    ],
+    "footprint": [
+      186,
+      96
+    ],
+    "selection": [
+      186,
+      96
+    ],
+    "render": [
+      110,
+      158.82506527415143
+    ],
+    "dust": 11977,
+    "fringe": 599,
+    "status": "processed",
+    "normalized": {
+      "size": [
+        1536,
+        1536
+      ],
+      "bytes": 1385587,
+      "sha256": "f8e4a3e527ae5859585668c4c5e1395140a2111a7a8efda2e17e3ef2d581f7f9"
+    },
+    "files": [
+      {
+        "name": "guard_tower--city--256w.webp",
+        "width": 256,
+        "height": 366,
+        "pad": 4,
+        "bytes": 37690,
+        "sha256": "cab37e6a014d6ff2204e4afcb9854fed829b9912a902ae341e7d0847f7c71cd8"
+      },
+      {
+        "name": "guard_tower--city--512w.webp",
+        "width": 512,
+        "height": 732,
+        "pad": 8,
+        "bytes": 119378,
+        "sha256": "b5b25ede002263a9c9943bdab69c6bf0602a58391aaf0d6bc6254614ffe1237b"
+      }
+    ],
+    "foundation": [
+      239,
+      890,
+      766,
+      297
+    ]
+  },
+  "heating_station": {
+    "reference": "R21",
+    "source": "design/references/heating_station.png",
+    "sourceSize": [
+      1254,
+      1254
+    ],
+    "sourceBytes": 1713246,
+    "sha256": "409f459eb21bca5a07ed8eced385675bfc185e2d643f0ae913402b676aef1e08",
+    "format": "PNG",
+    "mode": "RGBA",
+    "rawBounds": [
+      0,
+      71,
+      1232,
+      1182
+    ],
+    "trim": [
+      26,
+      130,
+      1203,
+      962
+    ],
+    "pivot": [
+      0.5,
+      0.775187460580719
+    ],
+    "footprint": [
+      186,
+      96
+    ],
+    "selection": [
+      186,
+      96
+    ],
+    "render": [
+      178,
+      142.34081463009144
+    ],
+    "dust": 12767,
+    "fringe": 310,
+    "status": "processed",
+    "normalized": {
+      "size": [
+        1536,
+        1536
+      ],
+      "bytes": 1756596,
+      "sha256": "af42886f5d725fd61414df3966adaf2f6d12a51380f0b299835177bca59e8901"
+    },
+    "files": [
+      {
+        "name": "heating_station--city--256w.webp",
+        "width": 256,
+        "height": 206,
+        "pad": 4,
+        "bytes": 23528,
+        "sha256": "c486a46d7de5ed06593e770577ce7f789e6f0ea4fb39e3e2499b7868e057dd02"
+      },
+      {
+        "name": "heating_station--city--512w.webp",
+        "width": 512,
+        "height": 413,
+        "pad": 8,
+        "bytes": 75468,
+        "sha256": "788a8bef74f3185e7c634fae3b013c2e05c91bcc4e3003d4402a8ddbbfb945ee"
+      }
+    ]
+  },
+  "housing": {
+    "reference": "R22",
+    "source": "design/references/housing.png",
+    "sourceSize": [
+      1254,
+      1254
+    ],
+    "sourceBytes": 1670468,
+    "sha256": "0161ba2b5b3ba63da52df1d84d87836953988a48c4c516d951e6e31dbf15c4a7",
+    "format": "PNG",
+    "mode": "RGBA",
+    "rawBounds": [
+      31,
+      23,
+      1232,
+      1230
+    ],
+    "trim": [
+      76,
+      163,
+      1098,
+      944
+    ],
+    "pivot": [
+      0.5,
+      0.7702448210922788
+    ],
+    "footprint": [
+      186,
+      96
+    ],
+    "selection": [
+      186,
+      96
+    ],
+    "render": [
+      162,
+      139.27868852459017
+    ],
+    "dust": 9380,
+    "fringe": 536,
+    "status": "processed",
+    "normalized": {
+      "size": [
+        1536,
+        1536
+      ],
+      "bytes": 1999395,
+      "sha256": "416d23e643a191279ee786704f6858fa7172a0585ab55cc9e34ff678b3a2a1b5"
+    },
+    "files": [
+      {
+        "name": "housing--city--256w.webp",
+        "width": 256,
+        "height": 221,
+        "pad": 4,
+        "bytes": 25788,
+        "sha256": "feab6aa6606c339f31b88d976818a778148f07d87426862dbb92d5e9d302e7cb"
+      },
+      {
+        "name": "housing--city--512w.webp",
+        "width": 512,
+        "height": 442,
+        "pad": 8,
+        "bytes": 81652,
+        "sha256": "28d879b5f7d13b9858397d7183ab3ffd215f95eaaeb1c189e5aa0477cedb160f"
+      }
+    ]
+  },
+  "barracks": {
+    "reference": "R23",
+    "source": "design/references/barracks.png",
+    "sourceSize": [
+      1254,
+      1254
+    ],
+    "sourceBytes": 1487566,
+    "sha256": "3705a2baf1f9f3712696fced85258e1edc752a8dc482204969daf9a0450fa647",
+    "format": "PNG",
+    "mode": "RGBA",
+    "rawBounds": [
+      0,
+      21,
+      1234,
+      1254
+    ],
+    "trim": [
+      83,
+      214,
+      1088,
+      819
+    ],
+    "pivot": [
+      0.5,
+      0.740417947314499
+    ],
+    "footprint": [
+      186,
+      96
+    ],
+    "selection": [
+      186,
+      96
+    ],
+    "render": [
+      174,
+      130.9797794117647
+    ],
+    "dust": 12092,
+    "fringe": 470,
+    "status": "processed",
+    "normalized": {
+      "size": [
+        1536,
+        1536
+      ],
+      "bytes": 1744080,
+      "sha256": "14aad00158523969ff6c5fed174d163f3da63f51ff51db94069d69b75653f88e"
+    },
+    "files": [
+      {
+        "name": "barracks--city--256w.webp",
+        "width": 256,
+        "height": 195,
+        "pad": 4,
+        "bytes": 22906,
+        "sha256": "908e538bf47f8ea9daf3ed60eaa6e29fe45606e1040125224937476446c4c126"
+      },
+      {
+        "name": "barracks--city--512w.webp",
+        "width": 512,
+        "height": 389,
+        "pad": 8,
+        "bytes": 73864,
+        "sha256": "696c8fcd8665bc3399d7edeffc3a2db2617c91bed06b5a5c110f6ca21c013d04"
+      }
+    ]
+  },
+  "vehicle_factory": {
+    "reference": "R24",
+    "source": "design/references/vehicle_factory.png",
+    "sourceSize": [
+      1254,
+      1254
+    ],
+    "sourceBytes": 1802227,
+    "sha256": "a9ccb0a93aa6a9786848fe4f63c5af56c3ca421959e979c4502d8aec4214c7a2",
+    "format": "PNG",
+    "mode": "RGBA",
+    "rawBounds": [
+      0,
+      119,
+      1198,
+      1254
+    ],
+    "trim": [
+      64,
+      174,
+      1130,
+      900
+    ],
+    "pivot": [
+      0.5,
+      0.8216540404040404
+    ],
+    "footprint": [
+      186,
+      96
+    ],
+    "selection": [
+      186,
+      96
+    ],
+    "render": [
+      176,
+      140.1769911504425
+    ],
+    "dust": 10020,
+    "fringe": 431,
+    "status": "processed",
+    "normalized": {
+      "size": [
+        1536,
+        1536
+      ],
+      "bytes": 2049966,
+      "sha256": "d0cc5065dc1759943afbfd2711ad35de9266783be3b531ec03b11243d1b15ce8"
+    },
+    "files": [
+      {
+        "name": "vehicle_factory--city--256w.webp",
+        "width": 256,
+        "height": 206,
+        "pad": 4,
+        "bytes": 25346,
+        "sha256": "9a0a798b10e524172d06e8df9a4ee74b9982608b56a6860b25ac398211771833"
+      },
+      {
+        "name": "vehicle_factory--city--512w.webp",
+        "width": 512,
+        "height": 411,
+        "pad": 8,
+        "bytes": 80820,
+        "sha256": "fb0b6f20584733cc7ad31a1c2a18a91248ba0f9aa6d9b0c1f07838b292808e74"
+      }
+    ]
+  },
+  "artillery_foundry": {
+    "reference": "R25",
+    "source": "design/references/artillery_foundry.png",
+    "sourceSize": [
+      1254,
+      1254
+    ],
+    "sourceBytes": 1524360,
+    "sha256": "e73202d2900383722a196c67f4ddaa00807013d29262d5bb8ebe6d6b11ea9519",
+    "format": "PNG",
+    "mode": "RGBA",
+    "rawBounds": [
+      0,
+      57,
+      1224,
+      1228
+    ],
+    "trim": [
+      124,
+      151,
+      1006,
+      960
+    ],
+    "pivot": [
+      0.5,
+      0.8565352182539683
+    ],
+    "footprint": [
+      186,
+      96
+    ],
+    "selection": [
+      186,
+      96
+    ],
+    "render": [
+      168,
+      160.31809145129225
+    ],
+    "dust": 14339,
+    "fringe": 500,
+    "status": "processed",
+    "normalized": {
+      "size": [
+        1536,
+        1536
+      ],
+      "bytes": 2115848,
+      "sha256": "be0dfbcf5adcad19f0f31441553c3661c188762a2306990694e3b226ed6c2f90"
+    },
+    "files": [
+      {
+        "name": "artillery_foundry--city--256w.webp",
+        "width": 256,
+        "height": 245,
+        "pad": 4,
+        "bytes": 28844,
+        "sha256": "ea6f48fec3363f5bf9bc9df73a2f882e67193680e4a78404b39ea2e7dfd2a12e"
+      },
+      {
+        "name": "artillery_foundry--city--512w.webp",
+        "width": 512,
+        "height": 489,
+        "pad": 8,
+        "bytes": 92316,
+        "sha256": "02b3c52c9794873dab8ce4ec46ec23b78632d3dca9bc2969aac2fecbfa971127"
+      }
+    ]
+  },
+  "airfield": {
+    "reference": "R26",
+    "source": "design/references/airfield.png",
+    "sourceSize": [
+      1254,
+      1254
+    ],
+    "sourceBytes": 1563158,
+    "sha256": "2d5ad7e94d4e341ccd0ae3996e9cff8589793215ea160f36a565764170d2c09e",
+    "format": "PNG",
+    "mode": "RGBA",
+    "rawBounds": [
+      71,
+      13,
+      1234,
+      1254
+    ],
+    "trim": [
+      97,
+      173,
+      1065,
+      893
+    ],
+    "pivot": [
+      0.5,
+      0.8343598357596118
+    ],
+    "footprint": [
+      186,
+      96
+    ],
+    "selection": [
+      186,
+      96
+    ],
+    "render": [
+      180,
+      150.92957746478874
+    ],
+    "dust": 11325,
+    "fringe": 380,
+    "status": "processed",
+    "normalized": {
+      "size": [
+        1536,
+        1536
+      ],
+      "bytes": 1954869,
+      "sha256": "d2014bc33eeed7f065698cdc2294a8ececf462327545e712e1ecc19bc19e61cd"
+    },
+    "files": [
+      {
+        "name": "airfield--city--256w.webp",
+        "width": 256,
+        "height": 216,
+        "pad": 4,
+        "bytes": 26350,
+        "sha256": "fe7905d055c5b1b0e578171a95552b050a1acf8e657cfb1c8acf56f6cd1b4187"
+      },
+      {
+        "name": "airfield--city--512w.webp",
+        "width": 512,
+        "height": 432,
+        "pad": 8,
+        "bytes": 85240,
+        "sha256": "1f3289ce526f100d2e4c74860ae365278d2b0ec31994a4d2c61b9ea642e82e50"
+      }
+    ]
+  },
+  "fortification": {
+    "reference": "R27",
+    "source": "design/references/fortification.png",
+    "sourceSize": [
+      1254,
+      1254
+    ],
+    "sourceBytes": 1166606,
+    "sha256": "b22567011a63c47b779ca26beb279725b2121de4c0e42177201a221a3fec1570",
+    "format": "PNG",
+    "mode": "RGBA",
+    "rawBounds": [
+      0,
+      55,
+      1164,
+      1228
+    ],
+    "trim": [
+      96,
+      248,
+      1065,
+      699
+    ],
+    "pivot": [
+      0.5,
+      0.8051202714841801
+    ],
+    "footprint": [
+      186,
+      96
+    ],
+    "selection": [
+      186,
+      96
+    ],
+    "render": [
+      172,
+      112.89014084507042
+    ],
+    "dust": 9215,
+    "fringe": 392,
+    "status": "processed",
+    "normalized": {
+      "size": [
+        1536,
+        1536
+      ],
+      "bytes": 1428284,
+      "sha256": "33dfc63dcbe6ea20b4b88177b1c8dfed0a0123215e01f82e408980a6b66ca11e"
+    },
+    "files": [
+      {
+        "name": "fortification--city--256w.webp",
+        "width": 256,
+        "height": 171,
+        "pad": 4,
+        "bytes": 20122,
+        "sha256": "e1aeaa1609ff151646e90531eab79764f1eda0484d6d8135671b3885313318fa"
+      },
+      {
+        "name": "fortification--city--512w.webp",
+        "width": 512,
+        "height": 342,
+        "pad": 8,
+        "bytes": 63922,
+        "sha256": "6478808412ea869327edd77898ff0cd0aca2be58663454d234a3079a3c1437b7"
+      }
+    ]
+  },
+  "anti_air_battery": {
+    "reference": "R28",
+    "source": "design/references/anti_air_battery.png",
+    "sourceSize": [
+      1254,
+      1254
+    ],
+    "sourceBytes": 1497790,
+    "sha256": "de337c30bd5373c3d51d32cfebbe9a011655a225698f18dbd02865164843e0dc",
+    "format": "PNG",
+    "mode": "RGBA",
+    "rawBounds": [
+      0,
+      17,
+      1218,
+      1254
+    ],
+    "trim": [
+      46,
+      189,
+      1163,
+      883
+    ],
+    "pivot": [
+      0.5,
+      0.8016414468747015
+    ],
+    "footprint": [
+      186,
+      96
+    ],
+    "selection": [
+      186,
+      96
+    ],
+    "render": [
+      166,
+      126.03439380911436
+    ],
+    "dust": 19683,
+    "fringe": 456,
+    "status": "processed",
+    "normalized": {
+      "size": [
+        1536,
+        1536
+      ],
+      "bytes": 1618961,
+      "sha256": "1f622a7a041dac44fdd940c84dd3be80d4403ea3c4becb46433804b3cb8c80da"
+    },
+    "files": [
+      {
+        "name": "anti_air_battery--city--256w.webp",
+        "width": 256,
+        "height": 196,
+        "pad": 4,
+        "bytes": 25446,
+        "sha256": "fae6887df66ff97f57410932ac3e7b5e13b43b0dca4f174dd6f012376a5948df"
+      },
+      {
+        "name": "anti_air_battery--city--512w.webp",
+        "width": 512,
+        "height": 393,
+        "pad": 8,
+        "bytes": 80972,
+        "sha256": "89eedf78bc6839742d97e5016da258c9bf21876051f9b2c6824dfd4e10cd4850"
+      }
+    ]
+  },
+  "bunker": {
+    "reference": "R29",
+    "source": "design/references/bunker.png",
+    "sourceSize": [
+      1254,
+      1254
+    ],
+    "sourceBytes": 1388655,
+    "sha256": "7750d0e0feda39253ffdb75d6c9c41e646e3d8537536fba2d5b8b660480294a8",
+    "format": "PNG",
+    "mode": "RGBA",
+    "rawBounds": [
+      0,
+      19,
+      1220,
+      1214
+    ],
+    "trim": [
+      39,
+      215,
+      1176,
+      790
+    ],
+    "pivot": [
+      0.5,
+      0.7680092059838896
+    ],
+    "footprint": [
+      186,
+      96
+    ],
+    "selection": [
+      186,
+      96
+    ],
+    "render": [
+      154,
+      103.45238095238095
+    ],
+    "dust": 14319,
+    "fringe": 359,
+    "status": "processed",
+    "normalized": {
+      "size": [
+        1536,
+        1536
+      ],
+      "bytes": 1457923,
+      "sha256": "8ad4a3b844dfa9cc91138922d502061f0984a683b9fec48236684c21c765d36f"
+    },
+    "files": [
+      {
+        "name": "bunker--city--256w.webp",
+        "width": 256,
+        "height": 175,
+        "pad": 4,
+        "bytes": 20930,
+        "sha256": "d031dc52c559f9a1d1c091b85010374e7802fb665e03917e5bbe746cd78b4e39"
+      },
+      {
+        "name": "bunker--city--512w.webp",
+        "width": 512,
+        "height": 349,
+        "pad": 8,
+        "bytes": 66638,
+        "sha256": "acec1c1876e5675187b070f3c29eebe838dac16a3978957026c6aedf3f0413ab"
+      }
+    ]
+  },
+  "research_institute": {
+    "reference": "R30",
+    "source": "design/references/research_institute.png",
+    "sourceSize": [
+      1254,
+      1254
+    ],
+    "sourceBytes": 1905155,
+    "sha256": "7d2f52ac7b57090c43ee10fd12a935a818ce1e264884901f0d607049a31278c0",
+    "format": "PNG",
+    "mode": "RGBA",
+    "rawBounds": [
+      0,
+      16,
+      1228,
+      1254
+    ],
+    "trim": [
+      61,
+      103,
+      1138,
+      1007
+    ],
+    "pivot": [
+      0.5,
+      0.831831938336407
+    ],
+    "footprint": [
+      186,
+      96
+    ],
+    "selection": [
+      186,
+      96
+    ],
+    "render": [
+      168,
+      148.66080843585237
+    ],
+    "dust": 19509,
+    "fringe": 521,
+    "status": "processed",
+    "normalized": {
+      "size": [
+        1536,
+        1536
+      ],
+      "bytes": 2153857,
+      "sha256": "8dc86b756ac667674d6240f2aa337c12396eacd04d4d6b192dd5d312d48c2bb3"
+    },
+    "files": [
+      {
+        "name": "research_institute--city--256w.webp",
+        "width": 256,
+        "height": 227,
+        "pad": 4,
+        "bytes": 31638,
+        "sha256": "a9a2f46ba21b2cf9640b66552134a164c721437f6a4f5f258c899553536aaf49"
+      },
+      {
+        "name": "research_institute--city--512w.webp",
+        "width": 512,
+        "height": 455,
+        "pad": 8,
+        "bytes": 102468,
+        "sha256": "9c72e2d032b220ee4a233304184f9978e562a766a39fa6df878149f58361df9d"
+      }
+    ]
+  },
+  "trading_post": {
+    "reference": "R31",
+    "source": "design/references/trading_post.png",
+    "sourceSize": [
+      1254,
+      1254
+    ],
+    "sourceBytes": 2001234,
+    "sha256": "e26dd59f082782a92b41c3e2a585298400d15a271bea9505e9a251cfa4d7597a",
+    "format": "PNG",
+    "mode": "RGBA",
+    "rawBounds": [
+      0,
+      17,
+      1212,
+      1254
+    ],
+    "trim": [
+      43,
+      136,
+      1166,
+      969
+    ],
+    "pivot": [
+      0.5,
+      0.8340272588164123
+    ],
+    "footprint": [
+      186,
+      96
+    ],
+    "selection": [
+      186,
+      96
+    ],
+    "render": [
+      174,
+      144.60205831903946
+    ],
+    "dust": 17885,
+    "fringe": 328,
+    "status": "processed",
+    "normalized": {
+      "size": [
+        1536,
+        1536
+      ],
+      "bytes": 2184133,
+      "sha256": "751bec7c06d2852b126a2a4ebc49da979d3082266aef13ca7a8a966c38f4b9a0"
+    },
+    "files": [
+      {
+        "name": "trading_post--city--256w.webp",
+        "width": 256,
+        "height": 214,
+        "pad": 4,
+        "bytes": 30904,
+        "sha256": "24ac76788b64796d896e88c3f7debb908d8876c4d68c74e77384497f6c5baade"
+      },
+      {
+        "name": "trading_post--city--512w.webp",
+        "width": 512,
+        "height": 428,
+        "pad": 8,
+        "bytes": 98194,
+        "sha256": "2cceead2f80a0f1ab00ae46c5b8271fd8c0486344a164859c6c74f251d5fa7cc"
+      }
+    ]
+  },
+  "railway_station": {
+    "reference": "R32",
+    "source": "design/references/railway_station.png",
+    "sourceSize": [
+      1254,
+      1254
+    ],
+    "sourceBytes": 1848752,
+    "sha256": "e27074d5477d681c6ed9a792712fe37054c5553ebf0f685d0957e06995ecdea5",
+    "format": "PNG",
+    "mode": "RGBA",
+    "rawBounds": [
+      0,
+      17,
+      1230,
+      1254
+    ],
+    "trim": [
+      60,
+      214,
+      1132,
+      857
+    ],
+    "pivot": [
+      0.5,
+      0.8312200181511733
+    ],
+    "footprint": [
+      186,
+      96
+    ],
+    "selection": [
+      186,
+      96
+    ],
+    "render": [
+      180,
+      136.27208480565372
+    ],
+    "dust": 16305,
+    "fringe": 325,
+    "status": "processed",
+    "normalized": {
+      "size": [
+        1536,
+        1536
+      ],
+      "bytes": 2092003,
+      "sha256": "b5c5d0e679ebcbb3fa8a6f10969a76d2de3d01e6d5045becce6025bdb03278f9"
+    },
+    "files": [
+      {
+        "name": "railway_station--city--256w.webp",
+        "width": 256,
+        "height": 196,
+        "pad": 4,
+        "bytes": 30112,
+        "sha256": "d52b2942a7195fcea1790eb8b052496e859f7e708ab33b77614009575da09fa4"
+      },
+      {
+        "name": "railway_station--city--512w.webp",
+        "width": 512,
+        "height": 392,
+        "pad": 8,
+        "bytes": 98226,
+        "sha256": "0d85aea08529bf7b2193ddb1ea04d4c2394c1d5f1710dedca76756a719e4fb84"
+      }
+    ]
+  }
+}
