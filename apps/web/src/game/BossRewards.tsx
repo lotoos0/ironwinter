@@ -23,7 +23,8 @@ export function BossRewards({ city, identity, command }: { city: City; identity:
     enabled: !!army && !!reward && !reward.expired && Object.keys(reward.remaining_milli).length > 0 && !command.busy,
     retry: false, staleTime: 15000, refetchOnWindowFocus: false });
   const format = (milli: number) => new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 3 }).format(milli / city.quantity_scale);
-  if (!rewards.isError && !rewards.data?.length) return null;
+  if (rewards.isPending) return <p role="status">{t('waiting')}</p>;
+  if (!rewards.isError && !rewards.data?.length && offset === 0) return <p>{t('mapUI.noRewards')}</p>;
   return <section className="mission-history"><h2>{t('bossUI.rewards')}</h2>
     <p>{t('bossUI.collectionExplanation')}</p><ErrorNotice error={rewards.error} retry={() => void rewards.refetch()}/>
     <div className="mission-list">{rewards.data?.map(r => <article className="panel" key={r.id}>

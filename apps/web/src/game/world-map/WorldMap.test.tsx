@@ -23,7 +23,7 @@ it('renders a native picker without WebGL and keeps unknown and historical field
   client.setQueryData(mapKey('player','world',{x:null,y:null,size:16}), {
     origin:{x:1,y:0},size:256,tiles:[
       {x:0,y:0,visibility:'explored',intel:{terrain:'black_forest',city:{name:'Historical contact'}}},
-      {x:1,y:0,visibility:'unknown',intel:null},
+      {x:1,y:0,visibility:'unknown',intel:{terrain:'hidden',resource:'oil',city:{name:'Hidden city'}}},
     ],
   });
   const html = renderToStaticMarkup(<QueryClientProvider client={client}>
@@ -34,6 +34,9 @@ it('renders a native picker without WebGL and keeps unknown and historical field
   expect(html).toContain('mapUI.unknownExplanation');
   expect(html).toContain('terrainNames.black_forest');
   expect(html).not.toContain('Historical contact');
+  expect(html).not.toContain('Hidden city');
+  expect(html).not.toContain('terrainNames.hidden');
+  expect(html).not.toContain('resourcesNames.oil');
   client.clear();
 });
 
@@ -52,5 +55,24 @@ it('does not render a dispatch button for a quote returned for a different tile'
   }
   expect(render(2)).not.toContain('missionUI.dispatch');
   expect(render(3)).toContain('missionUI.dispatch');
+  client.clear();
+});
+
+it.each([true,false])('keeps operations mounted and respects optional capabilities (%s)', available => {
+  const client = new QueryClient();
+  const city = {...props.city, outposts_available:available,
+    field_supply_rules:available ? {friendly:true} : null} as City;
+  client.setQueryData(['game','player','boss-rewards','world',0],[]);
+  client.setQueryData(['game','player','raids','world',0],{rules:null,raids:[]});
+  const html = renderToStaticMarkup(<QueryClientProvider client={client}>
+    <WorldMap {...props} city={city} onReport={vi.fn()}/>
+  </QueryClientProvider>);
+  expect(html.match(/role="tab"/g)).toHaveLength(available ? 5 : 3);
+  expect(html.match(/role="tabpanel"/g)).toHaveLength(available ? 5 : 3);
+  expect(html.match(/aria-selected="true"/g)).toHaveLength(1);
+  expect(html).toContain('mapUI.noRewards');
+  expect(html).toContain('mapUI.noRaids');
+  expect(html.includes('mapUI.logistics')).toBe(available);
+  expect(html.includes('mapUI.outposts')).toBe(available);
   client.clear();
 });

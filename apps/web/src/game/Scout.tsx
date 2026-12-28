@@ -1,3 +1,4 @@
+import { PrimaryActionButton } from '../design-system';
 import { matchesQuote } from './world-map/mapTarget';
 import { TravelEffects } from './TravelEffects';
 import { useState } from 'react';
@@ -39,13 +40,13 @@ export function ScoutDispatch({ city, identity, command, x, y, atHome, stale, ca
         <dl className="costs">{Object.entries(quote.data.cost).map(([resource, cost]) => <div key={resource}><dt>{t(`resourcesNames.${resource}`)}</dt><dd>{format(cost)}</dd></div>)}</dl>
         <p className="muted">{t('missionUI.supplyExplanation')}</p>
         {fighting && <p className="notice">{t('expeditionUI.warning')}</p>}
-        <button disabled={blocked} onClick={() => {
+        <PrimaryActionButton disabled={blocked} onClick={() => {
           if (fighting) {
             if (window.confirm(t('expeditionUI.confirm'))) command.run(`/worlds/${city.world.id}/missions/expedition`, {
               army_id: army.id, camp_id: campId, confirm_losses: true, expected_revision: city.clock.revision,
             });
           } else command.run(`/worlds/${city.world.id}/missions/scout`, { army_id: army.id, x, y, expected_revision: city.clock.revision });
-        }}>{t(fighting ? 'expeditionUI.dispatch' : 'missionUI.dispatch')}</button>
+        }}>{t(fighting ? 'expeditionUI.dispatch' : 'missionUI.dispatch')}</PrimaryActionButton>
       </>}
     </>}
   </section>;

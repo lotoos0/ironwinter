@@ -1,0 +1,62 @@
+.world-map {overflow-wrap:anywhere; font-variant-numeric:tabular-nums}
+.map-heading,.map-coordinate,.map-controls,.map-controls [role=group],.map-facts div,.map-facts dd {
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap
+}
+.map-heading {margin:4px 0 16px}
+.map-heading h1,.map-heading p,.map-coordinate h2,.map-facts dd {margin:0}
+.map-heading a,.map-board summary {color:var(--iw-gold);cursor:pointer;padding:12px 0;text-underline-offset:4px}
+.map-heading .eyebrow {font-size:.75rem;margin-bottom:3px}
+.map-layout {display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,31%,440px);gap:18px;align-items:start}
+.map-board,.map-intelligence,.map-picker,.world-map [role=tabpanel] {min-width:0}
+.map-controls {margin-bottom:10px}
+.map-controls button {min-width:44px;min-height:44px;padding:6px 12px;color:var(--iw-text);background:#192a35;border-color:var(--iw-line)}
+.map-controls button:enabled:hover {border-color:var(--iw-gold)}
+.map-controls .secondary {color:var(--iw-gold);font-size:.94rem}
+.map-controls [role=group] {gap:4px}
+.map-controls [role=group] button {font-size:1.2rem;padding:4px}
+.map-controls span {text-align:center;min-width:68px;font-size:.9rem}
+.map-canvas {width:100%;aspect-ratio:1;background:#10171e;border:1px solid #344650;touch-action:none;overflow:hidden}
+.map-canvas canvas {display:block;width:100%!important;height:100%!important}
+.map-canvas:has(.notice) {aspect-ratio:auto;touch-action:auto}
+.map-board details {color:var(--iw-muted);font-size:.92rem}
+.map-board details p {margin:0 0 8px}
+.map-intelligence {position:sticky;top:10px}
+.map-intelligence .iw-panel {border-width:18px;padding:6px;max-height:calc(100dvh - 20px);display:flex;flex-direction:column}
+.map-readout {overflow:auto;scrollbar-color:var(--iw-line) var(--iw-base);padding:0 6px 6px;margin-inline:-6px}
+.map-picker {flex:none}
+.map-readout:focus-visible {outline:2px solid var(--iw-gold)}
+.map-intelligence p {line-height:1.45;margin:8px 0}
+.map-intelligence h3 {margin:10px 0 6px;font:600 1.18rem var(--iw-display)}
+.map-intelligence label {display:block;color:var(--iw-muted);font-size:.9rem}
+.world-map :is(select,input,button) {max-width:100%}
+.map-intelligence :is(select,input) {display:block;width:100%;margin:6px 0 10px;padding:10px 8px;min-height:44px;color:var(--iw-text)}
+.map-coordinate {border-top:1px solid var(--iw-line);padding-top:16px;margin-top:16px}
+.map-coordinate h2 {font:600 1.5rem var(--iw-display);color:var(--iw-gold)}
+.map-coordinate span {font-size:.87rem;color:var(--iw-muted)}
+.map-coordinate [data-visibility=visible] {color:var(--iw-positive)}
+.map-facts {margin:12px 0;border-block:1px solid var(--iw-line);padding:6px 0}
+.map-facts div {min-height:36px;font-size:.92rem}
+.map-facts dt,.map-intelligence .muted {color:var(--iw-muted);font-size:.86rem}
+.map-facts dd {font-weight:600;justify-content:end}
+.map-intelligence .scout-dispatch {margin-top:14px;padding-top:6px}
+.map-intelligence .costs {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr));gap:4px 14px;margin:12px 0}
+.map-intelligence .costs div {display:flex;justify-content:space-between;gap:6px;padding-block:4px;border-block:1px solid var(--iw-line);font-size:.92rem}
+.map-intelligence .costs dd {margin:0;color:var(--iw-gold)}
+#map-operations {border-top:1px solid var(--iw-line);margin-top:16px;scroll-margin-top:12px}
+#map-operations .iw-tabs {flex-wrap:wrap}
+#map-operations .iw-tabs button {flex:1 1 124px}
+#map-operations .mission-history {margin-top:0}
+#map-operations select {max-width:100%;margin-inline:0}
+@media(max-width:1000px){
+  .map-layout {grid-template-columns:minmax(0,1fr);gap:6px}
+  .map-intelligence {position:static}
+  .map-intelligence .iw-panel {max-height:none}
+  .map-readout {overflow:visible}
+}
+@media(max-width:620px){
+  .map-controls .secondary {width:100%}
+  .map-controls [role=group] {gap:2px}
+  .map-controls span {min-width:60px}
+  .map-intelligence .iw-panel {border-width:14px}
+  #map-operations .iw-tabs button {border-inline-width:14px;flex-basis:100px;font-size:.9rem}
+}

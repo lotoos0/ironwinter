@@ -11,7 +11,7 @@ export function Raids({ city, identity, onReport, onInspect }: {
   const [offset, setOffset] = useState(0);
   const query = useQuery({ queryKey: ['game', identity.email, 'raids', city.world.id, offset],
     queryFn: () => api.raids(city.world.id, offset), refetchInterval: 5000, retry: false });
-  if (query.data && !query.data.rules) return null;
+  if (!query.isError && query.data && !query.data.rules) return <p>{t('mapUI.noRaids')}</p>;
   const rules = query.data?.rules;
   const format = (milli: number) => new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 3 }).format(milli / city.quantity_scale);
   return <section className="mission-history"><h2>{t('raidUI.title')}</h2>

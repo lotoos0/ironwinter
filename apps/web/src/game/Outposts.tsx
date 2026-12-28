@@ -1,3 +1,4 @@
+import { PrimaryActionButton } from '../design-system';
 import { matchesQuote } from './world-map/mapTarget';
 import { TravelEffects } from './TravelEffects';
 import { useState } from 'react';
@@ -57,9 +58,9 @@ export function OutpostFounding({ city, identity, command, stale, x, y, terrain,
         <h4>{t('outpostUI.kit')}</h4><dl className="costs">{Object.entries(quote.data.kit_milli).map(([r,a]) => <div key={r}><dt>{t(`resourcesNames.${r}`)}</dt><dd>{format(a)}</dd></div>)}</dl>
         <h4>{t('outpostUI.startup')}</h4><dl className="costs">{Object.entries(quote.data.startup_milli).filter(([,a]) => a > 0).map(([r,a]) => <div key={r}><dt>{t(`resourcesNames.${r}`)}</dt><dd>{format(a)}</dd></div>)}</dl>
         <h4>{t('outpostUI.travelSupplies')}</h4><dl className="costs">{Object.entries(quote.data.cost).map(([r,a]) => <div key={r}><dt>{t(`resourcesNames.${r}`)}</dt><dd>{format(a)}</dd></div>)}</dl>
-        <button disabled={!!blocked} onClick={() => command.run(`/worlds/${city.world.id}/outposts/found`, {
+        <PrimaryActionButton disabled={!!blocked} onClick={() => command.run(`/worlds/${city.world.id}/outposts/found`, {
           army_id: army.id, kind, name: name.trim(), x, y, expected_revision: city.clock.revision,
-        })}>{t('outpostUI.dispatchFounders')}</button></>}
+        })}>{t('outpostUI.dispatchFounders')}</PrimaryActionButton></>}
     </>}
   </section>;
 }
