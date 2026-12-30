@@ -1,15 +1,34 @@
 import { dragOffset, extent, screenTile, tileKey } from './world-map/mapGeometry';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createMapLayers, MAP_PIXELS } from './world-map/mapLayers';
+import { createTerrainBaker, type TerrainBaker } from './world-map/terrainBaker';
 import type { Application } from 'pixi.js';
 import type { WorldMap } from '../api/client';
 
 export function mountMap(host: HTMLDivElement,
-  onReady: (app: Application, draw: ReturnType<typeof createMapLayers>) => void,
+  onReady: (app: Application, draw: ReturnType<typeof createMapLayers>, onRedraw: (fn: (forceTerrain?: boolean) => void) => void) => void,
   onFailure: () => void) {
   let disposed = false;
   let initialized: Application | null = null;
+  let baker: TerrainBaker | null = null;
+  let canvas: HTMLCanvasElement | null = null;
+  let redraw: ((forceTerrain?: boolean) => void) | null = null;
+  const onContextLost = (event: Event) => {
+    event.preventDefault();
+    baker?.invalidate();
+  };
+  const onContextRestored = () => {
+    if (!disposed) redraw?.(true);
+  };
   function release() {
+    if (canvas) {
+      canvas.removeEventListener('webglcontextlost', onContextLost);
+      canvas.removeEventListener('webglcontextrestored', onContextRestored);
+      canvas = null;
+    }
+    baker?.dispose();
+    baker = null;
+    redraw = null;
     const instance = initialized;
     initialized = null;
     if (!instance) return;
@@ -20,9 +39,9 @@ export function mountMap(host: HTMLDivElement,
     try {
       // Static shader/uniform implementations preserve our no-eval CSP.
       await import('pixi.js/unsafe-eval');
-      const { Application, Graphics } = await import('pixi.js');
+      const pixi = await import('pixi.js');
       if (disposed) return;
-      const renderer = new Application();
+      const renderer = new pixi.Application();
       try {
         await renderer.init({ width: MAP_PIXELS, height: MAP_PIXELS, preference: 'webgl', background: '#10171e',
           autoStart: false, antialias: true, resolution: Math.min(window.devicePixelRatio || 1, 2), autoDensity: true });
@@ -32,8 +51,16 @@ export function mountMap(host: HTMLDivElement,
       }
       if (disposed) { release(); return; }
       renderer.canvas.setAttribute('aria-hidden', 'true');
+      canvas = renderer.canvas;
+      canvas.addEventListener('webglcontextlost', onContextLost);
+      canvas.addEventListener('webglcontextrestored', onContextRestored);
       host.appendChild(renderer.canvas);
-      onReady(renderer, createMapLayers(renderer, Graphics));
+      if (renderer.renderer?.name === 'webgl') {
+        baker = createTerrainBaker(renderer, pixi, MAP_PIXELS, () => {
+          if (!disposed) redraw?.();
+        });
+      }
+      onReady(renderer, createMapLayers(renderer, pixi.Graphics, baker ?? undefined), fn => { redraw = fn; });
     } catch {
       release();
       if (!disposed) onFailure();
@@ -50,14 +77,19 @@ export function MapCanvas({ data, selected, onSelect, onPan, label, fallback }: 
   const host = useRef<HTMLDivElement>(null);
   const app = useRef<Application | null>(null);
   const update = useRef<ReturnType<typeof createMapLayers> | null>(null);
+  const latest = useRef({ data, selected });
+  latest.current = { data, selected };
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const drag = useRef<{ x: number; y: number; pointer: number; data: WorldMap } | null>(null);
   const dragged = useRef(false);
   useEffect(() => {
-    const dispose = mountMap(host.current!, (renderer, draw) => {
+    const dispose = mountMap(host.current!, (renderer, draw, setRedraw) => {
       update.current = draw;
       app.current = renderer;
+      setRedraw(forceTerrain => {
+        update.current?.(latest.current.data, latest.current.selected, forceTerrain);
+      });
       setReady(true);
     }, () => setFailed(true));
     return () => {

@@ -22,7 +22,8 @@ The owner accepted the listed limitations on the dates given. None blocked the a
 | POL-F04 | Visual | Road guides still show the older diagnostic spokes. | UI-03F | 2026-12-23 |
 | POL-F05 | Visual | The contact shadow darkens the last stretch of several approaches, most visibly at plots 10 and 11. | UI-03F | 2026-12-23 |
 | POL-F06 | Visual | The approaches to plots 07 and 08 curve around the side of the building. | UI-03F | 2026-12-23 |
-| POL-W01 | World generation | The server places small round frozen-plains clearings every 10 tiles, so every biome is perforated and long unbroken ranges cannot appear. A future version of world generation may improve this. The current geography is accepted by the owner for now; no server change is made. | UI-04E.0 | 2026-12-30 |
+| POL-W01 | World generation | The server places small round, geometrically stepped frozen-plains clearings every 10 tiles, so every biome is perforated and long unbroken ranges cannot appear (re-confirmed in UI-04E.2 prototype review). A future version of world generation may improve this. The current geography is accepted by the owner for now; no server change is made. | UI-04E.0 / UI-04E.2 | 2026-12-30 |
+| POL-W02 | World terrain visuals | Diagonal mountain ridges in `iron_mountains--base--1024.webp` visibly repeat across larger expanses at the 8-tile period. Recorded for future terrain polish; no new artwork generated in UI-04E.2. | UI-04E.2 | 2026-12-30 |
 
 ## Not polish
 

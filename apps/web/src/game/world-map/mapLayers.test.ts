@@ -17,7 +17,7 @@ function scene() {
   const layers: Shape[] = [];
   const app = {
     stage: {addChild: (shape: Shape) => { layers.push(shape); return shape; }, destroy: vi.fn()},
-    render: vi.fn(), renderer: {}, init: vi.fn(), destroy: vi.fn(), canvas: {setAttribute: vi.fn()},
+    render: vi.fn(), renderer: {}, init: vi.fn(), destroy: vi.fn(), canvas: {setAttribute: vi.fn(), addEventListener: vi.fn(), removeEventListener: vi.fn()},
   };
   return {app, layers};
 }
@@ -86,7 +86,7 @@ it.each([8,16,32])('reprojects viewport and selection at size %i', size => {
   expect(clears()).toEqual([2,2,2,2]);
   expect(layers[3].rect).toHaveBeenLastCalledWith(cell+2,cell+2,cell-4,cell-4);
   draw(map(size,20),'2,1');
-  expect(layers[3].rect).toHaveBeenCalledTimes(2);
+  expect(layers[3].rect).toHaveBeenCalledTimes(4);
   expect(clears()).toEqual([3,3,3,3]);
 });
 
@@ -140,4 +140,41 @@ it('requests HTML fallback and frees the stage when WebGL init fails', async () 
   m.dispose();
   expect(m.app.stage.destroy).toHaveBeenCalledTimes(1);
   expect(m.host.appendChild).not.toHaveBeenCalled();
+});
+
+it('bakes terrain only on terrain-visual changes, not on selection, fog or unchanged refresh', () => {
+  const {app} = scene();
+  const baker = {
+    artKey: 'frozen_plains,iron_mountains+masks',
+    active: true,
+    texturedBiomes: new Set(['frozen_plains', 'iron_mountains']),
+    resolution: 1,
+    bake: vi.fn(),
+    invalidate: vi.fn(),
+    dispose: vi.fn(),
+  };
+  const draw = createMapLayers(app as unknown as Application, Shape as unknown as typeof Graphics, baker);
+  const data = map(8);
+  draw(data, '0,0');
+  expect(baker.bake).toHaveBeenCalledTimes(1);
+  // Selection change does not rebake
+  draw(data, '3,4');
+  expect(baker.bake).toHaveBeenCalledTimes(1);
+  // 15s refresh with new array, changed observed_us and reversed order does not rebake
+  const refresh = map(8);
+  refresh.tiles[0].observed_us = 999;
+  refresh.tiles.reverse();
+  draw(refresh, '3,4');
+  expect(baker.bake).toHaveBeenCalledTimes(1);
+  // Fog-only change (visible -> explored) does not rebake terrain
+  refresh.tiles[0].visibility = 'explored';
+  draw({...refresh, tiles: [...refresh.tiles]}, '3,4');
+  expect(baker.bake).toHaveBeenCalledTimes(1);
+  // Biome change DOES rebake terrain
+  refresh.tiles[0].intel!.terrain = 'iron_mountains';
+  draw({...refresh, tiles: [...refresh.tiles]}, '3,4');
+  expect(baker.bake).toHaveBeenCalledTimes(2);
+  // Force rebake (e.g. after WebGL context restore) DOES rebake
+  draw(refresh, '3,4', true);
+  expect(baker.bake).toHaveBeenCalledTimes(3);
 });
