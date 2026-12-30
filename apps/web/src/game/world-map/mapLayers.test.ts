@@ -35,20 +35,20 @@ function map(size = 8, left = 0): WorldMap {
   }))} as WorldMap;
 }
 
-it('retains the four layer instances and only redraws the selection', () => {
+it('retains the five layer instances and only redraws the selection', () => {
   const {draw,layers,clears,app} = setup();
   const original = [...layers];
   const data = map(32);
   draw(data,'0,0');
   draw(data,'31,31');
-  expect(clears()).toEqual([1,1,1,2]);
-  expect(layers).toHaveLength(4);
+  expect(clears()).toEqual([1,1,1,1,2]);
+  expect(layers).toHaveLength(5);
   original.forEach((shape,i) => expect(layers[i]).toBe(shape));
   const refresh = map(32);
   refresh.tiles[0].observed_us = 22;
   refresh.tiles.reverse();
   draw(refresh,'31,31');
-  expect(clears()).toEqual([1,1,1,2]);
+  expect(clears()).toEqual([1,1,1,1,2]);
   expect(app.render).toHaveBeenCalledTimes(2);
 });
 
@@ -60,22 +60,22 @@ it('separates terrain, historical markers and fog, ignoring even malformed unkno
   const refresh = () => draw({...data,tiles:[...data.tiles]},'');
   tile.intel!.terrain = 'black_forest';
   refresh();
-  expect(clears()).toEqual([2,1,1,1]);
+  expect(clears()).toEqual([2,1,1,1,1]);
   tile.intel!.resource = 'coal';
   refresh();
-  expect(clears()).toEqual([2,2,1,1]);
+  expect(clears()).toEqual([2,2,1,1,1]);
   tile.visibility = 'explored';
   refresh();
-  expect(clears()).toEqual([2,2,2,1]);
+  expect(clears()).toEqual([2,3,2,2,1]);
   expect(layers[2].rect).toHaveBeenCalledWith(0,0,96,96);
   tile.visibility = 'unknown';
   refresh();
-  expect(clears()).toEqual([3,3,3,1]);
+  expect(clears()).toEqual([3,3,3,3,1]);
   expect(layers[1].circle).toHaveBeenCalledTimes(1);
   expect(layers[0].fill).toHaveBeenCalledWith(0x111b23);
   tile.intel!.terrain = 'iron_mountains';
   refresh();
-  expect(clears()).toEqual([3,3,3,1]);
+  expect(clears()).toEqual([3,3,3,3,1]);
 });
 
 it.each([8,16,32])('reprojects viewport and selection at size %i', size => {
@@ -83,11 +83,11 @@ it.each([8,16,32])('reprojects viewport and selection at size %i', size => {
   draw(map(),'2,1');
   draw(map(size,1),'2,1');
   const cell = 768/size;
-  expect(clears()).toEqual([2,2,2,2]);
-  expect(layers[3].rect).toHaveBeenLastCalledWith(cell+2,cell+2,cell-4,cell-4);
+  expect(clears()).toEqual([2,2,2,2,2]);
+  expect(layers[4].rect).toHaveBeenLastCalledWith(cell+2,cell+2,cell-4,cell-4);
   draw(map(size,20),'2,1');
-  expect(layers[3].rect).toHaveBeenCalledTimes(4);
-  expect(clears()).toEqual([3,3,3,3]);
+  expect(layers[4].rect).toHaveBeenCalledTimes(4);
+  expect(clears()).toEqual([3,3,3,3,3]);
 });
 
 const mock = vi.hoisted(() => ({next: vi.fn()}));
@@ -115,7 +115,7 @@ it('destroys the scoped application once and starts a fresh stage on remount', a
   expect(first.app.destroy).toHaveBeenCalledWith({removeView:true},{children:true,context:true});
   const second = mount();
   await vi.waitFor(() => expect(second.ready).toHaveBeenCalled());
-  expect(second.layers).toHaveLength(4);
+  expect(second.layers).toHaveLength(5);
   second.layers.forEach(layer => expect(first.layers).not.toContain(layer));
   second.dispose();
 });

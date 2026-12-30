@@ -5,7 +5,10 @@ import type { TerrainBaker } from './terrainBaker';
 import {
   DARK_OUTLINE,
   FLAT_BIOME_COLORS,
+  FOG_ALPHA,
+  FOG_COLOR,
   UNKNOWN_COLOR,
+  historicalMarkerOutlineColor,
   contrastRatio,
   markerOutlineColor,
   terrainBackgroundTone,
@@ -16,12 +19,13 @@ export const MAP_PIXELS = 768;
 
 // Keep only what the renderer can actually show. No live lookup for explored contacts.
 function visual(tile: WorldMap['tiles'][number]) {
-  const intel = tile.visibility === 'unknown' ? null : tile.intel;
+  const intel = tile.visibility === 'visible' || tile.visibility === 'explored' ? tile.intel : null;
   return {
     x: tile.x, y: tile.y, terrain: intel?.terrain,
     resource: !!intel?.resource, city: !!intel?.city, outpost: !!intel?.outpost,
     camp: intel?.camp ? (intel.camp.phase === 'ruins' ? 'ruins' : 'active') : null,
     fog: !!intel && tile.visibility === 'explored',
+    visibility: tile.visibility,
   };
 }
 
@@ -69,37 +73,56 @@ function drawObjects(
   y: number,
   cell: number,
   texturedBiomes?: ReadonlySet<string>,
+  historical = false,
 ) {
   if (!tile.terrain) return;
+  if (tile.visibility !== (historical ? 'explored' : 'visible')) return;
   const strokeWidth = Math.max(1.5, Math.min(2, cell * 0.04));
+  if (!tile.resource && !tile.city && !tile.outpost && !tile.camp) return;
+  const outline = historical
+    ? historicalMarkerOutlineColor(tile.terrain, texturedBiomes)
+    : markerOutlineColor(tile.terrain, texturedBiomes);
+  const paint = (fill: number, width = 2, historicalFill = false) => {
+    if (!historical) shape.fill(fill);
+    else if (historicalFill) shape.fill({ color: 0x718797, alpha: 0.65 });
+    shape.stroke({ color: outline, width });
+  };
+
   if (tile.resource) {
-    const outline = markerOutlineColor(tile.terrain, texturedBiomes);
-    shape.circle(x+cell*.78,y+cell*.22,cell*.08).fill(0xd4b080).stroke({color:outline,width:strokeWidth});
+    shape.circle(x+cell*.78,y+cell*.22,cell*.08);
+    paint(0xd4b080, strokeWidth);
   }
   if (tile.city) {
-    const outline = markerOutlineColor(tile.terrain, texturedBiomes);
-    shape.rect(x+cell*.25,y+cell*.3,cell*.5,cell*.45).fill(0xd4b080).stroke({color:outline,width:2});
+    shape.rect(x+cell*.25,y+cell*.3,cell*.5,cell*.45);
+    paint(0xd4b080);
   }
   if (tile.outpost) {
-    const outline = markerOutlineColor(tile.terrain, texturedBiomes);
-    const flagStroke = contrastRatio(DARK_OUTLINE, terrainBackgroundTone(tile.terrain, texturedBiomes)) >= 3 ? DARK_OUTLINE : 0xc6e6f3;
-    shape.rect(x+cell*.3,y+cell*.45,cell*.4,cell*.3).fill(0x9cb8cc).stroke({color:outline,width:strokeWidth})
-      .moveTo(x+cell*.5,y+cell*.45).lineTo(x+cell*.5,y+cell*.16).lineTo(x+cell*.75,y+cell*.25)
+    const flagStroke = historical ? outline
+      : contrastRatio(DARK_OUTLINE, terrainBackgroundTone(tile.terrain, texturedBiomes)) >= 3 ? DARK_OUTLINE : 0xc6e6f3;
+    shape.rect(x+cell*.3,y+cell*.45,cell*.4,cell*.3);
+    paint(0x9cb8cc, strokeWidth);
+    shape.moveTo(x+cell*.5,y+cell*.45).lineTo(x+cell*.5,y+cell*.16).lineTo(x+cell*.75,y+cell*.25)
       .lineTo(x+cell*.5,y+cell*.34).stroke({color:flagStroke,width:2});
   }
   if (tile.camp) {
     const fill = tile.camp === 'ruins' ? 0x647a88 : 0xc66e3d;
-    const outline = markerOutlineColor(tile.terrain, texturedBiomes);
-    shape.poly([x+cell*.5,y+cell*.15,x+cell*.85,y+cell*.5,x+cell*.5,y+cell*.85,x+cell*.15,y+cell*.5])
-      .fill(fill).stroke({color:outline,width:2});
+    const diamond = [x+cell*.5,y+cell*.15,x+cell*.85,y+cell*.5,x+cell*.5,y+cell*.85,x+cell*.15,y+cell*.5];
+    // The Canvas fallback renderer does not close stroked polygons.
+    if (historical) diamond.push(x+cell*.5,y+cell*.15);
+    shape.poly(diamond);
+    paint(fill, 2, tile.camp === 'ruins');
+    if (historical && tile.camp === 'ruins') {
+      shape.moveTo(x+cell*.35,y+cell*.65).lineTo(x+cell*.65,y+cell*.35).stroke({color:outline,width:strokeWidth});
+    }
   }
 }
 
 export function createMapLayers(app: Application, Shape: typeof Graphics, baker?: TerrainBaker) {
-  // Stage owns all four graphics and their contexts for the lifetime of this application.
+  // Stage owns all five graphics and their contexts for the lifetime of this application.
   const terrain = app.stage.addChild(new Shape());
   const objects = app.stage.addChild(new Shape());
   const fog = app.stage.addChild(new Shape());
+  const history = app.stage.addChild(new Shape());
   const selection = app.stage.addChild(new Shape());
   let previous: WorldMap['tiles'] | undefined;
   let view: Viewport;
@@ -114,6 +137,7 @@ export function createMapLayers(app: Application, Shape: typeof Graphics, baker?
   return (data: WorldMap, key: string, forceTerrain = false) => {
     let moved = false;
     let objectsChanged = false;
+    let historyChanged = false;
     let fogChanged = false;
     const tilesChanged = previous !== data.tiles;
     if (tilesChanged) {
@@ -127,9 +151,15 @@ export function createMapLayers(app: Application, Shape: typeof Graphics, baker?
         incoming.set(id, tile);
         const old = tiles.get(id);
         const hasMarker = (v: Visual) => v.resource || v.city || v.outpost || !!v.camp;
-        if (!old || old.resource !== tile.resource || old.city !== tile.city ||
+        if (!old) {
+          objectsChanged = true;
+          historyChanged = true;
+        } else if (old.resource !== tile.resource || old.city !== tile.city ||
             old.outpost !== tile.outpost || old.camp !== tile.camp ||
-            (old.terrain !== tile.terrain && (hasMarker(old) || hasMarker(tile)))) objectsChanged = true;
+            ((old.terrain !== tile.terrain || old.visibility !== tile.visibility) && (hasMarker(old) || hasMarker(tile)))) {
+          if ((hasMarker(old) && old.visibility === 'visible') || (hasMarker(tile) && tile.visibility === 'visible')) objectsChanged = true;
+          if ((hasMarker(old) && old.visibility === 'explored') || (hasMarker(tile) && tile.visibility === 'explored')) historyChanged = true;
+        }
         if (!old || old.fog !== tile.fog) fogChanged = true;
       }
       tiles = incoming;
@@ -141,6 +171,7 @@ export function createMapLayers(app: Application, Shape: typeof Graphics, baker?
     if (artChanged) {
       lastArtKey = artKey;
       objectsChanged = true;
+      historyChanged = true;
     }
     const resolution = baker?.resolution ?? 1;
     const resolutionChanged = resolution !== lastResolution;
@@ -154,12 +185,13 @@ export function createMapLayers(app: Application, Shape: typeof Graphics, baker?
     }
 
     const cell = MAP_PIXELS / view.size;
-    if (moved || groundChanged || objectsChanged || fogChanged) {
+    if (moved || groundChanged || objectsChanged || historyChanged || fogChanged) {
       if (groundChanged) {
         if (baker?.active) baker.bake(view, getKnownTerrain);
         terrain.clear();
       }
       if (moved || objectsChanged) objects.clear();
+      if (moved || historyChanged) history.clear();
       if (moved || fogChanged) fog.clear();
       const baked = !!baker?.active;
       const textured = baker?.texturedBiomes;
@@ -168,7 +200,8 @@ export function createMapLayers(app: Application, Shape: typeof Graphics, baker?
         const y = (tile.y - view.y) * cell;
         if (groundChanged) drawTerrain(terrain, tile, x, y, cell, textured, baked);
         if (moved || objectsChanged) drawObjects(objects, tile, x, y, cell, textured);
-        if ((moved || fogChanged) && tile.fog) fog.rect(x,y,cell,cell).fill({color:0x10171e,alpha:.5});
+        if (moved || historyChanged) drawObjects(history, tile, x, y, cell, textured, true);
+        if ((moved || fogChanged) && tile.fog) fog.rect(x,y,cell,cell).fill({color:FOG_COLOR,alpha:FOG_ALPHA});
       }
     }
 
@@ -183,7 +216,7 @@ export function createMapLayers(app: Application, Shape: typeof Graphics, baker?
           .rect(sx, sy, cell - 4, cell - 4).stroke({ color: DARK_OUTLINE, width: 5 })
           .rect(sx, sy, cell - 4, cell - 4).stroke({ color: 0xffd19a, width: 3 });
       }
-    } else if (!groundChanged && !objectsChanged && !fogChanged) return;
+    } else if (!groundChanged && !objectsChanged && !historyChanged && !fogChanged) return;
     app.render();
   };
 }

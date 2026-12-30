@@ -27,6 +27,8 @@ export const TEXTURED_BIOME_TONES: Record<string, number> = {
 export const UNKNOWN_COLOR = 0x111b23;
 export const DARK_OUTLINE = 0x10171e;
 export const LIGHT_OUTLINE = 0xe6f0f7;
+export const FOG_COLOR = 0x10171e;
+export const FOG_ALPHA = 0.5;
 
 export const BASE_PERIOD_TILES = 8;
 export const BASE_TILE_PIXELS = 128;
@@ -187,4 +189,18 @@ export function markerOutlineColor(
   const lightVsBg = contrastRatio(LIGHT_OUTLINE, bg);
   if (darkVsBg >= 3) return DARK_OUTLINE;
   return lightVsBg >= darkVsBg ? LIGHT_OUTLINE : DARK_OUTLINE;
+}
+
+/** Outline for a historical marker drawn above the fog, against the fogged terrain tone. */
+export function historicalMarkerOutlineColor(
+  terrain: string | undefined,
+  texturedBiomes?: ReadonlySet<string>,
+): number {
+  const tone = terrainBackgroundTone(terrain, texturedBiomes);
+  let fogged = 0;
+  for (const shift of [16, 8, 0]) {
+    const channel = ((tone >> shift) & 255) * (1 - FOG_ALPHA) + ((FOG_COLOR >> shift) & 255) * FOG_ALPHA;
+    fogged |= Math.round(channel) << shift;
+  }
+  return contrastRatio(LIGHT_OUTLINE, fogged) >= contrastRatio(DARK_OUTLINE, fogged) ? LIGHT_OUTLINE : DARK_OUTLINE;
 }
