@@ -1432,6 +1432,50 @@
       "origin": "AI-generated (OpenAI ChatGPT)",
       "approved_on": "2026-12-24",
       "approval_basis": "Owner declaration 2026-12-24; OpenAI EU Terms of Use https://openai.com/en-GB/policies/eu-terms-of-use/"
+    },
+    {
+      "id": "world-terrain-frozen-plains-base",
+      "path": "apps/web/src/game/world-map/terrain/frozen_plains--base--1024.webp",
+      "provenance": "design/references/frozen_plains--source.png; AI-generated via OpenAI ChatGPT for IRONWINTER",
+      "source_sha256": "e97c30a25d8695443e19a71f41f117a533a7a01730555807d55399d2aa2f6ec0",
+      "sha256": "28311ba2d556a83055dd70cc1ab58207a499923cc4bc14a0e53cccc9d67f347a",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 89330,
+      "encoding": "webp-q80",
+      "license": "Awaiting owner approval of this processed file. Source generated with OpenAI ChatGPT for IRONWINTER; subject to third-party rights and applicable law; no exclusive copyright is claimed.",
+      "attribution": null,
+      "status": "internal-review",
+      "origin": "AI-generated (OpenAI ChatGPT)"
+    },
+    {
+      "id": "world-terrain-iron-mountains-base",
+      "path": "apps/web/src/game/world-map/terrain/iron_mountains--base--1024.webp",
+      "provenance": "design/references/iron_mountains--source.png; AI-generated via OpenAI ChatGPT for IRONWINTER",
+      "source_sha256": "3d9af28afa7cea067d1237372408f56ade24f530cc09a01bae24734de4a3eddb",
+      "sha256": "de1df0d792993e7819082a448bf95c0774fc3940dee324c5cad253451e4bf11d",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 157994,
+      "encoding": "webp-q75",
+      "license": "Awaiting owner approval of this processed file. Source generated with OpenAI ChatGPT for IRONWINTER; subject to third-party rights and applicable law; no exclusive copyright is claimed.",
+      "attribution": null,
+      "status": "internal-review",
+      "origin": "AI-generated (OpenAI ChatGPT)"
+    },
+    {
+      "id": "world-terrain-masks",
+      "path": "apps/web/src/game/world-map/terrain/terrain-masks--512.webp",
+      "provenance": "Drawn by tools/ui01/world-terrain.mjs for IRONWINTER; script-generated project work, no source image",
+      "sha256": "7b8662ca531db0ba4b701f10cfed00e2d44c3325e2fbc715e09af491a3d59861",
+      "width": 512,
+      "height": 512,
+      "bytes": 55126,
+      "encoding": "webp-lossless",
+      "license": "Project work awaiting owner approval of this file; no exclusive copyright is claimed.",
+      "attribution": null,
+      "status": "internal-review",
+      "origin": "Script-generated (IRONWINTER project)"
     }
   ]
 }

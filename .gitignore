@@ -19,3 +19,5 @@ output/
 /apps/web/src/art/icons/
 /apps/web/src/city-trial/sprites/
 /apps/web/src/city-trial/terrain/
+# UI-04E.1 world map terrain art, private review only. Recreate with tools/ui01/world-terrain.mjs.
+/apps/web/src/game/world-map/terrain/
